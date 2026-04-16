@@ -78,6 +78,12 @@ export function LeftSidebar({
           <SidebarLink key={item.label} {...item} />
         ))}
       </div>
+      <button
+        type="button"
+        className="mt-2 flex w-full items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900/70 px-3 py-2 text-sm font-semibold text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800"
+      >
+        Xem thêm
+      </button>
 
       <div className="my-3 border-t border-zinc-800" />
       <SectionTitle title="Của tôi" />
