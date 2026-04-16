@@ -1,0 +1,192 @@
+import {
+  Camera,
+  Gamepad2,
+  Laptop2,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+  Smartphone,
+} from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { posts } from "@/components/component/post/mock-data"
+import type { SellerProfile } from "@/components/component/post/types"
+
+type SellerInfoPanelProps = {
+  seller: SellerProfile
+}
+
+const featuredCategories = [
+  { label: "Điện thoại", icon: Smartphone },
+  { label: "Laptop / PC", icon: Laptop2 },
+  { label: "Máy ảnh", icon: Camera },
+  { label: "Gaming", icon: Gamepad2 },
+]
+
+const communityRules = [
+  "Thông tin sản phẩm phải trung thực, đúng tình trạng thực tế",
+  "Giá đăng phải hợp lý, không thổi phồng hay gây hiểu nhầm",
+  "Không đăng hàng giả, hàng nhái, hàng không rõ nguồn gốc",
+  "Giao dịch văn minh, tôn trọng lẫn nhau",
+]
+
+const supportLinks = [
+  "Hướng dẫn đăng bài",
+  "Báo cáo vi phạm",
+  "Chính sách giao dịch",
+  "Liên hệ admin",
+]
+
+export function SellerInfoPanel({ seller }: SellerInfoPanelProps) {
+  return (
+    <aside className="hidden w-[340px] shrink-0 xl:block">
+      <div className="sticky top-[76px] space-y-3">
+        <section className="overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900">
+          <div className="h-10 bg-zinc-300" />
+          <div className="space-y-3 p-4">
+            <div className="flex items-start gap-3">
+              <Avatar className="size-11 border border-zinc-700">
+                <AvatarImage src="https://i.pravatar.cc/90?img=15" alt={seller.name} />
+                <AvatarFallback>TN</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold text-zinc-100">{seller.name}</p>
+                <p className="text-xs text-zinc-400">{seller.subtitle}</p>
+                <p className="text-xs text-zinc-500">{seller.memberSince}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {seller.verified ? (
+                <span className="rounded-full bg-emerald-600/20 px-2 py-1 text-[10px] font-semibold text-emerald-300">
+                  <ShieldCheck className="mr-1 inline size-3" />
+                  Đã xác minh
+                </span>
+              ) : null}
+              {seller.topSeller ? (
+                <span className="rounded-full bg-amber-500/20 px-2 py-1 text-[10px] font-semibold text-amber-300">
+                  Top seller
+                </span>
+              ) : null}
+              <span className="rounded-full bg-blue-500/20 px-2 py-1 text-[10px] font-semibold text-blue-300">
+                {seller.totalDeals} giao dịch
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              {seller.stats.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-md bg-zinc-800 px-2 py-2 text-center"
+                >
+                  <p className="text-lg font-semibold text-zinc-100">{stat.value}</p>
+                  <p className="text-[10px] text-zinc-400">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-1.5 text-xs text-zinc-400">
+              <p>
+                <MapPin className="mr-1 inline size-3.5" />
+                {seller.location}
+              </p>
+              <p>
+                <MessageCircle className="mr-1 inline size-3.5" />
+                {seller.responseTime}
+              </p>
+            </div>
+
+            <Button className="h-9 w-full rounded-lg bg-zinc-100 text-zinc-900 hover:bg-zinc-200">
+              Nhắn tin người bán
+            </Button>
+            <Button
+              variant="outline"
+              className="h-9 w-full rounded-lg border-zinc-600 bg-transparent text-zinc-200 hover:bg-zinc-800"
+            >
+              Theo dõi
+            </Button>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-zinc-700 bg-zinc-900 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-xs font-semibold text-zinc-400 uppercase">Bài đăng của người bán</p>
+            <button className="text-xs text-emerald-300" type="button">
+              Xem tất cả
+            </button>
+          </div>
+          <div className="space-y-2">
+            {posts.slice(0, 3).map((post) => (
+              <div
+                key={post.id}
+                className="flex items-center gap-2 rounded-md bg-zinc-800/70 p-2"
+              >
+                <div className="grid size-8 place-items-center rounded bg-zinc-700">
+                  📱
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-zinc-200">{post.title}</p>
+                  <p className="text-xs font-semibold text-emerald-400">{post.price}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-zinc-700 bg-zinc-900 p-3">
+          <div className="mb-3">
+            <p className="text-xs font-semibold text-zinc-400 uppercase">Danh mục bài đăng</p>
+          </div>
+
+          <div className="mb-4 grid grid-cols-2 gap-2">
+            {featuredCategories.map((category) => (
+              <button
+                key={category.label}
+                type="button"
+                className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800/60 px-3 py-2 text-left text-xs text-zinc-200 transition-colors hover:bg-zinc-800"
+              >
+                <category.icon className="size-4 text-emerald-300" />
+                <span>{category.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mb-3">
+            <p className="text-xs font-semibold text-zinc-400 uppercase">Quy định cộng đồng</p>
+          </div>
+          <div className="space-y-2.5">
+            {communityRules.map((rule, index) => (
+              <div
+                key={rule}
+                className="flex items-start gap-2 rounded-md bg-zinc-800/45 px-2.5 py-2"
+              >
+                <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-zinc-700 text-[11px] font-semibold text-zinc-200">
+                  {index + 1}
+                </span>
+                <p className="text-xs leading-5 text-zinc-300">{rule}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="my-3 border-t border-zinc-700" />
+
+          <div className="grid grid-cols-2 gap-1 text-xs">
+            {supportLinks.map((link) => (
+              <button
+                key={link}
+                type="button"
+                className="rounded-md px-2 py-1.5 text-left text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+              >
+                {link}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-3 text-[11px] leading-5 text-zinc-500">
+            TechMarket VN · Ra mắt T1 2024 · Công khai
+          </p>
+        </section>
+      </div>
+    </aside>
+  )
+}
