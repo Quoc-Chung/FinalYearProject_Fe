@@ -123,6 +123,7 @@
     }
   body {
     @apply bg-background text-foreground;
+    scrollbar-gutter: stable;
     }
   html {
     @apply font-sans;
@@ -152,4 +153,16 @@
 
 *::-webkit-scrollbar-thumb:hover {
   background: #a1a1aa;
+}
+
+/* Hide scrollbar while preserving scroll behavior */
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none;
 }

@@ -1,55 +1,73 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
-import { HomeHeader } from "@/components/component/home/home-header"
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { isMockAuthenticated } from "@/lib/mock-auth"
-import { HomePage } from "@/pages/home-page"
-import { PostDetailPage } from "@/pages/post-detail-page"
-import { SignInPage } from "@/pages/sign-in-page"
-import { SignUpPage } from "@/pages/sign-up-page"
-import "./App.css"
+import { HomePage } from "@/pages/home-page";
+import { SignInPage } from "@/pages/sign-in-page";
+import { SignUpPage } from "@/pages/sign-up-page";
+import { AdminPage } from "@/pages/admin-page";
+import { MessagesPage } from "@/pages/messages-page";
+import { ProfilePage } from "@/pages/profile-page";
+import { MyPostsPage } from "@/pages/my-posts-page";
+import { SavedPostsPage } from "@/pages/saved-posts-page";
+import { PostDetailPage } from "@/pages/post-detail-page";
+import { CategoryPostsPage } from "@/pages/category-posts-page";
+import { AccountSettingsPage } from "@/pages/account-settings-page";
+import { ReputationBadgesPage } from "@/pages/reputation-badges-page";
+import { HelpBuySellPage } from "@/pages/help-buy-sell-page";
+import { HelpPolicyPage } from "@/pages/help-policy-page";
+import { HelpFeedbackPage } from "@/pages/help-feedback-page";
 
-function ProtectedLayout() {
-  if (!isMockAuthenticated()) {
-    return <Navigate to="/sign-in" replace />
-  }
-
-  return (
-    <>
-      <HomeHeader />
-      <Outlet />
-    </>
-  )
-}
-
-function PublicOnlyLayout() {
-  if (isMockAuthenticated()) {
-    return <Navigate to="/" replace />
-  }
-
-  return <Outlet />
-}
+import "./App.css";
+import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
+import { ProtectedRoute } from "./components/client/auth/route-guard";
+import { HomeHeaderWrapper } from "./components/client/auth/home-header-wrapper";
+import { PublicOnlyRoute } from "./components/client/auth/route-guard";
 
 function App() {
   return (
-    <BrowserRouter>
-      <TooltipProvider>
-        <div className="dark min-h-screen bg-[#0a0a0b] text-zinc-100">
-          <Routes>
-            <Route element={<ProtectedLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/post/:postId" element={<PostDetailPage />} />
-            </Route>
-            <Route element={<PublicOnlyLayout />}>
-              <Route path="/sign-in" element={<SignInPage />} />
-              <Route path="/sign-up" element={<SignUpPage />} />
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
-      </TooltipProvider>
-    </BrowserRouter>
-  )
+    <TokenRefreshGate>
+      <BrowserRouter>
+        <TooltipProvider>
+          <div className="dark min-h-screen bg-[#0a0a0b] text-zinc-100">
+            <Routes>
+              {/* Protected */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<HomeHeaderWrapper />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/hot" element={<HomePage />} />
+                  <Route path="/newest" element={<HomePage />} />
+                  <Route path="/filter" element={<HomePage />} />
+                  <Route path="/category/:categorySlug" element={<CategoryPostsPage />} />
+                  <Route path="/my-posts" element={<MyPostsPage />} />
+                  <Route path="/post/:postId" element={<PostDetailPage />} />
+                  <Route path="/messages" element={<MessagesPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/profile/reputation" element={<ReputationBadgesPage />} />
+                  <Route path="/settings/account" element={<AccountSettingsPage />} />
+                  <Route path="/saved-posts" element={<SavedPostsPage />} />
+                  <Route path="/help/huong-dan-mua-ban" element={<HelpBuySellPage />} />
+                  <Route path="/help/chinh-sach-an-toan" element={<HelpPolicyPage />} />
+                  <Route path="/help/phan-hoi-bao-loi" element={<HelpFeedbackPage />} />
+                </Route>
+              </Route>
+
+              {/* Public only */}
+              <Route element={<PublicOnlyRoute />}>
+                <Route path="/sign-in" element={<SignInPage />} />
+                <Route path="/sign-up" element={<SignUpPage />} />
+              </Route>
+
+              {/* Public free */}
+              <Route path="/admin" element={<AdminPage />} />
+
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </TooltipProvider>
+      </BrowserRouter>
+    </TokenRefreshGate>
+  );
 }
 
-export default App
+export default App;

@@ -1,5 +1,5 @@
-import { AuthHero } from "@/components/component/auth/auth-hero"
-import { SignupForm } from "@/components/component/auth/signup-form"
+import { AuthHero } from "@/components/client/auth/auth-hero"
+import { SignupForm } from "@/components/client/auth/signup-form"
 
 export function SignUpPage() {
   return (

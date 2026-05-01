@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom"
-import { AuthHero } from "@/components/component/auth/auth-hero"
-import { SigninForm } from "@/components/component/auth/signin-form"
+import { AuthHero } from "@/components/client/auth/auth-hero"
+import { SigninForm } from "@/components/client/auth/signin-form"
 
 type SignInLocationState = {
   message?: string

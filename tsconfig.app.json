@@ -22,9 +22,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-
-    /* ✅ QUAN TRỌNG: alias cho shadcn */
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }

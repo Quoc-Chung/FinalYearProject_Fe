@@ -1,0 +1,33 @@
+import { PostCard } from "@/components/client/post/post-card"
+import type { Post } from "@/components/client/post/types"
+import { Sparkles } from "lucide-react"
+
+interface PostListProps {
+  posts: Post[]
+  postCount: number
+}
+
+export function PostList({ posts, postCount }: PostListProps) {
+  if (posts.length === 0) {
+    return (
+      <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/40 px-6 py-14 text-center">
+        <p className="text-sm font-medium text-zinc-200">Không tìm thấy bài đăng phù hợp</p>
+        <p className="mt-1 text-sm text-zinc-500">
+          Thử đổi từ khóa tiêu đề, bộ lọc thời gian hoặc chọn tab khác.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <section className="w-full max-w-[720px] space-y-4">
+      <p className="flex items-center gap-1.5 text-xs text-zinc-500">
+        <Sparkles className="size-3.5" />
+        Hiển thị {postCount} bài đăng phù hợp.
+      </p>
+      {posts.map((post) => (
+        <PostCard key={post.id} post={post} />
+      ))}
+    </section>
+  )
+}
