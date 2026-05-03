@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { login, clearError } from "@/store/slices/authSlice";
+import { getSocialLoginUrl } from "@/api/auth/authAPI";
 
 export function SigninForm() {
   const dispatch = useAppDispatch();
@@ -64,11 +65,14 @@ export function SigninForm() {
           type="button"
           variant="outline"
           className="mt-5 h-11 w-[48%] justify-center gap-1 border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-800"
-          onClick={() =>
-            toast.info("Đăng nhập Google đang phát triển", {
-              position: "top-right",
-            })
-          }
+          onClick={async () => {
+            try {
+              const url = await getSocialLoginUrl("google");
+              window.location.href = url;
+            } catch (err) {
+              toast.error("Không lấy được link Google login");
+            }
+          }}
         >
           <span className="inline-flex size-6 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-900">
             G
@@ -79,11 +83,14 @@ export function SigninForm() {
           type="button"
           variant="outline"
           className="mt-5 h-11 w-[48%] justify-center gap-1 border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-800"
-          onClick={() =>
-            toast.info("Đăng nhập Facebook đang phát triển", {
-              position: "top-right",
-            })
-          }
+          onClick={async () => {
+            try {
+              const url = await getSocialLoginUrl("facebook");
+              window.location.href = url;
+            } catch (err) {
+              toast.error("Không lấy được link Facebook login");
+            }
+          }}
         >
           <span className="inline-flex size-6 items-center justify-center rounded-full bg-zinc-200 text-xs font-bold text-zinc-900">
             F
@@ -139,17 +146,12 @@ export function SigninForm() {
         </label>
 
         <div className="flex items-center justify-end text-xs">
-          <button
-            type="button"
+          <Link
+            to="/forgot-password"
             className="text-zinc-400 hover:text-zinc-200"
-            onClick={() =>
-              toast.info("Chức năng quên mật khẩu đang phát triển", {
-                position: "top-right",
-              })
-            }
           >
             Quên mật khẩu?
-          </button>
+          </Link>
         </div>
 
         <Button

@@ -61,7 +61,6 @@ export function SignupForm() {
       navigate(`/sign-in?email=${encodeURIComponent(email)}`, { replace: true });
     } catch (err) {
       const errorMessage = err as string;
-      console.log("errorMessage CHUNG ", errorMessage);
       toast.error(errorMessage, { position: "top-right" });
     }
   };

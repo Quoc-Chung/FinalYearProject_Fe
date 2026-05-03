@@ -113,8 +113,7 @@ export const socialLogin = createAsyncThunk(
   "auth/socialLogin",
   async (provider: SocialProvider, { rejectWithValue }) => {
     try {
-      const url = await getSocialLoginUrl(provider);
-      window.location.href = url;
+      return await getSocialLoginUrl(provider);
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };
       return rejectWithValue(
@@ -149,6 +148,11 @@ const authSlice = createSlice({
       state.accessToken = null;
       state.isAuthenticated = false;
       state.error = null;
+    },
+    updateUser: (state, action: PayloadAction<Partial<User>>) => {
+      if (state.user) {
+        state.user = { ...state.user, ...action.payload };
+      }
     },
     clearError: (state) => {
       state.error = null;
@@ -195,7 +199,6 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
       })
       .addCase(logout.rejected, (state) => {
-        // Dù thất bại vẫn clear local
         state.isLoading = false;
         state.user = null;
         state.accessToken = null;
@@ -245,9 +248,6 @@ const authSlice = createSlice({
         state.isLoading = true;
         state.error = null;
       })
-      .addCase(socialLogin.fulfilled, (state) => {
-        state.isLoading = false;
-      })
       .addCase(socialLogin.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
@@ -255,5 +255,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { setTokens, clearAuth, clearError } = authSlice.actions;
+export const { setTokens, clearAuth, updateUser, clearError } =
+  authSlice.actions;
 export default authSlice.reducer;

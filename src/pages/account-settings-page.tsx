@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo } from "react"
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import {
   categoryItems,
@@ -7,51 +7,37 @@ import {
   mineItems,
 } from "@/components/client/home/mock-data"
 import {
-  ActionsCard,
-  DangerZoneCard,
-  NotificationCard,
-  PersonalInfoCard,
-  PrivacyCard,
-  ProfileHeader,
-  SecurityCard,
+  useAccountSettings,
+  SettingsHeader,
+  PersonalInfoSection,
+  SecuritySection,
+  NotificationSection,
+  PrivacySection,
+  ActionsSection,
+  DangerZoneSection,
 } from "@/components/client/profile/account-setting"
 
-
 export function AccountSettingsPage() {
-  const profile = {
-    displayName: "Trần Nguyễn",
-    username: "trannguyen_tech",
-    phone: "0909 123 456",
-    email: "trannguyen.techmaster@gmail.com",
-    avatarUrl: "https://i.pravatar.cc/120?img=15",
-    bio: "Mình chuyên mua bán thiết bị công nghệ cũ uy tín, hỗ trợ test kỹ trước khi giao dịch.",
-  }
-  const [security, setSecurity] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-    twoFactorEnabled: true,
-  })
-  const [notify, setNotify] = useState({
-    byEmail: true,
-    byBrowser: true,
-    newMessage: true,
-    postApproved: true,
-    priceDrop: false,
-  })
-  const [privacy, setPrivacy] = useState({
-    showPhone: false,
-    showLastActive: true,
-    allowSearchByPhone: false,
-  })
-  const [savedMessage, setSavedMessage] = useState("")
+  const {
+    profile,
+    security,
+    setSecurity,
+    notify,
+    setNotify,
+    privacy,
+    setPrivacy,
+    savedMessage,
+    handleSave,
+  } = useAccountSettings()
 
-  const discoverItemsFlat = discoverItems.map((item) => ({ ...item, active: false }))
-  const mineItemsFlat = mineItems.map((item) => ({ ...item, active: false }))
-
-  const handleSave = () => {
-    setSavedMessage("Đã lưu cài đặt tài khoản (demo local).")
-  }
+  const discoverItemsFlat = useMemo(
+    () => discoverItems.map((item) => ({ ...item, active: false })),
+    []
+  )
+  const mineItemsFlat = useMemo(
+    () => mineItems.map((item) => ({ ...item, active: false })),
+    []
+  )
 
   return (
     <main className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
@@ -63,19 +49,19 @@ export function AccountSettingsPage() {
       />
 
       <section className="min-w-0 flex-1 space-y-4">
-        <ProfileHeader />
+        <SettingsHeader />
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-4">
-            <PersonalInfoCard profile={profile} />
-            <SecurityCard security={security} setSecurity={setSecurity} />
-            <NotificationCard notify={notify} setNotify={setNotify} />
+            <PersonalInfoSection profile={profile} />
+            <SecuritySection security={security} setSecurity={setSecurity} />
+            <NotificationSection notify={notify} setNotify={setNotify} />
           </div>
 
           <aside className="space-y-4">
-            <PrivacyCard privacy={privacy} setPrivacy={setPrivacy} />
-            <ActionsCard savedMessage={savedMessage} onSave={handleSave} />
-            <DangerZoneCard />
+            <PrivacySection privacy={privacy} setPrivacy={setPrivacy} />
+            <ActionsSection savedMessage={savedMessage} onSave={handleSave} />
+            <DangerZoneSection />
           </aside>
         </div>
       </section>

@@ -17,7 +17,6 @@ import {
   Tag,
   User,
 } from "lucide-react"
-import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -29,8 +28,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
-import { useAppDispatch } from "@/store/index"
-import { logout } from "@/store/slices/authSlice"
+import { useAppDispatch, useAppSelector } from "@/store/index"
+import { logout, clearAuth } from "@/store/slices/authSlice"
+import { persistor } from "@/store/store"
+import { useNavigate } from "react-router-dom"
 
 const mockNotifications = [
   {
@@ -78,6 +79,7 @@ const mockNotifications = [
 export function HomeHeader() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
+  const { user } = useAppSelector((state) => state.auth)
 
   const goToMessages = () => {
     navigate("/messages")
@@ -103,15 +105,25 @@ export function HomeHeader() {
     navigate("/settings/account")
   }
 
+  const goToEditProfile = () => {
+    navigate("/edit-profile")
+  }
+
   const handleLogout = async () => {
     try {
       await dispatch(logout()).unwrap()
+    } catch {
+      // ignore - vẫn tiếp tục clear local
+    } finally {
+      dispatch(clearAuth())
+      await persistor.purge()
       toast.success("Đăng xuất thành công!", { position: "top-right" })
       window.location.href = "/sign-in"
-    } catch {
-      toast.error("Đăng xuất thất bại", { position: "top-right" })
     }
   }
+
+
+  
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur">
@@ -215,8 +227,10 @@ export function HomeHeader() {
                 className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
               >
                 <Avatar className="size-8 border border-zinc-700/80">
-                  <AvatarImage src="https://i.pravatar.cc/80?img=4" alt="You" />
-                  <AvatarFallback>TC</AvatarFallback>
+                <Avatar className="size-9 border border-zinc-700">
+                    <AvatarImage src={user?.avatarUrl || `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`} alt={user?.fullName || "User"} />
+                    <AvatarFallback>{user?.fullName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
+                  </Avatar>
                 </Avatar>
               </button>
             </DropdownMenuTrigger>
@@ -228,12 +242,12 @@ export function HomeHeader() {
               <div className="p-3">
                 <div className="mb-3 flex items-center gap-2.5 rounded-lg border border-zinc-700 bg-zinc-800/60 p-2.5">
                   <Avatar className="size-9 border border-zinc-700">
-                    <AvatarImage src="https://i.pravatar.cc/90?img=15" alt="Trần Nguyễn" />
-                    <AvatarFallback>TN</AvatarFallback>
+                    <AvatarImage src={user?.avatarUrl || `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`} alt={user?.fullName || "User"} />
+                    <AvatarFallback>{user?.fullName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-zinc-100">Trần Nguyễn</p>
-                    <p className="truncate text-xs text-zinc-400">u/trannguyen_tech</p>
+                    <p className="truncate text-sm font-semibold text-zinc-100">{user?.fullName || "Người dùng"}</p>
+                    <p className="truncate text-xs text-zinc-400">{user?.email || "Chưa có email"}</p>
                     <p className="truncate text-xs text-emerald-300">+ 820 uy tín</p>
                   </div>
                 </div>
@@ -264,7 +278,7 @@ export function HomeHeader() {
                   <User className="size-4 text-zinc-400" />
                   <span className="text-sm">Xem hồ sơ cá nhân</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100">
+                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100" onClick={goToEditProfile}>
                   <ExternalLink className="size-4 text-zinc-400" />
                   <div>
                     <p className="text-sm">Chỉnh sửa hồ sơ</p>

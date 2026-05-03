@@ -1,5 +1,5 @@
 import { useAppDispatch } from "../store";
-import { logout } from "@/store/slices/authSlice";
+import { logout, clearAuth } from "@/store/slices/authSlice";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { persistor } from "@/store/store";
@@ -11,13 +11,14 @@ export function useLogout() {
   const handleLogout = async () => {
     try {
       await dispatch(logout()).unwrap();
-      await persistor.purge();
     } catch {
-      // ignore
+      // ignore - vẫn tiếp tục clear local
     } finally {
+      dispatch(clearAuth());
       await persistor.purge();
-      toast.success("Đăng xuất thành công", { position: "top-right" });
+ 
       navigate("/sign-in", { replace: true });
+      toast.success("Đăng xuất thành công", { position: "top-right" });
     }
   };
 

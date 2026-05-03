@@ -8,7 +8,7 @@ import { API_BASE_URL, HTTP_STATUS } from "@/constants";
 import { clearAuth, setTokens } from "@/store/slices/authSlice";
 import { AUTH_SKIP_URLS } from "./auth/publicAPI";
 import type { ApiError } from "@/types/auth";
-import { getStore } from "@/store/storeRef";
+import { store } from "@/store/store";
 interface FailedRequest {
   resolve: (token: string) => void;
   reject: (error: unknown) => void;
@@ -37,7 +37,7 @@ const axiosInstance: AxiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const { accessToken } = getStore().getState().auth;
+    const { accessToken } = store.getState().auth;
     if (accessToken && config.headers) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
@@ -119,7 +119,7 @@ axiosInstance.interceptors.response.use(
         throw new Error("No access token in refresh response");
       }
 
-      getStore().dispatch(setTokens({ accessToken: newAccessToken, user }));
+      store.dispatch(setTokens({ accessToken: newAccessToken, user }));
 
       if (originalRequest.headers) {
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
@@ -129,7 +129,7 @@ axiosInstance.interceptors.response.use(
       return axiosInstance(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError, null);
-      getStore().dispatch(clearAuth());
+      store.dispatch(clearAuth());
       window.dispatchEvent(new CustomEvent("auth:logout"));
 
       return Promise.reject(refreshError);

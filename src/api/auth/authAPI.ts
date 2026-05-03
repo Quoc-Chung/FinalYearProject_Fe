@@ -10,7 +10,7 @@ import type {
   User,
 } from "@/types/auth";
 
-// ─── Register ─────────────────────────────────────────────────────────────────
+
 export const registerApi = async (
   payload: RegisterRequest,
 ): Promise<Pick<User, "userId" | "email" | "fullName">> => {
@@ -20,6 +20,7 @@ export const registerApi = async (
   return data.data[0];
 };
 
+
 export const loginApi = async (payload: LoginRequest): Promise<AuthTokens> => {
   const { data } = await axiosInstance.post<ApiResponse<AuthTokens>>(
     "/auth/login",
@@ -28,6 +29,7 @@ export const loginApi = async (payload: LoginRequest): Promise<AuthTokens> => {
   return data.data[0];
 };
 
+
 export const refreshTokenApi = async (): Promise<AuthTokens> => {
   const { data } = await axiosInstance.post<ApiResponse<AuthTokens>>(
     "/auth/refresh-token",
@@ -35,9 +37,11 @@ export const refreshTokenApi = async (): Promise<AuthTokens> => {
   return data.data[0];
 };
 
+
 export const logoutApi = async (): Promise<void> => {
   await axiosInstance.post("/auth/logout");
 };
+
 
 export const forgotPasswordApi = async (
   payload: ForgotPasswordRequest,
@@ -48,6 +52,7 @@ export const forgotPasswordApi = async (
   );
   return data.data[0];
 };
+
 
 export const resetPasswordApi = async (
   payload: ResetPasswordRequest,
@@ -69,13 +74,19 @@ export const changePasswordApi = async (
   return data.data[0];
 };
 
+
 export type SocialProvider = "google" | "facebook";
+
 
 export const getSocialLoginUrl = async (
   provider: SocialProvider,
 ): Promise<string> => {
-  const { data } = await axiosInstance.get<string>(
-    `/auth/social-login?login_type=${provider}`,
+  const { data } = await axiosInstance.get<ApiResponse<string>>(
+    `/auth/social-login`,
+    { params: { login_type: provider } },
   );
-  return data;
+
+  const url = data?.data?.[0]; 
+  if (!url) throw new Error("Không lấy được URL đăng nhập");
+  return url;
 };

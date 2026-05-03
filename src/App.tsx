@@ -16,6 +16,10 @@ import { ReputationBadgesPage } from "@/pages/reputation-badges-page";
 import { HelpBuySellPage } from "@/pages/help-buy-sell-page";
 import { HelpPolicyPage } from "@/pages/help-policy-page";
 import { HelpFeedbackPage } from "@/pages/help-feedback-page";
+import { SocialCallbackPage } from "@/pages/social-callback-page";
+import { ForgotPasswordPage } from "@/pages/forgot-password-page";
+import { ResetPasswordPage } from "@/pages/reset-password-page";
+import { EditProfilePage } from "@/pages/edit-profile-page";
 
 import "./App.css";
 import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
@@ -44,6 +48,7 @@ function App() {
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/profile/reputation" element={<ReputationBadgesPage />} />
                   <Route path="/settings/account" element={<AccountSettingsPage />} />
+                  <Route path="/edit-profile" element={<EditProfilePage />} />
                   <Route path="/saved-posts" element={<SavedPostsPage />} />
                   <Route path="/help/huong-dan-mua-ban" element={<HelpBuySellPage />} />
                   <Route path="/help/chinh-sach-an-toan" element={<HelpPolicyPage />} />
@@ -59,6 +64,9 @@ function App() {
 
               {/* Public free */}
               <Route path="/admin" element={<AdminPage />} />
+              <Route path="/auth/callback" element={<SocialCallbackPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
 
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />

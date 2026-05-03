@@ -11,6 +11,9 @@ import {
 } from "redux-persist"
 import createWebStorage from "redux-persist/es/storage/createWebStorage"
 import authReducer from "@/store/slices/authSlice"
+import addressReducer from "@/store/slices/addressSlice"
+import type { AuthState } from "@/types/auth"
+import type { Address } from "@/types/auth"
 
 const createNoopStorage = () => {
   return {
@@ -38,7 +41,18 @@ const authPersistConfig = {
 
 const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
+  address: addressReducer,
 })
+
+export type PersistedRootState = {
+  auth: AuthState;
+  address: {
+    addresses: Address[];
+    defaultAddress: Address | null;
+    isLoading: boolean;
+    error: string | null;
+  };
+}
 
 export const store = configureStore({
   reducer: rootReducer,
@@ -53,5 +67,5 @@ export const store = configureStore({
 
 export const persistor = persistStore(store)
 
-export type RootState = ReturnType<typeof store.getState>
+export type RootState = PersistedRootState
 export type AppDispatch = typeof store.dispatch
