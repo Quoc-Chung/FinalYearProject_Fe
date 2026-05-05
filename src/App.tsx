@@ -21,6 +21,12 @@ import { ForgotPasswordPage } from "@/pages/forgot-password-page";
 import { ResetPasswordPage } from "@/pages/reset-password-page";
 import { EditProfilePage } from "@/pages/edit-profile-page";
 
+// Admin pages
+import BrandManagement from "@/components/admin/branch/brand-management";
+import CategoryManagement from "@/components/admin/category/category-management";
+import UserManagement from "@/components/admin/user/user-management";
+import { AdminLayout } from "@/components/layout/admin-layout";
+
 import "./App.css";
 import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
 import { ProtectedRoute } from "./components/client/auth/route-guard";
@@ -76,8 +82,11 @@ function App() {
               {/* Admin only */}
               <Route element={<AdminRoute />}>
                 <Route path="/admin" element={<AdminPage />} />
-                {/* Thêm các sub-route admin khác vào đây */}
-                {/* <Route path="/admin/users" element={<AdminUsersPage />} /> */}
+                <Route element={<AdminLayout />}>
+                  <Route path="/admin/users" element={<UserManagement />} />
+                  <Route path="/admin/categories" element={<CategoryManagement />} />
+                  <Route path="/admin/brands" element={<BrandManagement />} />
+                </Route>
               </Route>
 
               {/* Public only */}

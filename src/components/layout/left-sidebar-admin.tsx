@@ -1,3 +1,4 @@
+import { useNavigate, useLocation } from "react-router-dom"
 import { useState, useRef, useEffect } from "react"
 import {
   LayoutDashboard,
@@ -11,8 +12,9 @@ import {
   LogOut,
   ShoppingBag,
   MessageSquare,
-  ChevronDown,
   FileText,
+  Tag,
+  Shield,
 } from "lucide-react"
 import {
   Dialog,
@@ -27,6 +29,7 @@ import { Button } from "@/components/ui/button"
 type MenuItem = {
   icon: React.ElementType
   label: string
+  path: string
   badge?: string | number
   badgeType?: "red" | "amber" | "emerald"
 }
@@ -41,41 +44,45 @@ const menuGroups: MenuGroup[] = [
   {
     title: "Tổng quan",
     items: [
-      { icon: LayoutDashboard, label: "Dashboard" }
+      { icon: LayoutDashboard, label: "Dashboard", path: "/admin" }
     ],
   },
   {
     title: "Kiểm duyệt",
     items: [
-      { icon: ShieldCheck, label: "Duyệt bài đăng", badge: 12, badgeType: "red" },
-      { icon: AlertTriangle, label: "Báo cáo vi phạm", badge: 5, badgeType: "amber" },
-      { icon: MessageSquare, label: "Phản hồi tin nhắn người dùng" },
+      { icon: ShieldCheck, label: "Duyệt bài đăng", path: "/admin/moderation/posts", badge: 12, badgeType: "red" },
+      { icon: AlertTriangle, label: "Báo cáo vi phạm", path: "/admin/moderation/reports", badge: 5, badgeType: "amber" },
+      { icon: MessageSquare, label: "Phản hồi tin nhắn", path: "/admin/moderation/messages" },
     ],
   },
   {
     title: "Quản lý",
     items: [
-      { icon: Users, label: "Người dùng" },
-      { icon: FileText, label: "Bài đăng" },
-      { icon: Download, label: "Xuất dữ liệu" },
+      { icon: Users, label: "Người dùng", path: "/admin/users" },
+      { icon: Tag, label: "Danh mục bài viết", path: "/admin/categories" },
+      { icon: Shield, label: "Thương hiệu", path: "/admin/brands" },
+      { icon: FileText, label: "Bài đăng", path: "/admin/posts" },
+      { icon: Download, label: "Xuất dữ liệu", path: "/admin/export" },
     ],
   },
   {
     title: "Hệ thống",
     items: [
-      { icon: Bot, label: "Cấu hình AI ngưỡng" }, 
-      { icon: FileText, label: "Nhật ký" },
-      { icon: FileText, label: "Xuất báo cáo" },
+      { icon: Bot, label: "Cấu hình AI ngưỡng", path: "/admin/settings/ai" },
+      { icon: FileText, label: "Nhật ký", path: "/admin/logs" },
+      { icon: FileText, label: "Xuất báo cáo", path: "/admin/reports" },
     ],
   },
 ]
 
 const bottomItems: MenuItem[] = [
-  { icon: Settings, label: "Cài đặt" },
-  { icon: LogOut, label: "Đăng xuất" },
+  { icon: Settings, label: "Cài đặt", path: "/admin/settings" },
+  { icon: LogOut, label: "Đăng xuất", path: "/logout" },
 ]
 
-function MenuGroupSection({ group, activeSection, onSelect }: { group: MenuGroup; activeSection: string; onSelect: (label: string) => void }) {
+function MenuGroupSection({ group, activePath }: { group: MenuGroup; activePath: string }) {
+  const navigate = useNavigate()
+
   return (
     <div>
       <div className="mb-1 flex items-center gap-2 px-2 py-1">
@@ -89,7 +96,7 @@ function MenuGroupSection({ group, activeSection, onSelect }: { group: MenuGroup
       <div className="space-y-0.5">
         {group.items.map((item) => {
           const Icon = item.icon
-          const isItemActive = item.label === activeSection
+          const isItemActive = activePath === item.path
           const badgeColor =
             item.badgeType === "red"
               ? "bg-red-500/20 text-red-400"
@@ -100,7 +107,7 @@ function MenuGroupSection({ group, activeSection, onSelect }: { group: MenuGroup
           return (
             <button
               key={item.label}
-              onClick={() => onSelect(item.label)}
+              onClick={() => navigate(item.path)}
               className={[
                 "group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-all",
                 isItemActive
@@ -134,7 +141,8 @@ function MenuGroupSection({ group, activeSection, onSelect }: { group: MenuGroup
 }
 
 export function LeftSidebarAdmin() {
-  const [activeSection, setActiveSection] = useState("Dashboard")
+  const navigate = useNavigate()
+  const location = useLocation()
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -171,8 +179,7 @@ export function LeftSidebarAdmin() {
             <MenuGroupSection
               key={group.title}
               group={group}
-              activeSection={activeSection}
-              onSelect={setActiveSection}
+              activePath={location.pathname}
             />
           ))}
         </div>
@@ -186,7 +193,7 @@ export function LeftSidebarAdmin() {
             return (
               <button
                 key={item.label}
-                onClick={() => item.label === "Đăng xuất" ? setIsLogoutDialogOpen(true) : {}}
+                onClick={() => item.label === "Đăng xuất" ? setIsLogoutDialogOpen(true) : navigate(item.path)}
                 className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-zinc-400 transition-all hover:bg-zinc-800 hover:text-zinc-100"
               >
                 <Icon className="size-4 text-zinc-500 transition-colors group-hover:text-zinc-300" />
