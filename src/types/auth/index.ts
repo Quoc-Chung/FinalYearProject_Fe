@@ -33,7 +33,8 @@ export interface ApiStatus {
     defaultAddressId: number | null
     createdAt: string
     updatedAt: string
-    deletedAt: string | null
+    deletedAt: string | null,
+    roleNames: ("USER" | "ADMIN" | "ADMINISTRATOR")[] 
   }
   
   export interface AuthTokens {

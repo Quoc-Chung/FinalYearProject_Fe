@@ -183,8 +183,8 @@ function AccountInfoSection({ currentUser }: { currentUser: User }) {
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-2">
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-3 py-2.5">
-          <p className="mb-1 flex items-center gap-1.5 text-xs text-zinc-500">Mã người dùng</p>
-          <p className="truncate text-sm text-zinc-100">{currentUser.userId} - {currentUser.fullName}</p>
+          <p className="mb-1 flex items-center gap-1.5 text-xs text-zinc-500">Tên người dùng</p>
+          <p className="truncate text-sm text-zinc-100">{currentUser.fullName}</p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-3 py-2.5">
           <p className="mb-1 flex items-center gap-1.5 text-xs text-zinc-500">Số điện thoại</p>

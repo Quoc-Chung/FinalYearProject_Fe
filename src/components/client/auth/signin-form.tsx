@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { login, clearError } from "@/store/slices/authSlice";
 import { getSocialLoginUrl } from "@/api/auth/authAPI";
+import { isAdminUser } from "@/utils/auth/auth";
 
 export function SigninForm() {
   const dispatch = useAppDispatch();
@@ -35,9 +36,14 @@ export function SigninForm() {
     dispatch(clearError());
 
     try {
-      await dispatch(login({ email, password })).unwrap();
+      const result = await dispatch(login({ email, password })).unwrap();
       toast.success("Đăng nhập thành công!", { position: "top-right" });
-      navigate("/", { replace: true });
+
+      if (isAdminUser(result.user)) {
+        navigate("/admin", { replace: true })
+      } else {
+        navigate("/", { replace: true })
+      }
     } catch (err) {
       const errorMessage = err as string;
       toast.error(errorMessage, { position: "top-right" });

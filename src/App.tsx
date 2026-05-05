@@ -26,7 +26,7 @@ import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
 import { ProtectedRoute } from "./components/client/auth/route-guard";
 import { HomeHeaderWrapper } from "./components/client/auth/home-header-wrapper";
 import { PublicOnlyRoute } from "./components/client/auth/route-guard";
-
+import { AdminRoute } from "./components/client/auth/route-guard";
 function App() {
   return (
     <TokenRefreshGate>
@@ -41,19 +41,43 @@ function App() {
                   <Route path="/hot" element={<HomePage />} />
                   <Route path="/newest" element={<HomePage />} />
                   <Route path="/filter" element={<HomePage />} />
-                  <Route path="/category/:categorySlug" element={<CategoryPostsPage />} />
+                  <Route
+                    path="/category/:categorySlug"
+                    element={<CategoryPostsPage />}
+                  />
                   <Route path="/my-posts" element={<MyPostsPage />} />
                   <Route path="/post/:postId" element={<PostDetailPage />} />
                   <Route path="/messages" element={<MessagesPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/profile/reputation" element={<ReputationBadgesPage />} />
-                  <Route path="/settings/account" element={<AccountSettingsPage />} />
+                  <Route
+                    path="/profile/reputation"
+                    element={<ReputationBadgesPage />}
+                  />
+                  <Route
+                    path="/settings/account"
+                    element={<AccountSettingsPage />}
+                  />
                   <Route path="/edit-profile" element={<EditProfilePage />} />
                   <Route path="/saved-posts" element={<SavedPostsPage />} />
-                  <Route path="/help/huong-dan-mua-ban" element={<HelpBuySellPage />} />
-                  <Route path="/help/chinh-sach-an-toan" element={<HelpPolicyPage />} />
-                  <Route path="/help/phan-hoi-bao-loi" element={<HelpFeedbackPage />} />
+                  <Route
+                    path="/help/huong-dan-mua-ban"
+                    element={<HelpBuySellPage />}
+                  />
+                  <Route
+                    path="/help/chinh-sach-an-toan"
+                    element={<HelpPolicyPage />}
+                  />
+                  <Route
+                    path="/help/phan-hoi-bao-loi"
+                    element={<HelpFeedbackPage />}
+                  />
                 </Route>
+              </Route>
+              {/* Admin only */}
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<AdminPage />} />
+                {/* Thêm các sub-route admin khác vào đây */}
+                {/* <Route path="/admin/users" element={<AdminUsersPage />} /> */}
               </Route>
 
               {/* Public only */}
@@ -63,7 +87,6 @@ function App() {
               </Route>
 
               {/* Public free */}
-              <Route path="/admin" element={<AdminPage />} />
               <Route path="/auth/callback" element={<SocialCallbackPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/reset-password" element={<ResetPasswordPage />} />
