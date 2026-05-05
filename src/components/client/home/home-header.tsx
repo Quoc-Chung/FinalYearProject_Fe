@@ -17,7 +17,6 @@ import {
   Tag,
   User,
 } from "lucide-react"
-import { toast } from "sonner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,9 +28,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { useAppDispatch, useAppSelector } from "@/store/index"
-import { logout, clearAuth } from "@/store/slices/authSlice"
-import { persistor } from "@/store/store"
 import { useNavigate } from "react-router-dom"
+import { useLogout } from "@/hooks/useLogout"
 
 const mockNotifications = [
   {
@@ -108,23 +106,7 @@ export function HomeHeader() {
   const goToEditProfile = () => {
     navigate("/edit-profile")
   }
-
-  const handleLogout = async () => {
-    try {
-      await dispatch(logout()).unwrap()
-    } catch {
-      // ignore - vẫn tiếp tục clear local
-    } finally {
-      dispatch(clearAuth())
-      await persistor.purge()
-      toast.success("Đăng xuất thành công!", { position: "top-right" })
-      window.location.href = "/sign-in"
-    }
-  }
-
-
-  
-
+  const handleLogout = useLogout();
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur">
       <div className="mx-auto flex h-[60px] w-full max-w-[1380px] items-center gap-4 px-4">
