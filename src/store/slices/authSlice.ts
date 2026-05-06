@@ -75,8 +75,11 @@ export const forgotPassword = createAsyncThunk(
     try {
       return await forgotPasswordApi(payload);
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } };
-      return rejectWithValue(err?.response?.data?.message ?? "Có lỗi xảy ra.");
+      const err = error;
+      return rejectWithValue(
+        (err as { message?: string })?.message ??
+          "Email hoặc mật khẩu không chính xác.",
+      );
     }
   },
 );
@@ -87,9 +90,10 @@ export const resetPassword = createAsyncThunk(
     try {
       return await resetPasswordApi(payload);
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } };
+      const err = error;
       return rejectWithValue(
-        err?.response?.data?.message ?? "Đặt lại mật khẩu thất bại.",
+        (err as { message?: string })?.message ??
+          "Email hoặc mật khẩu không chính xác.",
       );
     }
   },
@@ -101,9 +105,10 @@ export const changePassword = createAsyncThunk(
     try {
       return await changePasswordApi(payload);
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } };
+      const err = error;
       return rejectWithValue(
-        err?.response?.data?.message ?? "Đổi mật khẩu thất bại.",
+        (err as { message?: string })?.message ??
+          "Email hoặc mật khẩu không chính xác.",
       );
     }
   },
@@ -115,9 +120,10 @@ export const socialLogin = createAsyncThunk(
     try {
       return await getSocialLoginUrl(provider);
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { message?: string } } };
+      const err = error;
       return rejectWithValue(
-        err?.response?.data?.message ?? "Đăng nhập mạng xã hội thất bại.",
+        (err as { message?: string })?.message ??
+          "Email hoặc mật khẩu không chính xác.",
       );
     }
   },

@@ -49,7 +49,7 @@ export const forgotPasswordApi = async (
   const { data } = await axiosInstance.post<ApiResponse<string>>(
     "/auth/forgot-password",
     payload,
-  );
+  ); 
   return data.data[0];
 };
 
