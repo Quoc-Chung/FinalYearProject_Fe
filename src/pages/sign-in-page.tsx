@@ -11,18 +11,22 @@ export function SignInPage() {
   const state = location.state as SignInLocationState | null
 
   return (
-    <main className="mx-auto grid min-h-screen w-full max-w-[1200px] grid-cols-1 items-center gap-6 px-4 py-6 lg:grid-cols-[440px_minmax(0,620px)] lg:justify-center lg:py-8">
-      <section className="flex items-center">
-        <div className="w-full">
-          {state?.message ? (
-            <p className="mb-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
-              {state.message}
-            </p>
-          ) : null}
-          <SigninForm />
-        </div>
-      </section>
-      <AuthHero />
+    <main className="mx-auto flex min-h-screen w-full max-w-[1200px] items-center px-4 py-6 lg:py-8">
+      <div className="flex w-full overflow-hidden rounded-2xl bg-zinc-900 shadow-2xl">
+        <section className="flex w-full items-center justify-center p-8 lg:w-[40%]">
+          <div className="w-full max-w-[400px]">
+            {state?.message ? (
+              <p className="mb-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+                {state.message}
+              </p>
+            ) : null}
+            <SigninForm />
+          </div>
+        </section>
+        <section className="hidden w-[60%] lg:block">
+          <AuthHero />
+        </section>
+      </div>
     </main>
   )
 }

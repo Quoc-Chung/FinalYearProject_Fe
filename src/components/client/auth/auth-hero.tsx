@@ -2,7 +2,7 @@ import signinVisual from "@/assets/signin.png"
 
 export function AuthHero() {
   return (
-    <aside className="relative hidden h-[620px] w-full max-w-[620px] self-center overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 lg:block xl:h-[680px]">
+    <aside className="relative hidden h-[1250px] w-full max-w-[920px] self-center overflow-hidden rounded-r-3xl border border-zinc-800 border-l-0 bg-zinc-950 lg:block xl:h-[870px]">
       <img
         src={signinVisual}
         alt="Tech marketplace preview"
@@ -21,3 +21,4 @@ export function AuthHero() {
     </aside>
   )
 }
+
