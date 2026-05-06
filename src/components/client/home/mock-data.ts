@@ -9,21 +9,21 @@ import {
   Laptop,
   MessageCircle,
   Monitor,
-  Plus,
+  PlusCircle,
   Search,
   Shield,
   Smartphone,
   TrendingUp,
   Tv,
-} from "lucide-react"
-import type { SidebarItem } from "@/components/client/home/types"
+} from "lucide-react";
+import type { SidebarItem } from "@/components/client/home/types";
 
 export const discoverItems: SidebarItem[] = [
   { icon: House, label: "Trang chủ", active: true },
   { icon: TrendingUp, label: "Bài đăng hot" },
   { icon: Clock3, label: "Mới nhất" },
   { icon: Search, label: "Tìm kiếm" },
-]
+];
 
 export const categoryItems: SidebarItem[] = [
   { icon: Smartphone, label: "Điện thoại" },
@@ -34,16 +34,15 @@ export const categoryItems: SidebarItem[] = [
   { icon: Tv, label: "Màn hình / TV" },
   { icon: Gamepad2, label: "Gaming / Console" },
   { icon: Monitor, label: "Linh kiện" },
-]
+];
 
 export const mineItems: SidebarItem[] = [
-  { icon: Plus, label: "Đăng bài mới", badge: "Mới" },
   { icon: Bookmark, label: "Bài đăng của tôi" },
-  { icon: MessageCircle, label: "Tin nhắn", badge: "5" },
-]
+  { icon: MessageCircle, label: "Tin nhắn" },
+];
 
 export const helpItems: SidebarItem[] = [
   { icon: Search, label: "Hướng dẫn mua / bán" },
   { icon: Shield, label: "Chính sách & An toàn" },
   { icon: Bell, label: "Phản hồi & Báo lỗi" },
-]
+];

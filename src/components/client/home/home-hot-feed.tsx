@@ -12,6 +12,7 @@ export function HomeHotFeed({ posts }: HomeHotFeedProps) {
   const hotPosts = [...posts].sort((a, b) => getHotScore(b) - getHotScore(a))
   const topScore = hotPosts[0] ? getHotScore(hotPosts[0]) : 0
 
+  // Hiển thị danh sách các bài đăng hot 
   return (
     <section className="w-full max-w-[720px] space-y-4">
       <div className="rounded-2xl border border-rose-500/30 bg-linear-to-r from-rose-600/20 via-orange-500/10 to-zinc-900 p-4">

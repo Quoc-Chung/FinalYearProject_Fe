@@ -14,6 +14,8 @@ const parseHoursAgo = (timeText: string) => {
 export function HomeNewestSidebar({ posts }: HomeNewestSidebarProps) {
   const latestPosts = [...posts].sort((a, b) => parseHoursAgo(a.time) - parseHoursAgo(b.time)).slice(0, 5)
 
+  // Phần bên phải của danh sách bài đăng mới nhất 
+  
   return (
     <aside className="hidden w-[320px] shrink-0 xl:block">
       <div className="sticky top-[76px] space-y-3">

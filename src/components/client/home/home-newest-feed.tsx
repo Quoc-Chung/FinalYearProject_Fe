@@ -15,6 +15,7 @@ const parseHoursAgo = (timeText: string) => {
 export function HomeNewestFeed({ posts }: HomeNewestFeedProps) {
   const newestPosts = [...posts].sort((a, b) => parseHoursAgo(a.time) - parseHoursAgo(b.time))
 
+  // Danh sách các bài đăng mới nhất  
   return (
     <section className="w-full max-w-[720px] space-y-4">
       <div className="rounded-2xl border border-sky-500/30 bg-linear-to-r from-sky-500/15 via-zinc-900 to-zinc-900 p-4">

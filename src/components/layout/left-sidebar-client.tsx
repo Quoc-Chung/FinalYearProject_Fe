@@ -107,9 +107,7 @@ export function LeftSidebar({
     if (item.label === "Bài đăng của tôi") {
       return () => navigate("/my-posts")
     }
-    if (item.label === "Đăng bài mới") {
-      return () => navigate("/my-posts#tao-bai-dang")
-    }
+
     if (item.label === "Bài đã lưu") {
       return () => navigate("/saved-posts")
     }

@@ -12,6 +12,7 @@ export function HomeHotSidebar({ posts }: HomeHotSidebarProps) {
     .sort((a, b) => getHotScore(b) - getHotScore(a))
     .slice(0, 4)
 
+  // Hiển thị danh sách các bài đăng hot ở bên phải
   return (
     <aside className="hidden w-[320px] shrink-0 xl:block">
       <div className="sticky top-[76px] space-y-3">

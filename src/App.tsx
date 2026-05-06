@@ -19,6 +19,8 @@ import { HelpFeedbackPage } from "@/pages/help-feedback-page";
 import { SocialCallbackPage } from "@/pages/social-callback-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
 import { ResetPasswordPage } from "@/pages/reset-password-page";
+import { CreatePostPage } from "@/pages/create-post-page";
+import { CreatePostLayout } from "@/components/client/auth/create-post-layout";
 import { EditProfilePage } from "@/pages/edit-profile-page";
 
 // Admin pages
@@ -64,6 +66,7 @@ function App() {
                     element={<AccountSettingsPage />}
                   />
                   <Route path="/edit-profile" element={<EditProfilePage />} />
+                  <Route path="/create-post" element={<CreatePostPage />} />
                   <Route path="/saved-posts" element={<SavedPostsPage />} />
                   <Route
                     path="/help/huong-dan-mua-ban"

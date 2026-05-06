@@ -99,6 +99,10 @@ export function HomeHeader() {
     navigate("/saved-posts")
   }
 
+  const goToCreatePost = () => {
+    navigate("/create-post")
+  }
+
   const goToAccountSettings = () => {
     navigate("/settings/account")
   }
@@ -198,7 +202,7 @@ export function HomeHeader() {
           >
             <MessageCircle className="size-5" />
           </Button>
-          <Button className="h-9 rounded-full bg-zinc-100 px-4 text-zinc-900 hover:bg-zinc-200">
+          <Button className="h-9 rounded-full bg-zinc-100 px-4 text-zinc-900 hover:bg-zinc-200" onClick={goToCreatePost}>
             <Plus className="size-4" />
             Create
           </Button>
@@ -287,7 +291,7 @@ export function HomeHeader() {
                     3
                   </span>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100">
+                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100" onClick={goToCreatePost}>
                   <PlusCircle className="size-4 text-zinc-400" />
                   <span className="text-sm">Tạo bài đăng mới</span>
                 </DropdownMenuItem>
