@@ -1,4 +1,4 @@
-import { ArrowLeft, Image as ImageIcon, Smartphone, Vote } from "lucide-react"
+import { ArrowLeft, Image as ImageIcon, Play, Smartphone } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -52,19 +52,76 @@ export function PostDetailContent({
         </h1>
 
         <div className="mb-4 grid h-[420px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-          <div className="flex items-center justify-center bg-zinc-900">
-            <div className="rounded-xl bg-zinc-800 p-4">
-              <Smartphone className="size-8 text-indigo-300" />
-            </div>
-          </div>
-          <div className="grid grid-rows-2 gap-2 p-2">
-            <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-              <ImageIcon className="size-6 text-emerald-300" />
-            </div>
-            <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-              <Vote className="size-6 text-amber-300" />
-            </div>
-          </div>
+          {post.images && post.images.length > 0 ? (
+            <>
+              <div className="relative h-full overflow-hidden rounded-xl">
+                {post.images[0].mediaType === "VIDEO" ? (
+                  <video
+                    src={post.images[0].publicUrl}
+                    controls
+                    className="h-full w-full object-cover"
+                    poster={post.images[0].thumbnailUrl || undefined}
+                  />
+                ) : (
+                  <img
+                    src={post.images[0].thumbnailUrl || post.images[0].publicUrl}
+                    alt={post.title}
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="grid grid-rows-2 gap-2 p-2">
+                {post.images.slice(1, 3).map((img, idx) => (
+                  <div key={idx} className="relative h-full overflow-hidden rounded-lg">
+                    {img.mediaType === "VIDEO" ? (
+                      <>
+                        <video
+                          src={img.publicUrl}
+                          className="h-full w-full object-cover"
+                          poster={img.thumbnailUrl || undefined}
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                          <Play className="size-8 text-white" />
+                        </div>
+                      </>
+                    ) : (
+                      <img
+                        src={img.thumbnailUrl || img.publicUrl}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                ))}
+                {post.images.length <= 1 && (
+                  <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                    <ImageIcon className="size-6 text-emerald-300" />
+                  </div>
+                )}
+                {post.images.length <= 2 && (
+                  <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                    <Smartphone className="size-6 text-amber-300" />
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-center bg-zinc-900">
+                <div className="rounded-xl bg-zinc-800 p-4">
+                  <Smartphone className="size-8 text-indigo-300" />
+                </div>
+              </div>
+              <div className="grid grid-rows-2 gap-2 p-2">
+                <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                  <ImageIcon className="size-6 text-emerald-300" />
+                </div>
+                <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                  <Smartphone className="size-6 text-amber-300" />
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">

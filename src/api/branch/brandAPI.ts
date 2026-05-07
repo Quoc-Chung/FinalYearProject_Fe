@@ -9,6 +9,7 @@ export interface Brand {
   isActive: boolean;
 }
 
+
 // mã thương hiệu , teen thương hiệu (cột này hiển thị avatar trofn và tên thương hiêu bên cạnh ), tên danh mục, trạng thái (dufng banner trong shadcn hien)er thij , thao tasc thi gom them , sua , xoa, xem (Dufng chung 1 dialog) 
 
 export interface ApiResponse<T> {
@@ -50,6 +51,10 @@ const brandAPI = {
     const url = queryString ? `/brand/getAllData?${queryString}` : "/brand/getAllData";
     const response = await axiosInstance.get<BrandApiResponse>(url);
     return response.data;
+  },
+  getAllData: async (): Promise<Brand[]> => {
+    const response = await axiosInstance.get<{ status: any; data: Brand[][] }>("/brand/get-all-brand");
+    return response.data.data[0] || [];
   },
 
   add: async (data: BrandFormData): Promise<ApiResponse<Brand[]>> => {

@@ -151,7 +151,6 @@ export function WelcomeDialog({
     setStep(total);
   };
 
-  // Giữ nguyên như version gốc — KHÔNG lưu khi đóng giữa chừng
   const resetAndClose = () => {
     setStep(1);
     setSelected([]);

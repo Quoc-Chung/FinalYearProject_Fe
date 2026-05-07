@@ -2,7 +2,6 @@ import { useNavigate, useLocation } from "react-router-dom"
 import { useState, useRef, useEffect } from "react"
 import {
   LayoutDashboard,
-  BarChart3,
   ShieldCheck,
   AlertTriangle,
   Users,

@@ -22,21 +22,21 @@ export function MyPostsSidebar({ counts }: MyPostsSidebarProps) {
         <div className="space-y-3 px-4">
           <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
             <span className="flex items-center gap-2 text-sm text-zinc-300">
-              <BarChart3 className="size-4 text-emerald-400" />
+             
               Đang bán
             </span>
             <span className="text-sm font-semibold text-zinc-100">{counts.active}</span>
           </div>
           <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
             <span className="flex items-center gap-2 text-sm text-zinc-300">
-              <Eye className="size-4 text-sky-400" />
+           
               Lượt xem (7 ngày)
             </span>
             <span className="text-sm font-semibold text-zinc-100">1.2k</span>
           </div>
           <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-950/60 px-3 py-2.5">
             <span className="flex items-center gap-2 text-sm text-zinc-300">
-              <MessageCircle className="size-4 text-amber-400" />
+             
               Tin nhắn chờ
             </span>
             <span className="text-sm font-semibold text-zinc-100">3</span>

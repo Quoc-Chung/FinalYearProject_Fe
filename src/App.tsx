@@ -26,6 +26,7 @@ import { EditProfilePage } from "@/pages/edit-profile-page";
 // Admin pages
 import BrandManagement from "@/components/admin/branch/brand-management";
 import CategoryManagement from "@/components/admin/category/category-management";
+import PostManagement from "@/components/admin/post/post-management";
 import UserManagement from "@/components/admin/user/user-management";
 import { AdminLayout } from "@/components/layout/admin-layout";
 
@@ -89,6 +90,7 @@ function App() {
                   <Route path="/admin/users" element={<UserManagement />} />
                   <Route path="/admin/categories" element={<CategoryManagement />} />
                   <Route path="/admin/brands" element={<BrandManagement />} />
+                  <Route path="/admin/posts" element={<PostManagement />} />
                 </Route>
               </Route>
 

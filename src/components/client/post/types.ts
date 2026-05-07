@@ -1,5 +1,12 @@
 export type PostListingStatus = "active" | "hidden" | "sold"
 
+export type PostImage = {
+  publicUrl: string
+  thumbnailUrl?: string | null
+  sortOrder: number
+  mediaType?: string
+}
+
 export type Post = {
   id: number
   community: string
@@ -17,7 +24,10 @@ export type Post = {
   description: string
   avatarSrc?: string
   avatarFallback: string
-  /** Khi có: dùng cho màn “Bài đăng của tôi” (đang bán / đã ẩn / đã bán). */
+  images?: PostImage[]
+  rejectedReason?: string | null
+  apiStatus: string
+  /** Khi có: dùng cho màn "Bài đăng của tôi" (đang bán / đã ẩn / đã bán). */
   listingStatus?: PostListingStatus
 }
 

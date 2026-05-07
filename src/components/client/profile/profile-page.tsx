@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { MapPin } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 import type { User } from "@/types/auth"
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
@@ -203,12 +204,36 @@ function AccountInfoSection({ currentUser }: { currentUser: User }) {
   )
 }
 
-function PostsListSection({ posts }: { posts: ProfilePost[] }) {
+function PostsListSection({ posts, postsLoading }: { posts: ProfilePost[]; postsLoading?: boolean }) {
+  if (postsLoading) {
+    return (
+      <Card className="border border-zinc-800 bg-zinc-950 py-4 text-zinc-100 ring-0">
+        <CardHeader>
+          <Skeleton className="mb-1 h-5 w-40 bg-zinc-800" />
+          <Skeleton className="h-3 w-64 bg-zinc-800" />
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-3 sm:flex-row">
+              <Skeleton className="h-28 w-full rounded-lg bg-zinc-800 sm:w-44" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-3/4 bg-zinc-800" />
+                <Skeleton className="h-3 w-1/2 bg-zinc-800" />
+                <Skeleton className="h-4 w-24 bg-zinc-800" />
+                <Skeleton className="h-3 w-40 bg-zinc-800" />
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <Card className="border border-zinc-800 bg-zinc-950 py-4 text-zinc-100 ring-0">
       <CardHeader>
         <CardTitle className="text-base text-zinc-50">Danh sách bài đăng</CardTitle>
-        <CardDescription className="text-zinc-500">Ánh xạ từ Post + PostImage + Address</CardDescription>
+        
       </CardHeader>
       <CardContent className="space-y-3">
         {posts.map((post) => {
@@ -328,3 +353,5 @@ export {
   SystemUpdateSection,
   mockPosts,
 }
+
+export type { ProfilePost }

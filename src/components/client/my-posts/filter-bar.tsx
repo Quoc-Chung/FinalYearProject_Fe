@@ -1,9 +1,9 @@
-import { Search } from "lucide-react"
+import { Search, Clock, ChevronDown } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { useState, useRef, useEffect } from "react"
 
-
-type ListTab = "all" | "active" | "sold" | "hidden"
+type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
 type TimeFilter = "all" | "1d" | "7d" | "30d"
 
 interface FilterBarProps {
@@ -18,22 +18,41 @@ interface FilterBarProps {
     active: number
     sold: number
     hidden: number
+    rejected?: number
+    violation?: number
   }
 }
 
-const tabs: { id: ListTab; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: "active", label: "Đang bán" },
-  { id: "sold", label: "Đã bán" },
-  { id: "hidden", label: "Đã ẩn" },
+const tabs: { id: ListTab; label: string; color: string; activeColor: string }[] = [
+  { id: "PENDING",   label: "Chờ duyệt",   color: "text-amber-400",  activeColor: "bg-amber-400/10 text-amber-300 border-amber-500/40" },
+  { id: "APPROVED",  label: "Đã duyệt",    color: "text-emerald-400", activeColor: "bg-emerald-400/10 text-emerald-300 border-emerald-500/40" },
+  { id: "REJECTED",  label: "Từ chối",     color: "text-red-400",    activeColor: "bg-red-400/10 text-red-300 border-red-500/40" },
+  { id: "SOLD",      label: "Đã bán",      color: "text-blue-400",   activeColor: "bg-blue-400/10 text-blue-300 border-blue-500/40" },
+  { id: "HIDDEN",    label: "Đã ẩn",       color: "text-zinc-400",   activeColor: "bg-zinc-400/10 text-zinc-300 border-zinc-500/40" },
+  { id: "VIOLATION", label: "Vi phạm",     color: "text-orange-400", activeColor: "bg-orange-400/10 text-orange-300 border-orange-500/40" },
 ]
 
 const timeFilters: { id: TimeFilter; label: string }[] = [
   { id: "all", label: "Mọi thời gian" },
-  { id: "1d", label: "24 giờ qua" },
-  { id: "7d", label: "7 ngày qua" },
-  { id: "30d", label: "30 ngày qua" },
+  { id: "1d",  label: "24 giờ qua"   },
+  { id: "7d",  label: "7 ngày qua"   },
+  { id: "30d", label: "30 ngày qua"  },
 ]
+
+function getCount(
+  id: ListTab,
+  counts: FilterBarProps["counts"]
+): number {
+  switch (id) {
+    case "PENDING":   return counts.total
+    case "APPROVED":  return counts.active
+    case "REJECTED":  return counts.rejected ?? 0
+    case "SOLD":      return counts.sold
+    case "HIDDEN":    return counts.hidden
+    case "VIOLATION": return counts.violation ?? 0
+    default:          return 0
+  }
+}
 
 export function FilterBar({
   tab,
@@ -44,55 +63,115 @@ export function FilterBar({
   onTimeFilterChange,
   counts,
 }: FilterBarProps) {
+  const [timeDropdownOpen, setTimeDropdownOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setTimeDropdownOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handler)
+    return () => document.removeEventListener("mousedown", handler)
+  }, [])
+
+  const activeTimeLabel = timeFilters.find((f) => f.id === timeFilter)?.label ?? "Mọi thời gian"
+
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => onTabChange(t.id)}
-            className={cn(
-              "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-              tab === t.id
-                ? "bg-zinc-100 text-zinc-900"
-                : "border border-zinc-700 bg-zinc-900/60 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-800/80",
-            )}
-          >
-            {t.label}
-            <span className="ml-1.5 text-xs opacity-80">
-              ({t.id === "all" ? counts.total : t.id === "active" ? counts.active : t.id === "sold" ? counts.sold : counts.hidden})
-            </span>
-          </button>
-        ))}
+      {/* Tab strip */}
+      <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/60 p-1.5 scrollbar-hide">
+        <div className="grid grid-cols-6 gap-1.5 min-w-[600px]">
+          {tabs.map((t) => {
+            const count = getCount(t.id, counts)
+            const isActive = tab === t.id
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onTabChange(t.id)}
+                className={cn(
+                  "flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap",
+                  isActive
+                    ? t.activeColor
+                    : "border-transparent text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-300",
+                )}
+              >
+                {t.label}
+                {count > 0 && (
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums",
+                      isActive ? "bg-white/15" : "bg-zinc-800 text-zinc-400",
+                    )}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
-      <div className="space-y-2 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-3">
-        <div className="relative">
+      {/* Search + time filter */}
+      <div className="flex gap-2">
+        <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
           <Input
             value={searchKeyword}
-            onChange={(event) => onSearchChange(event.target.value)}
+            onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Tìm theo tiêu đề bài đăng..."
-            className="h-10 border-zinc-700 bg-zinc-900 pl-9 text-zinc-100 placeholder:text-zinc-500"
+            className="h-10 border-zinc-800 bg-zinc-900/60 pl-9 text-zinc-100 placeholder:text-zinc-500 focus-visible:border-zinc-600 focus-visible:ring-0"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
-          {timeFilters.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => onTimeFilterChange(filter.id)}
+
+        {/* Time dropdown */}
+        <div className="relative" ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setTimeDropdownOpen((p) => !p)}
+            className={cn(
+              "flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-sm transition-colors",
+              timeFilter !== "all"
+                ? "border-zinc-600 bg-zinc-800 text-zinc-100"
+                : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
+            )}
+          >
+            <Clock className="size-3.5" />
+            <span className="hidden sm:inline">{activeTimeLabel}</span>
+            <ChevronDown
               className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                timeFilter === filter.id
-                  ? "bg-zinc-100 text-zinc-900"
-                  : "border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-800",
+                "size-3.5 transition-transform",
+                timeDropdownOpen && "rotate-180",
               )}
-            >
-              {filter.label}
-            </button>
-          ))}
+            />
+          </button>
+
+          {timeDropdownOpen && (
+            <div className="absolute right-0 top-[calc(100%+6px)] z-20 min-w-[160px] overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 shadow-xl">
+              {timeFilters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => { onTimeFilterChange(f.id); setTimeDropdownOpen(false) }}
+                  className={cn(
+                    "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm transition-colors",
+                    timeFilter === f.id
+                      ? "bg-zinc-800 text-zinc-100"
+                      : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200",
+                  )}
+                >
+                  {timeFilter === f.id && (
+                    <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  )}
+                  {timeFilter !== f.id && <span className="size-1.5 shrink-0" />}
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

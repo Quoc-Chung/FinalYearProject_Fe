@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
-  Flame,
   Eye,
   EyeOff,
   Send,
@@ -14,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Paperclip,
+  Loader2,
 } from "lucide-react";
 import {
   Dialog,
@@ -28,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -35,6 +36,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import categoryAPI from "@/api/category/categoryAPI";
+import brandAPI from "@/api/branch/brandAPI";
+import { getUserAddressesApi } from "@/api/address/addressAPI";
+import { useAppSelector } from "@/store/index";
+import postAPI from "@/api/post/postAPI";
+import { useMediaUpload } from "@/hooks/useMediaUpload";
+
+// ─── Types ───────────────────────────────────────────────────────────────────
 
 type ConditionGrade = "NEW" | "LIKE_NEW" | "GOOD" | "FAIR" | "POOR";
 
@@ -55,46 +65,72 @@ const TAG_SUGGESTIONS = [
 ];
 
 export function HomeCreatePost() {
+  // Form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [originalPrice, setOriginalPrice] = useState("");
-  const [category, setCategory] = useState("Điện thoại & Tablet");
+  const [category, setCategory] = useState("");
+  const [selectedBrand, setSelectedBrand] = useState("");
   const [condition, setCondition] = useState<ConditionGrade>("NEW");
-  const [address, setAddress] = useState("123 Lê Lợi, Q.1, TP.HCM");
-  const [tags, setTags] = useState<string[]>(["iphone14", "apple"]);
+  const [address, setAddress] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
-  const [previewOpen, setPreviewOpen] = useState(false);
-
-  const [slideOpen, setSlideOpen] = useState(false);
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([
     { key: "", value: "" },
   ]);
 
+  // UI state
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [slideOpen, setSlideOpen] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Remote data
+  const [categories, setCategories] = useState<any[]>([]);
+  const [brands, setBrands] = useState<any[]>([]);
+  const [addresses, setAddresses] = useState<any[]>([]);
+
+  const { user } = useAppSelector((state: any) => state.auth);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const addSpec = () => {
-    setSpecs([...specs, { key: "", value: "" }]);
-  };
+  const {
+    mediaItems,
+    uploading,
+    addFiles,
+    uploadAll,
+    removeItem,
+    reset: resetMedia,
+  } = useMediaUpload();
 
-  const updateSpec = (index: number, field: "key" | "value", val: string) => {
-    const updated = [...specs];
-    updated[index][field] = val;
-    setSpecs(updated);
-  };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [categoryRes, brandRes] = await Promise.all([
+          categoryAPI.getAllTree(),
+          brandAPI.getAllData(),
+        ]);
+        if (categoryRes.data) setCategories(categoryRes.data);
+        if (brandRes) setBrands(brandRes);
 
-  const removeSpec = (index: number) => {
-    setSpecs(specs.filter((_, i) => i !== index));
-  };
-
-  const condLabel = CONDITIONS.find((c) => c.value === condition)?.label ?? "";
+        if (user?.userId) {
+          const addressRes = await getUserAddressesApi(user.userId);
+          if (addressRes.data) setAddresses(addressRes.data);
+        }
+      } catch (err) {
+        console.error("Lỗi khi gọi API:", err);
+      }
+    };
+    fetchData();
+  }, [user?.userId]);
 
   const fmtPrice = (val: string) => {
     const n = parseInt(val) || 0;
     return n > 0 ? n.toLocaleString("vi-VN") + " ₫" : "—";
   };
+
+  const condLabel = CONDITIONS.find((c) => c.value === condition)?.label ?? "";
 
   const handleTagKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" || e.key === ",") {
@@ -108,8 +144,22 @@ export function HomeCreatePost() {
   const removeTag = (tag: string) =>
     setTags((prev) => prev.filter((t) => t !== tag));
 
-  const handleMediaSelect = () => {
-    fileInputRef.current?.click();
+  const addSpec = () => setSpecs((prev) => [...prev, { key: "", value: "" }]);
+
+  const updateSpec = (index: number, field: "key" | "value", val: string) => {
+    setSpecs((prev) =>
+      prev.map((s, i) => (i === index ? { ...s, [field]: val } : s)),
+    );
+  };
+
+  const removeSpec = (index: number) =>
+    setSpecs((prev) => prev.filter((_, i) => i !== index));
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.length) {
+      await addFiles(e.target.files);
+    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const openSlide = (index: number) => {
@@ -117,88 +167,79 @@ export function HomeCreatePost() {
     setSlideOpen(true);
   };
 
-  const [mediaFiles, setMediaFiles] = useState<string[]>([]);
-  // Thêm state lưu loại file .ảnh, video ,...
-  const [mediaTypes, setMediaTypes] = useState<string[]>([]);
-
-  // Thêm state lưu thumbnail(Ảnh thu nhỏ, ảnh đại diện của video )
-  const [mediaThumbnails, setMediaThumbnails] = useState<string[]>([]);
-
   const nextSlide = () =>
-    setCurrentSlide((prev) => (prev + 1) % mediaFiles.length);
+    setCurrentSlide((prev) => (prev + 1) % mediaItems.length);
   const prevSlide = () =>
     setCurrentSlide(
-      (prev) => (prev - 1 + mediaFiles.length) % mediaFiles.length,
+      (prev) => (prev - 1 + mediaItems.length) % mediaItems.length,
     );
 
-  // Hàm generate thumbnail từ video
-  const generateVideoThumbnail = (url: string): Promise<string> => {
-    return new Promise((resolve) => {
-      const video = document.createElement("video");
-      video.src = url;
-      video.crossOrigin = "anonymous";
-      video.muted = true;
-      video.playsInline = true;
-      video.currentTime = 1; // lấy frame ở giây thứ 1
+  const handleSubmit = async () => {
+    if (!title.trim()) return toast.error("Vui lòng nhập tiêu đề");
+    if (!category) return toast.error("Vui lòng chọn danh mục");
+    if (!price || Number(price) <= 0)
+      return toast.error("Vui lòng nhập giá bán");
 
-      video.addEventListener("seeked", () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext("2d")?.drawImage(video, 0, 0);
-        resolve(canvas.toDataURL("image/jpeg"));
-        video.remove();
+    setConfirmOpen(false);
+    setSubmitting(true);
+
+    try {
+      const uploadedMedia = await uploadAll();
+
+      await postAPI.createPost({
+        title: title.trim(),
+        description: description.trim(),
+        price: Number(price),
+        originalPrice: Number(originalPrice) || 0,
+        categoryId: Number(category),
+        brandId: Number(selectedBrand) || 0,
+        conditionGrade: condition,
+        addressId: Number(address) || 0,
+        tagNames: tags,
+        attributes: specs
+          .filter((s) => s.key && s.value)
+          .map((s, idx) => ({
+            attributeKey: s.key,
+            attributeValue: s.value,
+            sortOrder: idx + 1,
+          })),
+        mediaList: uploadedMedia.map((m, idx) => ({
+          objectKey: m.objectKey,
+          thumbnailKey: m.thumbnailKey || null,
+          fileName: m.fileName,
+          mimeType: m.mimeType,
+          fileSize: m.fileSize,
+          width: m.width,
+          height: m.height,
+          duration: m.duration,
+          sortOrder: idx + 1,
+        })),
       });
 
-      video.addEventListener("error", () => {
-        resolve(""); // fallback nếu lỗi
-      });
-
-      video.load();
-    });
-  };
-
-  // Sửa handleFileChange — generate thumbnail cho video
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (files) {
-      const newUrls: string[] = [];
-      const newTypes: string[] = [];
-      const newThumbnails: string[] = [];
-
-      for (let i = 0; i < files.length; i++) {
-        const url = URL.createObjectURL(files[i]);
-        const type = files[i].type;
-        newUrls.push(url);
-        newTypes.push(type);
-
-        if (type.startsWith("video/")) {
-          const thumb = await generateVideoThumbnail(url);
-          newThumbnails.push(thumb);
-        } else {
-          newThumbnails.push(url); // ảnh thì dùng chính nó
-        }
-      }
-
-      setMediaFiles((prev) => [...prev, ...newUrls].slice(0, 10));
-      setMediaTypes((prev) => [...prev, ...newTypes].slice(0, 10));
-      setMediaThumbnails((prev) => [...prev, ...newThumbnails].slice(0, 10));
+      toast.success("Đăng bài thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài");
+      setTitle("");
+      setDescription("");
+      setPrice("");
+      setOriginalPrice("");
+      setCategory("");
+      setSelectedBrand("");
+      setCondition("NEW");
+      setAddress("");
+      setTags([]);
+      setSpecs([{ key: "", value: "" }]);
+      resetMedia();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.status?.message ?? "Đăng bài thất bại");
+    } finally {
+      setSubmitting(false);
     }
-    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  // Sửa removeMedia
-  const removeMedia = (index: number) => {
-    setMediaFiles((prev) => prev.filter((_, i) => i !== index));
-    setMediaTypes((prev) => prev.filter((_, i) => i !== index));
-    setMediaThumbnails((prev) => prev.filter((_, i) => i !== index));
-  };
   return (
     <section className="w-full max-w-[720px] space-y-4">
       <div className="rounded-2xl border border-zinc-700/50 bg-zinc-900 p-5">
         {/* Header */}
         <div className="mb-4 flex items-center gap-2 text-rose-300">
-          <Flame className="size-4" />
           <p className="text-xs font-semibold uppercase tracking-widest">
             Tạo bài viết
           </p>
@@ -225,14 +266,28 @@ export function HomeCreatePost() {
             </label>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger className="border-zinc-700 bg-zinc-950 text-zinc-100">
-                <SelectValue />
+                <SelectValue placeholder="Chọn danh mục" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Điện thoại & Tablet">
-                  Điện thoại & Tablet
-                </SelectItem>
-                <SelectItem value="Laptop">Laptop</SelectItem>
-                <SelectItem value="Phụ kiện">Phụ kiện</SelectItem>
+                {categories.map((parent) => (
+                  <SelectGroup key={parent.categoryId}>
+                    <SelectItem
+                      value={String(parent.categoryId)}
+                      className="font-semibold text-sm"
+                    >
+                      {parent.name}
+                    </SelectItem>
+                    {parent.childrens?.map((child: any) => (
+                      <SelectItem
+                        key={child.categoryId}
+                        value={String(child.categoryId)}
+                        className="pl-6 text-xs text-zinc-400"
+                      >
+                        {child.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -240,14 +295,16 @@ export function HomeCreatePost() {
             <label className="mb-1.5 block text-xs font-medium text-zinc-400">
               Thương hiệu
             </label>
-            <Select>
+            <Select value={selectedBrand} onValueChange={setSelectedBrand}>
               <SelectTrigger className="border-zinc-700 bg-zinc-950 text-zinc-100">
                 <SelectValue placeholder="Chọn thương hiệu" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="apple">Apple</SelectItem>
-                <SelectItem value="samsung">Samsung</SelectItem>
-                <SelectItem value="sony">Sony</SelectItem>
+                {brands.map((brand) => (
+                  <SelectItem key={brand.brandId} value={String(brand.brandId)}>
+                    {brand.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -346,15 +403,14 @@ export function HomeCreatePost() {
           </label>
           <Select value={address} onValueChange={setAddress}>
             <SelectTrigger className="border-zinc-700 bg-zinc-950 text-zinc-100">
-              <SelectValue />
+              <SelectValue placeholder="Chọn địa chỉ" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="123 Lê Lợi, Q.1, TP.HCM">
-                123 Lê Lợi, Q.1, TP.HCM
-              </SelectItem>
-              <SelectItem value="456 Nguyễn Huệ, Q.1, TP.HCM">
-                456 Nguyễn Huệ, Q.1, TP.HCM
-              </SelectItem>
+              {addresses.map((addr: any) => (
+                <SelectItem key={addr.addressId} value={String(addr.addressId)}>
+                  {addr.addressLine}, {addr.ward}, {addr.province}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -408,7 +464,7 @@ export function HomeCreatePost() {
         </div>
 
         {/* Thông tin bổ sung */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
+        <div className="mb-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
           <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
             <span className="size-1.5 rounded-full bg-indigo-500" />
             Thông tin bổ sung
@@ -454,17 +510,18 @@ export function HomeCreatePost() {
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-zinc-800 pt-3">
-          {/* Đính kèm ảnh/video */}
+          {/* Đính kèm */}
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={handleMediaSelect}
+              onClick={() => fileInputRef.current?.click()}
               className="gap-1.5 border-zinc-700 text-zinc-300 hover:border-indigo-500 hover:text-indigo-300"
             >
               <Paperclip className="size-3.5" />
               Đính kèm
             </Button>
+
             <input
               ref={fileInputRef}
               type="file"
@@ -473,11 +530,11 @@ export function HomeCreatePost() {
               className="hidden"
               onChange={handleFileChange}
             />
+
             {/* Thumbnail bar */}
-            {mediaFiles.length > 0 && (
+            {mediaItems.length > 0 && (
               <div className="flex items-center gap-1">
-                {/* Thumbnail bar ở footer */}
-                {mediaFiles.slice(0, 3).map((url, idx) => (
+                {mediaItems.slice(0, 3).map((item, idx) => (
                   <div
                     key={idx}
                     className="group relative size-10 overflow-hidden rounded-lg border border-zinc-700"
@@ -486,15 +543,14 @@ export function HomeCreatePost() {
                       onClick={() => openSlide(idx)}
                       className="size-full cursor-pointer"
                     >
-                      {mediaThumbnails[idx] ? (
+                      {item.thumbnailUrl ? (
                         <div className="relative size-full">
                           <img
-                            src={mediaThumbnails[idx]}
+                            src={item.thumbnailUrl}
                             alt=""
                             className="size-full object-cover"
                           />
-                          {/* Icon play overlay nếu là video */}
-                          {mediaTypes[idx]?.startsWith("video/") && (
+                          {item.mimeType.startsWith("video/") && (
                             <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                               <div className="flex size-5 items-center justify-center rounded-full bg-white/80">
                                 <Video className="size-2.5 text-zinc-900" />
@@ -512,7 +568,7 @@ export function HomeCreatePost() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        removeMedia(idx);
+                        removeItem(idx);
                       }}
                       className="absolute right-0 top-0 hidden size-4 items-center justify-center rounded-bl-md bg-black/70 group-hover:flex"
                     >
@@ -520,17 +576,17 @@ export function HomeCreatePost() {
                     </button>
                   </div>
                 ))}
-                {mediaFiles.length > 3 && (
+                {mediaItems.length > 3 && (
                   <div className="flex size-10 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 text-xs text-zinc-400">
-                    +{mediaFiles.length - 3}
+                    +{mediaItems.length - 3}
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2 ">
-            {/* Dialog xem trước */}
+          <div className="flex items-center gap-2">
+            {/* Xem trước */}
             <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
               <DialogTrigger asChild>
                 <Button
@@ -546,10 +602,7 @@ export function HomeCreatePost() {
                   Xem trước
                 </Button>
               </DialogTrigger>
-              <DialogContent
-                className="!w-[756px] !max-w-[calc(100%-2rem)] border-zinc-800 bg-zinc-950 p-0"
-                style={{ transform: "translate(calc(-5% ), 0)" }}
-              >
+              <DialogContent className="!w-[756px] !max-w-[calc(100%-2rem)] border-zinc-800 bg-zinc-950 p-0">
                 <DialogHeader className="border-b border-zinc-800 px-4 py-3">
                   <DialogTitle className="flex items-center gap-2 text-sm text-zinc-200">
                     <Eye className="size-4 text-indigo-400" />
@@ -558,33 +611,33 @@ export function HomeCreatePost() {
                 </DialogHeader>
 
                 <div className="max-h-[80vh] overflow-y-auto p-4">
-                  {/* Banner thông báo */}
                   <div className="mb-4 flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-300">
                     <Eye className="size-3.5 shrink-0" />
                     Đây là bản xem trước — bài chưa được đăng
                   </div>
 
-                  {/* PostCard preview */}
-                  <article className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,0.8)]">
-                    {/* Header */}
+                  <article className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
                     <header className="mb-3 flex items-center gap-3">
                       <Avatar className="size-8 border border-zinc-700/80">
                         <AvatarFallback className="bg-indigo-900 text-xs text-indigo-200">
-                          NT
+                          {user?.fullName?.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase() || "NT"}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="flex-1 min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-zinc-100">
-                          {category || "Danh mục"}
+                          {user?.fullName || "Người dùng"}
                         </p>
-                        <p className="flex items-center gap-1 text-xs text-zinc-400">
+                        <p className="flex items-center gap-1 text-[10px] text-zinc-400">
                           <MapPin className="size-3" />
-                          {address || "Chưa chọn địa chỉ"}
+                          {(() => {
+                            const selectedAddr = addresses.find((a: any) => String(a.addressId) === address);
+                            return selectedAddr ? `${selectedAddr.addressLine}, ${selectedAddr.ward}, ${selectedAddr.province}` : "Chưa chọn địa chỉ";
+                          })()}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         {condLabel && (
-                          <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1 text-[11px] font-medium text-indigo-300">
+                          <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300">
                             {condLabel}
                           </span>
                         )}
@@ -597,23 +650,21 @@ export function HomeCreatePost() {
                       </div>
                     </header>
 
-                    {/* Tiêu đề */}
                     <h2 className="mb-3 text-[22px] font-semibold leading-[1.35] text-zinc-50">
                       {title || "Tiêu đề bài đăng"}
                     </h2>
 
-                    {/* Ảnh / placeholder */}
-                    {mediaFiles.length > 0 ? (
+                    {/* Media preview grid */}
+                    {mediaItems.length > 0 ? (
                       <div className="mb-4 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-                        {/* Preview grid trong Dialog xem trước — thay mediaFiles[0] → mediaThumbnails[0] */}
-                        {mediaFiles.length === 1 ? (
+                        {mediaItems.length === 1 ? (
                           <div className="relative h-[360px] w-full">
                             <img
-                              src={mediaThumbnails[0]}
+                              src={mediaItems[0].thumbnailUrl}
                               alt=""
                               className="h-full w-full object-contain"
                             />
-                            {mediaTypes[0]?.startsWith("video/") && (
+                            {mediaItems[0].mimeType.startsWith("video/") && (
                               <div className="absolute inset-0 flex items-center justify-center">
                                 <div className="flex size-12 items-center justify-center rounded-full bg-black/50">
                                   <Video className="size-6 text-white" />
@@ -623,14 +674,13 @@ export function HomeCreatePost() {
                           </div>
                         ) : (
                           <div className="grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 p-2">
-                            {/* Ảnh chính */}
                             <div className="relative overflow-hidden rounded-lg">
                               <img
-                                src={mediaThumbnails[0]}
+                                src={mediaItems[0].thumbnailUrl}
                                 alt=""
                                 className="h-full w-full object-cover"
                               />
-                              {mediaTypes[0]?.startsWith("video/") && (
+                              {mediaItems[0].mimeType.startsWith("video/") && (
                                 <div className="absolute inset-0 flex items-center justify-center">
                                   <div className="flex size-10 items-center justify-center rounded-full bg-black/50">
                                     <Video className="size-5 text-white" />
@@ -638,28 +688,25 @@ export function HomeCreatePost() {
                                 </div>
                               )}
                             </div>
-                            {/* Ảnh phụ */}
                             <div className="grid grid-rows-2 gap-2">
-                              {mediaThumbnails.slice(1, 3).map((thumb, idx) => (
+                              {mediaItems.slice(1, 3).map((item, idx) => (
                                 <div
                                   key={idx}
                                   className="relative overflow-hidden rounded-lg"
                                 >
                                   <img
-                                    src={thumb}
+                                    src={item.thumbnailUrl}
                                     alt=""
                                     className="size-full object-cover"
                                   />
-                                  {mediaTypes[idx + 1]?.startsWith(
-                                    "video/",
-                                  ) && (
+                                  {item.mimeType.startsWith("video/") && (
                                     <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                                       <Video className="size-4 text-white" />
                                     </div>
                                   )}
-                                  {idx === 1 && mediaFiles.length > 3 && (
+                                  {idx === 1 && mediaItems.length > 3 && (
                                     <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-semibold text-white">
-                                      +{mediaFiles.length - 2}
+                                      +{mediaItems.length - 2}
                                     </div>
                                   )}
                                 </div>
@@ -686,7 +733,6 @@ export function HomeCreatePost() {
                       </div>
                     )}
 
-                    {/* Giá + tình trạng */}
                     <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-2xl font-semibold text-emerald-400">
                         {fmtPrice(price)}
@@ -698,32 +744,32 @@ export function HomeCreatePost() {
                       )}
                     </div>
 
-                    <div className="mb-3 grid grid-cols-2 gap-2">
-                      {specs
-                        .filter((s) => s.key && s.value)
-                        .map((spec, idx) => (
-                          <div
-                            key={idx}
-                            className="flex flex-col gap-0.5 rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2.5"
-                          >
-                            <span className="text-[10px] uppercase tracking-wider text-zinc-500">
-                              {spec.key}
-                            </span>
-                            <span className="text-sm font-medium text-zinc-100">
-                              {spec.value}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
+                    {specs.filter((s) => s.key && s.value).length > 0 && (
+                      <div className="mb-3 grid grid-cols-2 gap-2">
+                        {specs
+                          .filter((s) => s.key && s.value)
+                          .map((spec, idx) => (
+                            <div
+                              key={idx}
+                              className="flex flex-col gap-0.5 rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2.5"
+                            >
+                              <span className="text-[10px] uppercase tracking-wider text-zinc-500">
+                                {spec.key}
+                              </span>
+                              <span className="text-sm font-medium text-zinc-100">
+                                {spec.value}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    )}
 
-                    {/* Mô tả */}
                     {description && (
-                      <p className="mb-2 text-sm leading-relaxed text-zinc-200">
+                      <p className="mb-3 text-sm leading-relaxed text-zinc-200">
                         {description}
                       </p>
                     )}
 
-                    {/* Tags */}
                     {tags.length > 0 && (
                       <div className="mb-4 flex flex-wrap gap-2">
                         {tags.map((tag) => (
@@ -737,7 +783,6 @@ export function HomeCreatePost() {
                       </div>
                     )}
 
-                    {/* Footer actions — disabled vì chỉ là preview */}
                     <footer className="flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-3">
                       {[
                         { icon: "👍", label: "0" },
@@ -758,18 +803,24 @@ export function HomeCreatePost() {
               </DialogContent>
             </Dialog>
 
+            {/* Đăng bài */}
             <Button
               size="sm"
+              disabled={submitting || uploading}
               onClick={() => setConfirmOpen(true)}
-              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700"
+              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
             >
-              <Send className="size-3.5" />
-              Đăng bài
+              {submitting ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Send className="size-3.5" />
+              )}
+              {submitting ? "Đang đăng..." : "Đăng bài"}
             </Button>
           </div>
         </div>
 
-        {/* Dialog xác nhận đăng bài */}
+        {/* Dialog xác nhận */}
         <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
           <DialogContent className="max-w-[400px] border-zinc-800 bg-zinc-950">
             <DialogHeader>
@@ -791,10 +842,7 @@ export function HomeCreatePost() {
                 Hủy
               </Button>
               <Button
-                onClick={() => {
-                  setConfirmOpen(false);
-                  alert("Đăng bài thành công!");
-                }}
+                onClick={handleSubmit}
                 className="bg-rose-600 text-white hover:bg-rose-700"
               >
                 Xác nhận
@@ -803,26 +851,26 @@ export function HomeCreatePost() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog xem trước ảnh/video */}
+        {/* Dialog slide xem ảnh/video */}
         <Dialog open={slideOpen} onOpenChange={setSlideOpen}>
           <DialogContent className="flex max-w-[90vw] items-center justify-center border-zinc-800 bg-zinc-950 p-0">
             <div className="relative flex w-full items-center justify-center">
-              {mediaFiles.length > 0 &&
-                (mediaTypes[currentSlide]?.startsWith("video/") ? (
+              {mediaItems.length > 0 &&
+                (mediaItems[currentSlide].mimeType.startsWith("video/") ? (
                   <video
-                    src={mediaFiles[currentSlide]}
+                    src={mediaItems[currentSlide].localUrl}
                     controls
                     autoPlay
                     className="max-h-[80vh] w-full object-contain"
                   />
                 ) : (
                   <img
-                    src={mediaFiles[currentSlide]}
+                    src={mediaItems[currentSlide].localUrl}
                     alt=""
                     className="max-h-[80vh] w-full object-contain"
                   />
                 ))}
-              {mediaFiles.length > 1 && (
+              {mediaItems.length > 1 && (
                 <>
                   <button
                     onClick={prevSlide}
@@ -839,7 +887,7 @@ export function HomeCreatePost() {
                 </>
               )}
               <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
-                {mediaFiles.map((_, idx) => (
+                {mediaItems.map((_, idx) => (
                   <button
                     key={idx}
                     onClick={() => setCurrentSlide(idx)}

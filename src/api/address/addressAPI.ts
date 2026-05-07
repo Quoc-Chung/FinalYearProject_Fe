@@ -69,11 +69,10 @@ export const addAddressApi = async (
 };
 
 
-
 export const getUserAddressesApi = async (
   userId: number,
-): Promise<ApiResponse<Address>> => {
-  const response = await axiosInstance.get<ApiResponse<Address>>(
+): Promise<ApiResponse<Address[]>> => {
+  const response = await axiosInstance.get<ApiResponse<Address[]>>(
     `/address/user/${userId}`,
   );
   return response.data;

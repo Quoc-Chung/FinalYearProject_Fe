@@ -14,14 +14,14 @@ const parseHoursAgo = (timeText: string) => {
 export function HomeNewestSidebar({ posts }: HomeNewestSidebarProps) {
   const latestPosts = [...posts].sort((a, b) => parseHoursAgo(a.time) - parseHoursAgo(b.time)).slice(0, 5)
 
-  // Phần bên phải của danh sách bài đăng mới nhất 
+
   
   return (
     <aside className="hidden w-[320px] shrink-0 xl:block">
       <div className="sticky top-[76px] space-y-3">
         <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
           <div className="mb-2 flex items-center gap-2 text-sky-300">
-            <Radio className="size-4" />
+          
             <p className="text-xs font-semibold tracking-[0.08em] uppercase">Realtime feed</p>
           </div>
           <p className="text-2xl font-bold text-zinc-100">{latestPosts.length}</p>
@@ -30,7 +30,7 @@ export function HomeNewestSidebar({ posts }: HomeNewestSidebarProps) {
 
         <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
           <div className="mb-3 flex items-center gap-2">
-            <Clock3 className="size-4 text-sky-300" />
+           
             <p className="text-sm font-semibold text-zinc-100">Vừa đăng gần đây</p>
           </div>
           <div className="space-y-2">
@@ -48,7 +48,7 @@ export function HomeNewestSidebar({ posts }: HomeNewestSidebarProps) {
 
         <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
           <div className="mb-2 flex items-center gap-2">
-            <BellRing className="size-4 text-emerald-300" />
+           
             <p className="text-sm font-semibold text-zinc-100">Nhắc deal mới</p>
           </div>
           <p className="text-xs leading-5 text-zinc-400">
