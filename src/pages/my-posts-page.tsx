@@ -212,12 +212,7 @@ export function MyPostsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
-      <LeftSidebar
-        discoverItems={discoverItemsFlat}
-        categoryItems={categoryItems}
-        mineItems={mineItemsActive}
-        helpItems={helpItems}
-      />
+      <LeftSidebar />
 
       <div className="min-w-0 flex-1 space-y-4">
         <MyPostsHeader />
@@ -233,11 +228,11 @@ export function MyPostsPage() {
         />
 
         {loading ? (
-            <div className="flex items-center justify-center py-12">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <PostCardSkeleton key={i} />
-              ))}
-            </div>
+          <div className="flex flex-col gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <PostCardSkeleton key={i} />
+            ))}
+          </div>
         ) : (
           <PostList posts={filteredPosts} postCount={filteredPosts.length} />
         )}

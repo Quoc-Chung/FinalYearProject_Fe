@@ -1,7 +1,7 @@
-import type { ElementType } from "react"
+import type { ReactNode } from "react"
 
 export type SidebarItem = {
-  icon: ElementType
+  icon: ReactNode
   label: string
   active?: boolean
   badge?: string

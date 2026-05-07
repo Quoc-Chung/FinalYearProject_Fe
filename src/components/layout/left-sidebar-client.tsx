@@ -1,22 +1,46 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import type { SidebarItem } from "@/components/client/home/types"
-import { useNavigate } from "react-router-dom"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useNavigate, useLocation } from "react-router-dom";
+import { SidebarIcon } from "@/components/admin/common/side-bar-icon";
+import {
+  home,
+  trend,
+  trending,
+  search as searchImg,
+  laptop,
+  camera,
+  smartwatch,
+  monitor,
+  game,
+  chip,
+  bookmark,
+  speechBubble,
+  chat,
+  cyberSecurity,
+  feedback,
+  application,
+  videoLesson,
+} from "@/assets/left-sidebar";
 
-function SectionTitle({ title }: { title: string }) {
-  return (
-    <p className="mb-2 px-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase">
-      {title}
-    </p>
-  )
-}
+type SidebarItem = {
+  label: string;
+  path: string;
+  iconSrc: string;
+  badge?: string;
+};
 
 function SidebarLink({
-  icon: Icon,
+  iconSrc,
   label,
   active,
   badge,
   onClick,
-}: SidebarItem & { onClick?: () => void }) {
+}: {
+  iconSrc: string;
+  label: string;
+  active: boolean;
+  badge?: string;
+  onClick?: () => void;
+}) {
   return (
     <button
       className={[
@@ -28,9 +52,9 @@ function SidebarLink({
       type="button"
       onClick={onClick}
     >
-      <Icon className="size-5 text-zinc-400 group-hover:text-zinc-200" />
+      <SidebarIcon src={iconSrc} alt={label} />
       <span className="flex-1 truncate">{label}</span>
-      {badge ? (
+      {badge && (
         <span
           className={[
             "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
@@ -41,90 +65,99 @@ function SidebarLink({
         >
           {badge}
         </span>
-      ) : null}
+      )}
     </button>
-  )
+  );
+}
+
+function SectionTitle({ title }: { title: string }) {
+  return (
+    <p className="mb-2 px-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase">
+      {title}
+    </p>
+  );
 }
 
 type LeftSidebarProps = {
-  discoverItems: SidebarItem[]
-  categoryItems: SidebarItem[]
-  mineItems: SidebarItem[]
-  helpItems: SidebarItem[]
-  onNavigateHome?: () => void
-  onDiscoverSelect?: (label: string) => void
-}
+  onNavigateHome?: () => void;
+  onDiscoverSelect?: (label: string) => void;
+};
 
 export function LeftSidebar({
-  discoverItems,
-  categoryItems,
-  mineItems,
-  helpItems,
   onNavigateHome,
   onDiscoverSelect,
 }: LeftSidebarProps) {
-  const navigate = useNavigate()
-  const categorySlugByLabel: Record<string, string> = {
-    "Điện thoại": "dien-thoai",
-    "Laptop / PC": "laptop-pc",
-    "Máy ảnh": "may-anh",
-    "Âm thanh": "am-thanh",
-    "Đồng hồ thông minh": "dong-ho-thong-minh",
-    "Màn hình / TV": "man-hinh-tv",
-    "Gaming / Console": "gaming-console",
-    "Linh kiện": "linh-kien",
-  }
+  const navigate = useNavigate();
+  const location = useLocation();
+  const currentPath = location.pathname;
 
-  const getItemClickHandler = (item: SidebarItem) => {
+  const discoverItems: SidebarItem[] = [
+    { label: "Trang chủ", path: "/", iconSrc: home },
+    { label: "Bài đăng hot", path: "/hot", iconSrc: trend },
+    { label: "Mới nhất", path: "/newest", iconSrc: trending },
+    { label: "Tìm kiếm", path: "/filter", iconSrc: searchImg },
+  ];
+
+  const categoryItems: SidebarItem[] = [
+    { label: "Điện thoại", path: "/category/dien-thoai", iconSrc: chat },
+    { label: "Laptop / PC", path: "/category/laptop-pc", iconSrc: laptop },
+    { label: "Máy ảnh", path: "/category/may-anh", iconSrc: camera },
+    { label: "Âm thanh", path: "/category/am-thanh", iconSrc: speechBubble },
+    {
+      label: "Đồng hồ thông minh",
+      path: "/category/dong-ho-thong-minh",
+      iconSrc: smartwatch,
+    },
+    { label: "Màn hình / TV", path: "/category/man-hinh-tv", iconSrc: monitor },
+    {
+      label: "Gaming / Console",
+      path: "/category/gaming-console",
+      iconSrc: game,
+    },
+    { label: "Linh kiện", path: "/category/linh-kien", iconSrc: chip },
+  ];
+
+  const mineItems: SidebarItem[] = [
+    {
+      label: "Bài đăng của tôi",
+      path: "/my-posts",
+      iconSrc: application,
+      badge: "3",
+    },
+    { label: "Bài đã lưu", path: "/saved-posts", iconSrc: bookmark },
+    { label: "Tin nhắn", path: "/messages", iconSrc: speechBubble },
+  ];
+
+  const helpItems: SidebarItem[] = [
+    {
+      label: "Hướng dẫn mua / bán",
+      path: "/help/huong-dan-mua-ban",
+      iconSrc: videoLesson,
+    },
+    {
+      label: "Chính sách & An toàn",
+      path: "/help/chinh-sach-an-toan",
+      iconSrc: cyberSecurity,
+    },
+    {
+      label: "Phản hồi & Báo lỗi",
+      path: "/help/phan-hoi-bao-loi",
+      iconSrc: feedback,
+    },
+  ];
+
+  const isActive = (item: SidebarItem) => {
+    if (item.path === "/") return currentPath === "/";
+    return currentPath.startsWith(item.path);
+  };
+
+  const handleItemClick = (item: SidebarItem) => {
     if (item.label === "Trang chủ") {
-      return () => {
-        onDiscoverSelect?.(item.label)
-        onNavigateHome?.()
-        navigate("/")
-      }
+      onDiscoverSelect?.(item.label);
+      onNavigateHome?.();
     }
-    if (item.label === "Bài đăng hot") {
-      return () => {
-        onDiscoverSelect?.(item.label)
-        navigate("/hot")
-      }
-    }
-    if (item.label === "Mới nhất") {
-      return () => {
-        onDiscoverSelect?.(item.label)
-        navigate("/newest")
-      }
-    }
-    if (item.label === "Tìm kiếm") {
-      return () => {
-        onDiscoverSelect?.(item.label)
-        navigate("/filter")
-      }
-    }
-    if (categorySlugByLabel[item.label]) {
-      return () => navigate(`/category/${categorySlugByLabel[item.label]}`)
-    }
-    if (item.label === "Bài đăng của tôi") {
-      return () => navigate("/my-posts")
-    }
-
-    if (item.label === "Bài đã lưu") {
-      return () => navigate("/saved-posts")
-    }
-    if (item.label === "Tin nhắn") {
-      return () => navigate("/messages")
-    }
-    if (item.label === "Hướng dẫn mua / bán") {
-      return () => navigate("/help/huong-dan-mua-ban")
-    }
-    if (item.label === "Chính sách & An toàn") {
-      return () => navigate("/help/chinh-sach-an-toan")
-    }
-    if (item.label === "Phản hồi & Báo lỗi") {
-      return () => navigate("/help/phan-hoi-bao-loi")
-    }
-    return undefined
-  }
+    navigate(item.path);
+  };
 
   return (
     <aside className="no-scrollbar sticky top-4 max-h-[calc(100vh-2rem)] w-[248px] shrink-0 overflow-y-auto rounded-2xl bg-black px-3 pt-0 pb-3">
@@ -135,14 +168,23 @@ export function LeftSidebar({
         </Avatar>
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-zinc-100">TechCũ</p>
-          <p className="truncate text-[11px] text-amber-300">+4.8 • 142 điểm uy tín</p>
+          <p className="truncate text-[11px] text-amber-300">
+            +4.8 • 142 điểm uy tín
+          </p>
         </div>
       </div>
 
       <SectionTitle title="Khám phá" />
       <div className="space-y-1 pb-3">
         {discoverItems.map((item) => (
-          <SidebarLink key={item.label} {...item} onClick={getItemClickHandler(item)} />
+          <SidebarLink
+            key={item.label}
+            iconSrc={item.iconSrc}
+            label={item.label}
+            active={isActive(item)}
+            badge={item.badge}
+            onClick={() => handleItemClick(item)}
+          />
         ))}
       </div>
 
@@ -150,7 +192,14 @@ export function LeftSidebar({
       <SectionTitle title="Danh mục" />
       <div className="space-y-1 pb-3">
         {categoryItems.map((item) => (
-          <SidebarLink key={item.label} {...item} onClick={getItemClickHandler(item)} />
+          <SidebarLink
+            key={item.label}
+            iconSrc={item.iconSrc}
+            label={item.label}
+            active={isActive(item)}
+            badge={item.badge}
+            onClick={() => handleItemClick(item)}
+          />
         ))}
       </div>
       <button
@@ -165,7 +214,14 @@ export function LeftSidebar({
       <SectionTitle title="Của tôi" />
       <div className="space-y-1 pb-3">
         {mineItems.map((item) => (
-          <SidebarLink key={item.label} {...item} onClick={getItemClickHandler(item)} />
+          <SidebarLink
+            key={item.label}
+            iconSrc={item.iconSrc}
+            label={item.label}
+            active={isActive(item)}
+            badge={item.badge}
+            onClick={() => handleItemClick(item)}
+          />
         ))}
       </div>
 
@@ -173,9 +229,16 @@ export function LeftSidebar({
       <SectionTitle title="Hỗ trợ" />
       <div className="space-y-1">
         {helpItems.map((item) => (
-          <SidebarLink key={item.label} {...item} onClick={getItemClickHandler(item)} />
+          <SidebarLink
+            key={item.label}
+            iconSrc={item.iconSrc}
+            label={item.label}
+            active={isActive(item)}
+            badge={item.badge}
+            onClick={() => handleItemClick(item)}
+          />
         ))}
       </div>
     </aside>
-  )
+  );
 }

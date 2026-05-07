@@ -1,48 +1,37 @@
 import {
-  Bell,
-  Bookmark,
-  Clock3,
-  Gamepad2,
-  Headphones,
-  House,
-  Image as ImageIcon,
-  Laptop,
-  MessageCircle,
-  Monitor,
-  PlusCircle,
-  Search,
-  Shield,
-  Smartphone,
-  TrendingUp,
-  Tv,
-} from "lucide-react";
+  home, trend, timeline, search as searchImg,
+  console, laptop, camera, megaphone, smartwatch, monitor, game, chip,
+  application, bookmark, speechBubble,
+  videoLesson, cyberSecurity, feedback
+} from "@/assets/left-sidebar";
 import type { SidebarItem } from "@/components/client/home/types";
 
 export const discoverItems: SidebarItem[] = [
-  { icon: House, label: "Trang chủ", active: true },
-  { icon: TrendingUp, label: "Bài đăng hot" },
-  { icon: Clock3, label: "Mới nhất" },
-  { icon: Search, label: "Tìm kiếm" },
+  { icon: home, label: "Trang chủ", active: true },
+  { icon: trend, label: "Bài đăng hot" },
+  { icon: timeline, label: "Mới nhất" },
+  { icon: searchImg, label: "Tìm kiếm" },
 ];
 
 export const categoryItems: SidebarItem[] = [
-  { icon: Smartphone, label: "Điện thoại" },
-  { icon: Laptop, label: "Laptop / PC" },
-  { icon: ImageIcon, label: "Máy ảnh" },
-  { icon: Headphones, label: "Âm thanh" },
-  { icon: Shield, label: "Đồng hồ thông minh" },
-  { icon: Tv, label: "Màn hình / TV" },
-  { icon: Gamepad2, label: "Gaming / Console" },
-  { icon: Monitor, label: "Linh kiện" },
+  { icon: application, label: "Điện thoại" },
+  { icon: laptop, label: "Laptop / PC" },
+  { icon: camera, label: "Máy ảnh" },
+  { icon: megaphone, label: "Âm thanh" },
+  { icon: smartwatch, label: "Đồng hồ thông minh" },
+  { icon: monitor, label: "Màn hình / TV" },
+  { icon: console, label: "Gaming / Console" },
+  { icon: chip, label: "Linh kiện" },
 ];
 
 export const mineItems: SidebarItem[] = [
-  { icon: Bookmark, label: "Bài đăng của tôi" },
-  { icon: MessageCircle, label: "Tin nhắn" },
+  { icon: game, label: "Bài đăng của tôi" },
+  { icon: bookmark, label: "Bài đã lưu" },
+  { icon: speechBubble, label: "Tin nhắn" },
 ];
 
 export const helpItems: SidebarItem[] = [
-  { icon: Search, label: "Hướng dẫn mua / bán" },
-  { icon: Shield, label: "Chính sách & An toàn" },
-  { icon: Bell, label: "Phản hồi & Báo lỗi" },
+  { icon: videoLesson, label: "Hướng dẫn mua / bán" },
+  { icon: cyberSecurity, label: "Chính sách & An toàn" },
+  { icon: feedback, label: "Phản hồi & Báo lỗi" },
 ];

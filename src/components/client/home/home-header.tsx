@@ -16,20 +16,21 @@ import {
   Sparkles,
   Tag,
   User,
-} from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { technologicalAdvancement } from "@/assets/logo";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Input } from "@/components/ui/input"
-import { useAppDispatch, useAppSelector } from "@/store/index"
-import { useNavigate } from "react-router-dom"
-import { useLogout } from "@/hooks/useLogout"
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { useAppDispatch, useAppSelector } from "@/store/index";
+import { useNavigate } from "react-router-dom";
+import { useLogout } from "@/hooks/useLogout";
 
 const mockNotifications = [
   {
@@ -54,7 +55,7 @@ const mockNotifications = [
     time: "2 giờ trước",
     unread: false,
     icon: ShieldAlert,
-    iconClass: "text-amber-400"
+    iconClass: "text-amber-400",
   },
   {
     id: 4,
@@ -72,53 +73,67 @@ const mockNotifications = [
     icon: FileText,
     iconClass: "text-zinc-400",
   },
-] as const
+] as const;
 
 export function HomeHeader() {
-  const navigate = useNavigate()
-  const dispatch = useAppDispatch()
-  const { user } = useAppSelector((state) => state.auth)
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
 
   const goToMessages = () => {
-    navigate("/messages")
-  }
+    navigate("/messages");
+  };
 
   const goToProfile = () => {
-    navigate("/profile")
-  }
+    navigate("/profile");
+  };
 
   const goToReputation = () => {
-    navigate("/profile/reputation")
-  }
+    navigate("/profile/reputation");
+  };
 
   const goToHelpFeedback = () => {
-    navigate("/help/phan-hoi-bao-loi")
-  }
+    navigate("/help/phan-hoi-bao-loi");
+  };
 
   const goToSavedPosts = () => {
-    navigate("/saved-posts")
-  }
+    navigate("/saved-posts");
+  };
 
   const goToCreatePost = () => {
-    navigate("/create-post")
-  }
+    navigate("/create-post");
+  };
 
   const goToAccountSettings = () => {
-    navigate("/settings/account")
-  }
+    navigate("/settings/account");
+  };
 
   const goToEditProfile = () => {
-    navigate("/edit-profile")
-  }
+    navigate("/edit-profile");
+  };
   const handleLogout = useLogout();
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur">
       <div className="mx-auto flex h-[60px] w-full max-w-[1380px] items-center gap-4 px-4">
-        <div className="flex w-[240px] items-center gap-2">
-          <div className="grid size-8 place-items-center rounded-full bg-orange-500 text-sm font-bold text-black">
-            r
+
+        <div className="group flex w-[200px] h-[70%] items-center gap-3 rounded-2xl  px-4 py-3 shadow-lg backdrop-blur transition-all duration-300  hover:shadow-cyan-500/10">
+          <div className="relative">
+            <img
+              src={technologicalAdvancement}
+              alt="Techcycle logo"
+              className="size-10 rounded-full object-cover ring-2 ring-cyan-500/30 transition-transform duration-300 group-hover:scale-110"
+            />
+
+            <div className="absolute inset-0 rounded-full bg-cyan-400/10 blur-md"></div>
           </div>
-          <p className="text-lg font-semibold tracking-tight text-zinc-100"> Techcycle</p>
+
+          <div className="flex flex-col">
+            <p className="text-lg font-bold tracking-tight text-zinc-100">
+              Techcycle
+            </p>
+
+            <span className="text-xs text-zinc-400">Future Technology</span>
+          </div>
         </div>
 
         <div className="flex flex-1 justify-center">
@@ -179,11 +194,16 @@ export function HomeHeader() {
                       <item.icon className="size-5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-snug text-zinc-100">{item.title}</p>
+                      <p className="text-sm leading-snug text-zinc-100">
+                        {item.title}
+                      </p>
                       <p className="mt-1 text-xs text-zinc-500">{item.time}</p>
                     </div>
                     {item.unread ? (
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500" aria-hidden />
+                      <span
+                        className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500"
+                        aria-hidden
+                      />
                     ) : null}
                   </button>
                 ))}
@@ -202,7 +222,10 @@ export function HomeHeader() {
           >
             <MessageCircle className="size-5" />
           </Button>
-          <Button className="h-9 rounded-full bg-zinc-100 px-4 text-zinc-900 hover:bg-zinc-200" onClick={goToCreatePost}>
+          <Button
+            className="h-9 rounded-full bg-zinc-100 px-4 text-zinc-900 hover:bg-zinc-200"
+            onClick={goToCreatePost}
+          >
             <Plus className="size-4" />
             Create
           </Button>
@@ -213,9 +236,17 @@ export function HomeHeader() {
                 className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
               >
                 <Avatar className="size-8 border border-zinc-700/80">
-                <Avatar className="size-9 border border-zinc-700">
-                    <AvatarImage src={user?.avatarUrl || `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`} alt={user?.fullName || "User"} />
-                    <AvatarFallback>{user?.fullName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
+                  <Avatar className="size-9 border border-zinc-700">
+                    <AvatarImage
+                      src={
+                        user?.avatarUrl ||
+                        `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`
+                      }
+                      alt={user?.fullName || "User"}
+                    />
+                    <AvatarFallback>
+                      {user?.fullName?.slice(0, 2).toUpperCase() || "TC"}
+                    </AvatarFallback>
                   </Avatar>
                 </Avatar>
               </button>
@@ -228,13 +259,27 @@ export function HomeHeader() {
               <div className="p-3">
                 <div className="mb-3 flex items-center gap-2.5 rounded-lg border border-zinc-700 bg-zinc-800/60 p-2.5">
                   <Avatar className="size-9 border border-zinc-700">
-                    <AvatarImage src={user?.avatarUrl || `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`} alt={user?.fullName || "User"} />
-                    <AvatarFallback>{user?.fullName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
+                    <AvatarImage
+                      src={
+                        user?.avatarUrl ||
+                        `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`
+                      }
+                      alt={user?.fullName || "User"}
+                    />
+                    <AvatarFallback>
+                      {user?.fullName?.slice(0, 2).toUpperCase() || "TC"}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-zinc-100">{user?.fullName || "Người dùng"}</p>
-                    <p className="truncate text-xs text-zinc-400">{user?.email || "Chưa có email"}</p>
-                    <p className="truncate text-xs text-emerald-300">+ 820 uy tín</p>
+                    <p className="truncate text-sm font-semibold text-zinc-100">
+                      {user?.fullName || "Người dùng"}
+                    </p>
+                    <p className="truncate text-xs text-zinc-400">
+                      {user?.email || "Chưa có email"}
+                    </p>
+                    <p className="truncate text-xs text-emerald-300">
+                      + 820 uy tín
+                    </p>
                   </div>
                 </div>
 
@@ -264,11 +309,16 @@ export function HomeHeader() {
                   <User className="size-4 text-zinc-400" />
                   <span className="text-sm">Xem hồ sơ cá nhân</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100" onClick={goToEditProfile}>
+                <DropdownMenuItem
+                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100"
+                  onClick={goToEditProfile}
+                >
                   <ExternalLink className="size-4 text-zinc-400" />
                   <div>
                     <p className="text-sm">Chỉnh sửa hồ sơ</p>
-                    <p className="text-[11px] text-zinc-500">Avatar, tên, địa chỉ giao dịch</p>
+                    <p className="text-[11px] text-zinc-500">
+                      Avatar, tên, địa chỉ giao dịch
+                    </p>
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -278,7 +328,9 @@ export function HomeHeader() {
                   <Sparkles className="size-4 text-zinc-400" />
                   <div>
                     <p className="text-sm">Điểm uy tín & huy hiệu</p>
-                    <p className="text-[11px] text-zinc-500">820 điểm · Top seller</p>
+                    <p className="text-[11px] text-zinc-500">
+                      820 điểm · Top seller
+                    </p>
                   </div>
                 </DropdownMenuItem>
 
@@ -291,7 +343,10 @@ export function HomeHeader() {
                     3
                   </span>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100" onClick={goToCreatePost}>
+                <DropdownMenuItem
+                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100"
+                  onClick={goToCreatePost}
+                >
                   <PlusCircle className="size-4 text-zinc-400" />
                   <span className="text-sm">Tạo bài đăng mới</span>
                 </DropdownMenuItem>
@@ -339,5 +394,5 @@ export function HomeHeader() {
         </div>
       </div>
     </header>
-  )
+  );
 }

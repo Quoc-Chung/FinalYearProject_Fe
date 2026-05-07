@@ -1,10 +1,10 @@
-import signinVisual from "@/assets/signin.png"
+import { technologicalAdvancement } from "@/assets/logo"
 
 export function AuthHero() {
   return (
     <aside className="relative hidden h-[1250px] w-full max-w-[920px] self-center overflow-hidden rounded-r-3xl border border-zinc-800 border-l-0 bg-zinc-950 lg:block xl:h-[870px]">
       <img
-        src={signinVisual}
+        src={technologicalAdvancement}
         alt="Tech marketplace preview"
         className="h-full w-full object-cover object-center opacity-75"
       />
