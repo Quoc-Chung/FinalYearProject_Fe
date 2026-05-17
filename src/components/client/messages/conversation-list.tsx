@@ -1,0 +1,97 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Search } from "lucide-react";
+
+export type Conversation = {
+  id: string;
+  username: string;
+  avatar?: string;
+  lastMessage: string;
+  time: string;
+  unread: number;
+  isOnline: boolean;
+  productTitle?: string;
+};
+
+interface ConversationListProps {
+  conversations: Conversation[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}
+
+export function ConversationList({
+  conversations,
+  selectedId,
+  onSelect,
+}: ConversationListProps) {
+  return (
+    <div className="border-b border-zinc-800 bg-zinc-950 px-4">
+      {/* Header row: title + search */}
+      <div className="mb-3 flex items-center justify-between gap-3 pt-3">
+        <h2 className="shrink-0 text-base font-semibold text-zinc-100">
+          Tin nhắn
+        </h2>
+        <div className="relative flex flex-1 justify-center">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
+          <input
+            type="text"
+            placeholder="Tìm kiếm..."
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-1.5 pl-9 pr-3 text-sm text-zinc-100 placeholder-zinc-500 focus:border-orange-500 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {/* Horizontal scrollable conversation list */}
+      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
+        {conversations.length === 0 ? (
+          <p className="py-2 text-xs text-zinc-500">
+            Chưa có cuộc trò chuyện nào
+          </p>
+        ) : (
+          conversations.map((conv) => (
+            <button
+              key={conv.id}
+              onClick={() => onSelect(conv.id)}
+              className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${
+                selectedId === conv.id
+                  ? "bg-orange-500/20"
+                  : "hover:bg-zinc-800/60"
+              }`}
+            >
+              {/* Avatar with online dot + unread badge */}
+              <div className="relative">
+                <Avatar className="size-11 bg-zinc-800 text-zinc-200">
+                  <AvatarFallback className="text-xs">
+                    {conv.username.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+
+                {conv.isOnline && (
+                  <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-zinc-950 bg-green-500" />
+                )}
+
+                {conv.unread > 0 && (
+                  <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-black">
+                    {conv.unread > 9 ? "9+" : conv.unread}
+                  </span>
+                )}
+              </div>
+
+              {/* Username truncated */}
+              <span
+                className={`max-w-[60px] truncate text-[11px] ${
+                  selectedId === conv.id
+                    ? "font-semibold text-orange-400"
+                    : conv.unread > 0
+                      ? "font-semibold text-zinc-100"
+                      : "text-zinc-400"
+                }`}
+              >
+                {conv.username.split(".")[0]}
+              </span>
+            </button>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

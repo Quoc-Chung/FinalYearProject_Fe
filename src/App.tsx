@@ -20,7 +20,6 @@ import { SocialCallbackPage } from "@/pages/social-callback-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
 import { ResetPasswordPage } from "@/pages/reset-password-page";
 import { CreatePostPage } from "@/pages/create-post-page";
-import { CreatePostLayout } from "@/components/client/auth/create-post-layout";
 import { EditProfilePage } from "@/pages/edit-profile-page";
 
 // Admin pages

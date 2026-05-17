@@ -26,7 +26,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-
+import { technologicalAdvancement } from "@/assets/logo";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 type MenuItem = {
   iconSrc: string;
   label: string;
@@ -173,12 +174,15 @@ export function LeftSidebarAdmin() {
     <aside className="no-scrollbar sticky top-0 flex h-screen w-[248px] shrink-0 flex-col overflow-y-auto rounded-2xl bg-black px-3 pt-3 pb-3">
       {/* Logo */}
       <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
-        <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-600">
-          <SidebarIcon src={shield} alt="Admin" />
+        <div>
+          <Avatar className="h-9 w-9 rounded-full bg-zinc-700">
+            <AvatarImage src={technologicalAdvancement} alt="TechCycle Logo" />
+            <AvatarFallback>TC</AvatarFallback>
+          </Avatar>
         </div>
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-zinc-100">
-            TechSell Admin
+            TechCycle
           </p>
           <p className="truncate text-[11px] text-emerald-400">Quản trị viên</p>
         </div>
@@ -254,6 +258,6 @@ export function LeftSidebarAdmin() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </aside>
+    </aside >
   );
 }

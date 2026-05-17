@@ -15,7 +15,7 @@ interface ChatMessagesProps {
 
 export function ChatMessages({ messages, isRecording }: ChatMessagesProps) {
   return (
-    <div className="flex min-h-full flex-col justify-end">
+    <div className="flex flex-col justify-start">
       <div className="mb-4 flex items-center gap-3 text-zinc-500">
         <div className="h-px flex-1 bg-zinc-700" />
         <span className="rounded-full bg-zinc-800 px-3 py-1 text-[11px] font-medium">Hôm nay</span>

@@ -3,7 +3,7 @@ import { LeftSidebarAdmin } from "@/components/layout/left-sidebar-admin"
 import UserManagement from "@/components/admin/user/user-management"
 export function AdminUserManagementPage() {
   return (
-    <div className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
+    <div className="mx-auto flex w-full max-w-[1380px] px-2 py-4">
       <LeftSidebarAdmin />
       <div className="flex flex-1 flex-col">
         <AdminHeader />

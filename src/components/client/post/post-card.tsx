@@ -1,51 +1,64 @@
-import { Image as ImageIcon, MessageCircle, Share2, ShieldCheck, Smartphone, Star, ThumbsUp, X, ChevronLeft, ChevronRight, Play, Video } from "lucide-react"
-import { useState, type MouseEvent, useCallback, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
-import { Textarea } from "@/components/ui/textarea"
-import type { Post } from "@/components/client/post/types"
+import {
+  Image as ImageIcon,
+  MessageCircle,
+  Share2,
+  ShieldCheck,
+  Smartphone,
+  Star,
+  ThumbsUp,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+  Video,
+} from "lucide-react";
+import { useState, type MouseEvent, useCallback, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import type { Post } from "@/components/client/post/types";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 type MockReview = {
-  id: number
-  name: string
-  avatar: string
-  locationTime: string
-  rating: number
-  content: string
-  images?: string[]
-}
+  id: number;
+  name: string;
+  avatar: string;
+  locationTime: string;
+  rating: number;
+  content: string;
+  images?: string[];
+};
 
 type ReactionOption = {
-  id: "like" | "love" | "haha" | "wow" | "sad"
-  emoji: string
-  label: string
-}
+  id: "like" | "love" | "haha" | "wow" | "sad";
+  emoji: string;
+  label: string;
+};
 
 // Matches the API response shape
 type MediaItem = {
-  imageId: number
-  mediaType: "IMAGE" | "VIDEO"
-  publicUrl: string
-  thumbnailUrl: string | null
-  sortOrder: number
-  width: number
-  height: number
-  duration: number | null
-}
+  imageId: number;
+  mediaType: "IMAGE" | "VIDEO";
+  publicUrl: string;
+  thumbnailUrl: string | null;
+  sortOrder: number;
+  width: number;
+  height: number;
+  duration: number | null;
+};
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const reactionOptions: ReactionOption[] = [
-  { id: "like",  emoji: "👍", label: "Thích"    },
-  { id: "love",  emoji: "❤️", label: "Yêu thích" },
-  { id: "haha",  emoji: "😂", label: "Haha"      },
-  { id: "wow",   emoji: "😮", label: "Wow"       },
-  { id: "sad",   emoji: "😢", label: "Buồn"      },
-]
+  { id: "like", emoji: "👍", label: "Thích" },
+  { id: "love", emoji: "❤️", label: "Yêu thích" },
+  { id: "haha", emoji: "😂", label: "Haha" },
+  { id: "wow", emoji: "😮", label: "Wow" },
+  { id: "sad", emoji: "😢", label: "Buồn" },
+];
 
 const mockSellerReviews: MockReview[] = [
   {
@@ -54,7 +67,8 @@ const mockSellerReviews: MockReview[] = [
     avatar: "https://i.pravatar.cc/80?img=47",
     locationTime: "Ha Noi • 2 gio truoc",
     rating: 5,
-    content: "Hang dung mo ta, may dep va pin dung nhu bai dang. Ban giao hang rat nhiet tinh.",
+    content:
+      "Hang dung mo ta, may dep va pin dung nhu bai dang. Ban giao hang rat nhiet tinh.",
     images: [
       "https://images.unsplash.com/photo-1517336714739-489689fd1ca8?auto=format&fit=crop&w=640&q=80",
       "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=640&q=80",
@@ -66,7 +80,8 @@ const mockSellerReviews: MockReview[] = [
     avatar: "https://i.pravatar.cc/80?img=22",
     locationTime: "TP.HCM • 1 ngay truoc",
     rating: 4,
-    content: "Dong goi can than, test may on. Gia hop ly so voi tinh trang thuc te.",
+    content:
+      "Dong goi can than, test may on. Gia hop ly so voi tinh trang thuc te.",
   },
   {
     id: 3,
@@ -74,10 +89,13 @@ const mockSellerReviews: MockReview[] = [
     avatar: "https://i.pravatar.cc/80?img=32",
     locationTime: "Da Nang • 3 ngay truoc",
     rating: 5,
-    content: "Seller uy tin, tra loi nhanh, giao dich vui ve. Se quay lai ung ho tiep.",
-    images: ["https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=640&q=80"],
+    content:
+      "Seller uy tin, tra loi nhanh, giao dich vui ve. Se quay lai ung ho tiep.",
+    images: [
+      "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=640&q=80",
+    ],
   },
-]
+];
 
 // ─── Lightbox Dialog ──────────────────────────────────────────────────────────
 function LightboxDialog({
@@ -86,53 +104,54 @@ function LightboxDialog({
   items,
   initialIndex,
 }: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  items: MediaItem[]
-  initialIndex: number
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  items: MediaItem[];
+  initialIndex: number;
 }) {
-  const [current, setCurrent] = useState(initialIndex)
+  const [current, setCurrent] = useState(initialIndex);
 
   useEffect(() => {
-    if (open) setCurrent(initialIndex)
-  }, [open, initialIndex])
+    if (open) setCurrent(initialIndex);
+  }, [open, initialIndex]);
 
   const prev = useCallback(
     (e: React.MouseEvent) => {
-      e.stopPropagation()
-      setCurrent((i) => (i - 1 + items.length) % items.length)
+      e.stopPropagation();
+      setCurrent((i) => (i - 1 + items.length) % items.length);
     },
     [items.length],
-  )
+  );
 
   const next = useCallback(
     (e: React.MouseEvent) => {
-      e.stopPropagation()
-      setCurrent((i) => (i + 1) % items.length)
+      e.stopPropagation();
+      setCurrent((i) => (i + 1) % items.length);
     },
     [items.length],
-  )
+  );
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft")  setCurrent((i) => (i - 1 + items.length) % items.length)
-      if (e.key === "ArrowRight") setCurrent((i) => (i + 1) % items.length)
-      if (e.key === "Escape")     onOpenChange(false)
-    }
-    window.addEventListener("keydown", handler)
-    return () => window.removeEventListener("keydown", handler)
-  }, [open, items.length, onOpenChange])
+      if (e.key === "ArrowLeft")
+        setCurrent((i) => (i - 1 + items.length) % items.length);
+      if (e.key === "ArrowRight") setCurrent((i) => (i + 1) % items.length);
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, items.length, onOpenChange]);
 
-  if (!items.length) return null
-  const item = items[current]
-  const isVideo = item.mediaType === "VIDEO"
+  if (!items.length) return null;
+  const item = items[current];
+  const isVideo = item.mediaType === "VIDEO";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-       className="sm:max-w-none w-[min(800px,calc(100vw-4rem))] gap-0 overflow-hidden border border-zinc-800 bg-zinc-950 p-0"
+        className="sm:max-w-none w-[min(800px,calc(100vw-4rem))] gap-0 overflow-hidden border border-zinc-800 bg-zinc-950 p-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex">
@@ -198,12 +217,16 @@ function LightboxDialog({
           {items.length > 1 && (
             <div className="flex w-[76px] shrink-0 flex-col gap-1.5 overflow-y-auto border-l border-zinc-800 bg-zinc-950 p-2">
               {items.map((it, idx) => {
-                const thumb = it.mediaType === "VIDEO" ? it.thumbnailUrl : it.publicUrl
+                const thumb =
+                  it.mediaType === "VIDEO" ? it.thumbnailUrl : it.publicUrl;
                 return (
                   <button
                     key={it.imageId}
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); setCurrent(idx) }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrent(idx);
+                    }}
                     className={[
                       "relative aspect-square w-full shrink-0 overflow-hidden rounded-md border-2 transition",
                       idx === current
@@ -212,7 +235,11 @@ function LightboxDialog({
                     ].join(" ")}
                   >
                     {thumb ? (
-                      <img src={thumb} alt="" className="size-full object-cover" />
+                      <img
+                        src={thumb}
+                        alt=""
+                        className="size-full object-cover"
+                      />
                     ) : (
                       <div className="flex size-full items-center justify-center bg-zinc-800">
                         <ImageIcon className="size-3.5 text-zinc-500" />
@@ -224,14 +251,14 @@ function LightboxDialog({
                       </div>
                     )}
                   </button>
-                )
+                );
               })}
             </div>
           )}
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
 // ─── Media Grid ───────────────────────────────────────────────────────────────
 
@@ -239,13 +266,13 @@ function MediaGrid({
   items,
   onClickItem,
 }: {
-  items: MediaItem[]
-  onClickItem: (index: number, e: MouseEvent) => void
+  items: MediaItem[];
+  onClickItem: (index: number, e: MouseEvent) => void;
 }) {
-  const count = items.length
+  const count = items.length;
 
   const getThumb = (item: MediaItem) =>
-    item.mediaType === "VIDEO" ? item.thumbnailUrl ?? null : item.publicUrl
+    item.mediaType === "VIDEO" ? (item.thumbnailUrl ?? null) : item.publicUrl;
 
   const Cell = ({
     item,
@@ -253,15 +280,18 @@ function MediaGrid({
     className,
     extra,
   }: {
-    item: MediaItem
-    index: number
-    className?: string
-    extra?: React.ReactNode
+    item: MediaItem;
+    index: number;
+    className?: string;
+    extra?: React.ReactNode;
   }) => {
-    const thumb = getThumb(item)
+    const thumb = getThumb(item);
     return (
       <div
-        className={["relative overflow-hidden rounded-xl cursor-pointer group", className].join(" ")}
+        className={[
+          "relative overflow-hidden rounded-xl cursor-pointer group",
+          className,
+        ].join(" ")}
         onClick={(e) => onClickItem(index, e)}
       >
         {thumb ? (
@@ -286,9 +316,8 @@ function MediaGrid({
         )}
         {extra}
       </div>
-    )
-  }
-
+    );
+  };
 
   if (count === 0) {
     return (
@@ -307,16 +336,15 @@ function MediaGrid({
           </div>
         </div>
       </div>
-    )
+    );
   }
-
 
   if (count === 1) {
     return (
       <div className="mb-4 h-[360px] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
         <Cell item={items[0]} index={0} className="h-full w-full" />
       </div>
-    )
+    );
   }
 
   if (count === 2) {
@@ -325,27 +353,33 @@ function MediaGrid({
         <Cell item={items[0]} index={0} className="h-full" />
         <Cell item={items[1]} index={1} className="h-full" />
       </div>
-    )
+    );
   }
-
 
   if (count === 3) {
     return (
       <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-        <Cell item={items[0]} index={0} className="h-full rounded-none rounded-l-xl" />
+        <Cell
+          item={items[0]}
+          index={0}
+          className="h-full rounded-none rounded-l-xl"
+        />
         <div className="grid grid-rows-2 gap-2 p-2">
           <Cell item={items[1]} index={1} className="h-full" />
           <Cell item={items[2]} index={2} className="h-full" />
         </div>
       </div>
-    )
+    );
   }
 
-
-  const remaining = count - 3
+  const remaining = count - 3;
   return (
     <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-      <Cell item={items[0]} index={0} className="h-full rounded-none rounded-l-xl" />
+      <Cell
+        item={items[0]}
+        index={0}
+        className="h-full rounded-none rounded-l-xl"
+      />
       <div className="grid grid-rows-2 gap-2 p-2">
         <Cell item={items[1]} index={1} className="h-full" />
         <Cell
@@ -362,86 +396,94 @@ function MediaGrid({
         />
       </div>
     </div>
-  )
+  );
 }
 
-
-
 export function PostCard({ post }: { post: Post }) {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   // Review dialog
-  const [isReviewDialogOpen,  setIsReviewDialogOpen]  = useState(false)
-  const [activeReviewTab,     setActiveReviewTab]      = useState<"write" | "view">("write")
-  const [selectedRating,      setSelectedRating]       = useState(0)
+  const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
+  const [activeReviewTab, setActiveReviewTab] = useState<"write" | "view">(
+    "write",
+  );
+  const [selectedRating, setSelectedRating] = useState(0);
 
   // Share dialog
-  const [isShareDialogOpen, setIsShareDialogOpen] = useState(false)
+  const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
 
   // Reaction
-  const [showReactionPicker, setShowReactionPicker] = useState(false)
-  const [selectedReaction,   setSelectedReaction]   = useState<ReactionOption["id"] | null>(null)
-  const [reactionCount,      setReactionCount]      = useState(post.likes)
+  const [showReactionPicker, setShowReactionPicker] = useState(false);
+  const [selectedReaction, setSelectedReaction] = useState<
+    ReactionOption["id"] | null
+  >(null);
+  const [reactionCount, setReactionCount] = useState(post.likes);
 
   // Lightbox
-  const [lightboxOpen,  setLightboxOpen]  = useState(false)
-  const [lightboxIndex, setLightboxIndex] = useState(0)
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   // Cast post.images to our internal type (API shape)
-  const mediaItems: MediaItem[] = (post.images ?? []) as unknown as MediaItem[]
+  const mediaItems: MediaItem[] = (post.images ?? []) as unknown as MediaItem[];
 
   // ── Handlers ────────────────────────────────────────────────────────────
-  const handleNavigateToDetail = () => navigate(`/post/${post.id}`)
+  const handleNavigateToDetail = () => navigate(`/post/${post.id}`);
 
-  const stopBubbling = (e: MouseEvent) => e.stopPropagation()
+  const stopBubbling = (e: MouseEvent) => e.stopPropagation();
 
   const handleOpenReviewDialog = (e: MouseEvent) => {
-    stopBubbling(e)
-    setActiveReviewTab("write")
-    setIsReviewDialogOpen(true)
-  }
+    stopBubbling(e);
+    setActiveReviewTab("write");
+    setIsReviewDialogOpen(true);
+  };
 
   const handleOpenComments = (e: MouseEvent) => {
-    stopBubbling(e)
-    navigate(`/post/${post.id}#comments`, { state: { focusCommentInput: true } })
-  }
+    stopBubbling(e);
+    navigate(`/post/${post.id}#comments`, {
+      state: { focusCommentInput: true },
+    });
+  };
 
   const handleOpenShareDialog = (e: MouseEvent) => {
-    stopBubbling(e)
-    setIsShareDialogOpen(true)
-  }
+    stopBubbling(e);
+    setIsShareDialogOpen(true);
+  };
 
   const handleConfirmShare = (e: MouseEvent) => {
-    stopBubbling(e)
-    setIsShareDialogOpen(false)
-  }
+    stopBubbling(e);
+    setIsShareDialogOpen(false);
+  };
 
-  const handleSelectReaction = (e: MouseEvent, reactionId: ReactionOption["id"]) => {
-    stopBubbling(e)
+  const handleSelectReaction = (
+    e: MouseEvent,
+    reactionId: ReactionOption["id"],
+  ) => {
+    stopBubbling(e);
     setSelectedReaction((prev) => {
-      if (prev === null) setReactionCount((c) => c + 1)
-      return reactionId
-    })
-    setShowReactionPicker(false)
-  }
+      if (prev === null) setReactionCount((c) => c + 1);
+      return reactionId;
+    });
+    setShowReactionPicker(false);
+  };
 
   const handleClickMediaItem = (index: number, e: MouseEvent) => {
-    e.stopPropagation()
-    setLightboxIndex(index)
-    setLightboxOpen(true)
-  }
-
-  // ── Listing badge ────────────────────────────────────────────────────────
-  const listingStatus = post.listingStatus ?? "active"
+    e.stopPropagation();
+    setLightboxIndex(index);
+    setLightboxOpen(true);
+  };
+  const listingStatus = post.listingStatus ?? "active";
   const listingLabel =
-    listingStatus === "sold"   ? "Đã bán"   :
-    listingStatus === "hidden" ? "Đã ẩn"    : "Đang bán"
+    listingStatus === "sold"
+      ? "Đã bán"
+      : listingStatus === "hidden"
+        ? "Đã ẩn"
+        : "Đang bán";
   const listingButtonClass =
     listingStatus === "sold"
       ? "border-zinc-600 bg-zinc-800/80 text-zinc-300"
       : listingStatus === "hidden"
         ? "border-amber-700/60 bg-amber-950/40 text-amber-200"
-        : "border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-800"
+        : "border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-800";
 
   return (
     <>
@@ -452,24 +494,31 @@ export function PostCard({ post }: { post: Post }) {
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            handleNavigateToDetail()
+            e.preventDefault();
+            handleNavigateToDetail();
           }
         }}
       >
         {/* Header */}
         <header className="mb-3 flex items-center gap-3">
           <Avatar className="size-8 border border-zinc-700/80">
-            {post.avatarSrc ? <AvatarImage src={post.avatarSrc} alt={post.author} /> : null}
+            {post.avatarSrc ? (
+              <AvatarImage src={post.avatarSrc} alt={post.author} />
+            ) : null}
             <AvatarFallback>{post.avatarFallback}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-zinc-100">{post.community}</p>
+            <p className="truncate text-sm font-semibold text-zinc-100">
+              {post.community}
+            </p>
             <p className="text-xs text-zinc-400">Hà Nội • {post.time}</p>
           </div>
           <Button
             variant="outline"
-            className={["ml-auto rounded-full px-4 text-xs", listingButtonClass].join(" ")}
+            className={[
+              "ml-auto rounded-full px-4 text-xs",
+              listingButtonClass,
+            ].join(" ")}
             onClick={stopBubbling}
           >
             {listingLabel}
@@ -486,8 +535,12 @@ export function PostCard({ post }: { post: Post }) {
 
         {/* Price */}
         <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-2xl font-semibold text-emerald-400">{post.price}</span>
-          <span className="text-sm text-zinc-500 line-through">{post.oldPrice}</span>
+          <span className="text-2xl font-semibold text-emerald-400">
+            {post.price}
+          </span>
+          <span className="text-sm text-zinc-500 line-through">
+            {post.oldPrice}
+          </span>
           {post.conditionBadges.map((badge) => (
             <span
               key={badge}
@@ -498,7 +551,9 @@ export function PostCard({ post }: { post: Post }) {
           ))}
         </div>
 
-        <p className="mb-2 text-sm leading-relaxed text-zinc-200">{post.description}</p>
+        <p className="mb-2 text-sm leading-relaxed text-zinc-200">
+          {post.description}
+        </p>
         <p className="mb-4 text-xs text-zinc-400">Địa điểm: {post.location}</p>
 
         {/* Tags */}
@@ -532,51 +587,72 @@ export function PostCard({ post }: { post: Post }) {
                 ))}
               </div>
             )}
-            <Button
-              variant="outline"
-              className="h-10 rounded-full border-zinc-700 bg-zinc-950 px-4 text-zinc-200 hover:bg-zinc-800"
-              onClick={(e) => { stopBubbling(e); setShowReactionPicker((p) => !p) }}
-            >
-              <ThumbsUp className="mr-1 size-4" />
-              {selectedReaction ? reactionOptions.find((r) => r.id === selectedReaction)?.emoji : null}{" "}
-              {reactionCount}
-            </Button>
           </div>
 
-          <Button
-            variant="outline"
-            className="h-10 rounded-full border-zinc-700 bg-zinc-950 px-4 text-zinc-200 hover:bg-zinc-800"
+          {/* Reaction button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              stopBubbling(e);
+              setShowReactionPicker((p) => !p);
+            }}
+            className={[
+              "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
+              selectedReaction
+                ? "border-blue-500/40 bg-blue-500/10 text-blue-300 shadow-sm shadow-blue-900/30"
+                : "border-zinc-700/60 bg-zinc-900 text-zinc-400 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300",
+            ].join(" ")}
+          >
+            {selectedReaction ? (
+              <span className="text-sm leading-none">
+                {reactionOptions.find((r) => r.id === selectedReaction)?.emoji}
+              </span>
+            ) : (
+              <ThumbsUp className="size-3.5 text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            )}
+            <span className="tabular-nums text-[11px]">{reactionCount} cảm xúc</span>
+          </button>
+
+          {/* Comment button */}
+          <button
+            type="button"
             onClick={handleOpenComments}
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
           >
-            <MessageCircle className="mr-1 size-4" />
-            {post.comments} bình luận
-          </Button>
+            <MessageCircle className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <span className="tabular-nums">{post.comments}</span>
+            <span className="hidden text-[11px] text-zinc-600 group-hover:text-blue-400/60 sm:inline">
+              bình luận
+            </span>
+          </button>
 
-          <Button
-            variant="outline"
-            className="h-10 rounded-full border-zinc-700 bg-zinc-950 px-4 text-zinc-200 hover:bg-zinc-800"
+          {/* Share button */}
+          <button
+            type="button"
             onClick={handleOpenShareDialog}
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
           >
-            <Share2 className="mr-1 size-4" />
-            Chia sẻ
-          </Button>
+            <Share2 className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
+          </button>
 
-          <Button
-            variant="outline"
-            className="h-10 rounded-full border-zinc-700 bg-zinc-950 px-4 text-zinc-200 hover:bg-zinc-800"
+          {/* Trust review button */}
+          <button
+            type="button"
             onClick={handleOpenReviewDialog}
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
           >
-            <ShieldCheck className="mr-1 size-4" />
-            Đánh giá & uy tín
-          </Button>
+            <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
+          </button>
         </footer>
 
         {/* ── Review Dialog ─────────────────────────────────────────────── */}
         <Dialog
           open={isReviewDialogOpen}
           onOpenChange={(open) => {
-            setIsReviewDialogOpen(open)
-            if (open) setActiveReviewTab("write")
+            setIsReviewDialogOpen(open);
+            if (open) setActiveReviewTab("write");
           }}
         >
           <DialogContent
@@ -587,12 +663,19 @@ export function PostCard({ post }: { post: Post }) {
             <div className="border-b border-zinc-800 p-4">
               <div className="flex items-center gap-3">
                 <Avatar className="size-10 border border-zinc-700">
-                  <AvatarImage src="https://i.pravatar.cc/100?img=15" alt={post.author} />
+                  <AvatarImage
+                    src="https://i.pravatar.cc/100?img=15"
+                    alt={post.author}
+                  />
                   <AvatarFallback>TN</AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100">minhhoang.dev</p>
-                  <p className="text-xs text-zinc-400">Đánh giá & uy tín người bán</p>
+                  <p className="text-sm font-semibold text-zinc-100">
+                    minhhoang.dev
+                  </p>
+                  <p className="text-xs text-zinc-400">
+                    Đánh giá & uy tín người bán
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -635,7 +718,9 @@ export function PostCard({ post }: { post: Post }) {
             {activeReviewTab === "write" ? (
               <div className="space-y-4 p-4">
                 <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">Bạn đánh giá người bán này thế nào?</p>
+                  <p className="mb-2 text-sm font-medium text-zinc-100">
+                    Bạn đánh giá người bán này thế nào?
+                  </p>
                   <div className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5].map((value) => (
                       <button
@@ -647,7 +732,9 @@ export function PostCard({ post }: { post: Post }) {
                         <Star
                           className={[
                             "size-6",
-                            selectedRating >= value ? "fill-amber-300 text-amber-300" : "text-zinc-500",
+                            selectedRating >= value
+                              ? "fill-amber-300 text-amber-300"
+                              : "text-zinc-500",
                           ].join(" ")}
                         />
                       </button>
@@ -656,9 +743,17 @@ export function PostCard({ post }: { post: Post }) {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">Nhận xét nhanh</p>
+                  <p className="mb-2 text-sm font-medium text-zinc-100">
+                    Nhận xét nhanh
+                  </p>
                   <div className="flex flex-wrap gap-2">
-                    {["Giao dịch nhanh", "Hàng đúng mô tả", "Nhiệt tình", "Giá hợp lý", "Uy tín cao"].map((item) => (
+                    {[
+                      "Giao dịch nhanh",
+                      "Hàng đúng mô tả",
+                      "Nhiệt tình",
+                      "Giá hợp lý",
+                      "Uy tín cao",
+                    ].map((item) => (
                       <button
                         key={item}
                         type="button"
@@ -671,12 +766,16 @@ export function PostCard({ post }: { post: Post }) {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">Nhận xét chi tiết</p>
+                  <p className="mb-2 text-sm font-medium text-zinc-100">
+                    Nhận xét chi tiết
+                  </p>
                   <Textarea
                     placeholder="Chia sẻ trải nghiệm của bạn với người bán này..."
                     className="min-h-28 resize-none border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
                   />
-                  <p className="mt-1 text-right text-[11px] text-zinc-500">0/500</p>
+                  <p className="mt-1 text-right text-[11px] text-zinc-500">
+                    0/500
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-end gap-2 border-t border-zinc-800 pt-4">
@@ -687,21 +786,32 @@ export function PostCard({ post }: { post: Post }) {
                   >
                     Huỷ
                   </Button>
-                  <Button className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300">Gửi đánh giá</Button>
+                  <Button className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300">
+                    Gửi đánh giá
+                  </Button>
                 </div>
               </div>
             ) : (
               <div className="max-h-[440px] space-y-3 overflow-y-auto p-4">
                 {mockSellerReviews.map((review) => (
-                  <article key={review.id} className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
+                  <article
+                    key={review.id}
+                    className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
+                  >
                     <div className="mb-2 flex items-start gap-2.5">
                       <Avatar className="size-8 border border-zinc-700">
                         <AvatarImage src={review.avatar} alt={review.name} />
-                        <AvatarFallback>{review.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                        <AvatarFallback>
+                          {review.name.slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-zinc-100">{review.name}</p>
-                        <p className="text-xs text-zinc-500">{review.locationTime}</p>
+                        <p className="truncate text-sm font-semibold text-zinc-100">
+                          {review.name}
+                        </p>
+                        <p className="text-xs text-zinc-500">
+                          {review.locationTime}
+                        </p>
                       </div>
                     </div>
                     <div className="mb-2 flex items-center gap-1">
@@ -710,12 +820,16 @@ export function PostCard({ post }: { post: Post }) {
                           key={value}
                           className={[
                             "size-4",
-                            review.rating >= value ? "fill-amber-300 text-amber-300" : "text-zinc-600",
+                            review.rating >= value
+                              ? "fill-amber-300 text-amber-300"
+                              : "text-zinc-600",
                           ].join(" ")}
                         />
                       ))}
                     </div>
-                    <p className="text-sm leading-6 text-zinc-200">{review.content}</p>
+                    <p className="text-sm leading-6 text-zinc-200">
+                      {review.content}
+                    </p>
                     {review.images?.length ? (
                       <div className="mt-3 grid grid-cols-3 gap-2">
                         {review.images.map((imageUrl) => (
@@ -742,10 +856,13 @@ export function PostCard({ post }: { post: Post }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-3">
-              <p className="text-lg font-semibold text-zinc-50">Xác nhận chia sẻ bài viết</p>
+              <p className="text-lg font-semibold text-zinc-50">
+                Xác nhận chia sẻ bài viết
+              </p>
               <p className="text-sm text-zinc-400">
                 Bạn có muốn chia sẻ bài{" "}
-                <span className="font-medium text-zinc-200">{post.title}</span> không?
+                <span className="font-medium text-zinc-200">{post.title}</span>{" "}
+                không?
               </p>
               <div className="rounded-xl border border-zinc-700 bg-zinc-950/70 p-3">
                 <p className="text-xs text-zinc-500">Link bài viết</p>
@@ -755,11 +872,17 @@ export function PostCard({ post }: { post: Post }) {
                 <Button
                   variant="outline"
                   className="border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                  onClick={(e) => { stopBubbling(e); setIsShareDialogOpen(false) }}
+                  onClick={(e) => {
+                    stopBubbling(e);
+                    setIsShareDialogOpen(false);
+                  }}
                 >
                   Hủy
                 </Button>
-                <Button className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300" onClick={handleConfirmShare}>
+                <Button
+                  className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
+                  onClick={handleConfirmShare}
+                >
                   Xác nhận chia sẻ
                 </Button>
               </div>
@@ -776,5 +899,5 @@ export function PostCard({ post }: { post: Post }) {
         initialIndex={lightboxIndex}
       />
     </>
-  )
+  );
 }

@@ -785,7 +785,7 @@ export function HomeCreatePost() {
 
                     <footer className="flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-3">
                       {[
-                        { icon: "👍", label: "0" },
+                        { icon: "👍", label: "0 cảm xúc" },
                         { icon: "💬", label: "0 bình luận" },
                         { icon: "↗️", label: "Chia sẻ" },
                         { icon: "🛡️", label: "Đánh giá & uy tín" },

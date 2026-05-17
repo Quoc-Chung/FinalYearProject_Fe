@@ -167,7 +167,7 @@ export function LeftSidebar({
           <AvatarFallback>TC</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-zinc-100">TechCũ</p>
+          <p className="truncate text-xs font-semibold text-zinc-100">TechCycle</p>
           <p className="truncate text-[11px] text-amber-300">
             +4.8 • 142 điểm uy tín
           </p>

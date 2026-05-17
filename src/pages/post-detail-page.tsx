@@ -3,15 +3,9 @@ import { useEffect, useState } from "react"
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import { PostDetailContent } from "@/components/client/post/post-detail-content"
 import { SellerInfoPanel } from "@/components/client/post/seller-info-panel"
-import {
-  categoryItems,
-  discoverItems,
-  helpItems,
-  mineItems,
-} from "@/components/client/home/mock-data"
-import { sellerProfile } from "@/components/client/post/mock-data"
+import { sellerProfile, commentsByPostId } from "@/components/client/post/mock-data"
 import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
-import type { Post as CardPost, PostComment } from "@/components/client/post/types"
+import type { Post as CardPost } from "@/components/client/post/types"
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("vi-VN", {
@@ -45,6 +39,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
     listingStatus:
       apiPost.status === "APPROVED" ? "active" : apiPost.status === "SOLD" ? "sold" : "hidden",
     images: apiPost.images || [],
+    apiStatus: apiPost.status,
   }
 }
 
@@ -80,12 +75,7 @@ export function PostDetailPage() {
   if (loading) {
     return (
       <main className="mx-auto flex h-[calc(100vh-60px)] w-full max-w-[1380px] gap-6 overflow-hidden px-4 py-4">
-        <LeftSidebar
-          discoverItems={discoverItems}
-          categoryItems={categoryItems}
-          mineItems={mineItems}
-          helpItems={helpItems}
-        />
+        <LeftSidebar />
         <div className="no-scrollbar flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-y-auto pr-1">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-400" />
         </div>
@@ -100,16 +90,11 @@ export function PostDetailPage() {
 
   return (
     <main className="mx-auto flex h-[calc(100vh-60px)] w-full max-w-[1380px] gap-6 overflow-hidden px-4 py-4">
-      <LeftSidebar
-        discoverItems={discoverItems}
-        categoryItems={categoryItems}
-        mineItems={mineItems}
-        helpItems={helpItems}
-      />
+      <LeftSidebar />
       <div className="no-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto pr-1">
         <PostDetailContent
           post={post}
-          comments={[]}
+          comments={commentsByPostId[post.id] || []}
           focusCommentInput={shouldFocusCommentInput}
         />
       </div>
