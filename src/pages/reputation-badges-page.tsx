@@ -110,12 +110,9 @@ export function ReputationBadgesPage() {
   const unlockedCount = badges.filter((badge) => badge.unlocked).length
 
   return (
-    <main className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
+    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
       <LeftSidebar
-        discoverItems={discoverItemsFlat}
-        categoryItems={categoryItems}
-        mineItems={mineItemsFlat}
-        helpItems={helpItems}
+      
       />
 
       <section className="min-w-0 flex-1 space-y-4">

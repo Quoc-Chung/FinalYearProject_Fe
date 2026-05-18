@@ -348,7 +348,7 @@ export function MessagesPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
+    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
       <LeftSidebar />
 
       {/* Chat Area - bên phải */}

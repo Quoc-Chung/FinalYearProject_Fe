@@ -36,17 +36,13 @@ export function EditProfilePage() {
 
   return (
     <>
-    <main className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
+    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
       <LeftSidebar
-        discoverItems={discoverItemsFlat}
-        categoryItems={categoryItems}
-        mineItems={mineItemsFlat}
-        helpItems={helpItems}
       />
 
       <section className="min-w-0 flex-1">
       <InfoUserEditHeader />
-        <div className="grid grid-cols-[minmax(0,1fr)_240px] gap-6 items-start">   
+        <div className="grid grid-cols-[minmax(0,1fr)_240px] gap-1 items-start">   
        
           <main className="space-y-1">
             {/* Personal info with Avatar */}

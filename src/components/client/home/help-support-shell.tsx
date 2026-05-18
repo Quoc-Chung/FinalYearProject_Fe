@@ -33,19 +33,9 @@ export function HelpSupportShell({ children, activeHelpLabel }: HelpSupportShell
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-345 gap-6 px-4 py-4">
+    <main className="mx-auto flex w-full max-w-345 gap-1 px-4 py-4">
       <LeftSidebar
-        discoverItems={discoverItemsFlat}
-        categoryItems={categoryItems}
-        mineItems={mineItems}
-        helpItems={helpItemsActive}
         onNavigateHome={() => goHomeWithView("home")}
-        onDiscoverSelect={(label) => {
-          if (label === "Trang chủ") goHomeWithView("home")
-          if (label === "Bài đăng hot") goHomeWithView("hot")
-          if (label === "Mới nhất") goHomeWithView("newest")
-          if (label === "Tìm kiếm") goHomeWithView("search")
-        }}
       />
       <div className="min-w-0 flex-1">{children}</div>
     </main>

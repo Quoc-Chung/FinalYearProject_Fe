@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { SidebarIcon } from "@/components/admin/common/side-bar-icon";
 import {
   home,
@@ -20,12 +21,14 @@ import {
   application,
   videoLesson,
 } from "@/assets/left-sidebar";
+import categoryAPI, { type Category } from "@/api/category/categoryAPI";
 
 type SidebarItem = {
   label: string;
   path: string;
   iconSrc: string;
   badge?: string;
+  id?: number;
 };
 
 function SidebarLink({
@@ -81,43 +84,69 @@ function SectionTitle({ title }: { title: string }) {
 type LeftSidebarProps = {
   onNavigateHome?: () => void;
   onDiscoverSelect?: (label: string) => void;
+  onCategorySelect?: (categoryId: number) => void;
+  selectedCategoryId?: number | null;
+  discoverItems?: SidebarItem[];
+  mineItems?: SidebarItem[];
+  helpItems?: SidebarItem[];
+};
+
+const iconMap: Record<string, string> = {
+  "Điện thoại": chat,
+  "Laptop / PC": laptop,
+  "Laptop": laptop,
+  "PC": laptop,
+  "Máy ảnh": camera,
+  "Âm thanh": speechBubble,
+  "Đồng hồ thông minh": smartwatch,
+  "Đồng hồ": smartwatch,
+  "Màn hình / TV": monitor,
+  "Màn hình": monitor,
+  "TV": monitor,
+  "Gaming / Console": game,
+  "Gaming": game,
+  "Console": game,
+  "Linh kiện": chip,
+  "Tablet": laptop,
+  "Máy tính bảng": laptop,
 };
 
 export function LeftSidebar({
   onNavigateHome,
   onDiscoverSelect,
+  onCategorySelect,
+  selectedCategoryId,
+  discoverItems: discoverItemsProp,
+  mineItems: mineItemsProp,
+  helpItems: helpItemsProp,
 }: LeftSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
+  const [categories, setCategories] = useState<Category[]>([]);
 
-  const discoverItems: SidebarItem[] = [
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await categoryAPI.getRootCategories();
+        if (res.status.code === "200" && res.data) {
+          setCategories(res.data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch categories:", err);
+      }
+    };
+    fetchCategories();
+  }, []);
+
+  const defaultDiscoverItems: SidebarItem[] = [
     { label: "Trang chủ", path: "/", iconSrc: home },
     { label: "Bài đăng hot", path: "/hot", iconSrc: trend },
     { label: "Mới nhất", path: "/newest", iconSrc: trending },
     { label: "Tìm kiếm", path: "/filter", iconSrc: searchImg },
   ];
 
-  const categoryItems: SidebarItem[] = [
-    { label: "Điện thoại", path: "/category/dien-thoai", iconSrc: chat },
-    { label: "Laptop / PC", path: "/category/laptop-pc", iconSrc: laptop },
-    { label: "Máy ảnh", path: "/category/may-anh", iconSrc: camera },
-    { label: "Âm thanh", path: "/category/am-thanh", iconSrc: speechBubble },
-    {
-      label: "Đồng hồ thông minh",
-      path: "/category/dong-ho-thong-minh",
-      iconSrc: smartwatch,
-    },
-    { label: "Màn hình / TV", path: "/category/man-hinh-tv", iconSrc: monitor },
-    {
-      label: "Gaming / Console",
-      path: "/category/gaming-console",
-      iconSrc: game,
-    },
-    { label: "Linh kiện", path: "/category/linh-kien", iconSrc: chip },
-  ];
-
-  const mineItems: SidebarItem[] = [
+  const defaultMineItems: SidebarItem[] = [
     {
       label: "Bài đăng của tôi",
       path: "/my-posts",
@@ -128,7 +157,7 @@ export function LeftSidebar({
     { label: "Tin nhắn", path: "/messages", iconSrc: speechBubble },
   ];
 
-  const helpItems: SidebarItem[] = [
+  const defaultHelpItems: SidebarItem[] = [
     {
       label: "Hướng dẫn mua / bán",
       path: "/help/huong-dan-mua-ban",
@@ -146,6 +175,14 @@ export function LeftSidebar({
     },
   ];
 
+  const discoverItems = discoverItemsProp || defaultDiscoverItems;
+  const mineItems = mineItemsProp || defaultMineItems;
+  const helpItems = helpItemsProp || defaultHelpItems;
+
+  const getIcon = (categoryName: string) => {
+    return iconMap[categoryName] || chat;
+  };
+
   const isActive = (item: SidebarItem) => {
     if (item.path === "/") return currentPath === "/";
     return currentPath.startsWith(item.path);
@@ -155,12 +192,18 @@ export function LeftSidebar({
     if (item.label === "Trang chủ") {
       onDiscoverSelect?.(item.label);
       onNavigateHome?.();
+      onCategorySelect?.(0); // Reset category
+      navigate(item.path);
+    } else if (item.id) {
+      // Clicking a category - filter without navigating away
+      onCategorySelect?.(item.id);
+    } else {
+      navigate(item.path);
     }
-    navigate(item.path);
   };
 
   return (
-    <aside className="no-scrollbar sticky top-4 max-h-[calc(100vh-2rem)] w-[248px] shrink-0 overflow-y-auto rounded-2xl bg-black px-3 pt-0 pb-3">
+    <aside className="no-scrollbar sticky top-4 max-h-[calc(100vh-2rem)] w-[280px] shrink-0 overflow-y-auto rounded-2xl bg-black px-3 pt-0 pb-3">
       <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
         <Avatar className="size-9">
           <AvatarImage src="https://i.pravatar.cc/80?img=68" alt="TechCũ" />
@@ -191,14 +234,13 @@ export function LeftSidebar({
       <div className="my-3 h-px bg-zinc-800" />
       <SectionTitle title="Danh mục" />
       <div className="space-y-1 pb-3">
-        {categoryItems.map((item) => (
+        {categories.map((cat) => (
           <SidebarLink
-            key={item.label}
-            iconSrc={item.iconSrc}
-            label={item.label}
-            active={isActive(item)}
-            badge={item.badge}
-            onClick={() => handleItemClick(item)}
+            key={cat.categoryId}
+            iconSrc={getIcon(cat.name)}
+            label={cat.name}
+            active={selectedCategoryId === cat.categoryId}
+            onClick={() => handleItemClick({ label: cat.name, path: `/category/${cat.categoryId}`, iconSrc: getIcon(cat.name), id: cat.categoryId })}
           />
         ))}
       </div>

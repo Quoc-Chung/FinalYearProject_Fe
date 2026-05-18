@@ -74,7 +74,7 @@ export function PostDetailPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto flex h-[calc(100vh-60px)] w-full max-w-[1380px] gap-6 overflow-hidden px-4 py-4">
+      <main className="mx-auto flex h-[calc(100vh-60px)] w-full max-w-[1500px] gap-1 overflow-hidden px-4 py-4">
         <LeftSidebar />
         <div className="no-scrollbar flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-y-auto pr-1">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-400" />
@@ -89,7 +89,7 @@ export function PostDetailPage() {
   }
 
   return (
-    <main className="mx-auto flex h-[calc(100vh-60px)] w-full max-w-[1380px] gap-6 overflow-hidden px-4 py-4">
+    <main className="mx-auto flex h-[calc(100vh-60px)] w-full max-w-[1500px] gap-1 overflow-hidden px-4 py-4">
       <LeftSidebar />
       <div className="no-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto pr-1">
         <PostDetailContent

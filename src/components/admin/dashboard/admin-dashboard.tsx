@@ -119,7 +119,7 @@ export function AdminDashboard() {
       </div>
 
       {/* Biểu đồ chính */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
         {/* Cột + Đường */}
         <div className="group rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/30">
           <div className="mb-4 flex items-center justify-between">
@@ -265,7 +265,7 @@ export function AdminDashboard() {
 
 
       {/* Hai cột: Bài viết mới (trái) và Người dùng mới (phải) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
         {/* Bài viết mới trong ngày */}
         <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm">
           <div className="mb-4 flex items-center justify-between">

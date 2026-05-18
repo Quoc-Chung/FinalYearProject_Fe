@@ -40,10 +40,9 @@ export function ProfilePage() {
       try {
         setPostsLoading(true)
         const response = await postAPI.getMyPosts()
-        console.log("getMyPosts response:", JSON.stringify(response, null, 2))
-        // Thử cấu trúc [[posts]] trước, fallback sang [posts]
-        const raw = response.data as unknown as ApiPost[][]
-        const postsArr = Array.isArray(raw[0]) ? raw[0] : (Array.isArray(raw) ? raw : [])
+        const resData = response.data
+        console.log("getMyPosts response:", JSON.stringify(resData, null, 2))
+        const postsArr = Array.isArray(resData) ? resData : []
         const mapped: ProfilePost[] = postsArr.map((p) => ({
           postId: p.postId,
           title: p.title,
@@ -111,6 +110,7 @@ export function ProfilePage() {
     createdAt: "",
     updatedAt: "",
     deletedAt: null,
+    roleNames: [],
   }
 
   const formValues = {
@@ -130,12 +130,8 @@ export function ProfilePage() {
     : null
 
   return (
-    <main className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
+    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
       <LeftSidebar
-        discoverItems={discoverItemsFlat}
-        categoryItems={categoryItems}
-        mineItems={mineItemsProfile}
-        helpItems={helpItems}
       />
 
       <section className="min-w-0 flex-1 space-y-4">

@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useLocation } from "react-router-dom"
 import { HomeFilterFeed } from "@/components/client/home/home-filter-feed"
 import { HomeFilterSidebar } from "@/components/client/home/home-filter-sidebar"
@@ -20,6 +20,16 @@ import { posts } from "@/components/client/post/mock-data"
 import { RightFooter } from "@/components/layout/right-sidebar-client"
 
 type DiscoverView = "home" | "hot" | "newest" | "search" | "create"
+
+export interface FilterState {
+  categoryId: number | null
+  brandIds: number[]
+  conditions: string[]
+  minPrice: string
+  maxPrice: string
+  province: string
+  ward: string
+}
 
 function discoverViewFromLocation(
   pathname: string,
@@ -44,6 +54,18 @@ export function HomePage() {
     [location.pathname, location.state],
   )
 
+  const [filterState, setFilterState] = useState<FilterState>({
+    categoryId: null,
+    brandIds: [],
+    conditions: [],
+    minPrice: "",
+    maxPrice: "",
+    province: "",
+    ward: "",
+  })
+
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
+
   const discoverItemsForView = discoverItems.map((item) => ({
     ...item,
     active:
@@ -58,16 +80,34 @@ export function HomePage() {
     active: item.label === "Tạo bài viết" && discoverView === "create",
   }))
 
+  const handleCategorySelect = (categoryId: number) => {
+    setSelectedCategoryId(categoryId)
+  }
+
   const renderCenterContent = () => {
-    if (discoverView === "search") return <HomeFilterFeed posts={posts} />
+    if (discoverView === "search") {
+      return (
+        <HomeFilterFeed
+          selectedCategoryId={filterState.categoryId}
+          selectedBrandIds={filterState.brandIds}
+          selectedConditions={filterState.conditions}
+          minPrice={filterState.minPrice}
+          maxPrice={filterState.maxPrice}
+          province={filterState.province}
+          ward={filterState.ward}
+        />
+      )
+    }
     if (discoverView === "hot") return <HomeHotFeed posts={posts} />
     if (discoverView === "newest") return <HomeNewestFeed posts={posts} />
     if (discoverView === "create") return <HomeCreatePost />
-    return <HomeFeed posts={posts} />
+    return <HomeFeed selectedCategoryId={selectedCategoryId} />
   }
 
   const renderRightContent = () => {
-    if (discoverView === "search") return <HomeFilterSidebar />
+    if (discoverView === "search") {
+      return <HomeFilterSidebar filterState={filterState} setFilterState={setFilterState} />
+    }
     if (discoverView === "hot") return <HomeHotSidebar posts={posts} />
     if (discoverView === "newest") return <HomeNewestSidebar posts={posts} />
     if (discoverView === "create") return <HomeCreateSidebar />
@@ -75,13 +115,10 @@ export function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1380px] gap-6 px-4 py-4">
+    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
       {/* Danh sách thanh ngang bên trái sau đó là nội dung chính và thanh ngang bên phải  */}
       <LeftSidebar
-        discoverItems={discoverItemsForView}
-        categoryItems={categoryItems}
-        mineItems={mineItemsForView}
-        helpItems={helpItems}
+      
       />
       {/* Danh sách các bài viết ở giữa màn hình */}
       {renderCenterContent()}

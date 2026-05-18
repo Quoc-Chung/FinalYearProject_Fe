@@ -7,6 +7,61 @@ export type PostImage = {
   mediaType?: string
 }
 
+export type Category = {
+  categoryId: number
+  name: string
+  iconUrl?: string | null
+}
+
+export type Brand = {
+  brandId: number
+  name: string
+  logoUrl?: string | null
+}
+
+export type Author = {
+  userId: number
+  fullName: string
+  avatarUrl?: string
+  phone?: string
+}
+
+export type Address = {
+  addressId: number
+  fullAddress: string
+  district: string
+  city: string
+}
+
+export type PostAttribute = {
+  attributeKey: string
+  attributeValue: string
+  sortOrder: number
+}
+
+export type ApiPost = {
+  postId: number
+  title: string
+  description: string
+  price: number
+  originalPrice: number
+  conditionGrade: string
+  status: string
+  createdAt: string | null
+  updatedAt: string | null
+  approvedBy: number | null
+  approvedAt: string | null
+  rejectedReason: string | null
+  currentUserReaction: string | null
+  category: Category
+  brand: Brand
+  author: Author
+  address: Address
+  images: PostImage[]
+  attributes: PostAttribute[]
+  tags: string[]
+}
+
 export type Post = {
   id: number
   community: string

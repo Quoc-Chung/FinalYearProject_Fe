@@ -114,7 +114,7 @@ export function HomeHeader() {
   const handleLogout = useLogout();
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur">
-      <div className="mx-auto flex h-[60px] w-full max-w-[1380px] items-center gap-4 px-4">
+      <div className="mx-auto flex h-[60px] w-full max-w-[1500px] items-center gap-4 px-4">
 
         <div className="group flex w-[200px] h-[70%] items-center gap-3 rounded-2xl  px-4 py-3 shadow-lg backdrop-blur transition-all duration-300  hover:shadow-cyan-500/10">
           <div className="relative">

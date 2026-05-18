@@ -441,7 +441,7 @@ export function ProfileFormSection({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-start">
           <div className="shrink-0 flex flex-col items-center sm:items-start">
             <AvatarUpload
               avatarPreview={avatarPreview}
@@ -634,7 +634,7 @@ export function useEditProfile() {
       setIsLoadingAddresses(true);
       try {
         const response = await getUserAddressesApi(user.userId);
-        const userAddresses = response.data;
+        const userAddresses = response.data[0];
         setAddresses(userAddresses);
         const defaultAddr = userAddresses.find((a) => a.isDefault);
         setSelectedAddressId(
@@ -686,7 +686,7 @@ export function useEditProfile() {
       
       // Reload addresses list
       const response = await getUserAddressesApi(user.userId);
-      const userAddresses = response.data;
+      const userAddresses = response.data[0];
       setAddresses(userAddresses);
       const defaultAddr = userAddresses.find((a) => a.isDefault);
       setSelectedAddressId(

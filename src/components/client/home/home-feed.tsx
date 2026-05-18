@@ -14,22 +14,43 @@ function formatPrice(price: number): string {
 }
 
 function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
+  const formatTime = (dateStr: string | null | undefined) => {
+    if (!dateStr) return "Vừa xong"
+    const date = new Date(dateStr)
+    const now = new Date()
+    const diff = now.getTime() - date.getTime()
+    const hours = Math.floor(diff / (1000 * 60 * 60))
+    const days = Math.floor(hours / 24)
+    if (days > 0) return `${days} ngày trước`
+    if (hours > 0) return `${hours} giờ trước`
+    return "Vừa xong"
+  }
+
+  const getConditionBadge = (grade: string) => {
+    const badges: Record<string, string> = {
+      NEW: "Mới",
+      LIKE_NEW: "Like new",
+      GOOD: "Tốt",
+      FAIR: "Trung bình",
+      POOR: "Kém",
+    }
+    return badges[grade] || grade
+  }
+
   return {
     id: apiPost.postId,
     community: apiPost.author.fullName,
     author: apiPost.author.fullName,
-    time: apiPost.approvedAt
-      ? new Date(apiPost.approvedAt).toLocaleDateString("vi-VN")
-      : "Vừa xong",
+    time: formatTime(apiPost.approvedAt),
     title: apiPost.title,
     price: formatPrice(apiPost.price),
-    oldPrice: formatPrice(apiPost.originalPrice),
-    location: apiPost.address.city,
+    oldPrice: apiPost.originalPrice > apiPost.price ? formatPrice(apiPost.originalPrice) : "",
+    location: apiPost.address.fullAddress,
     likes: 0,
     comments: 0,
     shares: 0,
     tags: apiPost.tags || [],
-    conditionBadges: [apiPost.conditionGrade],
+    conditionBadges: [getConditionBadge(apiPost.conditionGrade)],
     description: apiPost.description,
     avatarSrc: apiPost.author.avatarUrl || undefined,
     avatarFallback: apiPost.author.fullName.slice(0, 2).toUpperCase(),
@@ -96,7 +117,11 @@ function PostCardSkeleton() {
     </div>
   )
 }
-export function HomeFeed() {
+interface HomeFeedProps {
+  selectedCategoryId?: number | null
+}
+
+export function HomeFeed({ selectedCategoryId }: HomeFeedProps) {
   const [posts, setPosts] = useState<CardPost[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -104,7 +129,12 @@ export function HomeFeed() {
     const fetchPosts = async () => {
       try {
         setLoading(true)
-        const response = await postAPI.getAllApprovedPosts()
+        let response
+        if (selectedCategoryId) {
+          response = await postAPI.searchPostsByCategory(selectedCategoryId)
+        } else {
+          response = await postAPI.getAllApprovedPosts()
+        }
         const mappedPosts = response.map(mapApiPostToCardPost)
         setPosts(mappedPosts)
       } catch (error) {
@@ -115,7 +145,7 @@ export function HomeFeed() {
     }
 
     fetchPosts()
-  }, [])
+  }, [selectedCategoryId])
 
   if (loading) {
     return (
@@ -126,9 +156,21 @@ export function HomeFeed() {
       </section>
     )
   }
+
+  if (posts.length === 0) {
+    return (
+      <section className="w-full max-w-[720px]">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/80 py-16">
+          <div className="mb-4 text-5xl">📦</div>
+          <p className="text-zinc-400">Không có bài viết nào</p>
+          <p className="text-xs text-zinc-500 mt-1">trong danh mục này</p>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="w-full max-w-[720px] space-y-4">
-      
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}

@@ -212,7 +212,15 @@ const postAPI = {
     );
     return response.data;
   },
-  
+  searchPostsByCategory: async (
+    categoryId: number
+  ): Promise<Post[]> => {
+    const response = await axiosInstance.get<
+      { status: { code: string; message: string; label: string }; data: Post[][]; page: null; extraData: {} }
+    >("/post/search-category", { params: { categoryId } });
+    return response.data.data[0] || [];
+  },
+
 };
 
 

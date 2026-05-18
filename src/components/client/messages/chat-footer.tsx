@@ -60,10 +60,9 @@ import {
   
     const attachments = [
       { icon: ImageIcon,  label: "Hình ảnh",  onClick: onMockSendImages, color: "text-green-400",  bg: "bg-green-400/10"  },
+      { icon: Mic,        label: "Video",  onClick: onTakePhoto,      color: "text-purple-400", bg: "bg-purple-400/10" },
       { icon: FileText,   label: "Tài liệu",  onClick: onAttachFile,     color: "text-blue-400",   bg: "bg-blue-400/10"   },
-      { icon: Camera,     label: "Chụp ảnh",  onClick: onTakePhoto,      color: "text-purple-400", bg: "bg-purple-400/10" },
-      { icon: MapPin,     label: "Vị trí",    onClick: onSendLocation,   color: "text-red-400",    bg: "bg-red-400/10"    },
-      { icon: Gift,       label: "Quà tặng",  onClick: onSendGift,       color: "text-pink-400",   bg: "bg-pink-400/10"   },
+      { icon: Camera,     label: "Âm thanh",  onClick: onTakePhoto,      color: "text-purple-400", bg: "bg-purple-400/10" },
     ]
   
     return (
