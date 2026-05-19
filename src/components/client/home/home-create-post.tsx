@@ -116,7 +116,7 @@ export function HomeCreatePost() {
 
         if (user?.userId) {
           const addressRes = await getUserAddressesApi(user.userId);
-          if (addressRes.data) setAddresses(addressRes.data);
+          if (addressRes.data) setAddresses(addressRes.data[0] ?? []);
         }
       } catch (err) {
         console.error("Lỗi khi gọi API:", err);
@@ -216,7 +216,9 @@ export function HomeCreatePost() {
         })),
       });
 
-      toast.success("Đăng bài thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài");
+      toast.success(
+        "Đăng bài thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài",
+      );
       setTitle("");
       setDescription("");
       setPrice("");
@@ -236,7 +238,7 @@ export function HomeCreatePost() {
   };
 
   return (
-    <section className="w-full max-w-[720px] space-y-4">
+    <section className="w-full max-w-[820px] space-y-4">
       <div className="rounded-2xl border border-zinc-700/50 bg-zinc-900 p-5">
         {/* Header */}
         <div className="mb-4 flex items-center gap-2 text-rose-300">
@@ -620,7 +622,12 @@ export function HomeCreatePost() {
                     <header className="mb-3 flex items-center gap-3">
                       <Avatar className="size-8 border border-zinc-700/80">
                         <AvatarFallback className="bg-indigo-900 text-xs text-indigo-200">
-                          {user?.fullName?.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase() || "NT"}
+                          {user?.fullName
+                            ?.split(" ")
+                            .map((n: string) => n[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase() || "NT"}
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
@@ -630,8 +637,12 @@ export function HomeCreatePost() {
                         <p className="flex items-center gap-1 text-[10px] text-zinc-400">
                           <MapPin className="size-3" />
                           {(() => {
-                            const selectedAddr = addresses.find((a: any) => String(a.addressId) === address);
-                            return selectedAddr ? `${selectedAddr.addressLine}, ${selectedAddr.ward}, ${selectedAddr.province}` : "Chưa chọn địa chỉ";
+                            const selectedAddr = addresses.find(
+                              (a: any) => String(a.addressId) === address,
+                            );
+                            return selectedAddr
+                              ? `${selectedAddr.addressLine}, ${selectedAddr.ward}, ${selectedAddr.province}`
+                              : "Chưa chọn địa chỉ";
                           })()}
                         </p>
                       </div>
@@ -654,15 +665,16 @@ export function HomeCreatePost() {
                       {title || "Tiêu đề bài đăng"}
                     </h2>
 
-                    {/* Media preview grid */}
+                    {/* Media preview grid — bỏ h-[360px] cố định, dùng aspect-ratio */}
                     {mediaItems.length > 0 ? (
                       <div className="mb-4 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
                         {mediaItems.length === 1 ? (
-                          <div className="relative h-[360px] w-full">
+                          // 1 ảnh: để ảnh tự quyết định chiều cao, không crop
+                          <div className="relative w-full">
                             <img
                               src={mediaItems[0].thumbnailUrl}
                               alt=""
-                              className="h-full w-full object-contain"
+                              className="w-full object-contain" // ← bỏ h-[360px], dùng object-contain
                             />
                             {mediaItems[0].mimeType.startsWith("video/") && (
                               <div className="absolute inset-0 flex items-center justify-center">
@@ -673,7 +685,8 @@ export function HomeCreatePost() {
                             )}
                           </div>
                         ) : (
-                          <div className="grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 p-2">
+                          // Nhiều ảnh: dùng aspect-[16/9] thay vì h-[360px]
+                          <div className="grid aspect-[16/9] grid-cols-[1.9fr_1fr] gap-2 p-2">
                             <div className="relative overflow-hidden rounded-lg">
                               <img
                                 src={mediaItems[0].thumbnailUrl}
@@ -697,7 +710,7 @@ export function HomeCreatePost() {
                                   <img
                                     src={item.thumbnailUrl}
                                     alt=""
-                                    className="size-full object-cover"
+                                    className="h-full w-full object-cover"
                                   />
                                   {item.mimeType.startsWith("video/") && (
                                     <div className="absolute inset-0 flex items-center justify-center bg-black/30">
@@ -705,8 +718,8 @@ export function HomeCreatePost() {
                                     </div>
                                   )}
                                   {idx === 1 && mediaItems.length > 3 && (
-                                    <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-semibold text-white">
-                                      +{mediaItems.length - 2}
+                                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 text-xl font-semibold text-white">
+                                      +{mediaItems.length - 3}
                                     </div>
                                   )}
                                 </div>
@@ -716,7 +729,8 @@ export function HomeCreatePost() {
                         )}
                       </div>
                     ) : (
-                      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-2">
+                      // Placeholder — cũng dùng aspect thay vì h-[360px]
+                      <div className="mb-4 grid aspect-[16/9] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-2">
                         <div className="flex items-center justify-center rounded-lg bg-zinc-900">
                           <div className="rounded-xl bg-zinc-800 p-4">
                             <ImageIcon className="size-7 text-indigo-300" />

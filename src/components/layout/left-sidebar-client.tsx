@@ -195,8 +195,8 @@ export function LeftSidebar({
       onCategorySelect?.(0); // Reset category
       navigate(item.path);
     } else if (item.id) {
-      // Clicking a category - filter without navigating away
-      onCategorySelect?.(item.id);
+      // Navigate to the category page
+      navigate(`/category/${item.id}`);
     } else {
       navigate(item.path);
     }

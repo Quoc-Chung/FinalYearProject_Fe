@@ -36,7 +36,7 @@ export function AccountSettingsPage() {
 
       <section className="min-w-0 flex-1 space-y-4">
         <SettingsHeader />
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_350px]">
           <div className="space-y-4">
             <PersonalInfoSection profile={profile} />
             <SecuritySection security={security} setSecurity={setSecurity} />

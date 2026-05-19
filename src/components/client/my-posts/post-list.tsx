@@ -20,7 +20,7 @@ export function PostList({ posts, postCount }: PostListProps) {
   }
 
   return (
-    <section className="w-full max-w-[720px] space-y-4">
+    <section className="w-full space-y-4">
       <p className="flex items-center gap-1.5 text-xs text-zinc-500">
         <Sparkles className="size-3.5" />
         Hiển thị {postCount} bài đăng phù hợp.

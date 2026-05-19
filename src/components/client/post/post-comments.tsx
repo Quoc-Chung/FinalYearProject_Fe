@@ -6,6 +6,7 @@ import {
   MessageCircle,
   Search,
   Share2,
+  ShieldCheck,
   ThumbsUp,
   X,
 } from "lucide-react";
@@ -20,10 +21,26 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { PostComment } from "@/components/client/post/types";
+import type {
+  PostReactionReportResponse,
+  ReactionUserInfo,
+  ReactionType as ApiReactionType,
+} from "@/api/reaction/reactionAPI";
 
 type PostCommentsProps = {
   comments: PostComment[];
   focusCommentInput?: boolean;
+  reactionReport?: PostReactionReportResponse | null;
+  userReaction?: ApiReactionType | null;
+};
+
+const apiToLocalReaction: Record<ApiReactionType, ReactionType> = {
+  LIKE: "like",
+  LOVE: "love",
+  HAHA: "haha",
+  WOW: "wow",
+  SAD: "sad",
+  ANGRY: "angry",
 };
 
 type DetailTab = "reactions" | "comments";
@@ -435,6 +452,8 @@ function CommentTreeItem({
 export function PostComments({
   comments,
   focusCommentInput = false,
+  reactionReport,
+  userReaction,
 }: PostCommentsProps) {
   const [commentItems, setCommentItems] = useState<PostComment[]>(comments);
   const [activeTab, setActiveTab] = useState<DetailTab>("comments");
@@ -464,21 +483,68 @@ export function PostComments({
   const totalComments = countAllComments(commentItems);
 
   const reactionCounts = useMemo(() => {
+    const report = reactionReport;
+    if (!report) {
+      return {
+        all: mockReactionUsers.length,
+        like: mockReactionUsers.filter((item) => item.reaction === "like").length,
+        love: mockReactionUsers.filter((item) => item.reaction === "love").length,
+        haha: mockReactionUsers.filter((item) => item.reaction === "haha").length,
+        wow: mockReactionUsers.filter((item) => item.reaction === "wow").length,
+        sad: mockReactionUsers.filter((item) => item.reaction === "sad").length,
+      };
+    }
     return {
-      all: mockReactionUsers.length,
-      like: mockReactionUsers.filter((item) => item.reaction === "like").length,
-      love: mockReactionUsers.filter((item) => item.reaction === "love").length,
-      haha: mockReactionUsers.filter((item) => item.reaction === "haha").length,
-      wow: mockReactionUsers.filter((item) => item.reaction === "wow").length,
-      sad: mockReactionUsers.filter((item) => item.reaction === "sad").length,
+      all: report.totalReactions,
+      like: report.reactionCounts.LIKE,
+      love: report.reactionCounts.LOVE,
+      haha: report.reactionCounts.HAHA,
+      wow: report.reactionCounts.WOW,
+      sad: report.reactionCounts.SAD,
+      angry: report.reactionCounts.ANGRY,
     };
-  }, []);
+  }, [reactionReport]);
 
   const filteredReactionUsers = useMemo(() => {
-    return mockReactionUsers.filter(
-      (item) => item.reaction === selectedReaction,
+    const report = reactionReport;
+    if (!report) {
+      return mockReactionUsers.filter((item) => item.reaction === selectedReaction);
+    }
+
+    const apiToLocal: Record<string, ReactionType> = {
+      LIKE: "like",
+      LOVE: "love",
+      HAHA: "haha",
+      WOW: "wow",
+      SAD: "sad",
+      ANGRY: "angry",
+    };
+    const localReaction = apiToLocal[selectedReaction.toUpperCase()];
+
+    const usersKey = `${localReaction}Users` as keyof PostReactionReportResponse;
+    const users = (report[usersKey] ?? []) as ReactionUserInfo[];
+
+    return users.map((user) => ({
+      id: user.userId,
+      name: user.fullName,
+      avatarSrc: user.avatarUrl ?? "",
+      headline: [user.ward, user.province].filter(Boolean).join(" • ") || "Thành viên",
+      reaction: localReaction,
+    }));
+  }, [selectedReaction, reactionReport]);
+
+  const topReactionEmoji = useMemo(() => {
+    const report = reactionReport;
+    if (!report?.reactionCounts) return null;
+    const entries = Object.entries(report.reactionCounts) as [ApiReactionType, number][];
+    const top = entries.reduce(
+      (max, [type, count]) => (count > max.count ? { type, count } : max),
+      { type: "LIKE" as ApiReactionType, count: 0 },
     );
-  }, [selectedReaction]);
+    if (top.count === 0) return null;
+    const localReaction = apiToLocalReaction[top.type];
+    return reactionMeta[localReaction]?.emoji ?? null;
+  }, [reactionReport]);
 
   useEffect(() => {
     if (!focusCommentInput) return;
@@ -565,14 +631,22 @@ export function PostComments({
               : "border-zinc-700/60 bg-zinc-900 text-zinc-400 hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-200",
           ].join(" ")}
         >
-          <ThumbsUp
-            className={[
-              "size-3.5 transition-transform duration-150 group-hover:scale-110",
-              activeTab === "reactions"
-                ? "text-orange-400"
-                : "text-zinc-500 group-hover:text-zinc-300",
-            ].join(" ")}
-          />
+          {userReaction ? (
+            <span className="text-base leading-none">
+              {reactionMeta[apiToLocalReaction[userReaction]]?.emoji}
+            </span>
+          ) : topReactionEmoji ? (
+            <span className="text-base leading-none">{topReactionEmoji}</span>
+          ) : (
+            <ThumbsUp
+              className={[
+                "size-3.5 transition-transform duration-150 group-hover:scale-110",
+                activeTab === "reactions"
+                  ? "text-orange-400"
+                  : "text-zinc-500 group-hover:text-zinc-300",
+              ].join(" ")}
+            />
+          )}
           <span>{reactionCounts.all}</span>
           <span
             className={[
@@ -625,6 +699,19 @@ export function PostComments({
           <Share2 className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-emerald-400" />
           <span className="hidden sm:inline">Chia sẻ</span>
         </button>
+
+        <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
+            className="group inline-flex h-10 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+          >
+            <ShieldCheck className="size-4 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <span className="text-sm">Đánh giá</span>
+          </button>
+
+
       </div>
 
 

@@ -21,7 +21,7 @@ export const fetchUserAddresses = createAsyncThunk(
   async (userId: number, { rejectWithValue }) => {
     try {
       const response = await getUserAddressesApi(userId);
-      return response.data as Address[];
+      return (response.data as Address[][])[0] ?? [];
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };
       return rejectWithValue(err?.response?.data?.message ?? "Không thể tải danh sách địa chỉ.");

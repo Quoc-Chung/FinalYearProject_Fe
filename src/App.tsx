@@ -50,7 +50,7 @@ function App() {
                   <Route path="/newest" element={<HomePage />} />
                   <Route path="/filter" element={<HomePage />} />
                   <Route
-                    path="/category/:categorySlug"
+                    path="/category/:categoryId"
                     element={<CategoryPostsPage />}
                   />
                   <Route path="/my-posts" element={<MyPostsPage />} />

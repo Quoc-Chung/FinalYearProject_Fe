@@ -149,7 +149,7 @@ export function HomeFeed({ selectedCategoryId }: HomeFeedProps) {
 
   if (loading) {
     return (
-      <section className="w-full max-w-[720px] space-y-4">
+      <section className="w-full max-w-[820px] space-y-4">
         {Array.from({ length: 3 }).map((_, i) => (
           <PostCardSkeleton key={i} />
         ))}
@@ -159,7 +159,7 @@ export function HomeFeed({ selectedCategoryId }: HomeFeedProps) {
 
   if (posts.length === 0) {
     return (
-      <section className="w-full max-w-[720px]">
+      <section className="w-full max-w-[820px]">
         <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/80 py-16">
           <div className="mb-4 text-5xl">📦</div>
           <p className="text-zinc-400">Không có bài viết nào</p>
@@ -170,7 +170,7 @@ export function HomeFeed({ selectedCategoryId }: HomeFeedProps) {
   }
 
   return (
-    <section className="w-full max-w-[720px] space-y-4">
+    <section className="w-full max-w-[820px] space-y-4">
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}

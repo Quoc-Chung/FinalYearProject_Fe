@@ -82,6 +82,7 @@ export interface Post {
   approvedBy?: number | null;
   approvedAt?: string | null;
   rejectedReason?: string | null;
+  currentUserReaction?: string | null;
   category: CategoryInfo;
   brand: BrandInfo;
   author: AuthorInfo;

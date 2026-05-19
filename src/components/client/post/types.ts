@@ -72,6 +72,8 @@ export type Post = {
   oldPrice: string
   location: string
   likes: number
+  likesCount?: number
+  topReaction?: string
   comments: number
   shares: number
   tags: string[]
@@ -82,7 +84,7 @@ export type Post = {
   images?: PostImage[]
   rejectedReason?: string | null
   apiStatus: string
-  /** Khi có: dùng cho màn "Bài đăng của tôi" (đang bán / đã ẩn / đã bán). */
+  currentUserReaction?: string
   listingStatus?: PostListingStatus
 }
 

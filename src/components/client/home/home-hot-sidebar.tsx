@@ -14,7 +14,7 @@ export function HomeHotSidebar({ posts }: HomeHotSidebarProps) {
 
   // Hiển thị danh sách các bài đăng hot ở bên phải
   return (
-    <aside className="hidden w-[320px] shrink-0 xl:block">
+    <aside className="hidden w-[350px] shrink-0 xl:block">
       <div className="sticky top-[76px] space-y-3">
         <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
           <div className="mb-2 flex items-center gap-2 text-rose-300">

@@ -15,7 +15,7 @@ export function HomeHotFeed({ posts }: HomeHotFeedProps) {
 
   // Hiển thị danh sách các bài đăng hot
   return (
-    <section className="w-full max-w-[720px] space-y-4">
+    <section className="w-full max-w-[820px] space-y-4">
 <div className="relative overflow-hidden rounded-[28px] border border-zinc-700 bg-zinc-900 p-6 shadow-2xl">
   {/* subtle pattern */}
   <div className="absolute inset-0 opacity-[0.03]">

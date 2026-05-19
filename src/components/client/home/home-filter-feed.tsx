@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/select"
 import { PostCard } from "@/components/client/post/post-card"
 import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
-import type { Post } from "@/components/client/post/types"
+import { type Post } from "@/components/client/post"
+import { getReactionsForPosts, getReactionReport, type ReactionCounts } from "@/api/reaction/reactionAPI"
 
 type SortOption = "newest" | "price_asc" | "price_desc" | "likes"
 
@@ -24,8 +25,12 @@ interface HomeFilterFeedProps {
   ward?: string
 }
 
-function convertApiPostToPost(apiPost: ApiPost): Post {
-  const formatTime = (dateStr: string | null) => {
+function convertApiPostToPost(
+  apiPost: ApiPost,
+  reactionCount?: number,
+  topReaction?: string | null,
+): Post {
+  const formatTime = (dateStr: string | null | undefined) => {
     if (!dateStr) return "Vừa xong"
     const date = new Date(dateStr)
     const now = new Date()
@@ -73,7 +78,9 @@ function convertApiPostToPost(apiPost: ApiPost): Post {
     price: formatPrice(apiPost.price),
     oldPrice: apiPost.originalPrice > apiPost.price ? formatPrice(apiPost.originalPrice) : "",
     location: apiPost.address.fullAddress,
-    likes: 0,
+    likes: reactionCount ?? 0,
+    likesCount: reactionCount ?? 0,
+    topReaction: topReaction ?? undefined,
     comments: 0,
     shares: 0,
     tags: apiPost.tags || [],
@@ -90,6 +97,7 @@ function convertApiPostToPost(apiPost: ApiPost): Post {
     rejectedReason: apiPost.rejectedReason,
     apiStatus: apiPost.status,
     listingStatus: getListingStatus(apiPost.status),
+    currentUserReaction: apiPost.currentUserReaction ?? undefined,
   }
 }
 
@@ -100,13 +108,14 @@ export function HomeFilterFeed({
   minPrice,
   maxPrice,
   province,
-  ward,
+  ward: _ward,
 }: HomeFilterFeedProps) {
   const [posts, setPosts] = useState<ApiPost[]>([])
   const [loading, setLoading] = useState(true)
   const [keyword, setKeyword] = useState("")
   const [sortBy, setSortBy] = useState<SortOption>("newest")
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [reactionCounts, setReactionCounts] = useState<Record<number, { totalReactions: number; topReaction: string | null }>>({})
 
   const fetchPosts = useCallback(async () => {
     setLoading(true)
@@ -125,9 +134,67 @@ export function HomeFilterFeed({
     }
   }, [keyword, selectedCategoryId, province])
 
+  // Helper to calculate top reaction from counts
+  const getTopReactionFromCounts = (counts: ReactionCounts): string | null => {
+    const entries = Object.entries(counts)
+    if (entries.length === 0) return null
+    const maxEntry = entries.reduce((max, current) =>
+      current[1] > max[1] ? current : max
+    , ["", 0] as [string, number])
+    return maxEntry[1] > 0 ? maxEntry[0] : null
+  }
+
+  const fetchReactionCounts = useCallback(async (postIds: number[]) => {
+    if (postIds.length === 0) return
+    console.log("[HomeFilterFeed] Fetching reactions for posts:", postIds)
+
+
+    try {
+      const res = await getReactionsForPosts(postIds)
+      console.log("[HomeFilterFeed] Batch API response:", res)
+      if (res.success && res.data && Object.keys(res.data).length > 0) {
+        setReactionCounts(res.data)
+        return
+      }
+    } catch (err) {
+      console.log("[HomeFilterFeed] Batch API failed, falling back to individual fetches:", err)
+    }
+
+    // Fallback: fetch reactions for each post individually using getReactionReport
+    console.log("[HomeFilterFeed] Using individual fetch fallback with getReactionReport")
+    const counts: Record<number, { totalReactions: number; topReaction: string | null }> = {}
+    await Promise.all(
+      postIds.map(async (postId) => {
+        try {
+          const res = await getReactionReport(postId)
+          console.log(`[HomeFilterFeed] getReactionReport for post ${postId}:`, res)
+          if (res.success && res.data) {
+            const topReaction = getTopReactionFromCounts(res.data.reactionCounts)
+            counts[postId] = {
+              totalReactions: res.data.totalReactions ?? 0,
+              topReaction,
+            }
+          }
+        } catch (err) {
+          console.log(`[HomeFilterFeed] getReactionReport failed for post ${postId}:`, err)
+        }
+      })
+    )
+    console.log("[HomeFilterFeed] Final reaction counts:", counts)
+    setReactionCounts(counts)
+  }, [])
+
   useEffect(() => {
     fetchPosts()
   }, [fetchPosts])
+
+  // Fetch reactions when posts change
+  useEffect(() => {
+    if (posts.length > 0) {
+      const postIds = posts.map((p) => p.postId)
+      fetchReactionCounts(postIds)
+    }
+  }, [posts, fetchReactionCounts])
 
   const filteredPosts = posts.filter((post) => {
     if (selectedBrandIds.length > 0 && !selectedBrandIds.includes(post.brand.brandId)) {
@@ -152,17 +219,24 @@ export function HomeFilterFeed({
       case "price_desc":
         return b.price - a.price
       case "likes":
-        return (b.currentUserReaction ? 1 : 0) - (a.currentUserReaction ? 1 : 0)
+        return 0
       case "newest":
       default:
         return new Date(b.approvedAt || 0).getTime() - new Date(a.approvedAt || 0).getTime()
     }
   })
 
-  const convertedPosts: Post[] = sortedPosts.map(convertApiPostToPost)
+  const convertedPosts: Post[] = sortedPosts.map((post) => {
+    const reactionData = reactionCounts[post.postId]
+    return convertApiPostToPost(
+      post,
+      reactionData?.totalReactions,
+      reactionData?.topReaction
+    )
+  })
 
   return (
-    <section className="w-full max-w-[720px] space-y-3">
+    <section className="w-full  space-y-3">
   <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-3">
       {/* Search */}
       <div className="relative">
@@ -293,7 +367,21 @@ export function HomeFilterFeed({
           <p className="text-xs text-zinc-500 mt-1">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
         </div>
       ) : (
-        convertedPosts.map((post) => <PostCard key={post.id} post={post} />)
+        convertedPosts.map((post) => (
+          <PostCard
+            key={post.id}
+            post={post}
+            onReactionChange={(postId, newReaction) => {
+              setPosts((prevPosts) =>
+                prevPosts.map((p) =>
+                  p.postId === postId
+                    ? { ...p, currentUserReaction: newReaction }
+                    : p
+                )
+              );
+            }}
+          />
+        ))
       )}
     </section>
   )

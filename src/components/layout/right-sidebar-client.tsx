@@ -58,7 +58,7 @@ const priceChanges = [
 export function RightFooter() {
   return (
     <aside className="no-scrollbar hidden flex-1 xl:sticky xl:top-4 xl:flex xl:max-h-[calc(100vh-1rem)] xl:self-start xl:flex-col xl:gap-1 xl:overflow-y-auto xl:pb-4">
-      <div className="max-w-[320px] space-y-6">
+      <div className="max-w-[350px] space-y-6">
         {/* Friend Recommendations */}
         <div className="rounded-2xl bg-zinc-900/60 p-4">
           <h3 className="mb-4 font-semibold text-zinc-100">NHỮNG NGƯỜI BẠN CÓ THỂ BIẾT</h3>

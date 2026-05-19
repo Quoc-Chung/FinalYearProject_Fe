@@ -11,18 +11,18 @@ interface CategoryPostsContentProps {
 export function CategoryPostsContent({ categoryLabel, posts }: CategoryPostsContentProps) {
   return (
     <>
-      <div className="rounded-2xl border border-zinc-800 bg-linear-to-br from-zinc-900/95 to-zinc-950 p-5">
+      <div className="max-w-[1000px] rounded-2xl border border-zinc-800 bg-linear-to-br from-zinc-900/95 to-zinc-950 p-5">
         <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-xs text-zinc-300">
           <Filter className="size-3.5" />
           Danh mục
         </div>
-        <h1 className="text-2xl font-semibold text-zinc-50">{categoryLabel}</h1>
+        <h1 className="max-w-[1000px] text-2xl font-semibold text-zinc-50">{categoryLabel}</h1>
         <p className="mt-1 text-sm text-zinc-400">
           Hiển thị các bài đăng liên quan tới danh mục {categoryLabel.toLowerCase()}.
         </p>
       </div>
 
-      <Card className="border-zinc-800 bg-zinc-900/60 py-4 text-zinc-100 ring-0">
+      <Card className="max-w-[1000px] border-zinc-800 bg-zinc-900/60 py-4 text-zinc-100 ring-0">
         <CardHeader>
           <CardTitle className="text-base text-zinc-100">Kết quả theo danh mục</CardTitle>
           <CardDescription className="text-zinc-500">

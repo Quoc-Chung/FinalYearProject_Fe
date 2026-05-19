@@ -548,7 +548,7 @@ export function AddressSection({
               <AddressSkeleton />
               <AddressSkeleton />
             </>
-          ) : addresses.length > 0 ? (
+          ) : (addresses?.length ?? 0) > 0 ? (
             addresses.map((addr) => (
               <AddressCard
                 key={addr.addressId}
@@ -634,7 +634,7 @@ export function useEditProfile() {
       setIsLoadingAddresses(true);
       try {
         const response = await getUserAddressesApi(user.userId);
-        const userAddresses = response.data[0];
+        const userAddresses = (response.data ?? [])[0] ?? [];
         setAddresses(userAddresses);
         const defaultAddr = userAddresses.find((a) => a.isDefault);
         setSelectedAddressId(
@@ -686,7 +686,7 @@ export function useEditProfile() {
       
       // Reload addresses list
       const response = await getUserAddressesApi(user.userId);
-      const userAddresses = response.data[0];
+      const userAddresses = (response.data ?? [])[0] ?? [];
       setAddresses(userAddresses);
       const defaultAddr = userAddresses.find((a) => a.isDefault);
       setSelectedAddressId(

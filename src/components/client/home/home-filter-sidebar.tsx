@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 import categoryAPI, { type CategoryTree } from "@/api/category/categoryAPI"
 import brandAPI, { type Brand } from "@/api/branch/brandAPI"
 import { getProvincesApi, getWardsApi, type Province, type Ward } from "@/api/address/addressAPI"
@@ -43,6 +44,9 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
   const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set())
   const [expandedBrandIds, setExpandedBrandIds] = useState<Set<number>>(new Set())
 
+  const [loadingCategories, setLoadingCategories] = useState(true)
+  const [loadingBrands, setLoadingBrands] = useState(true)
+
   const [provinces, setProvinces] = useState<Province[]>([])
   const [wards, setWards] = useState<Ward[]>([])
   const [loadingWards, setLoadingWards] = useState(false)
@@ -59,6 +63,8 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
         if (catRes.status.code === "200" && catRes.data) {
           setCategories(catRes.data)
         }
+        setLoadingCategories(false)
+
         if (brandData && brandData.length > 0) {
           const grouped = brandData.reduce<BrandGroup[]>((acc, brand) => {
             const existing = acc.find((g) => g.categoryId === brand.categoryId)
@@ -71,11 +77,15 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
           }, [])
           setBrands(grouped)
         }
+        setLoadingBrands(false)
+
         if (provinceData) {
           setProvinces(provinceData)
         }
       } catch (err) {
         console.error("Failed to fetch data:", err)
+        setLoadingCategories(false)
+        setLoadingBrands(false)
       }
     }
     fetchData()
@@ -189,7 +199,7 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
   ]
 
   return (
-    <aside className="hidden w-[320px] shrink-0 xl:block">
+    <aside className="hidden w-[350px] shrink-0 xl:block">
       <div className="sticky top-[76px] flex h-[calc(100vh-92px)] flex-col rounded-2xl border border-zinc-800 bg-zinc-900/90 p-3">
         <div className="mb-3 flex items-center justify-between border-b border-zinc-800 pb-3 shrink-0">
           <h3 className="text-sm font-semibold text-zinc-100">Bộ lọc</h3>
@@ -206,134 +216,170 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
         <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto pr-1 text-sm">
           {/* Danh mục */}
           <Card size="sm" className="border-zinc-800 bg-zinc-950/70 py-0">
-            <CardContent className="p-3">
+            <CardContent className="no-scrollbar p-3 h-[280px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <div className="mb-3 flex items-center justify-between text-left text-zinc-100">
                 <span className="inline-flex items-center gap-2 font-semibold">
                   <Tags className="size-4 text-zinc-400" />
                   Danh mục
                 </span>
               </div>
-              <div className="space-y-1.5 text-xs">
-                {categories.map((cat) => (
-                  <div key={cat.categoryId}>
-                    <button
-                      type="button"
-                      onClick={() => handleCategorySelect(cat.categoryId, !!(cat.childrens && cat.childrens.length > 0))}
-                      className={[
-                        "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left transition",
-                        filterState.categoryId === cat.categoryId
-                          ? "bg-zinc-800 text-zinc-100"
-                          : "text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100",
-                      ].join(" ")}
-                    >
-                      <span className="flex items-center gap-2">
-                        {cat.childrens && cat.childrens.length > 0 && (
-                          <ChevronDown
-                            className={[
-                              "size-3 transition-transform",
-                              expandedIds.has(cat.categoryId) ? "rotate-180" : "",
-                            ].join(" ")}
-                          />
-                        )}
-                        {cat.name}
-                      </span>
-                      {cat.iconUrl ? (
-                        <img
-                          src={cat.iconUrl}
-                          alt={cat.name}
-                          className="size-5 rounded-md object-cover"
-                        />
-                      ) : (
-                        cat.childrens && cat.childrens.length > 0 && (
-                          <ChevronDown className="size-3 text-zinc-500" />
-                        )
-                      )}
-                    </button>
-
-                    {expandedIds.has(cat.categoryId) && cat.childrens && cat.childrens.length > 0 && (
-                      <div className="pl-4">
-                        {cat.childrens.map((child) => (
-                          <button
-                            key={child.categoryId}
-                            type="button"
-                            onClick={() => setFilterState((prev) => ({ ...prev, categoryId: child.categoryId }))}
-                            className={[
-                              "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left transition",
-                              filterState.categoryId === child.categoryId
-                                ? "bg-zinc-800 text-zinc-100"
-                                : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
-                            ].join(" ")}
-                          >
-                            <span>{child.name}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
+              {loadingCategories ? (
+                <div className="space-y-2">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <Skeleton className="h-6 w-6 rounded-md bg-zinc-800" />
+                      <Skeleton className="h-6 flex-1 rounded-md bg-zinc-800" />
+                    </div>
+                  ))}
+                  <div className="space-y-1.5 pl-4">
+                    {[...Array(3)].map((_, i) => (
+                      <Skeleton key={i} className="h-6 w-full rounded-md bg-zinc-800" />
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              ) : (
+                <div className="space-y-1.5 text-xs">
+                  {categories.map((cat) => (
+                    <div key={cat.categoryId}>
+                      <button
+                        type="button"
+                        onClick={() => handleCategorySelect(cat.categoryId, !!(cat.childrens && cat.childrens.length > 0))}
+                        className={[
+                          "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left transition",
+                          filterState.categoryId === cat.categoryId
+                            ? "bg-zinc-800 text-zinc-100"
+                            : "text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100",
+                        ].join(" ")}
+                      >
+                        <span className="flex items-center gap-2">
+                          {cat.childrens && cat.childrens.length > 0 && (
+                            <ChevronDown
+                              className={[
+                                "size-3 transition-transform",
+                                expandedIds.has(cat.categoryId) ? "rotate-180" : "",
+                              ].join(" ")}
+                            />
+                          )}
+                          {cat.name}
+                        </span>
+                        {cat.iconUrl ? (
+                          <img
+                            src={cat.iconUrl}
+                            alt={cat.name}
+                            className="size-5 rounded-md object-cover"
+                          />
+                        ) : (
+                          cat.childrens && cat.childrens.length > 0 && (
+                            <ChevronDown className="size-3 text-zinc-500" />
+                          )
+                        )}
+                      </button>
+
+                      {expandedIds.has(cat.categoryId) && cat.childrens && cat.childrens.length > 0 && (
+                        <div className="pl-4 space-y-1">
+                          {cat.childrens.map((child) => (
+                            <button
+                              key={child.categoryId}
+                              type="button"
+                              onClick={() => setFilterState((prev) => ({ ...prev, categoryId: child.categoryId }))}
+                              className={[
+                                "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left transition",
+                                filterState.categoryId === child.categoryId
+                                  ? "bg-zinc-800 text-zinc-100"
+                                  : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
+                              ].join(" ")}
+                            >
+                              <span>{child.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
           {/* Hãng (Brand) */}
           <Card size="sm" className="border-zinc-800 bg-zinc-950/70 py-0">
-            <CardContent className="p-3">
+            <CardContent className=" no-scrollbar p-3 h-[280px] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               <div className="mb-3 flex items-center justify-between text-left text-zinc-100">
                 <span className="inline-flex items-center gap-2 font-semibold">
                   <Building2 className="size-4 text-zinc-400" />
                   Hãng (Brand)
                 </span>
               </div>
-              <div className="space-y-1.5 text-xs">
-                {brands.map((group) => (
-                  <div key={group.categoryId}>
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(group.categoryId, expandedBrandIds, setExpandedBrandIds)}
-                      className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-zinc-300 transition hover:bg-zinc-900 hover:text-zinc-100"
-                    >
-                      <span className="flex items-center gap-2">
-                        <ChevronDown
-                          className={[
-                            "size-3 transition-transform",
-                            expandedBrandIds.has(group.categoryId) ? "rotate-180" : "",
-                          ].join(" ")}
-                        />
-                        {group.categoryName}
-                      </span>
-                      <span className="rounded-md bg-zinc-900 px-1.5 py-0.5 text-[11px] text-zinc-500">
-                        {group.brands.length}
-                      </span>
-                    </button>
-
-                    {expandedBrandIds.has(group.categoryId) && (
-                      <div className="pl-4 space-y-1">
-                        {group.brands.map((brand) => (
-                          <label
-                            key={brand.brandId}
-                            className="flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-zinc-400 transition hover:bg-zinc-900 hover:text-zinc-100"
-                          >
-                            <span className="inline-flex items-center gap-2">
-                              <input
-                                type="checkbox"
-                                checked={filterState.brandIds.includes(brand.brandId)}
-                                onChange={() => handleBrandToggle(brand.brandId)}
-                                className="size-3.5 accent-orange-500"
-                              />
-                              {brand.name}
-                            </span>
-                            {brand.logoUrl ? (
-                              <img src={brand.logoUrl} alt={brand.name} className="size-5 rounded-md object-cover" />
-                            ) : (
-                              <Building2 className="size-4 text-zinc-600" />
-                            )}
-                          </label>
+              {loadingBrands ? (
+                <div className="space-y-2">
+                  {[...Array(4)].map((_, i) => (
+                    <div key={i}>
+                      <div className="flex items-center gap-2">
+                        <Skeleton className="h-6 w-full rounded-md bg-zinc-800" />
+                      </div>
+                      <div className="space-y-1.5 pl-4 pt-1.5">
+                        {[...Array(2)].map((_, j) => (
+                          <div key={j} className="flex items-center gap-2">
+                            <Skeleton className="h-4 w-4 rounded bg-zinc-800" />
+                            <Skeleton className="h-5 flex-1 rounded-md bg-zinc-800" />
+                          </div>
                         ))}
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-1.5 text-xs">
+                  {brands.map((group) => (
+                    <div key={group.categoryId}>
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(group.categoryId, expandedBrandIds, setExpandedBrandIds)}
+                        className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-zinc-300 transition hover:bg-zinc-900 hover:text-zinc-100"
+                      >
+                        <span className="flex items-center gap-2">
+                          <ChevronDown
+                            className={[
+                              "size-3 transition-transform",
+                              expandedBrandIds.has(group.categoryId) ? "rotate-180" : "",
+                            ].join(" ")}
+                          />
+                          {group.categoryName}
+                        </span>
+                        <span className="rounded-md bg-zinc-900 px-1.5 py-0.5 text-[11px] text-zinc-500">
+                          {group.brands.length}
+                        </span>
+                      </button>
+
+                      {expandedBrandIds.has(group.categoryId) && (
+                        <div className="pl-4 space-y-1">
+                          {group.brands.map((brand) => (
+                            <label
+                              key={brand.brandId}
+                              className="flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-zinc-400 transition hover:bg-zinc-900 hover:text-zinc-100"
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <input
+                                  type="checkbox"
+                                  checked={filterState.brandIds.includes(brand.brandId)}
+                                  onChange={() => handleBrandToggle(brand.brandId)}
+                                  className="size-3.5 accent-orange-500"
+                                />
+                                {brand.name}
+                              </span>
+                              {brand.logoUrl ? (
+                                <img src={brand.logoUrl} alt={brand.name} className="size-5 rounded-md object-cover" />
+                              ) : (
+                                <Building2 className="size-4 text-zinc-600" />
+                              )}
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 

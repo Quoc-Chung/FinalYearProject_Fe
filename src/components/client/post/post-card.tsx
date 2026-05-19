@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Play,
-  Video,
 } from "lucide-react";
 import { useState, type MouseEvent, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +18,15 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import type { Post } from "@/components/client/post/types";
+import {
+  addReaction,
+  updateReaction,
+  deleteReaction,
+  getPostReaction,
+  type ReactionType,
+} from "@/api/reaction/reactionAPI";
+import { toast } from "sonner";
+import { useAppSelector } from "@/store/index";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -33,7 +41,7 @@ type MockReview = {
 };
 
 type ReactionOption = {
-  id: "like" | "love" | "haha" | "wow" | "sad";
+  id: ReactionType;
   emoji: string;
   label: string;
 };
@@ -53,11 +61,12 @@ type MediaItem = {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const reactionOptions: ReactionOption[] = [
-  { id: "like", emoji: "👍", label: "Thích" },
-  { id: "love", emoji: "❤️", label: "Yêu thích" },
-  { id: "haha", emoji: "😂", label: "Haha" },
-  { id: "wow", emoji: "😮", label: "Wow" },
-  { id: "sad", emoji: "😢", label: "Buồn" },
+  { id: "LIKE", emoji: "👍", label: "Thích" },
+  { id: "LOVE", emoji: "❤️", label: "Yêu thích" },
+  { id: "HAHA", emoji: "😂", label: "Haha" },
+  { id: "WOW", emoji: "😮", label: "Wow" },
+  { id: "SAD", emoji: "😢", label: "Buồn" },
+  { id: "ANGRY", emoji: "😡", label: "Giận" },
 ];
 
 const mockSellerReviews: MockReview[] = [
@@ -399,8 +408,15 @@ function MediaGrid({
   );
 }
 
-export function PostCard({ post }: { post: Post }) {
+export function PostCard({
+  post,
+  onReactionChange,
+}: {
+  post: Post;
+  onReactionChange?: (postId: number, newReaction: ReactionType | null) => void;
+}) {
   const navigate = useNavigate();
+  const { isAuthenticated } = useAppSelector((state: any) => state.auth);
 
   // Review dialog
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
@@ -414,10 +430,14 @@ export function PostCard({ post }: { post: Post }) {
 
   // Reaction
   const [showReactionPicker, setShowReactionPicker] = useState(false);
-  const [selectedReaction, setSelectedReaction] = useState<
-    ReactionOption["id"] | null
-  >(null);
-  const [reactionCount, setReactionCount] = useState(post.likes);
+  const [userReaction, setUserReaction] = useState<ReactionType | null>(
+    (post.currentUserReaction as ReactionType) ?? null,
+  );
+  const [reactionCount, setReactionCount] = useState(post.likes ?? 0);
+  const [topReactionEmoji, setTopReactionEmoji] = useState<string | null>(
+    post.topReaction ? reactionOptions.find(r => r.id === post.topReaction)?.emoji ?? null : null,
+  );
+  const [isReacting, setIsReacting] = useState(false);
 
   // Lightbox
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -425,6 +445,39 @@ export function PostCard({ post }: { post: Post }) {
 
   // Cast post.images to our internal type (API shape)
   const mediaItems: MediaItem[] = (post.images ?? []) as unknown as MediaItem[];
+
+  // Initialize reaction from post prop (API provides currentUserReaction)
+  useEffect(() => {
+    if (post.currentUserReaction) {
+      setUserReaction(post.currentUserReaction as ReactionType);
+    }
+    // Set top reaction emoji from props
+    if (post.topReaction) {
+      const emoji = reactionOptions.find(r => r.id === post.topReaction)?.emoji;
+      setTopReactionEmoji(emoji ?? null);
+    }
+  }, [post.currentUserReaction, post.topReaction]);
+
+  // Fetch reaction data on mount only if currentUserReaction is not provided
+  useEffect(() => {
+    // Skip fetch if we already have currentUserReaction from API
+    if (post.currentUserReaction) return;
+
+    const fetchReaction = async () => {
+      try {
+        const res = await getPostReaction(post.id);
+        if (res.success && res.data) {
+          setReactionCount(res.data.totalReactions ?? 0);
+          if (res.data.userReactionType) {
+            setUserReaction(res.data.userReactionType);
+          }
+        }
+      } catch (error) {
+        // Silently fail - use initial state
+      }
+    };
+    fetchReaction();
+  }, [post.id, post.currentUserReaction]);
 
   // ── Handlers ────────────────────────────────────────────────────────────
   const handleNavigateToDetail = () => navigate(`/post/${post.id}`);
@@ -454,16 +507,71 @@ export function PostCard({ post }: { post: Post }) {
     setIsShareDialogOpen(false);
   };
 
-  const handleSelectReaction = (
+  const handleSelectReaction = async (
     e: MouseEvent,
-    reactionId: ReactionOption["id"],
+    reactionType: ReactionType,
   ) => {
     stopBubbling(e);
-    setSelectedReaction((prev) => {
-      if (prev === null) setReactionCount((c) => c + 1);
-      return reactionId;
-    });
+
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để thả cảm xúc");
+      return;
+    }
+
+    if (isReacting) return;
+    setIsReacting(true);
     setShowReactionPicker(false);
+
+    try {
+      if (userReaction === null) {
+        // Add new reaction
+        const res = await addReaction(post.id, reactionType);
+
+        if (res.success) {
+          const newReaction = reactionType;
+          setUserReaction(newReaction);
+          setReactionCount(res.data.totalReactions);
+          // Update top reaction emoji
+          setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
+          onReactionChange?.(post.id, newReaction);
+        }
+      } else if (userReaction === reactionType) {
+        // Remove reaction (toggle off)
+        console.log("[PostCard] Removing reaction");
+        const res = await deleteReaction(post.id);
+        console.log("[PostCard] Remove reaction response:", res);
+        if (res.success) {
+          setUserReaction(null);
+          setReactionCount((prev) => Math.max(0, prev - 1));
+          // Fetch updated top reaction
+          const reportRes = await getPostReaction(post.id);
+          if (reportRes.success && reportRes.data) {
+            if (reportRes.data.userReactionType) {
+              setTopReactionEmoji(reactionOptions.find(r => r.id === reportRes.data.userReactionType)?.emoji ?? null);
+            } else {
+              setTopReactionEmoji(null);
+            }
+          }
+          onReactionChange?.(post.id, null);
+        }
+      } else {
+        // Update to different reaction
+        console.log("[PostCard] Updating reaction from", userReaction, "to", reactionType);
+        const res = await updateReaction(post.id, reactionType);
+        console.log("[PostCard] Update reaction response:", res);
+        if (res.success) {
+          const newReaction = reactionType;
+          setUserReaction(newReaction);
+          setReactionCount(res.data.totalReactions);
+          setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
+          onReactionChange?.(post.id, newReaction);
+        }
+      }
+    } catch (error) {
+      toast.error("Không thể thực hiện thao tác. Vui lòng thử lại");
+    } finally {
+      setIsReacting(false);
+    }
   };
 
   const handleClickMediaItem = (index: number, e: MouseEvent) => {
@@ -570,7 +678,7 @@ export function PostCard({ post }: { post: Post }) {
 
         {/* Action buttons */}
         <footer className="flex flex-wrap items-center gap-2">
-          {/* Reaction */}
+          {/* Reaction picker */}
           <div className="relative">
             {showReactionPicker && (
               <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 p-1.5 shadow-xl">
@@ -598,15 +706,17 @@ export function PostCard({ post }: { post: Post }) {
             }}
             className={[
               "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
-              selectedReaction
+              userReaction
                 ? "border-blue-500/40 bg-blue-500/10 text-blue-300 shadow-sm shadow-blue-900/30"
                 : "border-zinc-700/60 bg-zinc-900 text-zinc-400 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300",
             ].join(" ")}
           >
-            {selectedReaction ? (
+            {userReaction ? (
               <span className="text-sm leading-none">
-                {reactionOptions.find((r) => r.id === selectedReaction)?.emoji}
+                {reactionOptions.find((r) => r.id === userReaction)?.emoji}
               </span>
+            ) : topReactionEmoji ? (
+              <span className="text-sm leading-none">{topReactionEmoji}</span>
             ) : (
               <ThumbsUp className="size-3.5 text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-blue-400" />
             )}
@@ -657,7 +767,7 @@ export function PostCard({ post }: { post: Post }) {
         >
           <DialogContent
             showCloseButton={false}
-            className="max-w-[720px] gap-0 overflow-hidden border border-zinc-700 bg-zinc-900 p-0 text-zinc-100 sm:max-w-[720px]"
+            className="max-w-[820px] gap-0 overflow-hidden border border-zinc-700 bg-zinc-900 p-0 text-zinc-100 sm:max-w-[820px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="border-b border-zinc-800 p-4">

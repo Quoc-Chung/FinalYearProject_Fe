@@ -152,7 +152,7 @@ export function HomeNewestFeed(_props: HomeNewestFeedProps) {
   );
 
   return (
-    <section className="w-full max-w-[720px] space-y-4">
+    <section className="w-full max-w-[820px] space-y-4">
       <div className="relative overflow-hidden rounded-[28px] border border-zinc-700 bg-zinc-900 p-6 shadow-2xl">
         {/* subtle grid */}
         <div className="absolute inset-0 opacity-[0.03]">
