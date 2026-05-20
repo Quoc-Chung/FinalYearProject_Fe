@@ -31,6 +31,20 @@ const mediaAPI = {
     );
     return response.data;
   },
+
+  getCommentPresignedUrl: async (
+    fileName: string,
+    mimeType: string,
+    commentId: number
+  ): Promise<ApiResponse<PresignedUrlResponse[]>> => {
+    const response = await axiosInstance.get<ApiResponse<PresignedUrlResponse[]>>(
+      "/media/comment/presigned-url",
+      {
+        params: { fileName, mimeType, commentId },
+      }
+    );
+    return response.data;
+  },
   uploadToPresignedUrl: async (
     presignedUrl: string,
     file: File | Blob,

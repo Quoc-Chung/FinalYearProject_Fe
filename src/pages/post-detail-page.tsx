@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import { PostDetailContent } from "@/components/client/post/post-detail-content"
 import { SellerInfoPanel } from "@/components/client/post/seller-info-panel"
-import { sellerProfile, commentsByPostId } from "@/components/client/post/mock-data"
+import { sellerProfile } from "@/components/client/post/mock-data"
 import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
 import type { Post as CardPost } from "@/components/client/post/types"
 
@@ -94,7 +94,7 @@ export function PostDetailPage() {
       <div className="no-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto pr-1">
         <PostDetailContent
           post={post}
-          comments={commentsByPostId[post.id] || []}
+          postId={Number(postId)}
           focusCommentInput={shouldFocusCommentInput}
         />
       </div>

@@ -99,6 +99,19 @@ export type PostComment = {
   avatarSrc?: string
   imageUrls?: string[]
   replies?: PostComment[]
+  // API fields
+  commentId?: number
+  userReactionComment?: string | null
+  mediaInfoList?: Array<{
+    publicUrl: string
+    thumbnailUrl?: string | null
+    width?: number
+    height?: number
+    sortOrder?: number | null
+    mediaType?: string
+  }>
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type SellerProfile = {

@@ -4,13 +4,17 @@ import {
   Image as ImageIcon,
   Link2,
   MessageCircle,
+  MoreHorizontal,
+  Pencil,
+  Pin,
   Search,
   Share2,
   ShieldCheck,
   ThumbsUp,
+  Trash2,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,22 +23,36 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import type { PostComment } from "@/components/client/post/types";
 import type {
   PostReactionReportResponse,
-  ReactionUserInfo,
   ReactionType as ApiReactionType,
 } from "@/api/reaction/reactionAPI";
+import type { CommentResponse } from "@/api/comment/commentAPI";
+import commentAPI, { isSuccess, extractData } from "@/api/comment/commentAPI";
+import mediaAPI from "@/api/media/mediaAPI";
+import { toast } from "sonner";
+import { useAppSelector } from "@/store/index";
 
 type PostCommentsProps = {
-  comments: PostComment[];
+  postId: number;
   focusCommentInput?: boolean;
   reactionReport?: PostReactionReportResponse | null;
   userReaction?: ApiReactionType | null;
+  onCommentCountChange?: (count: number) => void;
 };
 
-const apiToLocalReaction: Record<ApiReactionType, ReactionType> = {
+type DetailTab = "reactions" | "comments";
+type LocalReactionType = "like" | "love" | "haha" | "wow" | "sad" | "angry";
+
+const apiToLocalReaction: Record<ApiReactionType, LocalReactionType> = {
   LIKE: "like",
   LOVE: "love",
   HAHA: "haha",
@@ -43,18 +61,27 @@ const apiToLocalReaction: Record<ApiReactionType, ReactionType> = {
   ANGRY: "angry",
 };
 
-type DetailTab = "reactions" | "comments";
-type ReactionType = "like" | "love" | "haha" | "wow" | "sad" | "angry";
+const localToApiReaction: Record<LocalReactionType, ApiReactionType> = {
+  like: "LIKE",
+  love: "LOVE",
+  haha: "HAHA",
+  wow: "WOW",
+  sad: "SAD",
+  angry: "ANGRY",
+};
 
 type ReactionUser = {
   id: number;
   name: string;
   avatarSrc: string;
   headline: string;
-  reaction: ReactionType;
+  reaction: LocalReactionType;
 };
 
-const reactionMeta: Record<ReactionType, { emoji: string; label: string }> = {
+const reactionMeta: Record<
+  LocalReactionType,
+  { emoji: string; label: string }
+> = {
   like: { emoji: "👍", label: "Thích" },
   love: { emoji: "❤️", label: "Yêu thích" },
   haha: { emoji: "😂", label: "Haha" },
@@ -138,29 +165,80 @@ const mockReactionUsers: ReactionUser[] = [
 
 const quickEmojis = ["😀", "😂", "😍", "👍", "🔥", "❤️", "🙏", "🎉"];
 
-const CHILD_INDENT = 24;
-const HOOK_WIDTH = 20;
 const MAX_COMMENT_IMAGES = 4;
+
+function formatTimeAgo(dateStr: string | null | undefined): string {
+  if (!dateStr) return "vừa xong";
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diff = Math.floor((now.getTime() - date.getTime()) / 1000);
+  if (diff < 60) return "vừa xong";
+  if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
+  if (diff < 604800) return `${Math.floor(diff / 86400)} ngày trước`;
+  return date.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+function getAvatarFallback(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+function apiCommentToPostComment(api: CommentResponse): PostComment {
+  return {
+    id: api.commentId ?? Date.now() + Math.random(),
+    author: api.userNameComment,
+    time: formatTimeAgo(api.createdAt),
+    content: api.content,
+    votes: api.countReactionComent,
+    avatarFallback: getAvatarFallback(api.userNameComment),
+    avatarSrc: api.userAvatarUrl || undefined,
+    imageUrls: api.mediaInfoList?.map((m) => m.publicUrl) ?? [],
+    replies:
+      api.commentChildrenResponse?.map((child) =>
+        apiCommentToPostComment(child),
+      ) ?? [],
+    commentId: api.commentId,
+    userReactionComment: api.userReactionComment,
+    mediaInfoList: api.mediaInfoList ?? [],
+    createdAt: api.createdAt,
+    updatedAt: api.updatedAt,
+  };
+}
+
 
 async function filesToDataUrlPreviews(
   files: FileList | null,
   existingCount: number,
-): Promise<string[]> {
+): Promise<{ url: string; isVideo: boolean }[]> {
   if (!files?.length) return [];
   const remain = Math.max(0, MAX_COMMENT_IMAGES - existingCount);
   const list = Array.from(files)
     .slice(0, remain)
-    .filter((f) => f.type.startsWith("image/"));
-  const out: string[] = [];
+    .filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"));
+
+  const out: { url: string; isVideo: boolean }[] = [];
   for (const file of list) {
-    const url = await new Promise<string | null>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () =>
-        resolve(typeof reader.result === "string" ? reader.result : null);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(file);
-    });
-    if (url) out.push(url);
+    if (file.type.startsWith("video/")) {
+      out.push({ url: URL.createObjectURL(file), isVideo: true });
+    } else {
+      const url = await new Promise<string | null>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () =>
+          resolve(typeof reader.result === "string" ? reader.result : null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+      if (url) out.push({ url, isVideo: false });
+    }
   }
   return out;
 }
@@ -172,6 +250,37 @@ function countAllComments(items: PostComment[]): number {
   );
 }
 
+async function uploadCommentMedia(
+  files: File[],
+  commentId: number,
+): Promise<{ objectKey: string; fileName: string; mimeType: string; fileSize: number; publicUrl: string }[]> {
+  const results: { objectKey: string; fileName: string; mimeType: string; fileSize: number; publicUrl: string }[] = [];
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const presignedRes = await mediaAPI.getCommentPresignedUrl(
+      file.name,
+      file.type,
+      commentId,
+    );
+    const presignedData = presignedRes.data?.[0];
+    if (!presignedData)
+      throw new Error(`Không lấy được presigned URL cho ${file.name}`);
+    await mediaAPI.uploadToPresignedUrl(
+      presignedData.presignedUrl,
+      file,
+      file.type,
+    );
+    results.push({
+      objectKey: presignedData.objectKey,
+      fileName: file.name,
+      mimeType: file.type,
+      fileSize: file.size,
+      publicUrl: presignedData.publicUrl,
+    });
+  }
+  return results;
+}
+
 function addReplyToTree(
   items: PostComment[],
   targetCommentId: number,
@@ -179,10 +288,7 @@ function addReplyToTree(
 ): PostComment[] {
   return items.map((item) => {
     if (item.id === targetCommentId) {
-      return {
-        ...item,
-        replies: [...(item.replies ?? []), newReply],
-      };
+      return { ...item, replies: [...(item.replies ?? []), newReply] };
     }
     if (!item.replies?.length) return item;
     return {
@@ -192,47 +298,122 @@ function addReplyToTree(
   });
 }
 
+function updateCommentMediaInTree(
+  items: PostComment[],
+  targetCommentId: number,
+  newImageUrls: string[],
+): PostComment[] {
+  return items.map((item) => {
+    if (item.id === targetCommentId) {
+      return { ...item, imageUrls: newImageUrls };
+    }
+    if (!item.replies?.length) return item;
+    return {
+      ...item,
+      replies: updateCommentMediaInTree(item.replies, targetCommentId, newImageUrls),
+    };
+  });
+}
+
+function removeCommentFromTree(
+  items: PostComment[],
+  commentId: number,
+): PostComment[] {
+  return items
+    .filter((item) => item.id !== commentId)
+    .map((item) => ({
+      ...item,
+      replies: item.replies
+        ? removeCommentFromTree(item.replies, commentId)
+        : item.replies,
+    }));
+}
+
+function CommentMenuDropdown({
+  commentId,
+  onDelete,
+}: {
+  commentId: number;
+  onDelete: (id: number) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="absolute right-0 top-1 grid size-7 place-items-center rounded-full text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
+        >
+          <MoreHorizontal className="size-4" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        className="border-zinc-700 bg-zinc-900 text-zinc-200"
+        align="end"
+      >
+        <DropdownMenuItem className="cursor-pointer gap-2 hover:bg-zinc-800 focus:bg-zinc-800">
+          <Pencil className="size-4" /> Chỉnh sửa
+        </DropdownMenuItem>
+        <DropdownMenuItem className="cursor-pointer gap-2 hover:bg-zinc-800 focus:bg-zinc-800">
+          <Pin className="size-4" /> Ghim bình luận
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="cursor-pointer gap-2 text-red-400 hover:bg-zinc-800 focus:bg-zinc-800"
+          onClick={() => onDelete(commentId)}
+        >
+          <Trash2 className="size-4" /> Xóa bình luận
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function CommentTreeItem({
   comment,
   reactionByCommentId,
   openReactionPickerFor,
   replyTargetId,
   replyDraft,
+  currentUserId,
   onToggleReactionPicker,
   onSelectReaction,
+  onRemoveReaction,
   onOpenReply,
   onReplyDraftChange,
   onSubmitReply,
   onCancelReply,
   onOpenShare,
+  onDeleteComment,
   replyImageUrls,
+  replyImageFiles,
   onPickReplyImages,
   onRemoveReplyImage,
+  onRemoveReplyImageFiles,
+  isSubmitting,
 }: {
   comment: PostComment;
-  reactionByCommentId: Record<number, ReactionType | undefined>;
+  reactionByCommentId: Record<number, LocalReactionType | undefined>;
   openReactionPickerFor: number | null;
   replyTargetId: number | null;
   replyDraft: string;
-  replyImageUrls: string[];
+  currentUserId?: number;
   onToggleReactionPicker: (commentId: number) => void;
-  onSelectReaction: (commentId: number, reaction: ReactionType) => void;
+  onSelectReaction: (commentId: number, reaction: LocalReactionType) => void;
+  onRemoveReaction: (commentId: number) => void;
   onOpenReply: (commentId: number) => void;
   onReplyDraftChange: (value: string) => void;
   onSubmitReply: (commentId: number) => void;
   onCancelReply: () => void;
   onOpenShare: (commentId: number) => void;
+  onDeleteComment: (commentId: number) => void;
+  replyImageUrls: string[];
+  replyImageFiles: File[];
   onPickReplyImages: () => void;
   onRemoveReplyImage: (index: number) => void;
+  onRemoveReplyImageFiles: (index: number) => void;
+  isSubmitting: boolean;
 }) {
   const hasReplies = (comment.replies?.length ?? 0) > 0;
   const selectedReaction = reactionByCommentId[comment.id];
-  const reactionLabel = selectedReaction
-    ? reactionMeta[selectedReaction].label
-    : "Thích";
-  const reactionEmoji = selectedReaction
-    ? reactionMeta[selectedReaction].emoji
-    : "👍";
 
   return (
     <div className="relative">
@@ -250,19 +431,12 @@ function CommentTreeItem({
 
           {/* Nội dung comment */}
           <div className="min-w-0 flex-1 pb-2">
-            <header className="mb-1.5 flex flex-wrap items-center gap-2">
+            <header className="mb-1.5 flex flex-wrap items-center gap-2 pr-6">
               <p className="text-xs font-semibold text-zinc-100">
                 {comment.author}
               </p>
               {comment.role ? (
-                <span
-                  className={[
-                    "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                    comment.role === "MOD"
-                      ? "bg-emerald-500/15 text-emerald-300"
-                      : "bg-sky-500/20 text-sky-300",
-                  ].join(" ")}
-                >
+                <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-300">
                   {comment.role}
                 </span>
               ) : null}
@@ -277,40 +451,70 @@ function CommentTreeItem({
               </p>
             )}
 
-            {comment.imageUrls?.length && (
+            {comment.imageUrls?.length ? (
               <div className="mb-2.5 flex flex-wrap gap-2">
-                {comment.imageUrls.map((src, index) => (
-                  <a
-                    key={`${comment.id}-img-${index}`}
-                    href={src}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block overflow-hidden rounded-lg border border-zinc-700/90 bg-zinc-950"
-                  >
-                    <img
-                      src={src}
-                      alt=""
-                      className="max-h-44 w-auto max-w-[min(100%,280px)] object-cover"
-                    />
-                  </a>
-                ))}
+                {comment.imageUrls.map((src, index) => {
+                  const isVideo =
+                    comment.mediaInfoList?.[index]?.mediaType === "VIDEO" ||
+                    src.match(/\.(mp4|webm|mov)(\?|$)/i);
+
+                  return (
+                    <a
+                      key={`${comment.id}-img-${index}`}
+                      href={src}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block overflow-hidden rounded-lg border border-zinc-700/90 bg-zinc-950"
+                    >
+                      {isVideo ? (
+                        <video
+                          src={src}
+                          className="h-40 w-75 object-cover"
+                          controls
+                          muted
+                          playsInline
+                        />
+                      ) : (
+                        <img
+                          src={src}
+                          alt=""
+                          className="h-40 w-75 object-cover"
+                        />
+                      )}
+                    </a>
+                  );
+                })} 
               </div>
-            )}
+            ) : null}
 
             <footer className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
               <div className="relative">
                 <button
                   className="inline-flex items-center gap-1 hover:text-zinc-200"
                   type="button"
-                  onClick={() => onToggleReactionPicker(comment.id)}
+                  onClick={() => {
+                    if (selectedReaction) {
+                      onRemoveReaction(comment.id);
+                    } else {
+                      onToggleReactionPicker(comment.id);
+                    }
+                  }}
                 >
-                  <span className="text-sm">{reactionEmoji}</span>
+                  <span className="text-sm">
+                    {selectedReaction
+                      ? reactionMeta[selectedReaction].emoji
+                      : "👍"}
+                  </span>
                   <span>{comment.votes}</span>
-                  <span>{reactionLabel}</span>
+                  <span>
+                    {selectedReaction
+                      ? reactionMeta[selectedReaction].label
+                      : "Thích"}
+                  </span>
                 </button>
                 {openReactionPickerFor === comment.id && (
                   <div className="absolute bottom-[calc(100%+8px)] left-0 z-30 flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 p-1.5 shadow-xl">
-                    {(Object.keys(reactionMeta) as ReactionType[]).map(
+                    {(Object.keys(reactionMeta) as LocalReactionType[]).map(
                       (reaction) => (
                         <button
                           key={reaction}
@@ -364,12 +568,16 @@ function CommentTreeItem({
                     }}
                     placeholder={`Trả lời ${comment.author}...`}
                     className="h-9 min-w-[160px] flex-1 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500"
+                    disabled={isSubmitting}
                   />
                   <button
                     type="button"
                     title="Đính kèm ảnh"
                     onClick={onPickReplyImages}
-                    disabled={replyImageUrls.length >= MAX_COMMENT_IMAGES}
+                    disabled={
+                      replyImageUrls.length >= MAX_COMMENT_IMAGES ||
+                      isSubmitting
+                    }
                     className="grid size-9 shrink-0 place-items-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-300 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ImageIcon className="size-4" />
@@ -377,6 +585,7 @@ function CommentTreeItem({
                   <Button
                     type="button"
                     onClick={() => onSubmitReply(comment.id)}
+                    disabled={isSubmitting}
                     className="h-9 bg-zinc-100 px-3 text-zinc-900 hover:bg-zinc-300"
                   >
                     Gửi
@@ -385,6 +594,7 @@ function CommentTreeItem({
                     type="button"
                     variant="outline"
                     onClick={onCancelReply}
+                    disabled={isSubmitting}
                     className="h-9 border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
                   >
                     Hủy
@@ -405,7 +615,10 @@ function CommentTreeItem({
                         <button
                           type="button"
                           title="Xóa ảnh"
-                          onClick={() => onRemoveReplyImage(index)}
+                          onClick={() => {
+                            onRemoveReplyImage(index);
+                            onRemoveReplyImageFiles(index);
+                          }}
                           className="absolute top-0.5 right-0.5 grid size-5 place-items-center rounded-full bg-zinc-950/90 text-zinc-200 hover:bg-zinc-800"
                         >
                           <X className="size-3" />
@@ -417,12 +630,18 @@ function CommentTreeItem({
               </div>
             )}
           </div>
+
+          {/* Dropdown menu */}
+          <CommentMenuDropdown
+            commentId={comment.id}
+            onDelete={onDeleteComment}
+          />
         </div>
       </article>
 
-      {/* Replies - đơn giản chỉ thụt lề, không đường kẻ */}
+      {/* Replies */}
       {hasReplies && (
-        <div className="ml-8 mt-1 space-y-1">
+        <div className="ml-10 mt-1 space-y-1">
           {comment.replies?.map((reply) => (
             <CommentTreeItem
               key={reply.id}
@@ -431,16 +650,22 @@ function CommentTreeItem({
               openReactionPickerFor={openReactionPickerFor}
               replyTargetId={replyTargetId}
               replyDraft={replyDraft}
-              replyImageUrls={replyImageUrls}
+              currentUserId={currentUserId}
               onToggleReactionPicker={onToggleReactionPicker}
               onSelectReaction={onSelectReaction}
+              onRemoveReaction={onRemoveReaction}
               onOpenReply={onOpenReply}
               onReplyDraftChange={onReplyDraftChange}
               onSubmitReply={onSubmitReply}
               onCancelReply={onCancelReply}
               onOpenShare={onOpenShare}
+              onDeleteComment={onDeleteComment}
+              replyImageUrls={replyImageUrls}
+              replyImageFiles={replyImageFiles}
               onPickReplyImages={onPickReplyImages}
               onRemoveReplyImage={onRemoveReplyImage}
+              onRemoveReplyImageFiles={onRemoveReplyImageFiles}
+              isSubmitting={isSubmitting}
             />
           ))}
         </div>
@@ -450,46 +675,64 @@ function CommentTreeItem({
 }
 
 export function PostComments({
-  comments,
+  postId,
   focusCommentInput = false,
   reactionReport,
   userReaction,
+  onCommentCountChange,
 }: PostCommentsProps) {
-  const [commentItems, setCommentItems] = useState<PostComment[]>(comments);
+  const user = useAppSelector((state) => state.auth.user);
+  const [commentItems, setCommentItems] = useState<PostComment[]>([]);
+  const [loadingComments, setLoadingComments] = useState(true);
   const [activeTab, setActiveTab] = useState<DetailTab>("comments");
   const [selectedReaction, setSelectedReaction] =
-    useState<ReactionType>("like");
+    useState<LocalReactionType>("like");
   const [commentInput, setCommentInput] = useState("");
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [openReactionPickerFor, setOpenReactionPickerFor] = useState<
     number | null
   >(null);
   const [reactionByCommentId, setReactionByCommentId] = useState<
-    Record<number, ReactionType | undefined>
+    Record<number, LocalReactionType | undefined>
   >({});
   const [replyTargetId, setReplyTargetId] = useState<number | null>(null);
   const [replyDraft, setReplyDraft] = useState("");
-  const [mainCommentImageUrls, setMainCommentImageUrls] = useState<string[]>(
+
+  const [mainCommentImageFiles, setMainCommentImageFiles] = useState<File[]>(
     [],
   );
-  const [replyImageUrls, setReplyImageUrls] = useState<string[]>([]);
+
+  const [replyImageFiles, setReplyImageFiles] = useState<File[]>([]);
+
+  const [mainCommentImageUrls, setMainCommentImageUrls] = useState<{ url: string; isVideo: boolean }[]>([]);
+const [replyImageUrls, setReplyImageUrls] = useState<{ url: string; isVideo: boolean }[]>([]);
   const [postShareDialogOpen, setPostShareDialogOpen] = useState(false);
   const [shareDialogCommentId, setShareDialogCommentId] = useState<
     number | null
   >(null);
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
   const commentInputRef = useRef<HTMLInputElement>(null);
   const mainCommentFileInputRef = useRef<HTMLInputElement>(null);
   const replyFileInputRef = useRef<HTMLInputElement>(null);
+
   const totalComments = countAllComments(commentItems);
+
+  useEffect(() => {
+    onCommentCountChange?.(totalComments);
+  }, [totalComments, onCommentCountChange]);
 
   const reactionCounts = useMemo(() => {
     const report = reactionReport;
     if (!report) {
       return {
         all: mockReactionUsers.length,
-        like: mockReactionUsers.filter((item) => item.reaction === "like").length,
-        love: mockReactionUsers.filter((item) => item.reaction === "love").length,
-        haha: mockReactionUsers.filter((item) => item.reaction === "haha").length,
+        like: mockReactionUsers.filter((item) => item.reaction === "like")
+          .length,
+        love: mockReactionUsers.filter((item) => item.reaction === "love")
+          .length,
+        haha: mockReactionUsers.filter((item) => item.reaction === "haha")
+          .length,
         wow: mockReactionUsers.filter((item) => item.reaction === "wow").length,
         sad: mockReactionUsers.filter((item) => item.reaction === "sad").length,
       };
@@ -508,10 +751,11 @@ export function PostComments({
   const filteredReactionUsers = useMemo(() => {
     const report = reactionReport;
     if (!report) {
-      return mockReactionUsers.filter((item) => item.reaction === selectedReaction);
+      return mockReactionUsers.filter(
+        (item) => item.reaction === selectedReaction,
+      );
     }
-
-    const apiToLocal: Record<string, ReactionType> = {
+    const apiToLocal: Record<string, LocalReactionType> = {
       LIKE: "like",
       LOVE: "love",
       HAHA: "haha",
@@ -520,15 +764,21 @@ export function PostComments({
       ANGRY: "angry",
     };
     const localReaction = apiToLocal[selectedReaction.toUpperCase()];
-
-    const usersKey = `${localReaction}Users` as keyof PostReactionReportResponse;
-    const users = (report[usersKey] ?? []) as ReactionUserInfo[];
-
-    return users.map((user) => ({
-      id: user.userId,
-      name: user.fullName,
-      avatarSrc: user.avatarUrl ?? "",
-      headline: [user.ward, user.province].filter(Boolean).join(" • ") || "Thành viên",
+    const usersKey =
+      `${localReaction}Users` as keyof PostReactionReportResponse;
+    const users = (report[usersKey] ?? []) as {
+      userId: number;
+      fullName: string;
+      avatarUrl?: string;
+      ward?: string;
+      province?: string;
+    }[];
+    return users.map((u) => ({
+      id: u.userId,
+      name: u.fullName,
+      avatarSrc: u.avatarUrl ?? "",
+      headline:
+        [u.ward, u.province].filter(Boolean).join(" • ") || "Thành viên",
       reaction: localReaction,
     }));
   }, [selectedReaction, reactionReport]);
@@ -536,7 +786,10 @@ export function PostComments({
   const topReactionEmoji = useMemo(() => {
     const report = reactionReport;
     if (!report?.reactionCounts) return null;
-    const entries = Object.entries(report.reactionCounts) as [ApiReactionType, number][];
+    const entries = Object.entries(report.reactionCounts) as [
+      ApiReactionType,
+      number,
+    ][];
     const top = entries.reduce(
       (max, [type, count]) => (count > max.count ? { type, count } : max),
       { type: "LIKE" as ApiReactionType, count: 0 },
@@ -546,58 +799,287 @@ export function PostComments({
     return reactionMeta[localReaction]?.emoji ?? null;
   }, [reactionReport]);
 
+  const fetchComments = useCallback(async () => {
+    setLoadingComments(true);
+    try {
+      const res = await commentAPI.getPostComments(postId);
+      const rawData = extractData<CommentResponse[][] | CommentResponse[]>(res);
+      const data: CommentResponse[] = Array.isArray(rawData?.[0])
+        ? (rawData as CommentResponse[][])[0]
+        : (rawData as CommentResponse[]);
+      if (isSuccess(res) && data?.length) {
+        setCommentItems(data.map((c) => apiCommentToPostComment(c)));
+      }
+    } catch (err) {
+      console.error("Failed to fetch comments:", err);
+    } finally {
+      setLoadingComments(false);
+    }
+  }, [postId]);
+
+  useEffect(() => {
+    if (postId) fetchComments();
+  }, [postId, fetchComments]);
   useEffect(() => {
     if (!focusCommentInput) return;
     setActiveTab("comments");
-    const timer = window.setTimeout(() => {
-      commentInputRef.current?.focus();
-    }, 120);
+    const timer = window.setTimeout(
+      () => commentInputRef.current?.focus(),
+      120,
+    );
     return () => window.clearTimeout(timer);
   }, [focusCommentInput]);
 
-  const handleSubmitComment = () => {
+  // tạo bình luận gốc, không có cha
+  const handleSubmitComment = async () => {
     const content = commentInput.trim();
-    if (!content) return;
+    if (!content && mainCommentImageFiles.length === 0) return;
+    if (!user || !postId) {
+      toast.error("Vui lòng đăng nhập để bình luận");
+      return;
+    }
 
-    const newComment: PostComment = {
-      id: Date.now(),
-      author: "Bạn",
-      time: "vừa xong",
-      content,
-      votes: 0,
-      avatarFallback: "B",
-    };
-    setCommentItems((prev) => [newComment, ...prev]);
+    setIsSubmittingComment(true);
+    const savedInput = commentInput;
+    const savedFiles = [...mainCommentImageFiles];
     setCommentInput("");
+    setMainCommentImageUrls([]);
+    setMainCommentImageFiles([]);
     setShowEmojiPicker(false);
     commentInputRef.current?.focus();
+
+    try {
+      const res = await commentAPI.createComment({
+        postId,
+        content: savedInput,
+        commentParentId: null,
+      });
+      debugger;
+
+      if (isSuccess(res)) {
+        const rawExtracted = extractData<CommentResponse | CommentResponse[]>(
+          res,
+        );
+        const apiComment = Array.isArray(rawExtracted)
+          ? rawExtracted[0]
+          : rawExtracted;
+
+        console.log(
+          "Test:",
+          apiComment &&
+            apiComment.commentId !== undefined &&
+            apiComment.commentId !== null,
+        );
+        if (
+          apiComment &&
+          apiComment.commentId !== undefined &&
+          apiComment.commentId !== null
+        ) {
+          const newComment: PostComment = {
+            id: apiComment.commentId,
+            author: user.fullName,
+            time: formatTimeAgo(apiComment.createdAt),
+            content: apiComment.content,
+            votes: 0,
+            avatarFallback: getAvatarFallback(user.fullName),
+            avatarSrc: apiComment.userAvatarUrl ?? undefined,
+            imageUrls: apiComment.mediaInfoList?.map((m) => m.publicUrl) ?? [],
+            commentId: apiComment.commentId,
+            createdAt: apiComment.createdAt,
+            updatedAt: apiComment.updatedAt,
+          };
+          setCommentItems((prev) => [newComment, ...prev]);
+          toast.success("Đã đăng bình luận");
+
+          if (savedFiles.length > 0) {
+            try {
+              const uploadedMedia = await uploadCommentMedia(
+                savedFiles,
+                apiComment.commentId,
+              );
+              await commentAPI.updateComment(apiComment.commentId, {
+                postId,
+                content: savedInput,
+                commentParentId: null,
+                mediaList: uploadedMedia,
+              });
+              // Cập nhật lại imageUrls sau khi upload thành công
+              const newImageUrls = uploadedMedia.map((m) => m.publicUrl);
+              const commentId = apiComment.commentId!;
+              setCommentItems((prev) =>
+                updateCommentMediaInTree(prev, commentId, newImageUrls),
+              );
+            } catch (uploadErr) {
+              console.error("Upload comment media failed:", uploadErr);
+            }
+          }
+        } else {
+          toast.error("Không nhận được ID bình luận từ máy chủ");
+        }
+      } else {
+        toast.error(res.status?.message ?? "Không thể đăng bình luận");
+      }
+    } catch (err) {
+      const errObj = err as { message?: string; status?: { message?: string } };
+      toast.error(
+        errObj.status?.message ?? errObj.message ?? "Không thể đăng bình luận",
+      );
+    } finally {
+      setIsSubmittingComment(false);
+    }
+  };
+
+  // reply vào bình luận đã có sẵn
+  const handleSubmitReply = async (targetCommentId: number) => {
+    const content = replyDraft.trim();
+    if (!content && replyImageFiles.length === 0) return;
+    if (!user || !postId) {
+      toast.error("Vui lòng đăng nhập để trả lời bình luận");
+      return;
+    }
+
+    setIsSubmittingReply(true);
+    const savedContent = replyDraft;
+    const savedFiles = [...replyImageFiles];
+    const savedTargetId = targetCommentId;
+
+    try {
+      const res = await commentAPI.createComment({
+        postId,
+        content: savedContent,
+        commentParentId: savedTargetId,
+      });
+
+      if (isSuccess(res)) {
+        const rawExtracted = extractData<CommentResponse | CommentResponse[]>(
+          res,
+        );
+        const apiComment = Array.isArray(rawExtracted)
+          ? rawExtracted[0]
+          : rawExtracted;
+
+        if (
+          apiComment &&
+          apiComment.commentId !== undefined &&
+          apiComment.commentId !== null
+        ) {
+          const newReply: PostComment = {
+            id: apiComment.commentId,
+            author: user.fullName,
+            time: formatTimeAgo(apiComment.createdAt),
+            content: apiComment.content,
+            votes: 0,
+            avatarFallback: getAvatarFallback(user.fullName),
+            avatarSrc: apiComment.userAvatarUrl || undefined,
+            imageUrls: apiComment.mediaInfoList?.map((m) => m.publicUrl) ?? [],
+            commentId: apiComment.commentId,
+            createdAt: apiComment.createdAt,
+            updatedAt: apiComment.updatedAt,
+          };
+
+          setCommentItems((prev) =>
+            addReplyToTree(prev, savedTargetId, newReply),
+          );
+          toast.success("Đã trả lời bình luận");
+
+          setReplyDraft("");
+          setReplyImageUrls([]);
+          setReplyImageFiles([]);
+          setReplyTargetId(null);
+
+          if (savedFiles.length > 0) {
+            try {
+              const uploadedMedia = await uploadCommentMedia(
+                savedFiles,
+                apiComment.commentId,
+              );
+              await commentAPI.updateComment(apiComment.commentId, {
+                postId,
+                content: savedContent,
+                commentParentId: savedTargetId,
+                mediaList: uploadedMedia,
+              });
+              // Cập nhật lại imageUrls sau khi upload thành công
+              const newImageUrls = uploadedMedia.map((m) => m.publicUrl);
+              const commentId = apiComment.commentId!;
+              setCommentItems((prev) =>
+                updateCommentMediaInTree(prev, commentId, newImageUrls),
+              );
+            } catch (uploadErr) {
+              console.error("Upload reply media failed:", uploadErr);
+            }
+          }
+        } else {
+          toast.error("Không nhận được ID bình luận từ máy chủ");
+        }
+      } else {
+        toast.error(res.status?.message ?? "Không thể trả lời bình luận");
+      }
+    } catch (err) {
+      console.error("Failed to submit reply:", err);
+      const errObj = err as { message?: string; status?: { message?: string } };
+      toast.error(
+        errObj.status?.message ??
+          errObj.message ??
+          "Không thể trả lời bình luận",
+      );
+    } finally {
+      setIsSubmittingReply(false);
+    }
   };
 
   const handleToggleReactionPicker = (commentId: number) => {
     setOpenReactionPickerFor((prev) => (prev === commentId ? null : commentId));
   };
 
-  const handleSelectReaction = (commentId: number, reaction: ReactionType) => {
+  const handleSelectReaction = async (
+    commentId: number,
+    reaction: LocalReactionType,
+  ) => {
     setReactionByCommentId((prev) => ({ ...prev, [commentId]: reaction }));
     setOpenReactionPickerFor(null);
+    try {
+      await commentAPI.reactToComment(commentId, localToApiReaction[reaction]);
+    } catch (err) {
+      console.error("Failed to react to comment:", err);
+      setReactionByCommentId((prev) => {
+        const next = { ...prev };
+        delete next[commentId];
+        return next;
+      });
+      toast.error("Không thể thả cảm xúc");
+    }
   };
 
-  const handleSubmitReply = (targetCommentId: number) => {
-    const content = replyDraft.trim();
-    if (!content && replyImageUrls.length === 0) return;
-    const newReply: PostComment = {
-      id: Date.now(),
-      author: "Bạn",
-      time: "vừa xong",
-      content: content || "",
-      votes: 0,
-      avatarFallback: "B",
-      ...(replyImageUrls.length ? { imageUrls: [...replyImageUrls] } : {}),
-    };
-    setCommentItems((prev) => addReplyToTree(prev, targetCommentId, newReply));
-    setReplyDraft("");
-    setReplyImageUrls([]);
-    setReplyTargetId(null);
+  const handleRemoveReaction = async (commentId: number) => {
+    const prev = reactionByCommentId[commentId];
+    setReactionByCommentId((prev) => {
+      const next = { ...prev };
+      delete next[commentId];
+      return next;
+    });
+    try {
+      await commentAPI.removeReactionFromComment(commentId);
+    } catch (err) {
+      console.error("Failed to remove reaction:", err);
+      if (prev) setReactionByCommentId((p) => ({ ...p, [commentId]: prev }));
+      toast.error("Không thể gỡ cảm xúc");
+    }
+  };
+
+  const handleDeleteComment = async (commentId: number) => {
+    try {
+      const res = await commentAPI.deleteComment(commentId);
+      if (isSuccess(res)) {
+        setCommentItems((prev) => removeCommentFromTree(prev, commentId));
+        toast.success("Đã xóa bình luận");
+      } else {
+        toast.error(res.status?.message ?? "Không thể xóa bình luận");
+      }
+    } catch (err) {
+      console.error("Failed to delete comment:", err);
+      toast.error("Không thể xóa bình luận");
+    }
   };
 
   const handleCopyShareLink = async () => {
@@ -607,20 +1089,15 @@ export function PostComments({
         : `${window.location.origin}/post/share?commentId=${shareDialogCommentId}`;
     try {
       await navigator.clipboard.writeText(shareLink);
-    } catch {
-    }
+    } catch {}
     setPostShareDialogOpen(false);
-    if (shareDialogCommentId !== null) {
-      setShareDialogCommentId(null);
-    }
+    if (shareDialogCommentId !== null) setShareDialogCommentId(null);
   };
 
   return (
-    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">    
-     {/* 3 cái nút ở trang chi tiết bài viết  */}
-
+    <section className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-4">
+      {/* Buttons */}
       <div id="comments" className="mb-4 flex flex-wrap items-center gap-2">
-        {/* Reactions button */}
         <button
           type="button"
           onClick={() => setActiveTab("reactions")}
@@ -659,7 +1136,7 @@ export function PostComments({
             Cảm xúc
           </span>
         </button>
-        {/* Comments button */}
+
         <button
           type="button"
           onClick={() => setActiveTab("comments")}
@@ -689,8 +1166,6 @@ export function PostComments({
           </span>
         </button>
 
-    
-        {/* Share button */}
         <button
           type="button"
           onClick={() => setPostShareDialogOpen(true)}
@@ -701,29 +1176,23 @@ export function PostComments({
         </button>
 
         <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation();
-            }}
-            className="group inline-flex h-10 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
-          >
-            <ShieldCheck className="size-4 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
-            <span className="text-sm">Đánh giá</span>
-          </button>
-
-
+          type="button"
+          onClick={(event) => event.stopPropagation()}
+          className="group inline-flex h-10 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+        >
+          <ShieldCheck className="size-4 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+          <span className="text-sm">Đánh giá</span>
+        </button>
       </div>
-
 
       {activeTab === "comments" ? (
         <>
           <div className="mb-4">
-
-            {/* Nhập bình luận */}
+            {/* Main comment input */}
             <input
               ref={mainCommentFileInputRef}
               type="file"
-              accept="image/*"
+          accept="image/*,video/*"
               multiple
               className="hidden"
               onChange={async (event) => {
@@ -732,14 +1201,19 @@ export function PostComments({
                   mainCommentImageUrls.length,
                 );
                 if (added.length) {
+                  const newFiles = Array.from(event.target.files ?? [])
+                  .filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"))
+                  .slice(0, MAX_COMMENT_IMAGES - replyImageUrls.length);
                   setMainCommentImageUrls((prev) =>
                     [...prev, ...added].slice(0, MAX_COMMENT_IMAGES),
+                  );
+                  setMainCommentImageFiles((prev) =>
+                    [...prev, ...newFiles].slice(0, MAX_COMMENT_IMAGES),
                   );
                 }
                 event.target.value = "";
               }}
             />
-
 
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
@@ -754,13 +1228,17 @@ export function PostComments({
                     }
                   }}
                   placeholder="Join the conversation"
-                  className="h-8 rounded-full border-zinc-700 bg-zinc-950 px-5 pr-[88px] text-base text-zinc-200"
+                  className="h-8 rounded-full border-zinc-700 bg-zinc-950 px-5 pr-[88px] text-base text-zinc-200 placeholder:text-zinc-500"
+                  disabled={isSubmittingComment}
                 />
                 <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => mainCommentFileInputRef.current?.click()}
-                    disabled={mainCommentImageUrls.length >= MAX_COMMENT_IMAGES}
+                    disabled={
+                      mainCommentImageUrls.length >= MAX_COMMENT_IMAGES ||
+                      isSubmittingComment
+                    }
                     className="grid size-7 place-items-center rounded-full text-zinc-300 transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40"
                     title="Đính kèm ảnh"
                   >
@@ -796,7 +1274,8 @@ export function PostComments({
               <button
                 type="button"
                 onClick={handleSubmitComment}
-                className="h-10 rounded-full border border-zinc-700 bg-zinc-900 px-4 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+                disabled={isSubmittingComment}
+                className="h-10 rounded-full border border-zinc-700 bg-zinc-900 px-4 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800 disabled:opacity-50"
               >
                 Gửi
               </button>
@@ -808,15 +1287,18 @@ export function PostComments({
                     key={`main-prev-${index}`}
                     className="relative inline-block overflow-hidden rounded-lg border border-zinc-700"
                   >
-                    <img src={src} alt="" className="h-20 w-20 object-cover" />
+                    <img src={src.url} alt="" className="h-20 w-20 object-cover" />
                     <button
                       type="button"
                       title="Xóa ảnh"
-                      onClick={() =>
+                      onClick={() => {
                         setMainCommentImageUrls((prev) =>
                           prev.filter((_, i) => i !== index),
-                        )
-                      }
+                        );
+                        setMainCommentImageFiles((prev) =>
+                          prev.filter((_, i) => i !== index),
+                        );
+                      }}
                       className="absolute top-0.5 right-0.5 grid size-5 place-items-center rounded-full bg-zinc-950/90 text-zinc-200 hover:bg-zinc-800"
                     >
                       <X className="size-3" />
@@ -826,10 +1308,11 @@ export function PostComments({
               </div>
             ) : null}
           </div>
+
           <input
             ref={replyFileInputRef}
             type="file"
-            accept="image/*"
+          accept="image/*,video/*"
             multiple
             className="hidden"
             onChange={async (event) => {
@@ -838,8 +1321,14 @@ export function PostComments({
                 replyImageUrls.length,
               );
               if (added.length) {
+                const newFiles = Array.from(event.target.files ?? [])
+                  .filter((f) => f.type.startsWith("image/"))
+                  .slice(0, MAX_COMMENT_IMAGES - replyImageUrls.length);
                 setReplyImageUrls((prev) =>
                   [...prev, ...added].slice(0, MAX_COMMENT_IMAGES),
+                );
+                setReplyImageFiles((prev) =>
+                  [...prev, ...newFiles].slice(0, MAX_COMMENT_IMAGES),
                 );
               }
               event.target.value = "";
@@ -851,8 +1340,7 @@ export function PostComments({
               className="inline-flex items-center gap-1.5 text-sm text-zinc-300"
               type="button"
             >
-              Sort by:
-              <span className="font-medium text-zinc-100">Best</span>
+              Sort by: <span className="font-medium text-zinc-100">Best</span>
               <ChevronDown className="size-4 text-zinc-400" />
             </button>
             <div className="relative">
@@ -865,7 +1353,46 @@ export function PostComments({
           </div>
 
           <div className="space-y-4">
-            {commentItems.length === 0 ? (
+            {loadingComments ? (
+              <div className="space-y-4">
+                {/* Skeleton comment 1 */}
+                <div className="flex gap-3">
+                  <div className="size-8 shrink-0 animate-pulse rounded-full bg-zinc-800" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-24 animate-pulse rounded bg-zinc-800" />
+                    <div className="h-10 w-full animate-pulse rounded-lg bg-zinc-800/50" />
+                    <div className="flex gap-4">
+                      <div className="h-3 w-12 animate-pulse rounded bg-zinc-800" />
+                      <div className="h-3 w-16 animate-pulse rounded bg-zinc-800" />
+                    </div>
+                  </div>
+                </div>
+                {/* Skeleton comment 2 */}
+                <div className="flex gap-3">
+                  <div className="size-8 shrink-0 animate-pulse rounded-full bg-zinc-800" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-20 animate-pulse rounded bg-zinc-800" />
+                    <div className="h-12 w-3/4 animate-pulse rounded-lg bg-zinc-800/50" />
+                    <div className="flex gap-4">
+                      <div className="h-3 w-10 animate-pulse rounded bg-zinc-800" />
+                      <div className="h-3 w-14 animate-pulse rounded bg-zinc-800" />
+                    </div>
+                  </div>
+                </div>
+                {/* Skeleton comment 3 */}
+                <div className="flex gap-3">
+                  <div className="size-8 shrink-0 animate-pulse rounded-full bg-zinc-800" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-28 animate-pulse rounded bg-zinc-800" />
+                    <div className="h-8 w-full animate-pulse rounded-lg bg-zinc-800/50" />
+                    <div className="flex gap-4">
+                      <div className="h-3 w-14 animate-pulse rounded bg-zinc-800" />
+                      <div className="h-3 w-12 animate-pulse rounded bg-zinc-800" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : commentItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <MessageCircle className="mb-3 size-12 text-zinc-600" />
                 <p className="text-sm font-medium text-zinc-400">
@@ -884,9 +1411,10 @@ export function PostComments({
                   openReactionPickerFor={openReactionPickerFor}
                   replyTargetId={replyTargetId}
                   replyDraft={replyDraft}
-                  replyImageUrls={replyImageUrls}
+                  currentUserId={user?.userId}
                   onToggleReactionPicker={handleToggleReactionPicker}
                   onSelectReaction={handleSelectReaction}
+                  onRemoveReaction={handleRemoveReaction}
                   onOpenReply={(commentId) => {
                     setReplyTargetId(commentId);
                     setReplyDraft("");
@@ -899,23 +1427,32 @@ export function PostComments({
                     setReplyDraft("");
                     setReplyImageUrls([]);
                   }}
-                  onOpenShare={(commentId) => setShareDialogCommentId(commentId)}
+                  onOpenShare={(commentId) =>
+                    setShareDialogCommentId(commentId)
+                  }
+                  onDeleteComment={handleDeleteComment}
+                  replyImageUrls={replyImageUrls.map((img) => img.url)}
+                  replyImageFiles={replyImageFiles}
                   onPickReplyImages={() => replyFileInputRef.current?.click()}
                   onRemoveReplyImage={(index) =>
                     setReplyImageUrls((prev) =>
                       prev.filter((_, i) => i !== index),
                     )
                   }
+                  onRemoveReplyImageFiles={(index) =>
+                    setReplyImageFiles((prev) =>
+                      prev.filter((_, i) => i !== index),
+                    )
+                  }
+                  isSubmitting={isSubmittingReply}
                 />
               ))
             )}
           </div>
         </>
-
-
       ) : (
-        <div className="mt-6 rounded-2xl border border-zinc-800/60 bg-gradient-to-b from-zinc-900 to-zinc-950 p-5 shadow-xl shadow-black/20">
-          {/* Header */}
+        /* Reactions tab */
+        <div className="mt-6 rounded-2xl border border-zinc-800/60 bg-linear-to-b from-zinc-900 to-zinc-950 p-5 shadow-xl shadow-black/20">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-lg bg-zinc-800">
@@ -930,91 +1467,85 @@ export function PostComments({
             </span>
           </div>
 
-          {/* Filter tabs */}
           <div className="mb-4 flex flex-wrap justify-between gap-1.5">
-            {(Object.keys(reactionMeta) as ReactionType[]).map((reaction) => (
-              <button
-                key={reaction}
-                type="button"
-                onClick={() => setSelectedReaction(reaction)}
-                className={[
-                  "inline-flex justify-between items-center gap-1 rounded-full border px-2 py-1.5 text-xs font-medium shadow-sm transition-all duration-150",
-                  selectedReaction === reaction
-                    ? "border-orange-500/60 bg-orange-500/15 text-orange-300 shadow-orange-900/20"
-                    : "border-zinc-700/60 bg-zinc-800/60 text-zinc-400 hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-200",
-                ].join(" ")}
-              >
-                <span className="text-sm leading-none">
-                  {reactionMeta[reaction].emoji}
-                </span>
-                <span>{reactionMeta[reaction].label}</span>
-                <span
+            {(Object.keys(reactionMeta) as LocalReactionType[]).map(
+              (reaction) => (
+                <button
+                  key={reaction}
+                  type="button"
+                  onClick={() => setSelectedReaction(reaction)}
                   className={[
-                    "rounded-full px-1.5 py-0.5 text-[10px] tabular-nums",
+                    "inline-flex items-center justify-between gap-1 rounded-full border px-2 py-1.5 text-xs font-medium shadow-sm transition-all duration-150",
                     selectedReaction === reaction
-                      ? "bg-orange-500/20 text-orange-300"
-                      : "bg-zinc-700/60 text-zinc-500",
+                      ? "border-orange-500/60 bg-orange-500/15 text-orange-300 shadow-orange-900/20"
+                      : "border-zinc-700/60 bg-zinc-800/60 text-zinc-400 hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-200",
                   ].join(" ")}
                 >
-                  {reactionCounts[reaction as keyof typeof reactionCounts] ?? 0}
-                </span>
-              </button>
-            ))}
+                  <span className="text-sm leading-none">
+                    {reactionMeta[reaction].emoji}
+                  </span>
+                  <span>{reactionMeta[reaction].label}</span>
+                  <span
+                    className={[
+                      "rounded-full px-1.5 py-0.5 text-[10px] tabular-nums",
+                      selectedReaction === reaction
+                        ? "bg-orange-500/20 text-orange-300"
+                        : "bg-zinc-700/60 text-zinc-500",
+                    ].join(" ")}
+                  >
+                    {reactionCounts[reaction as keyof typeof reactionCounts] ??
+                      0}
+                  </span>
+                </button>
+              ),
+            )}
           </div>
 
-          {/* Divider */}
-          <div className="mb-3 h-px bg-gradient-to-r from-transparent via-zinc-700/50 to-transparent" />
+          <div className="mb-3 h-px bg-linear-to-r from-transparent via-zinc-700/50 to-transparent" />
 
-          {/* User list */}
           <div className="max-h-[360px] space-y-1.5 overflow-y-auto pr-0.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 [&::-webkit-scrollbar-track]:bg-transparent">
-            {filteredReactionUsers.map((user, index) => (
+            {filteredReactionUsers.map((u, index) => (
               <article
-                key={user.id}
+                key={u.id}
                 className="group flex items-center gap-3 rounded-xl border border-zinc-800/60 bg-zinc-900/40 px-3.5 py-2.5 transition-all duration-150 hover:border-zinc-700/60 hover:bg-zinc-800/60"
                 style={{ animationDelay: `${index * 30}ms` }}
               >
-                {/* Avatar */}
                 <div className="relative shrink-0">
                   <Avatar className="size-9 ring-1 ring-zinc-700/60 ring-offset-1 ring-offset-zinc-950 transition group-hover:ring-zinc-600">
-                    <AvatarImage src={user.avatarSrc} alt={user.name} />
+                    <AvatarImage src={u.avatarSrc} alt={u.name} />
                     <AvatarFallback className="bg-zinc-800 text-xs font-semibold text-zinc-300">
-                      {user.name.slice(0, 2).toUpperCase()}
+                      {u.name.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  {/* Reaction emoji badge */}
                   <span className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-[10px] leading-none">
-                    {reactionMeta[user.reaction].emoji}
+                    {reactionMeta[u.reaction].emoji}
                   </span>
                 </div>
-
-                {/* Info */}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
-                    {user.name}
+                    {u.name}
                   </p>
                   <p className="truncate text-xs text-zinc-500 group-hover:text-zinc-400">
-                    {user.headline}
+                    {u.headline}
                   </p>
                 </div>
-
-                {/* Reaction label */}
                 <span
                   className={[
                     "shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition",
-                    user.reaction === "love"
+                    u.reaction === "love"
                       ? "border-pink-800/50 bg-pink-950/50 text-pink-300"
-                      : user.reaction === "haha"
+                      : u.reaction === "haha"
                         ? "border-yellow-800/50 bg-yellow-950/50 text-yellow-300"
-                        : user.reaction === "wow"
+                        : u.reaction === "wow"
                           ? "border-blue-800/50 bg-blue-950/50 text-blue-300"
-                          : user.reaction === "sad"
+                          : u.reaction === "sad"
                             ? "border-indigo-800/50 bg-indigo-950/50 text-indigo-300"
-                            : user.reaction === "angry"
+                            : u.reaction === "angry"
                               ? "border-red-800/50 bg-red-950/50 text-red-300"
                               : "border-zinc-700/50 bg-zinc-800/50 text-zinc-300",
                   ].join(" ")}
                 >
-                  {reactionMeta[user.reaction].label}
+                  {reactionMeta[u.reaction].label}
                 </span>
               </article>
             ))}
@@ -1031,6 +1562,12 @@ export function PostComments({
         </div>
       )}
 
+
+
+
+
+
+      {/* Share post dialog */}
       <Dialog open={postShareDialogOpen} onOpenChange={setPostShareDialogOpen}>
         <DialogContent className="border border-zinc-700 bg-zinc-900 text-zinc-100 sm:max-w-md">
           <DialogTitle className="text-zinc-50">
@@ -1059,13 +1596,13 @@ export function PostComments({
               className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
               onClick={handleCopyShareLink}
             >
-              <Copy className="mr-1 size-4" />
-              Xác nhận chia sẻ
+              <Copy className="mr-1 size-4" /> Xác nhận chia sẻ
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
+      {/* Share comment dialog */}
       <Dialog
         open={shareDialogCommentId !== null}
         onOpenChange={(open) => {
@@ -1093,16 +1630,14 @@ export function PostComments({
               onClick={handleCopyShareLink}
               className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
             >
-              <Copy className="mr-1 size-4" />
-              Sao chép link
+              <Copy className="mr-1 size-4" /> Sao chép link
             </Button>
             <Button
               type="button"
               variant="outline"
               className="border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
             >
-              <Link2 className="mr-1 size-4" />
-              Chia sẻ nhanh
+              <Link2 className="mr-1 size-4" /> Chia sẻ nhanh
             </Button>
           </div>
         </DialogContent>

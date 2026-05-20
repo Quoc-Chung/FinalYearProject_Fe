@@ -1,10 +1,10 @@
-import { ArrowLeft, Image as ImageIcon, Play, Smartphone, ThumbsUp, MessageCircle, Share2, ShieldCheck, MapPin } from "lucide-react"
+import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, type MouseEvent } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { PostComments } from "@/components/client/post/post-comments"
-import type { Post, PostComment } from "@/components/client/post/types"
+import type { Post } from "@/components/client/post/types"
 import {
   addReaction,
   updateReaction,
@@ -20,7 +20,7 @@ import { useAppSelector } from "@/store/index"
 
 type PostDetailContentProps = {
   post: Post
-  comments: PostComment[]
+  postId: number
   focusCommentInput?: boolean
 }
 
@@ -41,7 +41,7 @@ const reactionOptions: ReactionOption[] = [
 
 export function PostDetailContent({
   post,
-  comments,
+  postId,
   focusCommentInput = false,
 }: PostDetailContentProps) {
   const navigate = useNavigate()
@@ -153,8 +153,6 @@ export function PostDetailContent({
       setIsReacting(false)
     }
   }
-
-  const stopBubbling = (e: MouseEvent) => e.stopPropagation()
 
   return (
     <section className="w-full max-w-[820px] space-y-4 pb-4">
@@ -409,7 +407,7 @@ export function PostDetailContent({
       </article>
 
       <div id="comments-section">
-        <PostComments comments={comments} focusCommentInput={focusCommentInput} reactionReport={reactionReport} userReaction={userReaction} />
+        <PostComments postId={postId} focusCommentInput={focusCommentInput} reactionReport={reactionReport} userReaction={userReaction} />
       </div>
     </section>
   )
