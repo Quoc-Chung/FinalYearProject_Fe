@@ -1,0 +1,416 @@
+import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin } from "lucide-react"
+import { useNavigate } from "react-router-dom"
+import { useState, useEffect, type MouseEvent } from "react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import { PostComments } from "@/components/client/post/post-comments"
+import type { Post } from "@/components/client/post/types"
+import {
+  addReaction,
+  updateReaction,
+  deleteReaction,
+  getReactionReport,
+  REACTION_EMOJIS,
+  type ReactionType,
+  type ReactionCounts,
+  type PostReactionReportResponse,
+} from "@/api/reaction/reactionAPI"
+import { toast } from "sonner"
+import { useAppSelector } from "@/store/index"
+
+type PostDetailContentProps = {
+  post: Post
+  postId: number
+  focusCommentInput?: boolean
+  isLoading?: boolean
+}
+
+type ReactionOption = {
+  id: ReactionType
+  emoji: string
+  label: string
+}
+
+const reactionOptions: ReactionOption[] = [
+  { id: "LIKE", emoji: "👍", label: "Thích" },
+  { id: "LOVE", emoji: "❤️", label: "Yêu thích" },
+  { id: "HAHA", emoji: "😂", label: "Haha" },
+  { id: "WOW", emoji: "😮", label: "Wow" },
+  { id: "SAD", emoji: "😢", label: "Buồn" },
+  { id: "ANGRY", emoji: "😡", label: "Giận" },
+]
+
+export function PostDetailContent({
+  post,
+  postId,
+  focusCommentInput = false,
+  isLoading = false, 
+}: PostDetailContentProps) {
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAppSelector((state: any) => state.auth)
+
+  // Reaction state
+  const [showReactionPicker, setShowReactionPicker] = useState(false)
+  const [userReaction, setUserReaction] = useState<ReactionType | null>(
+    (post.currentUserReaction as ReactionType) ?? null,
+  )
+  const [reactionCount, setReactionCount] = useState(post.likes ?? 0)
+  const [topReactionEmoji, setTopReactionEmoji] = useState<string | null>(null)
+  const [isReacting, setIsReacting] = useState(false)
+
+  // Full reaction report data
+  const [reactionReport, setReactionReport] = useState<PostReactionReportResponse | null>(null)
+  const [showReactionPanel, setShowReactionPanel] = useState(false)
+
+  // Initialize reaction from post prop (API provides currentUserReaction)
+  useEffect(() => {
+    if (post.currentUserReaction) {
+      setUserReaction(post.currentUserReaction as ReactionType)
+    }
+  }, [post.currentUserReaction])
+
+  // Fetch reaction report
+  const fetchReactionReport = async () => {
+    try {
+      console.log("[PostDetail] Fetching reaction report for post:", post.id);
+      const reportRes = await getReactionReport(post.id);
+      console.log("[PostDetail] Reaction report response:", reportRes);
+
+      if (reportRes.success && reportRes.data) {
+        setReactionReport(reportRes.data);
+        setReactionCount(reportRes.data.totalReactions ?? 0);
+        const topEmoji = getTopReactionEmoji(reportRes.data.reactionCounts);
+        setTopReactionEmoji(topEmoji);
+      } else {
+        console.log("[PostDetail] Reaction report failed or no data:", reportRes.message);
+      }
+    } catch (error) {
+      console.error("[PostDetail] Error fetching reaction report:", error);
+    }
+  }
+
+  useEffect(() => {
+    fetchReactionReport()
+  }, [post.id])
+
+  // Helper function to get top reaction emoji
+  function getTopReactionEmoji(reactionCounts: ReactionCounts | undefined): string | null {
+    if (!reactionCounts) return null
+    const entries = Object.entries(reactionCounts)
+    const maxEntry = entries.reduce((max, current) =>
+      current[1] > max[1] ? current : max
+    , ["", 0] as [string, number])
+    return maxEntry[1] > 0 ? REACTION_EMOJIS[maxEntry[0] as ReactionType] : null
+  }
+
+  // Refresh reaction stats after change
+  const refreshReactionStats = async () => {
+    await fetchReactionReport()
+  }
+
+  const handleSelectReaction = async (
+    e: MouseEvent,
+    reactionType: ReactionType,
+  ) => {
+    e.stopPropagation()
+
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để thả cảm xúc")
+      return
+    }
+
+    if (isReacting) return
+    setIsReacting(true)
+    setShowReactionPicker(false)
+
+    try {
+      if (userReaction === null) {
+        console.log("[PostDetail] Adding reaction:", reactionType)
+        const res = await addReaction(post.id, reactionType)
+        console.log("[PostDetail] Add reaction response:", res)
+        if (res.success) {
+          setUserReaction(reactionType)
+          await refreshReactionStats()
+        }
+      } else if (userReaction === reactionType) {
+        console.log("[PostDetail] Removing reaction")
+        const res = await deleteReaction(post.id)
+        console.log("[PostDetail] Remove reaction response:", res)
+        if (res.success) {
+          setUserReaction(null)
+          await refreshReactionStats()
+        }
+      } else {
+        console.log("[PostDetail] Updating reaction from", userReaction, "to", reactionType)
+        const res = await updateReaction(post.id, reactionType)
+        console.log("[PostDetail] Update reaction response:", res)
+        if (res.success) {
+          setUserReaction(reactionType)
+          await refreshReactionStats()
+        }
+      }
+    } catch (error) {
+      toast.error("Không thể thực hiện thao tác. Vui lòng thử lại")
+    } finally {
+      setIsReacting(false)
+    }
+  }
+
+  return (
+    <section className="w-full max-w-[820px] space-y-4 pb-4">
+      <Button
+        variant="ghost"
+        className="rounded-full text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+        onClick={() => navigate("/")}
+      >
+        <ArrowLeft className="size-4" />
+        Quay lại Home
+      </Button>
+
+      <article className="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
+        <header className="mb-3 flex items-center gap-3">
+          <Avatar className="size-8 border border-zinc-700/80">
+            {post.avatarSrc ? <AvatarImage src={post.avatarSrc} alt={post.author} /> : null}
+            <AvatarFallback>{post.avatarFallback}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-zinc-100">{post.community}</p>
+            <p className="text-xs text-zinc-400">Hà Nội • {post.time}</p>
+          </div>
+          <Button
+            variant="outline"
+            className="ml-auto rounded-full border-zinc-700 bg-zinc-950 px-4 text-xs text-zinc-100 hover:bg-zinc-800"
+          >
+            Đang bán
+          </Button>
+        </header>
+
+        <h1 className="mb-3 text-[24px] leading-[1.35] font-semibold text-zinc-50">
+          {post.title}
+        </h1>
+
+        <div className="mb-4 grid h-[420px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+          {post.images && post.images.length > 0 ? (
+            <>
+              <div className="relative h-full overflow-hidden rounded-xl">
+                {post.images[0].mediaType === "VIDEO" ? (
+                  <video
+                    src={post.images[0].publicUrl}
+                    controls
+                    className="h-full w-full object-cover"
+                    poster={post.images[0].thumbnailUrl || undefined}
+                  />
+                ) : (
+                  <img
+                    src={post.images[0].thumbnailUrl || post.images[0].publicUrl}
+                    alt={post.title}
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="grid grid-rows-2 gap-2 p-2">
+                {post.images.slice(1, 3).map((img, idx) => (
+                  <div key={idx} className="relative h-full overflow-hidden rounded-lg">
+                    {img.mediaType === "VIDEO" ? (
+                      <>
+                        <video
+                          src={img.publicUrl}
+                          className="h-full w-full object-cover"
+                          poster={img.thumbnailUrl || undefined}
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                          <Play className="size-8 text-white" />
+                        </div>
+                      </>
+                    ) : (
+                      <img
+                        src={img.thumbnailUrl || img.publicUrl}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                ))}
+                {post.images.length <= 1 && (
+                  <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                    <ImageIcon className="size-6 text-emerald-300" />
+                  </div>
+                )}
+                {post.images.length <= 2 && (
+                  <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                    <Smartphone className="size-6 text-amber-300" />
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-center bg-zinc-900">
+                <div className="rounded-xl bg-zinc-800 p-4">
+                  <Smartphone className="size-8 text-indigo-300" />
+                </div>
+              </div>
+              <div className="grid grid-rows-2 gap-2 p-2">
+                <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                  <ImageIcon className="size-6 text-emerald-300" />
+                </div>
+                <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+                  <Smartphone className="size-6 text-amber-300" />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-2xl font-semibold text-emerald-400">{post.price}</span>
+          <span className="text-sm text-zinc-500 line-through">{post.oldPrice}</span>
+          {post.conditionBadges.map((badge) => (
+            <span
+              key={badge}
+              className="rounded-full bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-300"
+            >
+              {badge}
+            </span>
+          ))}
+        </div>
+
+        <p className="mb-2 text-sm leading-relaxed text-zinc-200">{post.description}</p>
+        <p className="mb-4 text-xs text-zinc-400">Địa điểm: {post.location}</p>
+
+        <div className=" flex flex-wrap gap-2">
+          {post.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {/* Action buttons */}
+        <footer className="flex flex-wrap items-center gap-2 pt-4  border-zinc-800 mt-4">
+          {/* Reaction picker */}
+          <div className="relative">
+            {showReactionPicker && (
+              <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 p-1.5 shadow-xl">
+                {reactionOptions.map((reaction) => (
+                  <button
+                    key={reaction.id}
+                    type="button"
+                    title={reaction.label}
+                    onClick={(e) => handleSelectReaction(e, reaction.id)}
+                    className="grid size-9 place-items-center rounded-full text-xl transition hover:bg-zinc-800"
+                  >
+                    {reaction.emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+
+        </footer>
+
+        {/* Reaction Panel */}
+        {showReactionPanel && reactionReport && (
+          <div className="mt-4 rounded-xl border border-zinc-700 bg-zinc-900 p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-medium text-zinc-200">Cảm xúc bài viết</h3>
+              <span className="text-xs text-zinc-400">{reactionCount} lượt</span>
+            </div>
+
+            {/* Reaction breakdown */}
+            <div className="mb-4 flex flex-wrap gap-2">
+              {reactionOptions.map((reaction) => {
+                const count = reactionReport.reactionCounts[reaction.id] ?? 0
+                return (
+                  <div
+                    key={reaction.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/50 px-3 py-1.5"
+                  >
+                    <span className="text-sm">{reaction.emoji}</span>
+                    <span className="text-xs text-zinc-300">{reaction.label}</span>
+                    <span className="text-xs font-medium text-zinc-400">({count})</span>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Users who reacted */}
+            <div className="space-y-3">
+              {reactionOptions.map((reaction) => {
+                const usersKey = `${reaction.id.toLowerCase()}Users` as keyof PostReactionReportResponse
+                const users = reactionReport[usersKey] as Array<{
+                  userId: number
+                  fullName: string
+                  ward: string | null
+                  province: string | null
+                  avatarUrl: string | null
+                  trustScore: number
+                }> | undefined
+
+                if (!users || users.length === 0) return null
+
+                return (
+                  <div key={reaction.id}>
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className="text-sm">{reaction.emoji}</span>
+                      <span className="text-xs text-zinc-400">{reaction.label}</span>
+                    </div>
+                    <div className="grid gap-2">
+                      {users.map((user) => (
+                        <div
+                          key={user.userId}
+                          className="flex items-center gap-3 rounded-lg bg-zinc-800/50 p-2"
+                        >
+                          <Avatar className="size-8">
+                            {user.avatarUrl ? (
+                              <AvatarImage src={user.avatarUrl} alt={user.fullName} />
+                            ) : null}
+                            <AvatarFallback className="text-xs">
+                              {user.fullName.slice(0, 2).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-zinc-200 truncate">
+                              {user.fullName}
+                            </p>
+                            <div className="flex items-center gap-2 text-xs text-zinc-500">
+                              {user.province && (
+                                <span className="flex items-center gap-1">
+                                  <MapPin className="size-3" />
+                                  {user.province}
+                                </span>
+                              )}
+                              {user.trustScore > 0 && (
+                                <span className="text-emerald-400">
+                                  Độ tin cậy: {user.trustScore}%
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+
+              {reactionCount === 0 && (
+                <p className="text-center text-sm text-zinc-500 py-4">
+                  Chưa có cảm xúc nào
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </article>
+
+      <div id="comments-section">
+        <PostComments postId={postId} focusCommentInput={focusCommentInput} reactionReport={reactionReport} userReaction={userReaction} />
+      </div>
+    </section>
+  )
+}

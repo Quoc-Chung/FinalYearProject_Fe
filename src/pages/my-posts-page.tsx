@@ -1,0 +1,248 @@
+import { useEffect, useMemo, useState } from "react"
+import { useLocation } from "react-router-dom"
+import { LeftSidebar } from "@/components/layout/left-sidebar-client"
+import {
+  categoryItems,
+  discoverItems,
+  helpItems,
+  mineItems,
+} from "@/components/client/home/mock-data"
+import {
+  MyPostsHeader,
+  FilterBar,
+  MyPostsSidebar,
+  PostList,
+} from "@/components/client/my-posts"
+import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
+import type { Post as CardPost } from "@/components/client/post/types"
+import { Skeleton } from "@/components/ui/skeleton"
+
+type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
+type TimeFilter = "all" | "1d" | "7d" | "30d"
+
+
+function PostCardSkeleton() {
+  return (
+    <div className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
+      {/* Header */}
+      <div className="mb-3 flex items-center gap-3">
+        <Skeleton className="size-8 rounded-full bg-zinc-800" />
+        <div className="space-y-1.5">
+          <Skeleton className="h-3.5 w-28 bg-zinc-800" />
+          <Skeleton className="h-3 w-20 bg-zinc-800" />
+        </div>
+        <Skeleton className="ml-auto h-8 w-20 rounded-full bg-zinc-800" />
+      </div>
+
+      {/* Title */}
+      <Skeleton className="mb-3 h-7 w-3/4 bg-zinc-800" />
+
+      {/* Media grid */}
+      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800">
+        <Skeleton className="h-full rounded-none rounded-l-xl bg-zinc-800" />
+        <div className="grid grid-rows-2 gap-2 p-2">
+          <Skeleton className="h-full rounded-lg bg-zinc-800" />
+          <Skeleton className="h-full rounded-lg bg-zinc-800" />
+        </div>
+      </div>
+
+      {/* Price */}
+      <div className="mb-3 flex items-center gap-2">
+        <Skeleton className="h-7 w-28 bg-zinc-800" />
+        <Skeleton className="h-4 w-20 bg-zinc-800" />
+        <Skeleton className="h-6 w-16 rounded-full bg-zinc-800" />
+      </div>
+
+      {/* Description */}
+      <div className="mb-2 space-y-1.5">
+        <Skeleton className="h-3.5 w-full bg-zinc-800" />
+        <Skeleton className="h-3.5 w-5/6 bg-zinc-800" />
+      </div>
+
+      {/* Location */}
+      <Skeleton className="mb-4 h-3 w-36 bg-zinc-800" />
+
+      {/* Tags */}
+      <div className="mb-4 flex gap-2">
+        <Skeleton className="h-7 w-16 rounded-full bg-zinc-800" />
+        <Skeleton className="h-7 w-20 rounded-full bg-zinc-800" />
+        <Skeleton className="h-7 w-14 rounded-full bg-zinc-800" />
+      </div>
+
+      {/* Actions */}
+      <div className="flex gap-2">
+        <Skeleton className="h-10 w-20 rounded-full bg-zinc-800" />
+        <Skeleton className="h-10 w-28 rounded-full bg-zinc-800" />
+        <Skeleton className="h-10 w-20 rounded-full bg-zinc-800" />
+        <Skeleton className="h-10 w-32 rounded-full bg-zinc-800" />
+      </div>
+    </div>
+  )
+}
+
+function formatPrice(price: number): string {
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(price)
+}
+
+function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
+  const time = apiPost.approvedAt
+    ? new Date(apiPost.approvedAt).toLocaleDateString("vi-VN")
+    : apiPost.createdAt
+      ? new Date(apiPost.createdAt).toLocaleDateString("vi-VN")
+      : "Vừa xong"
+
+  return {
+    id: apiPost.postId,
+    community: apiPost.author.fullName,
+    author: apiPost.author.fullName,
+    time,
+    title: apiPost.title,
+    price: formatPrice(apiPost.price),
+    oldPrice: formatPrice(apiPost.originalPrice),
+    location: apiPost.address.city,
+    likes: 0,
+    comments: apiPost.commentCount ?? 0,
+    commentCount: apiPost.commentCount,
+    shares: 0,
+    tags: apiPost.tags || [],
+    conditionBadges: [apiPost.conditionGrade],
+    description: apiPost.description,
+    avatarSrc: apiPost.author.avatarUrl || undefined,
+    avatarFallback: apiPost.author.fullName.slice(0, 2).toUpperCase(),
+    images: apiPost.images || [],
+    rejectedReason: apiPost.rejectedReason || undefined,
+    apiStatus: apiPost.status,
+    listingStatus:
+      apiPost.status === "APPROVED"
+        ? "active"
+        : apiPost.status === "SOLD"
+          ? "sold"
+          : "hidden",
+  }
+}
+
+function daysFromRelativeTime(timeText: string) {
+  const text = timeText.toLowerCase().trim()
+  if (text.includes("phút") || text.includes("giờ")) return 0
+  if (text.includes("hôm qua")) return 1
+
+  const value = Number.parseInt(text.match(/\d+/)?.[0] ?? "0", 10)
+  if (text.includes("ngày")) return value
+  if (text.includes("tuần")) return value * 7
+  if (text.includes("tháng")) return value * 30
+  return Number.POSITIVE_INFINITY
+}
+
+export function MyPostsPage() {
+  const location = useLocation()
+  const [tab, setTab] = useState<ListTab>("PENDING")
+  const [searchKeyword, setSearchKeyword] = useState("")
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("all")
+  const [myPosts, setMyPosts] = useState<CardPost[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const discoverItemsFlat = useMemo(
+    () => discoverItems.map((item) => ({ ...item, active: false })),
+    [],
+  )
+
+  const mineItemsActive = useMemo(
+    () =>
+      mineItems.map((item) => ({
+        ...item,
+        active: item.label === "Bài đăng của tôi",
+      })),
+    [],
+  )
+
+  useEffect(() => {
+    const fetchMyPosts = async () => {
+      try {
+        setLoading(true)
+        const response = await postAPI.getMyPosts()
+
+        console.log("Response:", response)
+        const mapped = (response.data || []).map(mapApiPostToCardPost)
+        setMyPosts(mapped)
+      } catch (error) {
+        console.error("Failed to fetch my posts:", error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchMyPosts()
+  }, [])
+
+  const tabFilteredPosts = useMemo(() => {
+    return myPosts.filter((p) => p.apiStatus === tab)
+  }, [myPosts, tab])
+
+  const filteredPosts = useMemo(() => {
+    const normalizedSearch = searchKeyword.trim().toLowerCase()
+    const maxDays =
+      timeFilter === "all" ? Number.POSITIVE_INFINITY : timeFilter === "1d" ? 1 : timeFilter === "7d" ? 7 : 30
+
+    return tabFilteredPosts.filter((post) => {
+      const matchesTitle = normalizedSearch.length === 0 || post.title.toLowerCase().includes(normalizedSearch)
+      const matchesTime = daysFromRelativeTime(post.time) <= maxDays
+      return matchesTitle && matchesTime
+    })
+  }, [tabFilteredPosts, searchKeyword, timeFilter])
+
+  const counts = useMemo(() => {
+    const total = myPosts.length
+    const pending = myPosts.filter((p) => p.apiStatus === "PENDING").length
+    const active = myPosts.filter((p) => p.apiStatus === "APPROVED").length
+    const rejected = myPosts.filter((p) => p.apiStatus === "REJECTED").length
+    const sold = myPosts.filter((p) => p.apiStatus === "SOLD").length
+    const hidden = myPosts.filter((p) => p.apiStatus === "HIDDEN").length
+    const violation = myPosts.filter((p) => p.apiStatus === "VIOLATION").length
+    return { total, pending, active, rejected, sold, hidden, violation }
+  }, [myPosts])
+
+  useEffect(() => {
+    if (location.hash === "#tao-bai-dang") {
+      document.getElementById("tao-bai-dang")?.scrollIntoView({ behavior: "smooth" })
+    }
+  }, [location.hash, location.pathname])
+
+  return (
+    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
+      <LeftSidebar />
+
+      <div className="min-w-0 flex-1 space-y-4">
+        <MyPostsHeader />
+
+        <FilterBar
+          tab={tab}
+          onTabChange={setTab}
+          searchKeyword={searchKeyword}
+          onSearchChange={setSearchKeyword}
+          timeFilter={timeFilter}
+          onTimeFilterChange={setTimeFilter}
+          counts={counts}
+        />
+
+        {loading ? (
+          <div className="flex flex-col gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <PostCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : (
+          <PostList posts={filteredPosts} postCount={filteredPosts.length} />
+          
+        )}
+      </div>
+
+      <aside className="hidden w-[300px] shrink-0 lg:block">
+        <MyPostsSidebar counts={counts} />
+      </aside>
+    </main>
+  )
+}

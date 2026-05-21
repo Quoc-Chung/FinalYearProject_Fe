@@ -1,15 +1,117 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
-import './App.css'
+import { HomePage } from "@/pages/home-page";
+import { SignInPage } from "@/pages/sign-in-page";
+import { SignUpPage } from "@/pages/sign-up-page";
+import { AdminPage } from "@/pages/admin-page";
+import { MessagesPage } from "@/pages/messages-page";
+import { ProfilePage } from "@/pages/profile-page";
+import { MyPostsPage } from "@/pages/my-posts-page";
+import { SavedPostsPage } from "@/pages/saved-posts-page";
+import { PostDetailPage } from "@/pages/post-detail-page";
+import { CategoryPostsPage } from "@/pages/category-posts-page";
+import { AccountSettingsPage } from "@/pages/account-settings-page";
+import { ReputationBadgesPage } from "@/pages/reputation-badges-page";
+import { HelpBuySellPage } from "@/pages/help-buy-sell-page";
+import { HelpPolicyPage } from "@/pages/help-policy-page";
+import { HelpFeedbackPage } from "@/pages/help-feedback-page";
+import { SocialCallbackPage } from "@/pages/social-callback-page";
+import { ForgotPasswordPage } from "@/pages/forgot-password-page";
+import { ResetPasswordPage } from "@/pages/reset-password-page";
+import { CreatePostPage } from "@/pages/create-post-page";
+import { EditProfilePage } from "@/pages/edit-profile-page";
 
+// Admin pages
+import BrandManagement from "@/components/admin/branch/brand-management";
+import CategoryManagement from "@/components/admin/category/category-management";
+import PostManagement from "@/components/admin/post/post-management";
+import UserManagement from "@/components/admin/user/user-management";
+import { AdminLayout } from "@/components/layout/admin-layout";
+
+import "./App.css";
+import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
+import { ProtectedRoute } from "./components/client/auth/route-guard";
+import { HomeHeaderWrapper } from "./components/client/auth/home-header-wrapper";
+import { PublicOnlyRoute } from "./components/client/auth/route-guard";
+import { AdminRoute } from "./components/client/auth/route-guard";
 function App() {
-
   return (
-    <>
-        <h1 className="text-3xl font-bold underline">
-          Hello world!
-        </h1>
-    </>
-  )
+    <TokenRefreshGate>
+      <BrowserRouter>
+        <TooltipProvider>
+          <div className="dark min-h-screen bg-[#0a0a0b] text-zinc-100">
+            <Routes>
+              {/* Protected */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<HomeHeaderWrapper />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/hot" element={<HomePage />} />
+                  <Route path="/newest" element={<HomePage />} />
+                  <Route path="/filter" element={<HomePage />} />
+                  <Route
+                    path="/category/:categoryId"
+                    element={<CategoryPostsPage />}
+                  />
+                  <Route path="/my-posts" element={<MyPostsPage />} />
+                  <Route path="/post/:postId" element={<PostDetailPage />} />
+                  <Route path="/messages" element={<MessagesPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route
+                    path="/profile/reputation"
+                    element={<ReputationBadgesPage />}
+                  />
+                  <Route
+                    path="/settings/account"
+                    element={<AccountSettingsPage />}
+                  />
+                  <Route path="/edit-profile" element={<EditProfilePage />} />
+                  <Route path="/create-post" element={<CreatePostPage />} />
+                  <Route path="/saved-posts" element={<SavedPostsPage />} />
+                  <Route
+                    path="/help/huong-dan-mua-ban"
+                    element={<HelpBuySellPage />}
+                  />
+                  <Route
+                    path="/help/chinh-sach-an-toan"
+                    element={<HelpPolicyPage />}
+                  />
+                  <Route
+                    path="/help/phan-hoi-bao-loi"
+                    element={<HelpFeedbackPage />}
+                  />
+                </Route>
+              </Route>
+              {/* Admin only */}
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<AdminPage />} />
+                <Route element={<AdminLayout />}>
+                  <Route path="/admin/users" element={<UserManagement />} />
+                  <Route path="/admin/categories" element={<CategoryManagement />} />
+                  <Route path="/admin/brands" element={<BrandManagement />} />
+                  <Route path="/admin/posts" element={<PostManagement />} />
+                </Route>
+              </Route>
+
+              {/* Public only */}
+              <Route element={<PublicOnlyRoute />}>
+                <Route path="/sign-in" element={<SignInPage />} />
+                <Route path="/sign-up" element={<SignUpPage />} />
+              </Route>
+
+              {/* Public free */}
+              <Route path="/auth/callback" element={<SocialCallbackPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </TooltipProvider>
+      </BrowserRouter>
+    </TokenRefreshGate>
+  );
 }
 
-export default App
+export default App;
