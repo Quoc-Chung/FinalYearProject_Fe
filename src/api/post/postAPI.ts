@@ -90,6 +90,7 @@ export interface Post {
   images: PostImage[];
   attributes: PostAttribute[];
   tags?: string[];
+  commentCount: number;
 }
 
 export interface ApiResponse<T> {
@@ -139,6 +140,23 @@ export interface  RejectPostRequest {
 export interface MyPostsParams {
   page?: number;
   size?: number;
+}
+
+export interface PostSellerInfo {
+  username: string;
+  email: string;
+  createDate: string;
+  avatarUrl: string;
+  addressLine: string;
+  bio: string;
+  rating: number;
+  responseRate: number;
+  trustScore: number;
+  countFlow: number;
+  postSellerList: Array<{
+    title: string;
+    price: string;
+  }>;
 }
 
 const postAPI = {
@@ -219,6 +237,20 @@ const postAPI = {
     const response = await axiosInstance.get<
       { status: { code: string; message: string; label: string }; data: Post[][]; page: null; extraData: {} }
     >("/post/search-category", { params: { categoryId } });
+    return response.data.data[0] || [];
+  },
+
+  getPostDetailUser: async (userId: number): Promise<ApiResponse<PostSellerInfo[]>> => {
+    const response = await axiosInstance.get<ApiResponse<PostSellerInfo[]>>(
+      `/post/post-detail-user/${userId}`
+    );
+    return response.data;
+  },
+
+  getHotPosts: async (): Promise<Post[]> => {
+    const response = await axiosInstance.get<
+      { status: { code: string; message: string; label: string }; data: Post[][]; page: null; extraData: {} }
+    >("/post/hot-post");
     return response.data.data[0] || [];
   },
 

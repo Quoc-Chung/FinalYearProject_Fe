@@ -22,6 +22,7 @@ type PostDetailContentProps = {
   post: Post
   postId: number
   focusCommentInput?: boolean
+  isLoading?: boolean
 }
 
 type ReactionOption = {
@@ -43,6 +44,7 @@ export function PostDetailContent({
   post,
   postId,
   focusCommentInput = false,
+  isLoading = false, 
 }: PostDetailContentProps) {
   const navigate = useNavigate()
   const { isAuthenticated } = useAppSelector((state: any) => state.auth)
