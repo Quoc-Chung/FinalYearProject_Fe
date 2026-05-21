@@ -22,16 +22,12 @@ export interface AddAddressRequest {
   isDefault?: boolean;
 }
 
-
-
 export const getProvincesApi = async (): Promise<Province[]> => {
   const provinces = (
     addressData as Array<{ province_code: string; name: string; ward?: Ward[] }>
   ).map(({ province_code, name }) => ({ province_code, name }));
   return provinces;
 };
-
-
 
 export const getWardsApi = async (provinceCode: string): Promise<Ward[]> => {
   const province = (
@@ -40,11 +36,9 @@ export const getWardsApi = async (provinceCode: string): Promise<Ward[]> => {
   return province?.ward ?? [];
 };
 
-
-
 export const addAddressApi = async (
   payload: AddAddressRequest,
-): Promise<ApiResponse<Address>> => {
+): Promise<{ status: { code: string; message: string; label: string }; data: Address[] }> => {
   const formData = new FormData();
   formData.append("province", payload.province);
   formData.append("ward", payload.ward);
@@ -56,7 +50,7 @@ export const addAddressApi = async (
     formData.append("isDefault", String(payload.isDefault));
   }
 
-  const response = await axiosInstance.post<ApiResponse<Address>>(
+  const response = await axiosInstance.post<{ status: { code: string; message: string; label: string }; data: Address[] }>(
     "/address/add",
     formData,
     {
@@ -68,11 +62,10 @@ export const addAddressApi = async (
   return response.data;
 };
 
-
 export const getUserAddressesApi = async (
   userId: number,
-): Promise<ApiResponse<Address[]>> => {
-  const response = await axiosInstance.get<ApiResponse<Address[]>>(
+): Promise<{ status: { code: string; message: string; label: string }; data: Address[] }> => {
+  const response = await axiosInstance.get<{ status: { code: string; message: string; label: string }; data: Address[] }>(
     `/address/user/${userId}`,
   );
   return response.data;

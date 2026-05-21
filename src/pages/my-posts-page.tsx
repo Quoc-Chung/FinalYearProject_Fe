@@ -106,7 +106,8 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
     oldPrice: formatPrice(apiPost.originalPrice),
     location: apiPost.address.city,
     likes: 0,
-    comments: 0,
+    comments: apiPost.commentCount ?? 0,
+    commentCount: apiPost.commentCount,
     shares: 0,
     tags: apiPost.tags || [],
     conditionBadges: [apiPost.conditionGrade],
@@ -235,6 +236,7 @@ export function MyPostsPage() {
           </div>
         ) : (
           <PostList posts={filteredPosts} postCount={filteredPosts.length} />
+          
         )}
       </div>
 

@@ -6,13 +6,14 @@ import {
   helpItems,
   mineItems,
 } from "@/components/client/home/mock-data"
-import { posts } from "@/components/client/post/mock-data"
+import { posts, sellerProfile } from "@/components/client/post/mock-data"
 import type { Post } from "@/components/client/post/types"
 import {
   SavedPostsHeader,
   SavedPostsFilter,
   SavedPostsList,
 } from "@/components/client/saved-posts"
+import { CollectionSidebar } from "../components/client/saved-posts/collection-sidebar"
 
 type SortMode = "newest_saved" | "most_liked" | "price_low" | "price_high"
 type SavedCollection = "all" | "want_to_buy" | "compare_later"
@@ -98,25 +99,28 @@ export function SavedPostsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar
-      />
+      <LeftSidebar />
 
-      <section className="min-w-0 flex-1 space-y-4">
-        <SavedPostsHeader summary={summary} />
+      <div className="flex min-w-0 flex-1 gap-4">
+        <section className="min-w-0 flex-1 space-y-4">
+          <SavedPostsHeader summary={summary} />
 
-        <SavedPostsFilter
-          keyword={keyword}
-          onKeywordChange={setKeyword}
-          collection={collection}
-          onCollectionChange={setCollection}
-          onlyRecent={onlyRecent}
-          onOnlyRecentChange={setOnlyRecent}
-          sortMode={sortMode}
-          onSortModeChange={setSortMode}
-        />
+          <SavedPostsFilter
+            keyword={keyword}
+            onKeywordChange={setKeyword}
+            collection={collection}
+            onCollectionChange={setCollection}
+            onlyRecent={onlyRecent}
+            onOnlyRecentChange={setOnlyRecent}
+            sortMode={sortMode}
+            onSortModeChange={setSortMode}
+          />
 
-        <SavedPostsList posts={filteredPosts} />
-      </section>
+          <SavedPostsList posts={filteredPosts} />
+        </section>
+
+        <CollectionSidebar />
+      </div>
     </main>
   )
 }

@@ -634,7 +634,9 @@ export function useEditProfile() {
       setIsLoadingAddresses(true);
       try {
         const response = await getUserAddressesApi(user.userId);
-        const userAddresses = (response.data ?? [])[0] ?? [];
+
+
+     const userAddresses = response.data ?? [];
         setAddresses(userAddresses);
         const defaultAddr = userAddresses.find((a) => a.isDefault);
         setSelectedAddressId(
@@ -668,6 +670,9 @@ export function useEditProfile() {
     reader.readAsDataURL(file);
   };
 
+
+  
+
   const handleAddAddress = async (addr: {
     province: string;
     ward: string;
@@ -683,10 +688,9 @@ export function useEditProfile() {
         addressDetail: addr.addressDetail,
       });
       toast.success("Đã thêm địa chỉ mới", { position: "top-right" });
-      
-      // Reload addresses list
+  
       const response = await getUserAddressesApi(user.userId);
-      const userAddresses = (response.data ?? [])[0] ?? [];
+      const userAddresses = response.data ?? []; 
       setAddresses(userAddresses);
       const defaultAddr = userAddresses.find((a) => a.isDefault);
       setSelectedAddressId(
@@ -703,6 +707,7 @@ export function useEditProfile() {
       setIsLoadingAddresses(false);
     }
   };
+
 
   const handleSave = async () => {
     setIsLoading(true);

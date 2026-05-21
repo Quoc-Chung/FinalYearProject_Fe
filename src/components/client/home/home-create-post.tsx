@@ -116,7 +116,7 @@ export function HomeCreatePost() {
 
         if (user?.userId) {
           const addressRes = await getUserAddressesApi(user.userId);
-          if (addressRes.data) setAddresses(addressRes.data[0] ?? []);
+          if (addressRes.data) setAddresses(addressRes.data);
         }
       } catch (err) {
         console.error("Lỗi khi gọi API:", err);
