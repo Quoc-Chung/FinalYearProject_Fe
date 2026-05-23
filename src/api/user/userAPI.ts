@@ -103,3 +103,31 @@ export const updateUserStatus = async (
 
   return response.data;
 };
+
+/**
+ * Follow một người dùng.
+ * POST /api/user-follow/{userId}
+ * @param userId - ID của người dùng cần follow
+ */
+export const followUser = async (
+  userId: number
+): Promise<ApiResponse<[null]>> => {
+  const response = await axiosInstance.post<ApiResponse<[null]>>(
+    `/user-follow/${userId}`
+  );
+  return response.data;
+};
+
+/**
+ * Unfollow một người dùng.
+ * DELETE /api/user-follow/{userId}
+ * @param userId - ID của người dùng cần unfollow
+ */
+export const unfollowUser = async (
+  userId: number
+): Promise<ApiResponse<[null]>> => {
+  const response = await axiosInstance.delete<ApiResponse<[null]>>(
+    `/user-follow/${userId}`
+  );
+  return response.data;
+};

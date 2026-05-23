@@ -3,9 +3,12 @@ import {
   Camera,
   Gamepad2,
   Laptop2,
+  Loader2,
   MapPin,
   ShieldCheck,
   Smartphone,
+  UserCheck,
+  UserPlus,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -13,6 +16,7 @@ import { posts } from "@/components/client/post/mock-data"
 import type { SellerProfile } from "@/components/client/post/types"
 import { useNavigate } from "react-router-dom"
 import conversationAPI from "@/api/conversation/conversationAPI"
+import { followUser, unfollowUser } from "@/api/user/userAPI"
 import { toast } from "sonner"
 
 type SellerInfoPanelProps = {
@@ -136,6 +140,9 @@ function SellerInfoSkeleton() {
 export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPanelProps) {
   const navigate = useNavigate()
   const [messaging, setMessaging] = useState(false)
+  const [following, setFollowing] = useState(false)
+  const [followLoading, setFollowLoading] = useState(false)
+  const [showFollowConfirm, setShowFollowConfirm] = useState(false)
 
   const handleMessageSeller = async () => {
     console.log("DEBUG seller:", seller);
@@ -192,6 +199,37 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
     } finally {
       setMessaging(false)
     }
+  }
+
+  const handleFollowClick = () => {
+    setShowFollowConfirm(true)
+  }
+
+  const handleConfirmFollow = async () => {
+    if (!seller?.sellerUserId) return
+
+    setShowFollowConfirm(false)
+    setFollowLoading(true)
+    try {
+      if (following) {
+        await unfollowUser(seller.sellerUserId)
+        setFollowing(false)
+        toast.success("Đã hủy theo dõi")
+      } else {
+        await followUser(seller.sellerUserId)
+        setFollowing(true)
+        toast.success("Đã theo dõi")
+      }
+    } catch (error) {
+      console.error("Lỗi khi theo dõi:", error)
+      toast.error("Không thể thực hiện. Vui lòng thử lại.")
+    } finally {
+      setFollowLoading(false)
+    }
+  }
+
+  const handleCancelFollow = () => {
+    setShowFollowConfirm(false)
   }
 
   if (isLoading || !seller) {
@@ -281,9 +319,20 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 </Button>
                 <Button
                   variant="outline"
-                  className="h-9 w-full rounded-lg border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                  className={`h-9 w-full rounded-lg border-zinc-700 text-zinc-200 hover:bg-zinc-800 ${
+                    following ? "border-emerald-600/50 bg-emerald-600/10" : "bg-zinc-900"
+                  }`}
+                  onClick={handleFollowClick}
+                  disabled={followLoading}
                 >
-                  Theo dõi
+                  {followLoading ? (
+                    <Loader2 className="size-4 mr-2 animate-spin" />
+                  ) : following ? (
+                    <UserCheck className="size-4 mr-2" />
+                  ) : (
+                    <UserPlus className="size-4 mr-2" />
+                  )}
+                  {following ? "Đã theo dõi" : "Theo dõi"}
                 </Button>
               </>
             )}
@@ -386,6 +435,43 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
           </p>
         </section>
       </div>
+
+      {/* Follow Confirmation Dialog */}
+      {showFollowConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="mx-4 w-full max-w-sm rounded-xl border border-zinc-700 bg-zinc-900 p-5 shadow-xl">
+            <h3 className="mb-2 text-lg font-semibold text-zinc-100">
+              {following ? "Hủy theo dõi" : "Theo dõi"} {seller?.name}?
+            </h3>
+            <p className="mb-5 text-sm text-zinc-400">
+              {following
+                ? `Bạn có chắc muốn hủy theo dõi ${seller?.name}? Bạn sẽ không nhận được thông báo từ họ nữa.`
+                : `Bạn có chắc muốn theo dõi ${seller?.name}? Bạn sẽ nhận được thông báo khi họ đăng tin mới.`}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleCancelFollow}
+                className="rounded-lg border border-zinc-600 px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmFollow}
+                disabled={followLoading}
+                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                  following
+                    ? "bg-red-600 text-white hover:bg-red-700"
+                    : "bg-emerald-600 text-white hover:bg-emerald-700"
+                } disabled:opacity-50`}
+              >
+                {following ? "Hủy theo dõi" : "Theo dõi"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </aside>
   )
 }

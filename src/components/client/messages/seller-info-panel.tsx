@@ -1,8 +1,10 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Check, MapPin } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Check, MapPin, Loader2, UserCheck, UserPlus } from "lucide-react"
+import { useState } from "react"
 
 interface SellerInfoPanelProps {
   username: string
+  avatar?: string
   joinDate: string
   trustScore: string
   stats: {
@@ -23,10 +25,15 @@ interface SellerInfoPanelProps {
   }
   sharedImages: string[]
   notes: string[]
+  userId?: number
+  isFollowing?: boolean
+  isLoading?: boolean
+  onFollowToggle?: () => void
 }
 
 export function SellerInfoPanel({
   username,
+  avatar,
   joinDate,
   trustScore,
   stats,
@@ -34,11 +41,31 @@ export function SellerInfoPanel({
   meetLocation,
   sharedImages,
   notes,
+  isFollowing = false,
+  isLoading = false,
+  onFollowToggle,
 }: SellerInfoPanelProps) {
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const handleFollowClick = () => {
+    setShowConfirm(true);
+  };
+
+  const handleConfirmFollow = () => {
+    setShowConfirm(false);
+    onFollowToggle?.();
+  };
+
+  const handleCancelFollow = () => {
+    setShowConfirm(false);
+  };
   return (
     <aside className="hidden min-h-0 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950 xl:flex xl:flex-col">
       <div className="border-b border-zinc-800 bg-linear-to-b from-zinc-900 to-zinc-950 px-5 py-6 text-center">
         <Avatar className="mx-auto mb-2 size-16 bg-zinc-800 text-xl font-semibold text-zinc-100">
+          {avatar ? (
+            <AvatarImage src={avatar} alt={username} />
+          ) : null}
           <AvatarFallback>{username.slice(0, 2).toUpperCase()}</AvatarFallback>
         </Avatar>
         <p className="text-sm font-semibold text-zinc-100">{username}</p>
@@ -50,15 +77,37 @@ export function SellerInfoPanel({
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
-            className="rounded-lg border border-zinc-700 px-2 py-1.5 text-xs text-zinc-200 transition hover:bg-zinc-800"
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-2 py-1.5 text-xs text-zinc-200 transition hover:bg-zinc-800"
           >
+            <UserCheck className="size-3.5" />
             Trang cá nhân
           </button>
           <button
             type="button"
-            className="rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-medium text-zinc-900 transition hover:bg-zinc-300"
+            onClick={handleFollowClick}
+            disabled={isLoading}
+            className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+              isFollowing
+                ? "border border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                : "bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
+            } disabled:opacity-50`}
           >
-            Theo dõi
+            {isLoading ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" />
+                Đang xử lý...
+              </>
+            ) : isFollowing ? (
+              <>
+                <UserCheck className="size-3.5" />
+                Đã theo dõi
+              </>
+            ) : (
+              <>
+                <UserPlus className="size-3.5" />
+                Theo dõi
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -152,6 +201,43 @@ export function SellerInfoPanel({
           </div>
         </section>
       </div>
+
+      {/* Confirmation Dialog */}
+      {showConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="mx-4 w-full max-w-sm rounded-xl border border-zinc-700 bg-zinc-900 p-5 shadow-xl">
+            <h3 className="mb-2 text-lg font-semibold text-zinc-100">
+              {isFollowing ? "Hủy theo dõi" : "Theo dõi"} {username}?
+            </h3>
+            <p className="mb-5 text-sm text-zinc-400">
+              {isFollowing
+                ? `Bạn có chắc muốn hủy theo dõi ${username}? Bạn sẽ không nhận được thông báo từ họ nữa.`
+                : `Bạn có chắc muốn theo dõi ${username}? Bạn sẽ nhận được thông báo khi họ đăng tin mới.`}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleCancelFollow}
+                className="rounded-lg border border-zinc-600 px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmFollow}
+                disabled={isLoading}
+                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                  isFollowing
+                    ? "bg-red-600 text-white hover:bg-red-700"
+                    : "bg-emerald-600 text-white hover:bg-emerald-700"
+                } disabled:opacity-50`}
+              >
+                {isFollowing ? "Hủy theo dõi" : "Theo dõi"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </aside>
   )
 }

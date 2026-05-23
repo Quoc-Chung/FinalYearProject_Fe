@@ -3,12 +3,13 @@ import { useLocation } from "react-router-dom";
 import { LeftSidebar } from "@/components/layout/left-sidebar-client";
 import {
   ChatMessages,
-  SellerInfoPanel,
   ConversationList,
 } from "@/components/client/messages";
+import { SellerInfoPanel } from "@/components/client/messages/seller-info-panel";
 import type { Conversation } from "@/components/client/messages";
 import { ChatFooter } from "@/components/client/messages/chat-footer";
 import conversationAPI from "@/api/conversation/conversationAPI";
+import { followUser, unfollowUser } from "@/api/user/userAPI";
 import { toast } from "sonner";
 import { useAppSelector } from "@/store/index";
 
@@ -137,11 +138,54 @@ export function MessagesPage() {
   const [selectedConversation, setSelectedConversation] = useState<
     string | null
   >(null);
+  const [selectedConversationData, setSelectedConversationData] = useState<any>(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const emojiRef = useRef<HTMLDivElement>(null);
+
+  // Get selected conversation data
+  useEffect(() => {
+    if (!selectedConversation) {
+      setSelectedConversationData(null);
+      return;
+    }
+
+    const conv = conversations.find((c) => c.id === selectedConversation);
+    if (conv) {
+      // Find the other participant info from conversations list
+      const otherParticipant = conversations.find(
+        (c) => c.id === selectedConversation
+      );
+      setSelectedConversationData(otherParticipant);
+    }
+  }, [selectedConversation, conversations]);
+
+  // Handle follow/unfollow
+  const handleFollowToggle = async () => {
+    if (!selectedConversationData?.userId) return;
+
+    setFollowLoading(true);
+    try {
+      if (isFollowing) {
+        await unfollowUser(selectedConversationData.userId);
+        setIsFollowing(false);
+        toast.success("Đã hủy theo dõi");
+      } else {
+        await followUser(selectedConversationData.userId);
+        setIsFollowing(true);
+        toast.success("Đã theo dõi");
+      }
+    } catch (error) {
+      console.error("Lỗi khi theo dõi:", error);
+      toast.error("Không thể thực hiện. Vui lòng thử lại.");
+    } finally {
+      setFollowLoading(false);
+    }
+  };
 
   // Fetch conversations from API
   useEffect(() => {
@@ -172,6 +216,8 @@ export function MessagesPage() {
                 : "Vừa xong",
               unread: 0,
               isOnline: otherParticipant?.isOnline || false,
+              // Store userId for follow functionality
+              userId: otherParticipant?.userId,
             };
           });
 
@@ -384,7 +430,14 @@ export function MessagesPage() {
 
         {/* Seller Info Panel */}
         <div className="hidden overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 xl:block">
-          <SellerInfoPanel {...currentSellerInfo} />
+          <SellerInfoPanel
+            {...currentSellerInfo}
+            avatar={selectedConversationData?.avatar}
+            userId={selectedConversationData?.userId}
+            isFollowing={isFollowing}
+            isLoading={followLoading}
+            onFollowToggle={handleFollowToggle}
+          />
         </div>
       </section>
     </main>
