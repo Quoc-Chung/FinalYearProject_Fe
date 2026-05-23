@@ -129,26 +129,36 @@ export function MessagesPage() {
   const [draft, setDraft] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
+  const [previewImages, setPreviewImages] = useState<{ file: File; url: string }[]>([]);
   const emojiRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [typingUsers, setTypingUsers] = useState<Record<number, TypingEvent>>({});
   const [uploadingImages, setUploadingImages] = useState(false);
 
   const handleMessageReceived = useCallback((message: ChatMessageResponse) => {
-    // Bỏ qua tin nhắn do chính mình gửi (đã optimistic update rồi)
     if (message.senderId === currentUser?.userId) return;
   
+    // Extract images from attachments
+    let images: string[] | undefined;
+    if (message.attachments && message.attachments.length > 0) {
+      images = message.attachments
+        .filter((a) => a.mediaType === "IMAGE" || a.url)
+        .map((a) => a.url);
+    }
+
     if (message.conversationId === parseInt(selectedConversation || "")) {
       setMessages((prev) => [
         ...prev,
         {
           id: message.messageId,
           sender: "them" as const,
-          content: message.content || "",
+          content: message.content || undefined,
+          images: images,
           time: new Date(message.createdAt).toLocaleTimeString("vi-VN", {
             hour: "2-digit",
             minute: "2-digit",
           }),
+          messageType: message.messageType,
         },
       ]);
     }
@@ -300,13 +310,19 @@ export function MessagesPage() {
           const mapped: ChatMessage[] = res.data.map((msg: any) => ({
             id: msg.messageId,
             sender: msg.senderId === currentUser?.userId ? "me" as const : "them" as const,
-            content: msg.content || "",
+            content: msg.content || undefined,
+            images: msg.attachments && msg.attachments.length > 0
+              ? msg.attachments
+                  .filter((a: any) => a.url || a.objectKey)
+                  .map((a: any) => a.url || a.objectKey)
+              : undefined,
             time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
               hour: "2-digit",
               minute: "2-digit",
             }),
+            messageType: msg.messageType,
           }));
-          setMessages(mapped.reverse()); // Reverse to show oldest first
+          setMessages(mapped.reverse()); 
         }
       } catch (error) {
         console.error("Lỗi khi tải tin nhắn:", error);
@@ -333,28 +349,55 @@ export function MessagesPage() {
     ? sellerInfoByConversation[selectedConversation] || defaultSellerInfo
     : defaultSellerInfo;
 
-  const canSend = draft.trim().length > 0;
+  const canSend = draft.trim().length > 0 || previewImages.length > 0;
 
   const handleSelectConversation = (id: string) => {
     setSelectedConversation(id);
     setMessages([]);
     setDraft("");
     setShowEmoji(false);
+    setPreviewImages([]);
   };
 
-  const handleSend = () => {
-    if (!canSend || !selectedConversation) return;
+  // Add images to preview (not sent yet)
+  const handleAddImages = (files: FileList) => {
+    const newImages: { file: File; url: string }[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const url = URL.createObjectURL(file);
+      newImages.push({ file, url });
+    }
+    setPreviewImages((prev) => [...prev, ...newImages]);
+  };
+
+  // Remove image from preview
+  const handleRemovePreviewImage = (index: number) => {
+    setPreviewImages((prev) => {
+      const newImages = [...prev];
+      URL.revokeObjectURL(newImages[index].url);
+      newImages.splice(index, 1);
+      return newImages;
+    });
+  };
+
+  // Clear all preview images
+  const clearPreviewImages = () => {
+    previewImages.forEach((img) => URL.revokeObjectURL(img.url));
+    setPreviewImages([]);
+  };
+
+  // Gửi text message
+  const handleSendText = () => {
+    if (!draft.trim() || !selectedConversation) return;
 
     const conversationId = parseInt(selectedConversation);
 
-    // Send via WebSocket
     wsSendMessage({
       conversationId,
       messageType: "TEXT",
       content: draft.trim(),
     });
 
-    // Optimistically add message to UI
     setMessages((prev) => [
       ...prev,
       {
@@ -369,6 +412,82 @@ export function MessagesPage() {
     ]);
 
     setDraft("");
+  };
+  const handleSendImages = async () => {
+    if (previewImages.length === 0 || !selectedConversation) return;
+
+    setUploadingImages(true);
+    const conversationId = parseInt(selectedConversation);
+
+    try {
+      for (let i = 0; i < previewImages.length; i++) {
+        const { file, url } = previewImages[i];
+        const mimeType = file.type;
+        const type = mimeType.startsWith("image/") ? "images" : "documents";
+
+        const presignedRes = await messageAPI.getPresignedUrl(
+          file.name,
+          mimeType,
+          type as "images" | "documents" | "videos"
+        );
+
+        const presignedData = presignedRes.data?.[0];
+        if (!presignedData) continue;
+
+        await messageAPI.uploadToPresignedUrl(
+          presignedData.presignedUrl,
+          file,
+          mimeType
+        );
+
+        wsSendMessage({
+          conversationId,
+          messageType: type === "images" ? "IMAGE" : "FILE",
+          attachments: [
+            {
+              objectKey: presignedData.objectKey,
+              fileName: file.name,
+              mimeType: mimeType,
+              fileSize: file.size,
+            },
+          ],
+        });
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + i,
+            sender: "me" as const,
+            images: [url],
+            time: new Date().toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            messageType: "IMAGE",
+          },
+        ]);
+      }
+
+      toast.success("Đã gửi ảnh");
+      setPreviewImages([]);;
+    } catch (error) {
+      console.error("Lỗi khi gửi ảnh:", error);
+      toast.error("Không thể gửi ảnh. Vui lòng thử lại.");
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
+  // Gửi tất cả (text + images)
+  const handleSend = () => {
+    // Gửi images trước nếu có
+    if (previewImages.length > 0) {
+      handleSendImages();
+    }
+    // Gửi text
+    if (draft.trim()) {
+      handleSendText();
+    }
     setShowEmoji(false);
   };
 
@@ -395,78 +514,8 @@ export function MessagesPage() {
       }, 2000);
     }
   };
-
-  // Upload and send image
-  const handleSendImages = async (files: FileList) => {
-    if (!selectedConversation) return;
-
-    setUploadingImages(true);
-    const conversationId = parseInt(selectedConversation);
-
-    try {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        const mimeType = file.type;
-        const type = mimeType.startsWith("image/") ? "images" : "documents";
-
-        // Get presigned URL
-        const presignedRes = await messageAPI.getPresignedUrl(
-          file.name,
-          mimeType,
-          type as "images" | "documents" | "videos"
-        );
-
-        const presignedData = presignedRes.data?.[0];
-        if (!presignedData) {
-          throw new Error("Không lấy được presigned URL");
-        }
-
-        // Upload file to MinIO
-        await messageAPI.uploadToPresignedUrl(
-          presignedData.presignedUrl,
-          file,
-          mimeType
-        );
-
-        // Send message via WebSocket
-        wsSendMessage({
-          conversationId,
-          messageType: type === "images" ? "IMAGE" : "FILE",
-          attachments: [
-            {
-              objectKey: presignedData.objectKey,
-              fileName: file.name,
-              mimeType: mimeType,
-              fileSize: file.size,
-            },
-          ],
-        });
-
-        // Optimistically add message to UI
-        const localUrl = URL.createObjectURL(file);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now() + i,
-            sender: "me" as const,
-            images: [localUrl],
-            time: new Date().toLocaleTimeString("vi-VN", {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-          },
-        ]);
-      }
-
-      toast.success("Đã gửi ảnh");
-    } catch (error) {
-      console.error("Lỗi khi gửi ảnh:", error);
-      toast.error("Không thể gửi ảnh. Vui lòng thử lại.");
-    } finally {
-      setUploadingImages(false);
-    }
-  };
-
+  
+  const chatContainerRef = useRef<HTMLDivElement>(null)
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
       <LeftSidebar />
@@ -474,7 +523,7 @@ export function MessagesPage() {
       {/* Chat Area - bên phải */}
       <section className="grid min-h-[calc(100vh-92px)] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
         {/* Chat container */}
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
           {/* Conversation list header */}
           <ConversationList
             conversations={conversations}
@@ -484,10 +533,14 @@ export function MessagesPage() {
           />
 
           {selectedConversation ? (
-            <div className="min-h-0 flex-1 overflow-y-auto bg-zinc-900 px-4 ">
+          <div
+          ref={chatContainerRef}
+          className="min-h-0 flex-1 overflow-y-auto bg-zinc-900 px-4"
+        >
               <ChatMessages
                 messages={currentMessages}
                 isRecording={isRecording}
+                scrollContainerRef={chatContainerRef as React.RefObject<HTMLDivElement>}
               />
             </div>
           ) : (
@@ -550,7 +603,9 @@ export function MessagesPage() {
               canSend={canSend}
               isRecording={isRecording}
               onToggleRecording={() => setIsRecording((p) => !p)}
-              onSendImages={handleSendImages}
+              onAddImages={handleAddImages}
+              onRemoveImage={handleRemovePreviewImage}
+              previewImages={previewImages}
               isTyping={Object.keys(typingUsers).length > 0}
               isUploading={uploadingImages}
               typingUsers={Object.values(typingUsers).map((u) => u.fullName)}
@@ -559,7 +614,7 @@ export function MessagesPage() {
         </div>
 
         {/* Seller Info Panel */}
-        <div className="hidden overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 xl:block">
+        <div className="hidden h-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 xl:block">
           <SellerInfoPanel
             {...currentSellerInfo}
             avatar={selectedConversationData?.avatar}

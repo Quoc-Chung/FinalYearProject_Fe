@@ -8,6 +8,7 @@ import { store } from "@/store/store";
 
 export type MessageType = "TEXT" | "IMAGE" | "VIDEO" | "FILE";
 
+// SEND MESSAGE
 export interface AttachmentInfo {
   objectKey: string;
   fileName: string;
@@ -15,7 +16,6 @@ export interface AttachmentInfo {
   fileSize: number;
   durationSeconds?: number;
 }
-
 export interface ChatMessageRequest {
   conversationId: number;
   messageType: MessageType;
@@ -23,6 +23,16 @@ export interface ChatMessageRequest {
   attachments?: AttachmentInfo[];
 }
 
+// RECEIVE MESSAGE
+export interface AttachmentResponse {
+  attachmentId: number | null;
+  mediaType: string;
+  objectKey: string;
+  url: string;
+  mimeType: string;
+  fileSize: number;
+  durationSeconds?: number;
+}
 export interface ChatMessageResponse {
   messageId: number;
   conversationId: number;
@@ -30,7 +40,9 @@ export interface ChatMessageResponse {
   senderName: string;
   senderAvatar: string | null;
   content: string | null;
+  messageType: string | null;
   attachmentUrl: string | null;
+  attachments: AttachmentResponse[] | null;
   attachmentType: string | null;
   createdAt: string;
   readAt: string | null;
@@ -159,7 +171,6 @@ export function useChatWebSocket({
         setIsConnecting(false);
         console.log("[WS] Disconnected");
       },
-
 
       onStompError: (frame) => {
         console.error("[WS] STOMP error headers:", frame.headers);

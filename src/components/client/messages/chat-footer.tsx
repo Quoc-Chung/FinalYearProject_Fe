@@ -7,8 +7,14 @@ import {
     StopCircle,
     Camera,
     Loader2,
+    X,
   } from "lucide-react"
   import { useState, useRef, useEffect } from "react"
+  
+  interface PreviewImage {
+    file: File
+    url: string
+  }
   
   interface ChatFooterProps {
     draft: string
@@ -18,7 +24,9 @@ import {
     canSend: boolean
     isRecording: boolean
     onToggleRecording: () => void
-    onSendImages: (files: FileList) => void
+    onAddImages: (files: FileList) => void
+    onRemoveImage: (index: number) => void
+    previewImages: PreviewImage[]
     isTyping?: boolean
     isUploading?: boolean
     typingUsers?: string[]
@@ -32,7 +40,9 @@ import {
     canSend,
     isRecording,
     onToggleRecording,
-    onSendImages,
+    onAddImages,
+    onRemoveImage,
+    previewImages,
     isTyping,
     isUploading,
     typingUsers,
@@ -40,7 +50,7 @@ import {
     const [showAttachMenu, setShowAttachMenu] = useState(false)
     const attachRef = useRef<HTMLDivElement>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
-
+  
     useEffect(() => {
       const handleClickOutside = (e: MouseEvent) => {
         if (attachRef.current && !attachRef.current.contains(e.target as Node)) {
@@ -52,16 +62,16 @@ import {
       }
       return () => document.removeEventListener("mousedown", handleClickOutside)
     }, [showAttachMenu])
-
+  
     const handleImageClick = () => {
       fileInputRef.current?.click()
       setShowAttachMenu(false)
     }
-
+  
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (e.target.files && e.target.files.length > 0) {
-        onSendImages(e.target.files)
-        e.target.value = "" // Reset input
+        onAddImages(e.target.files)
+        e.target.value = ""
       }
     }
   
@@ -90,7 +100,7 @@ import {
     ]
   
     return (
-      <div className=" border-zinc-800 bg-zinc-950  py-2.5">
+      <div className="border-zinc-800 bg-zinc-950 py-2.5">
         {/* Hidden file input */}
         <input
           ref={fileInputRef}
@@ -100,7 +110,7 @@ import {
           className="hidden"
           onChange={handleFileChange}
         />
-
+  
         {/* Typing indicator */}
         {isTyping && (
           <div className="mb-1.5 flex items-center gap-1.5">
@@ -120,7 +130,29 @@ import {
             </span>
           </div>
         )}
-
+  
+        {/* Preview Images */}
+        {previewImages.length > 0 && (
+          <div className="mb-2 flex gap-2 overflow-x-auto px-1">
+            {previewImages.map((img, index) => (
+              <div key={img.url} className="relative shrink-0">
+                <img
+                  src={img.url}
+                  alt="Preview"
+                  className="size-16 rounded-lg object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => onRemoveImage(index)}
+                  className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white hover:bg-red-600"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+  
         {/* Uploading indicator */}
         {isUploading && (
           <div className="mb-1.5 flex items-center gap-2 rounded-lg bg-blue-500/10 px-3 py-1.5">
