@@ -582,13 +582,18 @@ export function MessagesPage() {
         messageType,
         attachments: uploadedAttachments,
       });
-       setMessages((prev) =>
-      prev.map((msg) =>
-        msg.id === tempId ? { ...msg, isUploading: false } : msg
-      )
-    );
 
-  
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === tempId
+            ? {
+              ...msg,
+              isUploading: false,
+            }
+            : msg
+        )
+      );
+
     } catch (error) {
       console.error("Lỗi khi gửi:", error);
 

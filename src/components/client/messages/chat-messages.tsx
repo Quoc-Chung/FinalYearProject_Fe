@@ -1,5 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Dialog, DialogContent } from "../../ui/dialog"
+import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
 type ChatMessage = {
   id: number
@@ -14,6 +16,137 @@ type ChatMessage = {
   isUploading?: boolean
 }
 
+type LightboxItem = { type: "image" | "video"; url: string }
+function ChatLightbox({
+  open,
+  onOpenChange,
+  items,
+  initialIndex,
+}: {
+  open: boolean
+  onOpenChange: (v: boolean) => void
+  items: LightboxItem[]
+  initialIndex: number
+}) {
+  const [current, setCurrent] = useState(initialIndex)
+
+  useEffect(() => {
+    if (open) setCurrent(initialIndex)
+  }, [open, initialIndex])
+
+  const prev = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation()
+    setCurrent((i) => (i - 1 + items.length) % items.length)
+  }, [items.length])
+
+  const next = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation()
+    setCurrent((i) => (i + 1) % items.length)
+  }, [items.length])
+
+  useEffect(() => {
+    if (!open) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") setCurrent((i) => (i - 1 + items.length) % items.length)
+      if (e.key === "ArrowRight") setCurrent((i) => (i + 1) % items.length)
+      if (e.key === "Escape") onOpenChange(false)
+    }
+    window.addEventListener("keydown", handler)
+    return () => window.removeEventListener("keydown", handler)
+  }, [open, items.length, onOpenChange])
+
+  if (!items.length) return null
+  const item = items[current]
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        className="w-[min(860px,calc(100vw-2rem))] gap-0 overflow-hidden border border-zinc-800 bg-zinc-950 p-0 sm:max-w-none"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative flex items-center justify-center bg-black p-4">
+          {item.type === "video" ? (
+            <video
+              key={item.url}
+              src={item.url}
+              controls
+              autoPlay
+              className="min-h-[60vh] max-h-[60vh] max-w-[90vw] object-contain"
+            />
+          ) : (
+            <img
+              src={item.url}
+              alt=""
+              className="min-h-[60vh] max-h-[60vh] max-w-[90vw] object-contain"
+            />
+          )}
+
+          {/* Đóng */}
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="absolute right-3 top-3 rounded-md border border-zinc-700 bg-zinc-900/80 p-1.5 text-zinc-400 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+          >
+            <X className="size-4" />
+          </button>
+
+          {/* Counter */}
+          {items.length > 1 && (
+            <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-zinc-700 bg-black/60 px-3 py-0.5 text-xs text-zinc-400 backdrop-blur-sm">
+              {current + 1} / {items.length}
+            </span>
+          )}
+
+          {/* Prev / Next */}
+          {items.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={prev}
+                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={next}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Thumbnail strip — chỉ hiện khi có nhiều hơn 1 */}
+        {items.length > 1 && (
+          <div className="flex gap-1.5 overflow-x-auto border-t border-zinc-800 bg-zinc-950 p-2">
+            {items.map((it, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setCurrent(idx) }}
+                className={[
+                  "relative h-14 w-14 shrink-0 overflow-hidden rounded-md border-2 transition",
+                  idx === current ? "border-zinc-100" : "border-zinc-700 opacity-50 hover:opacity-90",
+                ].join(" ")}
+              >
+                {it.type === "image" ? (
+                  <img src={it.url} alt="" className="size-full object-cover" />
+                ) : (
+                  <div className="flex size-full items-center justify-center bg-zinc-800">
+                    <svg className="size-5 fill-white" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
 interface ChatMessagesProps {
   messages: ChatMessage[]
   typingUsers?: string[]
@@ -21,6 +154,15 @@ interface ChatMessagesProps {
 }
 
 export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }: ChatMessagesProps) {
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [lightboxItems, setLightboxItems] = useState<LightboxItem[]>([])
+  const [lightboxIndex, setLightboxIndex] = useState(0)
+
+  const openLightbox = (items: LightboxItem[], index: number) => {
+    setLightboxItems(items)
+    setLightboxIndex(index)
+    setLightboxOpen(true)
+  }
   useEffect(() => {
     const container = scrollContainerRef.current
 
@@ -42,12 +184,14 @@ export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }:
 
       <div className="space-y-4">
         {messages.map((message) => {
+          const allMedia: LightboxItem[] = [
+            ...(message.images?.map((url) => ({ type: "image" as const, url })) ?? []),
+            ...(message.videos?.map((url) => ({ type: "video" as const, url })) ?? []),
+          ]
+          const total = allMedia.length
           const isMe = message.sender === "me"
           const hasText = Boolean(message.content?.trim())
-          const imageCount = message.images?.length ?? 0
-          const hasImages = imageCount > 0
-          const videoCount = message.videos?.length ?? 0
-          const hasVideos = videoCount > 0
+          const hasMedia = total > 0
           const initials = message.senderName
             ? message.senderName.split(" ").map((w) => w[0]).slice(-2).join("").toUpperCase()
             : "?"
@@ -75,89 +219,114 @@ export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }:
                       <p>{message.content}</p>
                     </div>
                   )}
-                  
-                   {(hasImages || hasVideos) && (
-  <div className={[
-    "overflow-hidden rounded-2xl p-1",
-    isMe
-      ? "rounded-br-md border border-zinc-300 bg-zinc-100"
-      : "rounded-bl-md border border-zinc-700 bg-zinc-800",
-  ].join(" ")}>
-    {(() => {
-      // Gom tất cả media vào 1 mảng
-      type MediaItem =
-        | { kind: "image"; url: string }
-        | { kind: "video"; url: string }
 
-      const allMedia: MediaItem[] = [
-        ...(message.images?.map((url) => ({ kind: "image" as const, url })) ?? []),
-        ...(message.videos?.map((url) => ({ kind: "video" as const, url })) ?? []),
-      ]
-      const total = allMedia.length
+                  {hasMedia && (
+                    <div className={[
+                      "overflow-hidden rounded-2xl p-1",
+                      isMe
+                        ? "rounded-br-md border border-zinc-300 bg-zinc-100"
+                        : "rounded-bl-md border border-zinc-700 bg-zinc-800",
+                    ].join(" ")}>
+                      <div className={[
+                        "grid gap-0.5",
+                        total === 1 ? "grid-cols-1" : "grid-cols-2",
+                      ].join(" ")}>
+                        {allMedia.map((media, index) => {
+                          const isFullWidth = total === 1 || (total === 3 && index === 0) || (total === 5 && index === 0)
+                          const sizeClass = [
+                            isFullWidth ? "col-span-2" : "",
+                            total === 1 ? "h-48 w-64 max-w-full" : "",
+                            total === 2 ? "h-44 w-full" : "",
+                            total === 3 && index === 0 ? "h-48 w-full" : "",
+                            total === 3 && index !== 0 ? "h-40 w-full" : "",
+                            total === 4 ? "h-36 w-full" : "",
+                            total === 5 && index === 0 ? "h-44 w-full" : "",
+                            total === 5 && index !== 0 ? "h-32 w-full" : "",
+                            total === 6 ? "h-32 w-full" : "",
+                            total === 7 && index === 0 ? "h-44 w-full" : "",
+                            total === 7 && index !== 0 ? "h-28 w-full" : "",
+                            total === 8 ? "h-28 w-full" : "",
+                            total === 9 ? "h-28 w-full" : "",
+                            total >= 10 ? "h-24 w-full" : "",
+                          ].join(" ")
 
-      return (
-        <div className={[
-          "grid gap-0.5",
-          total === 1 ? "grid-cols-1" : "grid-cols-2",
-        ].join(" ")}>
-          {allMedia.map((media, index) => {
-            const isFullWidth = total === 1 || (total === 3 && index === 0)
-            const sizeClass = [
-              isFullWidth ? "col-span-2" : "",
-              total === 1 ? "h-48 w-65 max-w-full" : "",
-              total === 2 ? "h-44 w-full" : "",
-              total === 3 && index === 0 ? "h-48 w-full" : "",
-              total === 3 && index !== 0 ? "h-40 w-full" : "",
-              total >= 4 ? "h-36 w-full" : "",
-            ].join(" ")
+                          if (message.isUploading) {
+                            return (
+                              <div
+                                key={index}
+                                className={`relative overflow-hidden rounded-md ${sizeClass}`}
+                              >
+                                {media.type === "image" ? (
+                                  <img
+                                    src={media.url}
+                                    alt=""
+                                    className="size-full object-cover"
+                                  />
+                                ) : (
+                                  <video
+                                    src={media.url}
+                                    className="size-full object-cover"
+                                    autoPlay
+                                    muted
+                                    loop
+                                    playsInline
+                                  />
+                                )}
 
-            if (message.isUploading) {
-              return (
-                <div
-                  key={index}
-                  className={`relative overflow-hidden rounded-md bg-zinc-700 ${sizeClass}`}
-                >
-                  <div className="h-full w-full animate-pulse" />
-                  <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                  {media.kind === "video" && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="flex size-10 items-center justify-center rounded-full bg-black/40">
-                        <svg className="size-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
+                                {/* overlay loading */}
+                                <div className="absolute inset-0 bg-black/25" />
+
+                                {/* shimmer */}
+                                <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+                                {/* icon video */}
+                                {media.type === "video" && (
+                                  <div className="absolute inset-0 flex items-center justify-center">
+                                    <div className="flex size-10 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
+                                      <svg className="size-5 fill-white" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z" />
+                                      </svg>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            )
+                          }
+
+                          return media.type === "image" ? (
+                            <img
+                              key={index}
+                              src={media.url}
+                              alt="Ảnh"
+                              className={`rounded-md object-cover cursor-pointer hover:opacity-90 transition-opacity ${sizeClass}`}
+                              onClick={() => openLightbox(allMedia, index)}
+                            />
+                          ) : (
+                            <div
+                              key={index}
+                              className={`relative cursor-pointer rounded-md overflow-hidden ${sizeClass}`}
+                              onClick={() => openLightbox(allMedia, index)}
+                            >
+                              <video
+                                src={media.url}
+                                preload="metadata"
+                                className="size-full object-cover pointer-events-none"
+                              />
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/20 transition">
+                                <div className="flex size-10 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm">
+                                  <svg className="size-5 fill-white" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z" />
+                                  </svg>
+                                </div>
+                              </div>
+                            </div>
+                          )
+                        })}
                       </div>
                     </div>
                   )}
-                </div>
-              )
-            }
 
-            return media.kind === "image" ? (
-              <img
-                key={index}
-                src={media.url}
-                alt="Ảnh"
-                className={`rounded-md object-cover cursor-pointer hover:opacity-90 transition-opacity ${sizeClass}`}
-                onClick={() => window.open(media.url, "_blank")}
-              />
-            ) : (
-              <video
-                key={index}
-                src={media.url}
-                controls
-                preload="metadata"
-                className={`rounded-md object-cover ${sizeClass}`}
-              />
-            )
-          })}
-        </div>
-      )
-    })()}
-  </div>
-)}
-
-
-                  {!hasText && !hasImages && !hasVideos && (
+                  {!hasText && !hasMedia && (
                     <div className={[
                       "rounded-2xl px-4 py-2.5 text-sm italic leading-6 text-zinc-400",
                       isMe
@@ -177,7 +346,7 @@ export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }:
           )
         })}
 
-        {(typingUsers.length > 0) && (
+        {typingUsers.length > 0 && (
           <div className="flex items-center gap-2">
             <Avatar className="size-7">
               <AvatarFallback className="bg-zinc-700 text-[10px] text-zinc-200">...</AvatarFallback>
@@ -196,6 +365,13 @@ export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }:
           </div>
         )}
       </div>
+
+      <ChatLightbox
+        open={lightboxOpen}
+        onOpenChange={setLightboxOpen}
+        items={lightboxItems}
+        initialIndex={lightboxIndex}
+      />
     </div>
   )
 }

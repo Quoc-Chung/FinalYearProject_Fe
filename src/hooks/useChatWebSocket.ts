@@ -3,10 +3,12 @@ import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { toast } from "sonner";
 import { store } from "@/store/store";
+import { clearAuth, setTokens } from "../store/slices/authSlice";
+import axios from "axios";
 
 // ==================== TYPES ====================
 
-export type MessageType = "TEXT" | "FILE"; 
+export type MessageType = "TEXT" | "FILE";
 
 // SEND MESSAGE
 export interface AttachmentInfo {
@@ -102,13 +104,51 @@ export function useChatWebSocket({
     }
   }, []);
 
-  const connect = useCallback(() => {
+  const refreshAccessToken = useCallback(async (): Promise<string | null> => {
+    try {
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/auth/refresh-token`,
+        {},
+        { withCredentials: true }
+      )
+      const newToken = response.data?.data?.[0]?.accessToken
+      const user = response.data?.data?.[0]?.user
+      if (newToken) {
+        store.dispatch(setTokens({ accessToken: newToken, user }))
+        return newToken
+      }
+      return null
+    } catch {
+      store.dispatch(clearAuth())
+      return null
+    }
+  }, [])
+
+  const connect = useCallback(async () => {
     // Nếu đã có client đang kết nối thì không tạo mới
     if (clientRef.current?.connected) return;
     if (!conversationId) return;
 
     setIsConnecting(true);
-    const token = getToken();
+    let token = getToken();
+
+    // Kiểm tra token có hết hạn không
+    if (token) {
+      try {
+        const payload = JSON.parse(atob(token.split(".")[1]))
+        const isExpired = payload.exp * 1000 < Date.now()
+        if (isExpired) {
+          token = await refreshAccessToken()
+        }
+      } catch {
+        token = await refreshAccessToken()
+      }
+    }
+
+    if (!token) {
+      setIsConnecting(false)
+      return
+    }
     const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
     const client = new Client({
@@ -190,6 +230,7 @@ export function useChatWebSocket({
   }, [
     conversationId,
     getToken,
+     refreshAccessToken,
     onMessageReceived,
     onTypingReceived,
     onReadReceiptReceived,
