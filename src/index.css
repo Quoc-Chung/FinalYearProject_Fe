@@ -166,3 +166,17 @@
   height: 0 !important;
   display: none;
 }
+
+@theme {
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(200%);
+  }
+}

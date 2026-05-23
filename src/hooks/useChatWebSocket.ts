@@ -6,7 +6,7 @@ import { store } from "@/store/store";
 
 // ==================== TYPES ====================
 
-export type MessageType = "TEXT" | "IMAGE" | "VIDEO" | "FILE";
+export type MessageType = "TEXT" | "FILE"; 
 
 // SEND MESSAGE
 export interface AttachmentInfo {
@@ -195,7 +195,6 @@ export function useChatWebSocket({
     onReadReceiptReceived,
   ]);
 
-  // Gửi tin nhắn
   const sendMessage = useCallback((request: ChatMessageRequest) => {
     if (!clientRef.current?.connected) {
       toast.error("Chưa kết nối. Vui lòng thử lại.");

@@ -6,25 +6,26 @@ type ChatMessage = {
   sender: "me" | "them"
   content?: string
   images?: string[]
+  videos?: string[]
   time: string
   senderName?: string
   senderAvatar?: string
   messageType?: string
+  isUploading?: boolean
 }
 
 interface ChatMessagesProps {
   messages: ChatMessage[]
-  isRecording: boolean
   typingUsers?: string[]
   scrollContainerRef: React.RefObject<HTMLDivElement>
 }
 
-export function ChatMessages({ messages, isRecording, typingUsers = [], scrollContainerRef }: ChatMessagesProps) {
+export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }: ChatMessagesProps) {
   useEffect(() => {
     const container = scrollContainerRef.current
-  
+
     if (!container) return
-  
+
     container.scrollTo({
       top: container.scrollHeight,
       behavior: "smooth",
@@ -45,6 +46,8 @@ export function ChatMessages({ messages, isRecording, typingUsers = [], scrollCo
           const hasText = Boolean(message.content?.trim())
           const imageCount = message.images?.length ?? 0
           const hasImages = imageCount > 0
+          const videoCount = message.videos?.length ?? 0
+          const hasVideos = videoCount > 0
           const initials = message.senderName
             ? message.senderName.split(" ").map((w) => w[0]).slice(-2).join("").toUpperCase()
             : "?"
@@ -62,7 +65,6 @@ export function ChatMessages({ messages, isRecording, typingUsers = [], scrollCo
                 )}
 
                 <div className="flex flex-col gap-2">
-                  {/* ✅ Chỉ render text bubble khi có text */}
                   {hasText && (
                     <div className={[
                       "rounded-2xl px-4 py-2.5 text-sm leading-6",
@@ -73,40 +75,91 @@ export function ChatMessages({ messages, isRecording, typingUsers = [], scrollCo
                       <p>{message.content}</p>
                     </div>
                   )}
+                  
+                   {(hasImages || hasVideos) && (
+  <div className={[
+    "overflow-hidden rounded-2xl p-1",
+    isMe
+      ? "rounded-br-md border border-zinc-300 bg-zinc-100"
+      : "rounded-bl-md border border-zinc-700 bg-zinc-800",
+  ].join(" ")}>
+    {(() => {
+      // Gom tất cả media vào 1 mảng
+      type MediaItem =
+        | { kind: "image"; url: string }
+        | { kind: "video"; url: string }
 
-                  {/* ✅ Chỉ render image khi có ảnh */}
-                  {hasImages && (
-                    <div className={[
-                      "overflow-hidden rounded-2xl p-1",
-                      isMe
-                        ? "rounded-br-md border border-zinc-300 bg-zinc-100"
-                        : "rounded-bl-md border border-zinc-700 bg-zinc-800",
-                    ].join(" ")}>
-                      <div className={`grid gap-1 ${imageCount === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
-                        {message.images?.map((imageUrl, index) => (
-                          <img
-                            key={index}
-                            src={imageUrl}
-                            alt="Ảnh"
-                            onError={(e) => {
-                              // Debug URL bị lỗi
-                              console.error("Image load error:", imageUrl)
-                              e.currentTarget.style.display = "none"
-                            }}
-                            className={[
-                              "rounded-md object-cover cursor-pointer hover:opacity-90 transition-opacity",
-                              imageCount === 1 ? "h-48 w-full" : "h-24 w-full",
-                              imageCount === 3 && index === 0 ? "col-span-2 h-36" : "",
-                            ].join(" ")}
-                            onClick={() => window.open(imageUrl, "_blank")}
-                          />
-                        ))}
+      const allMedia: MediaItem[] = [
+        ...(message.images?.map((url) => ({ kind: "image" as const, url })) ?? []),
+        ...(message.videos?.map((url) => ({ kind: "video" as const, url })) ?? []),
+      ]
+      const total = allMedia.length
+
+      return (
+        <div className={[
+          "grid gap-0.5",
+          total === 1 ? "grid-cols-1" : "grid-cols-2",
+        ].join(" ")}>
+          {allMedia.map((media, index) => {
+            const isFullWidth = total === 1 || (total === 3 && index === 0)
+            const sizeClass = [
+              isFullWidth ? "col-span-2" : "",
+              total === 1 ? "h-48 w-65 max-w-full" : "",
+              total === 2 ? "h-44 w-full" : "",
+              total === 3 && index === 0 ? "h-48 w-full" : "",
+              total === 3 && index !== 0 ? "h-40 w-full" : "",
+              total >= 4 ? "h-36 w-full" : "",
+            ].join(" ")
+
+            if (message.isUploading) {
+              return (
+                <div
+                  key={index}
+                  className={`relative overflow-hidden rounded-md bg-zinc-700 ${sizeClass}`}
+                >
+                  <div className="h-full w-full animate-pulse" />
+                  <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                  {media.kind === "video" && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="flex size-10 items-center justify-center rounded-full bg-black/40">
+                        <svg className="size-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
                       </div>
                     </div>
                   )}
-                  {!hasText && !hasImages && (
+                </div>
+              )
+            }
+
+            return media.kind === "image" ? (
+              <img
+                key={index}
+                src={media.url}
+                alt="Ảnh"
+                className={`rounded-md object-cover cursor-pointer hover:opacity-90 transition-opacity ${sizeClass}`}
+                onClick={() => window.open(media.url, "_blank")}
+              />
+            ) : (
+              <video
+                key={index}
+                src={media.url}
+                controls
+                preload="metadata"
+                className={`rounded-md object-cover ${sizeClass}`}
+              />
+            )
+          })}
+        </div>
+      )
+    })()}
+  </div>
+)}
+
+
+                  {!hasText && !hasImages && !hasVideos && (
                     <div className={[
-                      "rounded-2xl px-4 py-2.5 text-sm leading-6 text-zinc-400 italic",
+                      "rounded-2xl px-4 py-2.5 text-sm italic leading-6 text-zinc-400",
                       isMe
                         ? "rounded-br-md bg-zinc-100"
                         : "rounded-bl-md border border-zinc-700 bg-zinc-800",
@@ -116,6 +169,7 @@ export function ChatMessages({ messages, isRecording, typingUsers = [], scrollCo
                   )}
                 </div>
               </div>
+
               <p className={`mt-1 text-[11px] text-zinc-500 ${isMe ? "pr-1" : "pl-9"}`}>
                 {message.time}
               </p>
@@ -123,7 +177,7 @@ export function ChatMessages({ messages, isRecording, typingUsers = [], scrollCo
           )
         })}
 
-        {(isRecording || typingUsers.length > 0) && (
+        {(typingUsers.length > 0) && (
           <div className="flex items-center gap-2">
             <Avatar className="size-7">
               <AvatarFallback className="bg-zinc-700 text-[10px] text-zinc-200">...</AvatarFallback>
