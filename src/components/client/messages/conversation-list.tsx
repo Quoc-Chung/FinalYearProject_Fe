@@ -1,5 +1,6 @@
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export type Conversation = {
   id: string;
@@ -16,12 +17,14 @@ interface ConversationListProps {
   conversations: Conversation[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  isLoading?: boolean;
 }
 
 export function ConversationList({
   conversations,
   selectedId,
   onSelect,
+  isLoading,
 }: ConversationListProps) {
   return (
     <div className="border-b border-zinc-800 bg-zinc-950 px-4">
@@ -42,7 +45,12 @@ export function ConversationList({
 
       {/* Horizontal scrollable conversation list */}
       <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
-        {conversations.length === 0 ? (
+        {isLoading ? (
+          <div className="flex items-center gap-2 py-2">
+            <Loader2 className="size-4 animate-spin text-zinc-500" />
+            <span className="text-xs text-zinc-500">Đang tải...</span>
+          </div>
+        ) : conversations.length === 0 ? (
           <p className="py-2 text-xs text-zinc-500">
             Chưa có cuộc trò chuyện nào
           </p>
@@ -60,6 +68,7 @@ export function ConversationList({
               {/* Avatar with online dot + unread badge */}
               <div className="relative">
                 <Avatar className="size-11 bg-zinc-800 text-zinc-200">
+                  {conv.avatar && <AvatarImage src={conv.avatar} />}
                   <AvatarFallback className="text-xs">
                     {conv.username.slice(0, 2).toUpperCase()}
                   </AvatarFallback>

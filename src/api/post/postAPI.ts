@@ -143,6 +143,7 @@ export interface MyPostsParams {
 }
 
 export interface PostSellerInfo {
+  userId: number;
   username: string;
   email: string;
   createDate: string;
@@ -240,9 +241,9 @@ const postAPI = {
     return response.data.data[0] || [];
   },
 
-  getPostDetailUser: async (userId: number): Promise<ApiResponse<PostSellerInfo[]>> => {
+  getPostDetailUser: async (postId: number): Promise<ApiResponse<PostSellerInfo[]>> => {
     const response = await axiosInstance.get<ApiResponse<PostSellerInfo[]>>(
-      `/post/post-detail-user/${userId}`
+      `/post/post-detail-user/${postId}`
     );
     return response.data;
   },

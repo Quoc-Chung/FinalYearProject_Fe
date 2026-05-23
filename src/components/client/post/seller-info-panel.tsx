@@ -1,9 +1,9 @@
+import { useState } from "react"
 import {
   Camera,
   Gamepad2,
   Laptop2,
   MapPin,
-  MessageCircle,
   ShieldCheck,
   Smartphone,
 } from "lucide-react"
@@ -12,10 +12,13 @@ import { Button } from "@/components/ui/button"
 import { posts } from "@/components/client/post/mock-data"
 import type { SellerProfile } from "@/components/client/post/types"
 import { useNavigate } from "react-router-dom"
+import conversationAPI from "@/api/conversation/conversationAPI"
+import { toast } from "sonner"
 
 type SellerInfoPanelProps = {
   seller: SellerProfile | null
   isLoading?: boolean
+  isOwnPost?: boolean
 }
 
 const featuredCategories = [
@@ -130,8 +133,66 @@ function SellerInfoSkeleton() {
   )
 }
 
-export function SellerInfoPanel({ seller, isLoading }: SellerInfoPanelProps) {
+export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPanelProps) {
   const navigate = useNavigate()
+  const [messaging, setMessaging] = useState(false)
+
+  const handleMessageSeller = async () => {
+    console.log("DEBUG seller:", seller);
+    console.log("DEBUG seller.sellerUserId:", seller?.sellerUserId);
+
+    if (!seller?.sellerUserId) {
+      toast.error("Không thể nhắn tin: thiếu thông tin người bán")
+      return
+    }
+
+    setMessaging(true)
+    try {
+      let conversationId: number
+
+      // Check if conversation exists
+      console.log("DEBUG calling checkExists with:", seller.sellerUserId);
+      const checkRes = await conversationAPI.checkExists(seller.sellerUserId)
+      console.log("DEBUG checkRes:", checkRes);
+
+      // Backend trả về array: [ConversationResponse] hoặc rỗng []
+      if (
+        checkRes.data &&
+        Array.isArray(checkRes.data) &&
+        checkRes.data.length > 0 &&
+        checkRes.data[0] !== null
+      ) {
+        // Conversation exists, use the first one
+        conversationId = checkRes.data[0].conversationId
+      } else {
+        // No conversation, create new one
+        console.log("DEBUG: No conversation found, creating new one");
+        const createRes = await conversationAPI.create(seller.sellerUserId)
+        console.log("DEBUG createRes:", createRes);
+        
+        if (
+          createRes.data &&
+          Array.isArray(createRes.data) &&
+          createRes.data.length > 0 &&
+          createRes.data[0] !== null
+        ) {
+          conversationId = createRes.data[0].conversationId
+        } else {
+          throw new Error("Không thể tạo cuộc trò chuyện")
+        }
+      }
+
+      console.log("DEBUG conversationId:", conversationId);
+      navigate("/messages", {
+        state: { selectedConversation: String(conversationId) }
+      })
+    } catch (error) {
+      console.error("Lỗi khi mở tin nhắn:", error)
+      toast.error("Không thể mở tin nhắn. Vui lòng thử lại.")
+    } finally {
+      setMessaging(false)
+    }
+  }
 
   if (isLoading || !seller) {
     return <SellerInfoSkeleton />
@@ -199,29 +260,33 @@ export function SellerInfoPanel({ seller, isLoading }: SellerInfoPanelProps) {
               ))}
             </div>
 
-            <div className="space-y-1.5 text-xs text-zinc-400">
+            <div className="space-y-1.5 text-xs text-zinc-400 mt-6">
               <p>
                 <MapPin className="mr-1 inline size-3.5" />
                 {seller.location}
               </p>
               <p>
-                <MessageCircle className="mr-1 inline size-3.5" />
-                {seller.responseTime}
+             
               </p>
             </div>
 
-            <Button
-              className="h-9 w-full rounded-lg bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
-              onClick={() => navigate("/messages")}
-            >
-              Nhắn tin người bán
-            </Button>
-            <Button
-              variant="outline"
-              className="h-9 w-full rounded-lg border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-            >
-              Theo dõi
-            </Button>
+            {!isOwnPost && (
+              <>
+                <Button
+                  className="h-9 w-full rounded-lg bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                  onClick={handleMessageSeller}
+                  disabled={messaging}
+                >
+                  {messaging ? "Đang mở..." : "Nhắn tin người bán"}
+                </Button>
+                <Button
+                  variant="outline"
+                  className="h-9 w-full rounded-lg border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                >
+                  Theo dõi
+                </Button>
+              </>
+            )}
           </div>
         </section>
 

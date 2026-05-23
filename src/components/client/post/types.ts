@@ -117,6 +117,7 @@ export type PostComment = {
 };
 
 export type SellerProfile = {
+  sellerUserId?: number;
   name: string;
   subtitle: string;
   memberSince: string;

@@ -33,13 +33,11 @@ interface BackendApiResponse<T> {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-// Unwrap single item: data: [ {...} ] → {...}
 function unwrapSingle<T>(raw: BackendApiResponse<T[]>): T {
   const item = Array.isArray(raw.data) ? raw.data[0] : raw.data;
   return item as T;
 }
 
-// Unwrap list: data: [ [{...}, {...}] ] → [{...}, {...}]
 function unwrapList<T>(raw: BackendApiResponse<T[][] | T[]>): T[] {
   if (!Array.isArray(raw.data)) return [];
   const first = raw.data[0];

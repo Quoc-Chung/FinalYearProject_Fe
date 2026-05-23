@@ -10,7 +10,6 @@ import { posts, sellerProfile } from "@/components/client/post/mock-data"
 import type { Post } from "@/components/client/post/types"
 import {
   SavedPostsHeader,
-  SavedPostsFilter,
   SavedPostsList,
 } from "@/components/client/saved-posts"
 import { CollectionSidebar } from "../components/client/saved-posts/collection-sidebar"
@@ -105,16 +104,6 @@ export function SavedPostsPage() {
         <section className="min-w-0 flex-1 space-y-4">
           <SavedPostsHeader summary={summary} />
 
-          <SavedPostsFilter
-            keyword={keyword}
-            onKeywordChange={setKeyword}
-            collection={collection}
-            onCollectionChange={setCollection}
-            onlyRecent={onlyRecent}
-            onOnlyRecentChange={setOnlyRecent}
-            sortMode={sortMode}
-            onSortModeChange={setSortMode}
-          />
 
           <SavedPostsList posts={filteredPosts} />
         </section>

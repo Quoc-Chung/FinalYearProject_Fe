@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { LeftSidebar } from "@/components/layout/left-sidebar-client";
 import {
   ChatMessages,
@@ -7,154 +8,16 @@ import {
 } from "@/components/client/messages";
 import type { Conversation } from "@/components/client/messages";
 import { ChatFooter } from "@/components/client/messages/chat-footer";
+import conversationAPI from "@/api/conversation/conversationAPI";
+import { toast } from "sonner";
+import { useAppSelector } from "@/store/index";
+
 type ChatMessage = {
   id: number;
   sender: "me" | "them";
   content?: string;
   images?: string[];
   time: string;
-};
-
-const conversations: Conversation[] = [
-  {
-    id: "1",
-    username: "minhhoang.dev",
-    lastMessage:
-      "Được bạn ơi! Chiều tối mình rảnh, khoảng 18h-20h bạn OK không?",
-    time: "09:14",
-    unread: 0,
-    isOnline: true,
-    productTitle: "MacBook Pro M1 2020",
-  },
-  {
-    id: "2",
-    username: "tran_thuy",
-    lastMessage: "Máy này còn bảo hành không bạn?",
-    time: "08:45",
-    unread: 2,
-    isOnline: true,
-    productTitle: "iPhone 15 Pro Max",
-  },
-  {
-    id: "3",
-    username: "leminh_tech",
-    lastMessage: "Cảm ơn bạn đã mua hàng!",
-    time: "Hôm qua",
-    unread: 0,
-    isOnline: false,
-    productTitle: "AirPods Pro 2",
-  },
-  {
-    id: "4",
-    username: "ngocanh.store",
-    lastMessage: "Bạn ơi, mình giao hàng được không?",
-    time: "Hôm qua",
-    unread: 1,
-    isOnline: true,
-    productTitle: "Samsung Galaxy S24",
-  },
-  {
-    id: "5",
-    username: "huy.digital",
-    lastMessage: "Deal luôn nhé!",
-    time: "2 ngày",
-    unread: 0,
-    isOnline: false,
-    productTitle: "iPad Air M2",
-  },
-];
-
-const mockMessagesByConversation: Record<string, ChatMessage[]> = {
-  "1": [
-    {
-      id: 1,
-      sender: "them",
-      content: "Chào bạn! Bạn đang quan tâm đến chiếc MacBook M1 của mình à?",
-      time: "10:32",
-    },
-    {
-      id: 2,
-      sender: "me",
-      content: "Đúng rồi bạn! Máy còn bao nhiêu pin cycle vậy?",
-      time: "10:35",
-    },
-    {
-      id: 3,
-      sender: "them",
-      content:
-        "Mới dùng 8 tháng, cycle khoảng 187. Pin còn 96% health. Có đủ hộp + sạc zin Apple nhé.",
-      time: "10:37",
-    },
-    {
-      id: 4,
-      sender: "me",
-      content: "Ngon đó! Mình ở Cầu Giấy, có thể test máy trực tiếp không bạn?",
-      time: "10:41",
-    },
-    {
-      id: 5,
-      sender: "them",
-      content: "Mình gửi bạn vài ảnh máy nè:",
-      time: "10:42",
-    },
-    {
-      id: 6,
-      sender: "them",
-      content: "Được bạn ơi! Chiều tối mình rảnh, khoảng 18h-20h bạn OK không?",
-      time: "09:14",
-    },
-  ],
-  "2": [
-    {
-      id: 1,
-      sender: "me",
-      content: "Chào bạn, máy iPhone 15 Pro Max này còn không?",
-      time: "08:30",
-    },
-    {
-      id: 2,
-      sender: "them",
-      content: "Còn bạn ơi! Máy mới 99%, pin 100% health luôn.",
-      time: "08:35",
-    },
-    {
-      id: 3,
-      sender: "me",
-      content: "Máy này còn bảo hành không bạn?",
-      time: "08:45",
-    },
-  ],
-  "3": [
-    {
-      id: 1,
-      sender: "them",
-      content: "Cảm ơn bạn đã mua hàng!",
-      time: "Hôm qua",
-    },
-    {
-      id: 2,
-      sender: "me",
-      content: "Cảm ơn bạn! Máy đẹp lắm.",
-      time: "Hôm qua",
-    },
-  ],
-  "4": [
-    {
-      id: 1,
-      sender: "them",
-      content: "Bạn ơi, mình giao hàng được không?",
-      time: "Hôm qua",
-    },
-  ],
-  "5": [
-    {
-      id: 1,
-      sender: "me",
-      content: "Bạn cho mình giảm thêm được không?",
-      time: "2 ngày",
-    },
-    { id: 2, sender: "them", content: "Deal luôn nhé!", time: "2 ngày" },
-  ],
 };
 
 const sellerInfoByConversation: Record<string, any> = {
@@ -267,6 +130,10 @@ const reactionOptions = [
 ];
 
 export function MessagesPage() {
+  const location = useLocation();
+  const currentUser = useAppSelector((state) => state.auth.user);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [loadingConversations, setLoadingConversations] = useState(true);
   const [selectedConversation, setSelectedConversation] = useState<
     string | null
   >(null);
@@ -275,6 +142,88 @@ export function MessagesPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const emojiRef = useRef<HTMLDivElement>(null);
+
+  // Fetch conversations from API
+  useEffect(() => {
+    const fetchConversations = async () => {
+      setLoadingConversations(true);
+      try {
+        // Get all conversations for current user
+        const res = await conversationAPI.getAllConversations();
+        if (res.status.code === "200" && res.data && Array.isArray(res.data)) {
+          const mapped: Conversation[] = res.data.map((conv) => {
+            // Find the other participant (not current user)
+            const otherParticipant = conv.participants?.find(
+              (p) => p.userId !== currentUser?.userId
+            ) || conv.creator;
+
+            return {
+              id: String(conv.conversationId),
+              username: otherParticipant?.fullName || "Người dùng",
+              avatar: otherParticipant?.avatarUrl || undefined,
+              lastMessage: conv.lastMessage || "Chưa có tin nhắn",
+              time: conv.lastMessageAt
+                ? new Date(conv.lastMessageAt).toLocaleString("vi-VN", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "Vừa xong",
+              unread: 0,
+              isOnline: otherParticipant?.isOnline || false,
+            };
+          });
+
+          setConversations(mapped);
+
+          // Auto-select conversation if passed from navigation state
+          const state = location.state as { selectedConversation?: string } | null;
+          if (state?.selectedConversation) {
+            setSelectedConversation(state.selectedConversation);
+            // Clear the state after using it
+            window.history.replaceState({}, document.title);
+          }
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải danh sách cuộc trò chuyện:", error);
+        toast.error("Không thể tải danh sách cuộc trò chuyện");
+      } finally {
+        setLoadingConversations(false);
+      }
+    };
+
+    if (currentUser?.userId) {
+      fetchConversations();
+    }
+  }, [location.state, currentUser?.userId]);
+
+  // Fetch messages when selecting a conversation
+  useEffect(() => {
+    const fetchMessages = async () => {
+      if (!selectedConversation) return;
+
+      try {
+        const res = await conversationAPI.getMessages(parseInt(selectedConversation));
+        if (res.status.code === "200" && res.data) {
+          const mapped: ChatMessage[] = res.data.map((msg: any) => ({
+            id: msg.messageId,
+            sender: msg.senderId === currentUser?.userId ? "me" as const : "them" as const,
+            content: msg.content || "",
+            time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          }));
+          setMessages(mapped.reverse()); // Reverse to show oldest first
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải tin nhắn:", error);
+      }
+    };
+
+    fetchMessages();
+  }, [selectedConversation, currentUser?.userId]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -288,9 +237,7 @@ export function MessagesPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showEmoji]);
 
-  const currentMessages = selectedConversation
-    ? [...(mockMessagesByConversation[selectedConversation] || []), ...messages]
-    : [];
+  const currentMessages = messages;
   const currentSellerInfo = selectedConversation
     ? sellerInfoByConversation[selectedConversation] || defaultSellerInfo
     : defaultSellerInfo;
@@ -360,6 +307,7 @@ export function MessagesPage() {
             conversations={conversations}
             selectedId={selectedConversation}
             onSelect={handleSelectConversation}
+            isLoading={loadingConversations}
           />
 
           {selectedConversation ? (

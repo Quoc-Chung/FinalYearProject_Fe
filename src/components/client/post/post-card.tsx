@@ -28,6 +28,13 @@ import {
 import { toast } from "sonner";
 import { useAppSelector } from "@/store/index";''
 import { DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  getMyCollections,
+  addPostCollection,
+  type PostCollectionResponse,
+} from "@/api/post-collection/postCollectionAPI";
+
+  import { savePost } from "@/api/save-post/savePostAPI";
 
 
 type MockReview = {
@@ -267,6 +274,243 @@ function LightboxDialog({
     </Dialog>
   );
 }
+
+
+function SavePostDialog({
+  open,
+  onOpenChange,
+  postId,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  postId: number;
+}) {
+  const [step, setStep] = useState<"confirm" | "select">("confirm");
+  const [collections, setCollections] = useState<PostCollectionResponse[]>([]);
+  const [loadingCollections, setLoadingCollections] = useState(false);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Thêm mới bộ sưu tập
+  const [showAddNew, setShowAddNew] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [addingNew, setAddingNew] = useState(false);
+
+  // Reset khi đóng
+  useEffect(() => {
+    if (!open) {
+      setStep("confirm");
+      setSelectedId(null);
+      setShowAddNew(false);
+      setNewName("");
+    }
+  }, [open]);
+
+  // Load collections khi chuyển sang bước "select"
+  useEffect(() => {
+    if (step !== "select") return;
+    const load = async () => {
+      setLoadingCollections(true);
+      try {
+        const res = await getMyCollections();
+        if (res.success) setCollections(res.data);
+      } catch {
+        toast.error("Không thể tải danh sách bộ sưu tập");
+      } finally {
+        setLoadingCollections(false);
+      }
+    };
+    load();
+  }, [step]);
+
+  const handleCreateNew = async () => {
+    if (!newName.trim()) return;
+    setAddingNew(true);
+    try {
+      const res = await addPostCollection({ name: newName.trim() });
+      if (res.success) {
+        setCollections((prev) => [...prev, res.data]);
+        setSelectedId(res.data.collectionId);
+        setShowAddNew(false);
+        setNewName("");
+        toast.success("Đã tạo bộ sưu tập mới");
+      } else {
+        toast.error(res.message || "Không thể tạo bộ sưu tập");
+      }
+    } catch {
+      toast.error("Lỗi khi tạo bộ sưu tập");
+    } finally {
+      setAddingNew(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!selectedId) {
+      toast.error("Vui lòng chọn bộ sưu tập");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await savePost(postId, selectedId);
+      if (res.success) {
+        toast.success("Đã lưu bài viết vào bộ sưu tập!");
+        onOpenChange(false);
+      } else {
+        toast.error(res.message || "Không thể lưu bài viết");
+      }
+    } catch {
+      toast.error("Không thể lưu bài viết. Vui lòng thử lại.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="border border-zinc-700 bg-zinc-900 text-zinc-100 sm:max-w-sm"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        {step === "confirm" ? (
+          <>
+            <DialogTitle className="text-zinc-50">Lưu bài viết?</DialogTitle>
+            <DialogDescription className="text-zinc-400">
+              Bạn có muốn lưu bài viết này vào bộ sưu tập của mình không?
+            </DialogDescription>
+            <div className="mt-2 flex justify-end gap-2">
+              <Button
+                variant="outline"
+                className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                onClick={() => onOpenChange(false)}
+              >
+                Huỷ
+              </Button>
+              <Button
+                className="bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                onClick={() => setStep("select")}
+              >
+                Tiếp tục
+              </Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <DialogTitle className="text-zinc-50">
+              Chọn bộ sưu tập
+            </DialogTitle>
+            <DialogDescription className="text-zinc-400">
+              Chọn hoặc tạo mới bộ sưu tập để lưu bài viết vào.
+            </DialogDescription>
+
+            {/* Dropdown / list bộ sưu tập */}
+            <div className="mt-1 max-h-56 space-y-1.5 overflow-y-auto pr-1">
+              {loadingCollections ? (
+                <div className="flex items-center justify-center py-8 text-sm text-zinc-500">
+                  Đang tải...
+                </div>
+              ) : collections.length === 0 ? (
+                <p className="py-4 text-center text-sm text-zinc-500">
+                  Chưa có bộ sưu tập nào.
+                </p>
+              ) : (
+                collections.map((col) => (
+                  <button
+                    key={col.collectionId}
+                    type="button"
+                    onClick={() => setSelectedId(col.collectionId)}
+                    className={[
+                      "flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition",
+                      selectedId === col.collectionId
+                        ? "border-zinc-100 bg-zinc-800 text-zinc-50"
+                        : "border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-800/60",
+                    ].join(" ")}
+                  >
+                    <span className="flex-1 truncate font-medium">
+                      {col.name}
+                    </span>
+                    {col.isDefault && (
+                      <span className="shrink-0 rounded-full border border-zinc-700 px-2 py-0.5 text-[10px] text-zinc-500">
+                        Mặc định
+                      </span>
+                    )}
+                    {selectedId === col.collectionId && (
+                      <span className="shrink-0 text-emerald-400">✓</span>
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
+
+            {/* Thêm mới */}
+            {showAddNew ? (
+              <div className="mt-2 flex gap-2">
+                <input
+                  autoFocus
+                  type="text"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (e.key === "Enter") handleCreateNew();
+                    if (e.key === "Escape") setShowAddNew(false);
+                  }}
+                  placeholder="Tên bộ sưu tập..."
+                  className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
+                />
+                <Button
+                  size="sm"
+                  disabled={addingNew || !newName.trim()}
+                  onClick={handleCreateNew}
+                  className="bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                >
+                  {addingNew ? "..." : "Tạo"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                  onClick={() => {
+                    setShowAddNew(false);
+                    setNewName("");
+                  }}
+                >
+                  Huỷ
+                </Button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowAddNew(true)}
+                className="mt-1 flex w-full items-center gap-2 rounded-xl border border-dashed border-zinc-700 px-3 py-2.5 text-sm text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+              >
+                <span className="text-lg leading-none">+</span>
+                Tạo bộ sưu tập mới
+              </button>
+            )}
+
+            <div className="mt-2 flex justify-end gap-2 border-t border-zinc-800 pt-3">
+              <Button
+                variant="outline"
+                className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                onClick={() => setStep("confirm")}
+              >
+                Quay lại
+              </Button>
+              <Button
+                disabled={!selectedId || saving}
+                className="bg-zinc-100 text-zinc-900 hover:bg-zinc-200 disabled:opacity-40"
+                onClick={handleSave}
+              >
+                {saving ? "Đang lưu..." : "Lưu bài viết"}
+              </Button>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
 // ─── Media Grid ───────────────────────────────────────────────────────────────
 
 function MediaGrid({
@@ -426,6 +670,9 @@ export function PostCard({
   // Share dialog
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
 
+  // Save post dialog
+  const [isSavePostDialogOpen, setIsSavePostDialogOpen] = useState(false);
+
   // Reaction
   const [showReactionPicker, setShowReactionPicker] = useState(false);
   const [userReaction, setUserReaction] = useState<ReactionType | null>(
@@ -503,6 +750,11 @@ export function PostCard({
   const handleConfirmShare = (e: MouseEvent) => {
     stopBubbling(e);
     setIsShareDialogOpen(false);
+  };
+
+  const handleOpenSavePostDialog = (e: MouseEvent) => {
+    stopBubbling(e);
+    setIsSavePostDialogOpen(true);
   };
 
   const handleSelectReaction = async (
@@ -929,6 +1181,15 @@ export function PostCard({
             <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
             <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
           </button>
+
+          <button
+            type="button"
+            onClick={handleOpenSavePostDialog}
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+          >
+            <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <span className=" text-[11px] hidden sm:inline">Lưu bài viết</span>
+          </button>
         </footer>
 
         {/* ── Review Dialog ─────────────────────────────────────────────── */}
@@ -1133,16 +1394,22 @@ export function PostCard({
           </DialogContent>
         </Dialog>
 
-        {/* ── Share Dialog ──────────────────────────────────────────────── */}
+
         <ShareDialog
           open={isShareDialogOpen}
           onOpenChange={setIsShareDialogOpen}
           shareUrl={`${window.location.origin}/post/${post.id}`}
           title="Chia sẻ bài viết"
         />
+
+        <SavePostDialog
+          open={isSavePostDialogOpen}
+          onOpenChange={setIsSavePostDialogOpen}
+          postId={post.id}
+        />
       </article>
 
-      {/* ── Lightbox (outside article to avoid click-through to detail) ── */}
+
       <LightboxDialog
         open={lightboxOpen}
         onOpenChange={setLightboxOpen}

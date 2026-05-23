@@ -1,7 +1,7 @@
 import axiosInstance from "../axiosInstance";
 import type { AxiosRequestConfig } from "axios";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+
 
 export interface SavePostResponse {
   savedId: number;
@@ -95,15 +95,13 @@ interface BackendApiResponse<T> {
   extraData: Record<string, unknown>;
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
-// Unwrap single item: data: [ {...} ] → {...}
 function unwrapSingle<T>(raw: BackendApiResponse<T[]>): T {
   const item = Array.isArray(raw.data) ? raw.data[0] : raw.data;
   return item as T;
 }
 
-// Unwrap list: data: [ [{...}, {...}] ] → [{...}, {...}]
+
 function unwrapList<T>(raw: BackendApiResponse<T[][] | T[]>): T[] {
   if (!Array.isArray(raw.data)) return [];
   const first = raw.data[0];
@@ -113,13 +111,7 @@ function unwrapList<T>(raw: BackendApiResponse<T[][] | T[]>): T[] {
   return raw.data as T[];
 }
 
-// ─── API Functions ────────────────────────────────────────────────────────────
 
-/**
- * Lưu bài đăng vào collection
- * POST /api/save-post/save?postId=&collectionId=
- * Response: data: [ { savedId, postId, collectionId, notifyOnUpdate, savedAt } ]
- */
 export async function savePost(
   postId: number,
   collectionId: number
@@ -137,11 +129,7 @@ export async function savePost(
   };
 }
 
-/**
- * Bỏ lưu bài đăng khỏi collection
- * POST /api/save-post/un-save?postId=&collectionId=
- * Response: data: [ null ]
- */
+
 export async function unSavePost(
   postId: number,
   collectionId: number
@@ -161,11 +149,7 @@ export async function unSavePost(
   };
 }
 
-/**
- * Lấy danh sách bài đăng đã lưu trong một collection
- * GET /api/save-post/get-all-by-save=post?collectionId=
- * Response: data: [ [ { postId, title, ... } ] ]  ← array lồng array
- */
+
 export async function getSavedPostsByCollection(
   collectionId: number,
   config?: AxiosRequestConfig

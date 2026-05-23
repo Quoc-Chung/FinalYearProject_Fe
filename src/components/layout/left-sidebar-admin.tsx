@@ -81,7 +81,6 @@ const menuGroups: MenuGroup[] = [
       },
       { iconSrc: brandImage, label: "Thương hiệu", path: "/admin/brands" },
       { iconSrc: logistic, label: "Bài đăng", path: "/admin/posts" },
-      { iconSrc: analytics, label: "Xuất dữ liệu", path: "/admin/export" },
     ],
   },
   {
@@ -89,7 +88,7 @@ const menuGroups: MenuGroup[] = [
     items: [
       {
         iconSrc: machineLearning,
-        label: "Cấu hình AI ngưỡng",
+        label: "Cấu hình AI",
         path: "/admin/settings/ai",
       },
       { iconSrc: log, label: "Nhật ký", path: "/admin/logs" },

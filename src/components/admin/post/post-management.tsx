@@ -632,8 +632,16 @@ export const PostManagement = () => {
         size: pageSize,
       });
       if (response.status.code === "200") {
-        // Filter client-side by status if needed
-        const rows = Array.isArray(response.data) ? response.data : [];
+        // Handle both nested array [[{...}]] and flat array [{...}]
+        let rows: Post[] = [];
+        if (Array.isArray(response.data)) {
+          const first = response.data[0];
+          if (Array.isArray(first)) {
+            rows = first;
+          } else {
+            rows = response.data;
+          }
+        }
         const filtered = statusFilter
           ? rows.filter((p) => p.status === statusFilter)
           : rows;
@@ -725,7 +733,7 @@ export const PostManagement = () => {
         header: "Bài đăng",
         cell: ({ row }) => {
           const p = row.original;
-          const thumb = p.images[0]?.thumbnailUrl ?? p.images[0]?.publicUrl;
+          const thumb = p.images?.[0]?.thumbnailUrl ?? p.images?.[0]?.publicUrl;
           return (
             <div className="flex items-center gap-3 min-w-0">
               <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900">
@@ -746,7 +754,7 @@ export const PostManagement = () => {
                   {p.title}
                 </p>
                 <p className="text-xs text-zinc-500">
-                  {p.category.name} · {p.brand.name}
+                  {p.category?.name} · {p.brand?.name}
                 </p>
               </div>
             </div>
@@ -758,6 +766,7 @@ export const PostManagement = () => {
         header: "Người đăng",
         cell: ({ row }) => {
           const a = row.original.author;
+          if (!a) return <span className="text-zinc-500">—</span>;
           return (
             <div className="flex items-center gap-2">
               <Avatar className="h-7 w-7">

@@ -5,6 +5,7 @@ import { PostDetailContent } from "@/components/client/post/post-detail-content"
 import { SellerInfoPanel } from "@/components/client/post/seller-info-panel"
 import postAPI, { type Post as ApiPost, type Post, type PostSellerInfo } from "@/api/post/postAPI"
 import type { Post as CardPost, SellerProfile } from "@/components/client/post/types"
+import { useAppSelector } from "@/store"
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("vi-VN", {
@@ -45,6 +46,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
 
 function mapApiSellerToProfile(sellerInfo: PostSellerInfo): SellerProfile {
   return {
+    sellerUserId: sellerInfo.userId,
     name: sellerInfo.username,
     subtitle: sellerInfo.email,
     memberSince: sellerInfo.createDate,
@@ -77,6 +79,8 @@ export function PostDetailPage() {
   const [sellerProfile, setSellerProfile] = useState<SellerProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [sellerLoading, setSellerLoading] = useState(true)
+  const [authorUserId, setAuthorUserId] = useState<number | null>(null)
+  const currentUser = useAppSelector((state) => state.auth.user)
   const shouldFocusCommentInput = Boolean(
     (location.state as { focusCommentInput?: boolean } | null)?.focusCommentInput,
   )
@@ -87,25 +91,33 @@ export function PostDetailPage() {
         setLoading(true)
         setSellerLoading(true)
 
-        const [postResponse, sellerResponse] = await Promise.all([
-          postAPI.getPostById(Number(postId)),
-          postAPI.getPostDetailUser(Number(postId)),
-        ])
+        // Fetch post first to get author userId
+        const postResponse = await postAPI.getPostById(Number(postId))
 
         if (postResponse.data && postResponse.data.length > 0) {
-          const mapped = mapApiPostToCardPost(postResponse.data[0])
+          const apiPost = postResponse.data[0]
+          setAuthorUserId(apiPost.author.userId)
+          const mapped = mapApiPostToCardPost(apiPost)
           setPost(mapped)
-        }
 
-        if (sellerResponse.data && sellerResponse.data.length > 0) {
-          const mappedSeller = mapApiSellerToProfile(sellerResponse.data[0])
-          setSellerProfile(mappedSeller)
+          // Now fetch seller info using postId
+          setSellerLoading(true)
+          try {
+            const sellerResponse = await postAPI.getPostDetailUser(apiPost.postId)
+            if (sellerResponse.data && sellerResponse.data.length > 0) {
+              const mappedSeller = mapApiSellerToProfile(sellerResponse.data[0])
+              setSellerProfile(mappedSeller)
+            }
+          } catch (sellerError) {
+            console.error("Failed to fetch seller info:", sellerError)
+          } finally {
+            setSellerLoading(false)
+          }
         }
       } catch (error) {
         console.error("Failed to fetch post:", error)
       } finally {
         setLoading(false)
-        setSellerLoading(false)
       }
     }
 
@@ -152,7 +164,11 @@ return (
         <Navigate to="/" replace />
       )}
     </div>
-    <SellerInfoPanel seller={sellerProfile} isLoading={sellerLoading} />
+    <SellerInfoPanel 
+      seller={sellerProfile} 
+      isLoading={sellerLoading}
+      isOwnPost={currentUser?.userId === authorUserId}
+    />
   </main>
 )
 }
