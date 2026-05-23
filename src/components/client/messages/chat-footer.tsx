@@ -5,10 +5,8 @@ import {
     ImageIcon,
     Mic,
     StopCircle,
-    MapPin,
-    Gift,
-    FileText,
     Camera,
+    Loader2,
   } from "lucide-react"
   import { useState, useRef, useEffect } from "react"
   
@@ -20,12 +18,10 @@ import {
     canSend: boolean
     isRecording: boolean
     onToggleRecording: () => void
-    onMockSendImages: () => void
+    onSendImages: (files: FileList) => void
     isTyping?: boolean
-    onAttachFile?: () => void
-    onTakePhoto?: () => void
-    onSendLocation?: () => void
-    onSendGift?: () => void
+    isUploading?: boolean
+    typingUsers?: string[]
   }
   
   export function ChatFooter({
@@ -36,15 +32,14 @@ import {
     canSend,
     isRecording,
     onToggleRecording,
-    onMockSendImages,
+    onSendImages,
     isTyping,
-    onAttachFile,
-    onTakePhoto,
-    onSendLocation,
-    onSendGift,
+    isUploading,
+    typingUsers,
   }: ChatFooterProps) {
     const [showAttachMenu, setShowAttachMenu] = useState(false)
     const attachRef = useRef<HTMLDivElement>(null)
+    const fileInputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
       const handleClickOutside = (e: MouseEvent) => {
@@ -57,16 +52,55 @@ import {
       }
       return () => document.removeEventListener("mousedown", handleClickOutside)
     }, [showAttachMenu])
+
+    const handleImageClick = () => {
+      fileInputRef.current?.click()
+      setShowAttachMenu(false)
+    }
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files && e.target.files.length > 0) {
+        onSendImages(e.target.files)
+        e.target.value = "" // Reset input
+      }
+    }
   
     const attachments = [
-      { icon: ImageIcon,  label: "Hình ảnh",  onClick: onMockSendImages, color: "text-green-400",  bg: "bg-green-400/10"  },
-      { icon: Mic,        label: "Video",  onClick: onTakePhoto,      color: "text-purple-400", bg: "bg-purple-400/10" },
-      { icon: FileText,   label: "Tài liệu",  onClick: onAttachFile,     color: "text-blue-400",   bg: "bg-blue-400/10"   },
-      { icon: Camera,     label: "Âm thanh",  onClick: onTakePhoto,      color: "text-purple-400", bg: "bg-purple-400/10" },
+      { 
+        icon: ImageIcon,  
+        label: "Hình ảnh",  
+        onClick: handleImageClick, 
+        color: "text-green-400",  
+        bg: "bg-green-400/10"  
+      },
+      { 
+        icon: Mic,        
+        label: "Video",  
+        onClick: () => {},      
+        color: "text-purple-400", 
+        bg: "bg-purple-400/10" 
+      },
+      { 
+        icon: Camera,   
+        label: "Chụp ảnh",  
+        onClick: handleImageClick,     
+        color: "text-blue-400",   
+        bg: "bg-blue-400/10"   
+      },
     ]
   
     return (
       <div className=" border-zinc-800 bg-zinc-950  py-2.5">
+        {/* Hidden file input */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={handleFileChange}
+        />
+
         {/* Typing indicator */}
         {isTyping && (
           <div className="mb-1.5 flex items-center gap-1.5">
@@ -79,7 +113,19 @@ import {
                 />
               ))}
             </div>
-            <span className="text-[11px] text-zinc-500">Đang nhập...</span>
+            <span className="text-[11px] text-zinc-500">
+              {typingUsers && typingUsers.length > 0 
+                ? `${typingUsers[0]} đang nhập...` 
+                : "Đang nhập..."}
+            </span>
+          </div>
+        )}
+
+        {/* Uploading indicator */}
+        {isUploading && (
+          <div className="mb-1.5 flex items-center gap-2 rounded-lg bg-blue-500/10 px-3 py-1.5">
+            <Loader2 className="size-3.5 animate-spin text-blue-400" />
+            <span className="text-xs text-blue-400">Đang tải ảnh lên...</span>
           </div>
         )}
   
@@ -92,7 +138,7 @@ import {
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => { item.onClick?.(); setShowAttachMenu(false) }}
+                    onClick={item.onClick}
                     className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-zinc-800 ${item.color}`}
                   >
                     <item.icon className="size-4" />
@@ -178,10 +224,10 @@ import {
           <button
             type="button"
             onClick={onSend}
-            disabled={!canSend}
+            disabled={!canSend || isUploading}
             className={[
               "flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-200",
-              canSend
+              canSend && !isUploading
                 ? "bg-blue-600 text-white shadow-md shadow-blue-900/30 hover:bg-blue-500"
                 : "cursor-not-allowed bg-zinc-800 text-zinc-600",
             ].join(" ")}

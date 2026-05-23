@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { LeftSidebar } from "@/components/layout/left-sidebar-client";
 import {
@@ -9,7 +9,10 @@ import { SellerInfoPanel } from "@/components/client/messages/seller-info-panel"
 import type { Conversation } from "@/components/client/messages";
 import { ChatFooter } from "@/components/client/messages/chat-footer";
 import conversationAPI from "@/api/conversation/conversationAPI";
+import messageAPI from "@/api/message/messageAPI";
 import { followUser, unfollowUser } from "@/api/user/userAPI";
+import { useChatWebSocket } from "@/hooks/useChatWebSocket";
+import type { ChatMessageResponse, TypingEvent, ReadReceiptEvent } from "@/hooks/useChatWebSocket";
 import { toast } from "sonner";
 import { useAppSelector } from "@/store/index";
 
@@ -102,25 +105,6 @@ const defaultSellerInfo = {
   ],
 };
 
-function buildMockImage(title: string, subtitle: string, tone: string) {
-  return `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'>
-      <defs>
-        <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
-          <stop offset='0%' stop-color='${tone}'/>
-          <stop offset='100%' stop-color='#111827'/>
-        </linearGradient>
-      </defs>
-      <rect width='900' height='600' fill='url(#g)'/>
-      <rect x='44' y='44' width='812' height='512' rx='24' fill='rgba(255,255,255,0.08)' stroke='rgba(255,255,255,0.22)'/>
-      <rect x='96' y='132' width='340' height='250' rx='20' fill='rgba(255,255,255,0.14)'/>
-      <rect x='466' y='168' width='300' height='188' rx='16' fill='rgba(0,0,0,0.4)'/>
-      <text x='96' y='454' fill='#ffffff' font-family='Segoe UI, Arial, sans-serif' font-size='52' font-weight='700'>${title}</text>
-      <text x='96' y='500' fill='rgba(255,255,255,0.78)' font-family='Segoe UI, Arial, sans-serif' font-size='28'>${subtitle}</text>
-    </svg>`,
-  )}`;
-}
-
 const reactionOptions = [
   { id: "like", emoji: "👍", label: "Thích" },
   { id: "love", emoji: "❤️", label: "Yêu thích" },
@@ -146,6 +130,67 @@ export function MessagesPage() {
   const [isRecording, setIsRecording] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const emojiRef = useRef<HTMLDivElement>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [typingUsers, setTypingUsers] = useState<Record<number, TypingEvent>>({});
+  const [uploadingImages, setUploadingImages] = useState(false);
+
+  const handleMessageReceived = useCallback((message: ChatMessageResponse) => {
+    // Bỏ qua tin nhắn do chính mình gửi (đã optimistic update rồi)
+    if (message.senderId === currentUser?.userId) return;
+  
+    if (message.conversationId === parseInt(selectedConversation || "")) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: message.messageId,
+          sender: "them" as const,
+          content: message.content || "",
+          time: new Date(message.createdAt).toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        },
+      ]);
+    }
+  }, [selectedConversation, currentUser?.userId]);
+
+  const handleTypingReceived = useCallback((event: TypingEvent) => {
+    // Don't show typing if it's from current user
+    if (event.userId === currentUser?.userId) return;
+
+    setTypingUsers((prev) => ({
+      ...prev,
+      [event.userId]: event,
+    }));
+
+    // Clear typing after 3 seconds
+    setTimeout(() => {
+      setTypingUsers((prev) => {
+        const newState = { ...prev };
+        delete newState[event.userId];
+        return newState;
+      });
+    }, 3000);
+  }, [currentUser?.userId]);
+
+  const handleReadReceiptReceived = useCallback((event: ReadReceiptEvent) => {
+    console.log("Read receipt received:", event);
+    // Could update message read status here
+  }, []);
+
+  // Initialize WebSocket
+  const {
+    isConnected: _isConnected,
+    isConnecting: _isConnecting,
+    sendMessage: wsSendMessage,
+    sendTyping,
+    sendReadReceipt: _sendReadReceipt,
+  } = useChatWebSocket({
+    conversationId: selectedConversation,
+    onMessageReceived: handleMessageReceived,
+    onTypingReceived: handleTypingReceived,
+    onReadReceiptReceived: handleReadReceiptReceived,
+  });
 
   // Get selected conversation data
   useEffect(() => {
@@ -298,19 +343,31 @@ export function MessagesPage() {
   };
 
   const handleSend = () => {
-    if (!canSend) return;
+    if (!canSend || !selectedConversation) return;
 
-    const newMessage: ChatMessage = {
-      id: Date.now(),
-      sender: "me",
+    const conversationId = parseInt(selectedConversation);
+
+    // Send via WebSocket
+    wsSendMessage({
+      conversationId,
+      messageType: "TEXT",
       content: draft.trim(),
-      time: new Date().toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
+    });
 
-    setMessages((prev) => [...prev, newMessage]);
+    // Optimistically add message to UI
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        sender: "me" as const,
+        content: draft.trim(),
+        time: new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      },
+    ]);
+
     setDraft("");
     setShowEmoji(false);
   };
@@ -319,25 +376,95 @@ export function MessagesPage() {
     setDraft((prev) => `${prev}${emoji}`);
   };
 
-  const handleMockSendImages = () => {
-    const mockImages = [
-      buildMockImage("MacBook M1", "Top view - silver", "#334155"),
-      buildMockImage("MacBook M1", "Open screen angle", "#374151"),
-    ];
+  // Handle typing indicator
+  const handleDraftChange = (value: string) => {
+    setDraft(value);
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        sender: "me",
-        content: "Mình gửi thêm ảnh để bạn xem.",
-        images: mockImages,
-        time: new Date().toLocaleTimeString("vi-VN", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      },
-    ]);
+    // Send typing indicator
+    if (value.trim().length > 0) {
+      sendTyping(true);
+
+      // Clear previous timeout
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+
+      // Set timeout to stop typing after 2 seconds of no input
+      typingTimeoutRef.current = setTimeout(() => {
+        sendTyping(false);
+      }, 2000);
+    }
+  };
+
+  // Upload and send image
+  const handleSendImages = async (files: FileList) => {
+    if (!selectedConversation) return;
+
+    setUploadingImages(true);
+    const conversationId = parseInt(selectedConversation);
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const mimeType = file.type;
+        const type = mimeType.startsWith("image/") ? "images" : "documents";
+
+        // Get presigned URL
+        const presignedRes = await messageAPI.getPresignedUrl(
+          file.name,
+          mimeType,
+          type as "images" | "documents" | "videos"
+        );
+
+        const presignedData = presignedRes.data?.[0];
+        if (!presignedData) {
+          throw new Error("Không lấy được presigned URL");
+        }
+
+        // Upload file to MinIO
+        await messageAPI.uploadToPresignedUrl(
+          presignedData.presignedUrl,
+          file,
+          mimeType
+        );
+
+        // Send message via WebSocket
+        wsSendMessage({
+          conversationId,
+          messageType: type === "images" ? "IMAGE" : "FILE",
+          attachments: [
+            {
+              objectKey: presignedData.objectKey,
+              fileName: file.name,
+              mimeType: mimeType,
+              fileSize: file.size,
+            },
+          ],
+        });
+
+        // Optimistically add message to UI
+        const localUrl = URL.createObjectURL(file);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now() + i,
+            sender: "me" as const,
+            images: [localUrl],
+            time: new Date().toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          },
+        ]);
+      }
+
+      toast.success("Đã gửi ảnh");
+    } catch (error) {
+      console.error("Lỗi khi gửi ảnh:", error);
+      toast.error("Không thể gửi ảnh. Vui lòng thử lại.");
+    } finally {
+      setUploadingImages(false);
+    }
   };
 
   return (
@@ -417,13 +544,16 @@ export function MessagesPage() {
 
             <ChatFooter
               draft={draft}
-              onDraftChange={setDraft}
+              onDraftChange={handleDraftChange}
               onSend={handleSend}
               onToggleEmoji={() => setShowEmoji((p) => !p)}
               canSend={canSend}
               isRecording={isRecording}
               onToggleRecording={() => setIsRecording((p) => !p)}
-              onMockSendImages={handleMockSendImages}
+              onSendImages={handleSendImages}
+              isTyping={Object.keys(typingUsers).length > 0}
+              isUploading={uploadingImages}
+              typingUsers={Object.values(typingUsers).map((u) => u.fullName)}
             />
           </footer>
         </div>
