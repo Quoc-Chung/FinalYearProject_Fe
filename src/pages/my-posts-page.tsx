@@ -215,7 +215,7 @@ export function MyPostsPage() {
       <LeftSidebar />
 
       <div className="min-w-0 flex-1 space-y-4">
-        <MyPostsHeader />
+   
 
         <FilterBar
           tab={tab}

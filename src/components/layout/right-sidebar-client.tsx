@@ -15,6 +15,7 @@ import {
     type SuggestedSeller,
     type TodayActivity,
   } from "@/api/tab-home/tabHomeAPI";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 
 function SkeletonBlock({
@@ -59,7 +60,7 @@ function ActivitySkeleton() {
 function PostSkeleton() {
   return (
     <div className="flex gap-3 rounded-xl bg-zinc-800 p-3">
-      <SkeletonBlock className="h-16 w-16 flex-shrink-0 rounded-lg" />
+      <SkeletonBlock className="h-16 w-16 shrink-0 rounded-lg" />
       <div className="flex flex-1 flex-col justify-between">
         <div className="space-y-1.5">
           <SkeletonBlock className="h-2.5 w-3/4" />
@@ -243,7 +244,7 @@ export function RightFooter() {
                   onClick={() => navigate(`/post/${post.postId}`)}
                 >
                   {/* Thumbnail */}
-                  <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-zinc-700">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-700">
                     {post.images?.[0]?.thumbnailUrl ?? post.images?.[0]?.publicUrl ? (
                       <img
                         src={post.images[0].thumbnailUrl ?? post.images[0].publicUrl}
@@ -261,7 +262,7 @@ export function RightFooter() {
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
                     <div>
                       <div className="mb-1 flex items-center gap-1.5">
-                        <div className="flex h-5 w-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-[10px] font-semibold text-white">
+                        <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-[10px] font-semibold text-white">
                           {post.avatarUrl ? (
                             <img
                               src={post.avatarUrl}
@@ -272,18 +273,39 @@ export function RightFooter() {
                             post.fullName?.[0]?.toUpperCase() ?? "U"
                           )}
                         </div>
-                        <span className="truncate text-[11px] text-zinc-400">
-                          {post.fullName}
-                        </span>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="truncate text-[11px] text-zinc-400">
+                              {post.fullName}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent side="left" className="max-w-[200px]">
+                            {post.fullName}
+                          </TooltipContent>
+                        </Tooltip>
                         {post.address && (
-                          <span className="truncate text-[11px] text-zinc-500">
-                            · {post.address}
-                          </span>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <span className="truncate text-[11px] text-zinc-500">
+                                · {post.address}
+                              </span>
+                            </TooltipTrigger>
+                            <TooltipContent side="left" className="max-w-[200px]">
+                              {post.address}
+                            </TooltipContent>
+                          </Tooltip>
                         )}
                       </div>
-                      <p className="line-clamp-2 text-xs font-medium leading-snug text-zinc-100">
-                        {post.title}
-                      </p>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <p className="line-clamp-2 text-xs font-medium leading-snug text-zinc-100" title={post.title}>
+                            {post.title}
+                          </p>
+                        </TooltipTrigger>
+                        <TooltipContent side="left" className="max-w-[200px]">
+                          {post.title}
+                        </TooltipContent>
+                      </Tooltip>
                     </div>
                     <div className="mt-1.5 flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -294,9 +316,16 @@ export function RightFooter() {
                           <MessageSquare size={11} /> {post.countComment}
                         </span>
                       </div>
-                      <p className="text-xs font-semibold text-amber-300">
-                        {post.price.toLocaleString("vi-VN")}₫
-                      </p>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <p className="text-xs font-semibold text-amber-300 truncate max-w-[80px]">
+                            {post.price.toLocaleString("vi-VN")}₫
+                          </p>
+                        </TooltipTrigger>
+                        <TooltipContent side="left">
+                          {post.price.toLocaleString("vi-VN")}₫
+                        </TooltipContent>
+                      </Tooltip>
                     </div>
                   </div>
                 </div>

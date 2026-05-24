@@ -11,6 +11,7 @@ export type Conversation = {
   unread: number;
   isOnline: boolean;
   productTitle?: string;
+  userId?: number;
 };
 
 interface ConversationListProps {

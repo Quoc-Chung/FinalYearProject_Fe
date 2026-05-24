@@ -12,8 +12,10 @@ import {
 import createWebStorage from "redux-persist/es/storage/createWebStorage"
 import authReducer from "@/store/slices/authSlice"
 import addressReducer from "@/store/slices/addressSlice"
+import categoryReducer from "@/store/slices/categorySlice"
 import type { AuthState } from "@/types/auth"
 import type { Address } from "@/types/auth"
+import type { Category } from "@/api/category/categoryAPI"
 
 const createNoopStorage = () => {
   return {
@@ -42,6 +44,7 @@ const authPersistConfig = {
 const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
   address: addressReducer,
+  category: categoryReducer,
 })
 
 export type PersistedRootState = {
@@ -50,6 +53,11 @@ export type PersistedRootState = {
     addresses: Address[];
     defaultAddress: Address | null;
     isLoading: boolean;
+    error: string | null;
+  };
+  category: {
+    categories: Category[];
+    loading: boolean;
     error: string | null;
   };
 }

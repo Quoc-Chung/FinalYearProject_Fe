@@ -6,7 +6,8 @@ import categoryAPI from "@/api/category/categoryAPI"
 import postAPI, { type Post as ApiPostResponse } from "@/api/post/postAPI"
 import type { Category } from "@/api/category/categoryAPI"
 import type { Post as PostUI, PostImage, PostListingStatus } from "@/components/client/post/types"
-import { Loader2 } from "lucide-react"
+import { PostCardSkeleton } from "@/components/client/post/post-card-skeleton"
+import { Skeleton } from "@/components/ui/skeleton"
 
 function toPostUI(apiPost: ApiPostResponse): PostUI {
   return {
@@ -106,9 +107,21 @@ export function CategoryPostsPage() {
     return (
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
         <LeftSidebar />
-        <section className="min-w-0 flex-1">
-          <div className="flex h-64 items-center justify-center">
-            <Loader2 className="size-8 animate-spin text-zinc-500" />
+        <section className="min-w-0 flex-1 space-y-4">
+          {/* Category header skeleton */}
+          <div className="max-w-[1000px] rounded-2xl border border-zinc-800 bg-zinc-900/95 p-5">
+            <Skeleton className="mb-2 h-5 w-24 rounded-full" />
+            <Skeleton className="mb-2 h-8 w-64 rounded" />
+            <Skeleton className="h-4 w-80 rounded" />
+          </div>
+          {/* Posts skeleton */}
+          <div className="max-w-[1000px] rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+            <Skeleton className="mb-4 h-5 w-40 rounded" />
+            <div className="space-y-4">
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+              <PostCardSkeleton />
+            </div>
           </div>
         </section>
       </main>

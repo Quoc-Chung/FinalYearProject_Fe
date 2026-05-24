@@ -5,9 +5,9 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import {
-  Check,
   MapPin,
   Loader2,
   UserPlus,
@@ -18,30 +18,37 @@ import {
 
 import { useState } from "react"
 
+interface SellerListing {
+  title: string
+  price: string
+  image?: string
+  postedAt?: string
+  postId?: number
+}
+
+interface SellerStats {
+  exchanges: number
+  posts: number
+  responseRate: string
+  responseTime: string
+}
+
+interface SellerMeetLocation {
+  name: string
+  address: string
+}
+
 interface SellerInfoPanelProps {
   username: string
   avatar?: string
   joinDate: string
   trustScore: string
 
-  stats: {
-    exchanges: number
-    posts: number
-    responseRate: string
-    responseTime: string
-  }
+  stats: SellerStats
 
-  listings: {
-    title: string
-    price: string
-    image?: string
-    postedAt?: string
-  }[]
+  listings: SellerListing[]
 
-  meetLocation: {
-    name: string
-    address: string
-  }
+  meetLocation: SellerMeetLocation
 
   sharedImages: string[]
 
@@ -51,6 +58,7 @@ interface SellerInfoPanelProps {
 
   isFollowing?: boolean
   isLoading?: boolean
+  isPanelLoading?: boolean
 
   onFollowToggle?: () => void
 }
@@ -67,6 +75,7 @@ export function SellerInfoPanel({
   notes,
   isFollowing = false,
   isLoading = false,
+  isPanelLoading = false,
   onFollowToggle,
 }: SellerInfoPanelProps) {
   const [showConfirm, setShowConfirm] = useState(false)
@@ -80,12 +89,16 @@ export function SellerInfoPanel({
     onFollowToggle?.()
   }
 
+  if (isPanelLoading) {
+    return <SellerInfoPanelSkeleton />
+  }
+
   return (
     <>
-      <aside className="flex h-[90vh] min-h-0 overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0a0a0a] flex-col">
+      <aside className="flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0a0a0a]">
         {/* Header */}
         <div className="relative overflow-visible border-b border-zinc-800 px-5 py-6">
-          <div className="absolute inset-0  from-orange-500/10 via-transparent to-transparent" />
+          <div className="absolute inset-0 from-orange-500/10 via-transparent to-transparent" />
 
           <div className="relative text-center">
             <Avatar className="mx-auto mb-3 size-20 border-2 border-zinc-700 shadow-lg">
@@ -165,19 +178,19 @@ export function SellerInfoPanel({
             <div className="grid grid-cols-2 gap-2">
               {[
                 {
-                  label: "Trao đổi",
+                  label: "Bài đăng",
                   value: stats.exchanges,
                 },
                 {
-                  label: "Bài đăng",
+                  label: "Người theo dõi",
                   value: stats.posts,
                 },
                 {
-                  label: "Phản hồi",
+                  label: "Đánh giá trung bình",
                   value: stats.responseRate,
                 },
                 {
-                  label: "Trả lời",
+                  label: "Lượt đánh giá",
                   value: stats.responseTime,
                 },
               ].map((item, index) => (
@@ -214,6 +227,7 @@ export function SellerInfoPanel({
                     {item.image ? (
                       <img
                         src={item.image}
+                        alt={item.title}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -263,7 +277,7 @@ export function SellerInfoPanel({
           </section>
 
           {/* Shared Images */}
-          <section>
+          {/* <section>
             <div className="mb-3 flex items-center gap-2">
               <Images className="size-3.5 text-zinc-500" />
 
@@ -281,12 +295,13 @@ export function SellerInfoPanel({
                 >
                   <img
                     src={imageUrl}
+                    alt={`Shared image ${index + 1}`}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 </button>
               ))}
             </div>
-          </section>
+          </section> */}
 
           {/* Notes */}
           <section>
@@ -351,5 +366,88 @@ export function SellerInfoPanel({
         </div>
       )}
     </>
+  )
+}
+
+// Skeleton loading component
+function SellerInfoPanelSkeleton() {
+  return (
+    <aside className="flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0a0a0a]">
+      {/* Header Skeleton */}
+      <div className="border-b border-zinc-800 px-5 py-6">
+        <div className="text-center">
+          <Skeleton className="mx-auto mb-3 size-20 rounded-full" />
+          <Skeleton className="mx-auto mb-2 h-5 w-32" />
+          <Skeleton className="mx-auto h-4 w-24" />
+          <Skeleton className="mx-auto mt-3 h-7 w-40 rounded-full" />
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Skeleton className="h-9 rounded-lg" />
+            <Skeleton className="h-9 rounded-lg" />
+          </div>
+        </div>
+      </div>
+
+      {/* Content Skeleton */}
+      <div className="space-y-6 px-4 py-5">
+        {/* Stats Skeleton */}
+        <section>
+          <Skeleton className="mb-3 h-3 w-20" />
+          <div className="grid grid-cols-2 gap-2">
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-16 rounded-xl" />
+            ))}
+          </div>
+        </section>
+
+        {/* Listings Skeleton */}
+        <section>
+          <Skeleton className="mb-3 h-3 w-28" />
+          <div className="space-y-2">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="flex gap-3 rounded-xl border border-zinc-800 bg-zinc-900/70 p-2">
+                <Skeleton className="size-14 rounded-lg shrink-0" />
+                <div className="flex-1">
+                  <Skeleton className="mb-2 h-3 w-full" />
+                  <Skeleton className="mb-1 h-4 w-24" />
+                  <Skeleton className="h-2 w-16" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Meet Location Skeleton */}
+        <section>
+          <Skeleton className="mb-3 h-3 w-28" />
+          <Skeleton className="h-16 rounded-xl" />
+        </section>
+
+        {/* Shared Images Skeleton */}
+        <section>
+          <div className="mb-3 flex items-center gap-2">
+            <Skeleton className="size-3.5" />
+            <Skeleton className="h-3 w-20" />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <Skeleton key={i} className="aspect-square rounded-xl" />
+            ))}
+          </div>
+        </section>
+
+        {/* Notes Skeleton */}
+        <section>
+          <Skeleton className="mb-3 h-3 w-24" />
+          <div className="space-y-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2">
+                <Skeleton className="mt-1.5 size-1.5 rounded-full" />
+                <Skeleton className="h-3 w-full" />
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </aside>
   )
 }

@@ -214,6 +214,43 @@ function apiCommentToPostComment(api: CommentResponse): PostComment {
   };
 }
 
+async function generateVideoThumbnail(
+  file: File,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    const url = URL.createObjectURL(file);
+    video.src = url;
+
+    video.onloadedmetadata = () => {
+      video.currentTime = Math.min(1, video.duration / 2);
+    };
+
+    video.onseeked = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      } else {
+        resolve(url);
+      }
+      URL.revokeObjectURL(url);
+      video.remove();
+    };
+
+    video.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Failed to load video for thumbnail"));
+    };
+  });
+}
+
 async function filesToDataUrlPreviews(
   files: FileList | null,
   existingCount: number,
@@ -227,7 +264,12 @@ async function filesToDataUrlPreviews(
   const out: { url: string; isVideo: boolean }[] = [];
   for (const file of list) {
     if (file.type.startsWith("video/")) {
-      out.push({ url: URL.createObjectURL(file), isVideo: true });
+      try {
+        const thumbnail = await generateVideoThumbnail(file);
+        out.push({ url: thumbnail, isVideo: true });
+      } catch {
+        out.push({ url: URL.createObjectURL(file), isVideo: true });
+      }
     } else {
       const url = await new Promise<string | null>((resolve) => {
         const reader = new FileReader();
@@ -422,7 +464,7 @@ function CommentTreeItem({
   onCancelReply: () => void;
   onOpenShare: (commentId: number) => void;
   onDeleteComment: (commentId: number) => void;
-  replyImageUrls: string[];
+  replyImageUrls: { url: string; isVideo: boolean }[];
   replyImageFiles: File[];
   onPickReplyImages: () => void;
   onRemoveReplyImage: (index: number) => void;
@@ -635,11 +677,27 @@ function CommentTreeItem({
                         key={`reply-prev-${index}`}
                         className="relative inline-block overflow-hidden rounded-lg border border-zinc-700"
                       >
-                        <img
-                          src={src}
-                          alt=""
-                          className="h-16 w-16 object-cover"
-                        />
+                        {src.isVideo ? (
+                          <>
+                            <video
+                              src={src.url}
+                              className="h-16 w-16 object-cover"
+                              muted
+                              playsInline
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                              <div className="grid size-5 place-items-center rounded-full bg-white/80">
+                                <div className="size-0 border-[5px] border-transparent border-l-8 border-l-zinc-800 ml-0.5" />
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <img
+                            src={src.url}
+                            alt=""
+                            className="h-16 w-16 object-cover"
+                          />
+                        )}
                         <button
                           type="button"
                           title="Xóa"
@@ -1487,11 +1545,27 @@ export function PostComments({
                     key={`main-prev-${index}`}
                     className="relative inline-block overflow-hidden rounded-lg border border-zinc-700"
                   >
-                    <img
-                      src={src.url}
-                      alt=""
-                      className="h-20 w-20 object-cover"
-                    />
+                    {src.isVideo ? (
+                      <>
+                        <video
+                          src={src.url}
+                          className="h-20 w-20 object-cover"
+                          muted
+                          playsInline
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                          <div className="grid size-6 place-items-center rounded-full bg-white/80">
+                            <div className="size-0 border-[6px] border-transparent border-l-10 border-l-zinc-800 ml-0.5" />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <img
+                        src={src.url}
+                        alt=""
+                        className="h-20 w-20 object-cover"
+                      />
+                    )}
                     <button
                       type="button"
                       title="Xóa ảnh"
@@ -1526,7 +1600,11 @@ export function PostComments({
               );
               if (added.length) {
                 const newFiles = Array.from(event.target.files ?? [])
-                  .filter((f) => f.type.startsWith("image/"))
+                  .filter(
+                    (f) =>
+                      f.type.startsWith("image/") ||
+                      f.type.startsWith("video/"),
+                  )
                   .slice(0, MAX_COMMENT_IMAGES - replyImageUrls.length);
                 setReplyImageUrls((prev) =>
                   [...prev, ...added].slice(0, MAX_COMMENT_IMAGES),
@@ -1623,6 +1701,7 @@ export function PostComments({
                     setReplyTargetId(commentId);
                     setReplyDraft("");
                     setReplyImageUrls([]);
+                    setReplyImageFiles([]);
                   }}
                   onReplyDraftChange={setReplyDraft}
                   onSubmitReply={handleSubmitReply}
@@ -1630,12 +1709,13 @@ export function PostComments({
                     setReplyTargetId(null);
                     setReplyDraft("");
                     setReplyImageUrls([]);
+                    setReplyImageFiles([]);
                   }}
                   onOpenShare={(commentId) =>
                     setShareDialogCommentId(commentId)
                   }
                   onDeleteComment={handleDeleteComment}
-                  replyImageUrls={replyImageUrls.map((img) => img.url)}
+                  replyImageUrls={replyImageUrls}
                   replyImageFiles={replyImageFiles}
                   onPickReplyImages={() => replyFileInputRef.current?.click()}
                   onRemoveReplyImage={(index) =>

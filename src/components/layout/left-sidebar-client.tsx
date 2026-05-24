@@ -1,19 +1,17 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { SidebarIcon } from "@/components/admin/common/side-bar-icon";
 import {
   home,
   trend,
   trending,
-  search as searchImg,
   laptop,
   camera,
   smartwatch,
   monitor,
   game,
   chip,
-  bookmark,
   speechBubble,
   chat,
   cyberSecurity,
@@ -21,7 +19,8 @@ import {
   application,
   videoLesson,
 } from "@/assets/left-sidebar";
-import categoryAPI, { type Category } from "@/api/category/categoryAPI";
+import { useAppDispatch, useAppSelector } from "@/store/index";
+import { fetchCategories } from "@/store/slices/categorySlice";
 
 type SidebarItem = {
   label: string;
@@ -125,21 +124,14 @@ export function LeftSidebar({
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
-  const [categories, setCategories] = useState<Category[]>([]);
+  const dispatch = useAppDispatch();
+  const categories = useAppSelector((state) => state.category.categories);
 
   useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const res = await categoryAPI.getRootCategories();
-        if (res.status.code === "200" && res.data) {
-          setCategories(res.data);
-        }
-      } catch (err) {
-        console.error("Failed to fetch categories:", err);
-      }
-    };
-    fetchCategories();
-  }, []);
+    if (categories.length === 0) {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, categories.length]);
 
   const defaultDiscoverItems: SidebarItem[] = [
     { label: "Trang chủ", path: "/", iconSrc: home },

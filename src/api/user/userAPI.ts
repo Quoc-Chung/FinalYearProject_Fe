@@ -131,3 +131,82 @@ export const unfollowUser = async (
   );
   return response.data;
 };
+
+// Types for Seller Info API
+export interface SellerListing {
+  postId: number;
+  title: string;
+  price: number;
+  formattedPrice: string;
+  postedAt: string;
+  image: string;
+}
+
+export interface SellerStats {
+  exchanges: number;
+  posts: number;
+  responseRate: string;
+  responseTime: string;
+}
+
+export interface SellerMeetLocation {
+  name: string;
+  address: string;
+}
+
+export interface SellerInfo {
+  userId: number;
+  username: string;
+  joinDate: string;
+  trustScore: string;
+  stats: SellerStats;
+  listings: SellerListing[];
+  meetLocation: SellerMeetLocation;
+  sharedImages: string[];
+  notes: string[];
+}
+
+export interface TrustScore {
+  userId: number;
+  trustScore: number;
+  avgRating: number;
+  reviewCount: number;
+  followerCount: number;
+  violationCount: number;
+  ratingBonus: number;
+  tenureBonus: number;
+  violationPenalty: number;
+  scoreBreakdown: string;
+  responseRate?: string;
+  responseTime?: string;
+}
+
+export interface TrustScoreResponse extends ApiResponse<TrustScore[]> {}
+
+/**
+ * Lấy thông tin seller profile của một user.
+ * GET /api/user/seller/{userId}
+ * @param userId - ID của người dùng cần lấy thông tin
+ */
+export const getSellerInfo = async (
+  userId: number
+): Promise<ApiResponse<SellerInfo[]>> => {
+  const response = await axiosInstance.get<ApiResponse<SellerInfo[]>>(
+    `/user/seller/${userId}`
+  );
+  return response.data;
+};
+
+/**
+ * Lấy điểm trust score của một user.
+ * GET /api/user/trust-score/{userId}
+ * @param userId - ID của người dùng cần lấy trust score
+ */
+export const getTrustScore = async (
+  userId: number
+): Promise<TrustScoreResponse> => {
+  const response = await axiosInstance.get<TrustScoreResponse>(
+    `/user/trust-score/${userId}`
+  );
+  return response.data;
+};
