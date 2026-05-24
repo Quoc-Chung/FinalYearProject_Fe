@@ -89,6 +89,7 @@ type LeftSidebarProps = {
   discoverItems?: SidebarItem[];
   mineItems?: SidebarItem[];
   helpItems?: SidebarItem[];
+  height?: string;
 };
 
 const iconMap: Record<string, string> = {
@@ -119,6 +120,7 @@ export function LeftSidebar({
   discoverItems: discoverItemsProp,
   mineItems: mineItemsProp,
   helpItems: helpItemsProp,
+  height
 }: LeftSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -143,7 +145,6 @@ export function LeftSidebar({
     { label: "Trang chủ", path: "/", iconSrc: home },
     { label: "Bài đăng hot", path: "/hot", iconSrc: trend },
     { label: "Mới nhất", path: "/newest", iconSrc: trending },
-    { label: "Tìm kiếm", path: "/filter", iconSrc: searchImg },
   ];
 
   const defaultMineItems: SidebarItem[] = [
@@ -203,7 +204,7 @@ export function LeftSidebar({
   };
 
   return (
-    <aside className="no-scrollbar sticky top-4 max-h-[calc(100vh-2rem)] w-[280px] shrink-0 overflow-y-auto rounded-2xl bg-black px-3 pt-0 pb-3">
+    <aside className={`no-scrollbar sticky top-4 ${height || "max-h-[calc(100vh-2rem)]"} w-[280px] shrink-0 overflow-y-auto rounded-2xl bg-black px-3 pt-0 pb-3`}>
       <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
         <Avatar className="size-9">
           <AvatarImage src="https://i.pravatar.cc/80?img=68" alt="TechCũ" />

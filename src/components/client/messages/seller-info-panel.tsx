@@ -60,7 +60,7 @@ export function SellerInfoPanel({
     setShowConfirm(false);
   };
   return (
-    <aside className="hidden min-h-0 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950 xl:flex xl:flex-col">
+    <aside className="hidden min-h-0 overflow-y-auto rounded-2xl border border-zinc-800 bg-zinc-950 xl:flex xl:flex-col h-[90vh]">
       <div className="border-b border-zinc-800 bg-linear-to-b from-zinc-900 to-zinc-950 px-5 py-6 text-center">
         <Avatar className="mx-auto mb-2 size-16 bg-zinc-800 text-xl font-semibold text-zinc-100">
           {avatar ? (

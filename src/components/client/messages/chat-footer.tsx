@@ -27,6 +27,7 @@ interface ChatFooterProps {
   isTyping?: boolean
   isUploading?: boolean
   typingUsers?: string[]
+  focusTrigger: number
 }
 
 export function ChatFooter({
@@ -40,6 +41,7 @@ export function ChatFooter({
   isTyping,
   isUploading,
   typingUsers,
+  focusTrigger,
 }: ChatFooterProps) {
   const [showAttachMenu, setShowAttachMenu] = useState(false)
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
@@ -48,7 +50,7 @@ export function ChatFooter({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const videoInputRef = useRef<HTMLInputElement>(null)
-
+  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -78,6 +80,10 @@ export function ChatFooter({
       color: "text-pink-400",
     },
   ]
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [focusTrigger])
 
   return (
     <div className="relative border-zinc-800 bg-zinc-950 py-2.5">
@@ -167,30 +173,7 @@ export function ChatFooter({
         </div>
       )}
 
-      {/* Uploading indicator */}
-      {isUploading && (
-        <div className="mb-2 flex items-center gap-2.5 px-1">
-          <div className="relative flex h-7 flex-1 items-center overflow-hidden rounded-full border border-blue-500/20 bg-zinc-900 px-3">
-            <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.4s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-blue-500/10 to-transparent" />
-            <span className="relative mr-2 flex size-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-60" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-blue-400" />
-            </span>
-            <span className="relative text-[11px] font-medium tracking-wide text-blue-400/80">
-              Đang tải ảnh lên
-            </span>
-            <span className="ml-0.5 flex gap-0.5">
-              {[0, 200, 400].map((d) => (
-                <span
-                  key={d}
-                  className="size-0.5 animate-bounce rounded-full bg-blue-400/60"
-                  style={{ animationDelay: `${d}ms` }}
-                />
-              ))}
-            </span>
-          </div>
-        </div>
-      )}
+
 
       {/* Attach dropdown */}
       {showAttachMenu && (
@@ -257,6 +240,7 @@ export function ChatFooter({
 
         <div className="relative flex-1">
           <input
+            ref={inputRef}
             value={draft}
             onChange={(e) => onDraftChange(e.target.value)}
             onKeyDown={(e) => {

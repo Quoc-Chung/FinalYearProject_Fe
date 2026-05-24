@@ -134,6 +134,7 @@ export function MessagesPage() {
   const [draft, setDraft] = useState("");
   const [showEmoji, setShowEmoji] = useState(false);
   const previewUrlsRef = useRef<string[]>([])
+  const [focusTrigger, setFocusTrigger] = useState(0)
 
   type PreviewFile = {
     file: File
@@ -408,6 +409,8 @@ export function MessagesPage() {
     setMessages([])
     setDraft("")
     setShowEmoji(false)
+
+     setFocusTrigger((prev) => prev + 1)
   }
 
 
@@ -638,10 +641,11 @@ export function MessagesPage() {
   const chatContainerRef = useRef<HTMLDivElement>(null)
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar />
+        <LeftSidebar height="max-h-[calc(100vh-6rem)]" />
+  
 
       {/* Chat Area - bên phải */}
-      <section className="grid min-h-[calc(100vh-92px)] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
+      <section className="grid h-[85vh] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
         {/* Chat container */}
         <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
           {/* Conversation list header */}
@@ -655,7 +659,7 @@ export function MessagesPage() {
           {selectedConversation ? (
             <div
               ref={chatContainerRef}
-              className="min-h-0 flex-1 overflow-y-auto bg-zinc-900 px-4"
+              className="min-h-0 flex-1 max-h-[69vh] overflow-y-auto no-scrollbar bg-zinc-900 px-4"
             >
               <ChatMessages
                 messages={currentMessages}
@@ -664,7 +668,7 @@ export function MessagesPage() {
               />
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col items-center justify-center bg-zinc-900 p-8">
+            <div className="flex min-h-0 max-h-[69vh]  flex-1 flex-col items-center justify-center bg-zinc-900 p-8">
               <div className="text-center">
                 <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-800">
                   <svg
@@ -705,20 +709,25 @@ export function MessagesPage() {
               isTyping={Object.keys(typingUsers).length > 0}
               isUploading={uploadingImages}
               typingUsers={Object.values(typingUsers).map((u) => u.fullName)}
+              
+               focusTrigger={focusTrigger}
+
             />
           </footer>
         </div>
 
         {/* Seller Info Panel */}
-        <div className="hidden h-full overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 xl:block">
-          <SellerInfoPanel
-            {...currentSellerInfo}
-            avatar={selectedConversationData?.avatar}
-            userId={selectedConversationData?.userId}
-            isFollowing={isFollowing}
-            isLoading={followLoading}
-            onFollowToggle={handleFollowToggle}
-          />
+        <div className="hidden xl:block">
+          <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+            <SellerInfoPanel
+              {...currentSellerInfo}
+              avatar={selectedConversationData?.avatar}
+              userId={selectedConversationData?.userId}
+              isFollowing={isFollowing}
+              isLoading={followLoading}
+              onFollowToggle={handleFollowToggle}
+            />
+          </div>
         </div>
       </section>
     </main>

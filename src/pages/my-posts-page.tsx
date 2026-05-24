@@ -150,7 +150,6 @@ export function MyPostsPage() {
     () => discoverItems.map((item) => ({ ...item, active: false })),
     [],
   )
-
   const mineItemsActive = useMemo(
     () =>
       mineItems.map((item) => ({

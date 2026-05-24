@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Dialog, DialogContent } from "../../ui/dialog"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 
@@ -157,22 +157,28 @@ export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }:
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [lightboxItems, setLightboxItems] = useState<LightboxItem[]>([])
   const [lightboxIndex, setLightboxIndex] = useState(0)
+  const bottomRef = useRef<HTMLDivElement>(null)
 
   const openLightbox = (items: LightboxItem[], index: number) => {
     setLightboxItems(items)
     setLightboxIndex(index)
     setLightboxOpen(true)
   }
-  useEffect(() => {
-    const container = scrollContainerRef.current
+useLayoutEffect(() => {
+  bottomRef.current?.scrollIntoView({
+    behavior: "auto",
+    block: "end",
+  })
 
-    if (!container) return
-
-    container.scrollTo({
-      top: container.scrollHeight,
+  const timeout = setTimeout(() => {
+    bottomRef.current?.scrollIntoView({
       behavior: "smooth",
+      block: "end",
     })
-  }, [messages])
+  }, 100)
+
+  return () => clearTimeout(timeout)
+}, [messages])
 
   return (
     <div className="flex flex-col justify-start py-4">
@@ -364,6 +370,7 @@ export function ChatMessages({ messages, typingUsers = [], scrollContainerRef }:
             </div>
           </div>
         )}
+        <div ref={bottomRef} />
       </div>
 
       <ChatLightbox
