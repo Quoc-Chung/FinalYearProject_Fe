@@ -90,8 +90,6 @@ export function PostDetailPage() {
       try {
         setLoading(true)
         setSellerLoading(true)
-
-        // Fetch post first to get author userId
         const postResponse = await postAPI.getPostById(Number(postId))
 
         if (postResponse.data && postResponse.data.length > 0) {
@@ -100,7 +98,6 @@ export function PostDetailPage() {
           const mapped = mapApiPostToCardPost(apiPost)
           setPost(mapped)
 
-          // Now fetch seller info using postId
           setSellerLoading(true)
           try {
             const sellerResponse = await postAPI.getPostDetailUser(apiPost.postId)

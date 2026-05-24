@@ -101,8 +101,9 @@ const defaultSellerInfo = {
 };
 type MessagePageState = {
   selectedConversation?: string;
-  sellerUserId?: number;
+  selectedUserId?: number;
 };
+
 export function MessagesPage() {
   const location = useLocation();
   const currentUser = useAppSelector((state) => state.auth.user);
@@ -293,11 +294,11 @@ export function MessagesPage() {
               lastMessage: conv.lastMessage || "Chưa có tin nhắn",
               time: conv.lastMessageAt
                 ? new Date(conv.lastMessageAt).toLocaleString("vi-VN", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
+                  day: "2-digit",
+                  month: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
                 : "Vừa xong",
               unread: 0,
               isOnline: otherParticipant?.isOnline || false,
@@ -313,10 +314,11 @@ export function MessagesPage() {
             setSelectedConversation(state.selectedConversation);
           }
 
-          if (state?.sellerUserId) {
-            setSellerInfoId(state.sellerUserId);
+          if (state?.selectedUserId) {
+            setSellerInfoId(state.selectedUserId);
           }
           window.history.replaceState({}, document.title);
+          console.log("Người được chọn là: ", sellerUserId)
         }
       } catch (error) {
         console.error("Lỗi khi tải danh sách cuộc trò chuyện:", error);
@@ -330,6 +332,10 @@ export function MessagesPage() {
       fetchConversations();
     }
   }, [location.state, currentUser?.userId]);
+
+  useEffect(() => {
+    console.log("sellerUserId updated:", sellerUserId);
+  }, [sellerUserId]);
 
   // Fetch messages when selecting a conversation
   useEffect(() => {
@@ -388,7 +394,6 @@ export function MessagesPage() {
   }, [showEmoji]);
 
   const currentMessages = messages;
-  const currentSellerInfo = {};
 
   const canSend = draft.trim().length > 0 || previewFiles.length > 0;
 
@@ -424,14 +429,10 @@ export function MessagesPage() {
 
     setPreviewFiles((prev) => [...prev, ...newFiles]);
   };
-
-  // Remove image from preview
   const handleRemovePreviewFile = (index: number) => {
     setPreviewFiles((prev) => {
       const newFiles = [...prev];
-
       const removedFile = newFiles[index];
-
       if (removedFile) {
         URL.revokeObjectURL(removedFile.url);
 
@@ -571,9 +572,9 @@ export function MessagesPage() {
         prev.map((msg) =>
           msg.id === tempId
             ? {
-                ...msg,
-                isUploading: false,
-              }
+              ...msg,
+              isUploading: false,
+            }
             : msg,
         ),
       );
