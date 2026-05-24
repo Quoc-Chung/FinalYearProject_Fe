@@ -1182,14 +1182,6 @@ export function PostCard({
             <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleOpenSavePostDialog}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
-          >
-            <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
-            <span className=" text-[11px] hidden sm:inline">Lưu bài viết</span>
-          </button>
         </footer>
 
         {/* ── Review Dialog ─────────────────────────────────────────────── */}
@@ -1282,29 +1274,6 @@ export function PostCard({
                               : "text-zinc-500",
                           ].join(" ")}
                         />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">
-                    Nhận xét nhanh
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      "Giao dịch nhanh",
-                      "Hàng đúng mô tả",
-                      "Nhiệt tình",
-                      "Giá hợp lý",
-                      "Uy tín cao",
-                    ].map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        className="rounded-full border border-zinc-700 px-3 py-1 text-xs text-zinc-300 transition hover:bg-zinc-800"
-                      >
-                        {item}
                       </button>
                     ))}
                   </div>
