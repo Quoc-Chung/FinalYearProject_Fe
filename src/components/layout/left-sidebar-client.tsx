@@ -145,6 +145,7 @@ export function LeftSidebar({
     { label: "Trang chủ", path: "/", iconSrc: home },
     { label: "Bài đăng hot", path: "/hot", iconSrc: trend },
     { label: "Mới nhất", path: "/newest", iconSrc: trending },
+    { label: "Bài theo dõi", path: "/post-following", iconSrc: trend},
   ];
 
   const defaultMineItems: SidebarItem[] = [
@@ -154,7 +155,7 @@ export function LeftSidebar({
       iconSrc: application,
       badge: "3",
     },
-    { label: "Bài đã lưu", path: "/saved-posts", iconSrc: bookmark },
+  
     { label: "Tin nhắn", path: "/messages", iconSrc: speechBubble },
   ];
 

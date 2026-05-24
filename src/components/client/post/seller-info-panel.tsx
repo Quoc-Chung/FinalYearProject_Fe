@@ -176,7 +176,7 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
         console.log("DEBUG: No conversation found, creating new one");
         const createRes = await conversationAPI.create(seller.sellerUserId)
         console.log("DEBUG createRes:", createRes);
-        
+
         if (
           createRes.data &&
           Array.isArray(createRes.data) &&
@@ -191,7 +191,11 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
 
       console.log("DEBUG conversationId:", conversationId);
       navigate("/messages", {
-        state: { selectedConversation: String(conversationId) }
+        state: {
+          selectedConversation: String(conversationId),
+          selectedUserId: seller.sellerUserId,
+        }
+
       })
     } catch (error) {
       console.error("Lỗi khi mở tin nhắn:", error)
@@ -304,7 +308,7 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 {seller.location}
               </p>
               <p>
-             
+
               </p>
             </div>
 
@@ -319,9 +323,8 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 </Button>
                 <Button
                   variant="outline"
-                  className={`h-9 w-full rounded-lg border-zinc-700 text-zinc-200 hover:bg-zinc-800 ${
-                    following ? "border-emerald-600/50 bg-emerald-600/10" : "bg-zinc-900"
-                  }`}
+                  className={`h-9 w-full rounded-lg border-zinc-700 text-zinc-200 hover:bg-zinc-800 ${following ? "border-emerald-600/50 bg-emerald-600/10" : "bg-zinc-900"
+                    }`}
                   onClick={handleFollowClick}
                   disabled={followLoading}
                 >
@@ -460,11 +463,10 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 type="button"
                 onClick={handleConfirmFollow}
                 disabled={followLoading}
-                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-                  following
+                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${following
                     ? "bg-red-600 text-white hover:bg-red-700"
                     : "bg-emerald-600 text-white hover:bg-emerald-700"
-                } disabled:opacity-50`}
+                  } disabled:opacity-50`}
               >
                 {following ? "Hủy theo dõi" : "Theo dõi"}
               </button>

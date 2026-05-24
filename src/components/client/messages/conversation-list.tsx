@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search } from "lucide-react";
-import { Loader2 } from "lucide-react";
+
 
 export type Conversation = {
   id: string;
@@ -18,6 +18,29 @@ interface ConversationListProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
   isLoading?: boolean;
+}
+function ConversationSkeleton({length = 5}: {length?: number}) {
+  return (
+    <>
+      {[...Array(length)].map((_, i) => (
+        <div
+          key={i}
+          className="flex shrink-0 flex-col items-center gap-1.5 px-3 py-2"
+        >
+          {/* Avatar skeleton */}
+          <div className="relative">
+            <div className="size-11 animate-pulse rounded-full bg-zinc-800" />
+
+            {/* online dot */}
+            <div className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-zinc-950 bg-zinc-700" />
+          </div>
+
+          {/* username skeleton */}
+          <div className="h-2.5 w-12 animate-pulse rounded bg-zinc-800" />
+        </div>
+      ))}
+    </>
+  );
 }
 
 export function ConversationList({
@@ -46,10 +69,7 @@ export function ConversationList({
       {/* Horizontal scrollable conversation list */}
       <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
         {isLoading ? (
-          <div className="flex items-center gap-2 py-2">
-            <Loader2 className="size-4 animate-spin text-zinc-500" />
-            <span className="text-xs text-zinc-500">Đang tải...</span>
-          </div>
+          <ConversationSkeleton length={conversations.length} />
         ) : conversations.length === 0 ? (
           <p className="py-2 text-xs text-zinc-500">
             Chưa có cuộc trò chuyện nào
@@ -59,11 +79,10 @@ export function ConversationList({
             <button
               key={conv.id}
               onClick={() => onSelect(conv.id)}
-              className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${
-                selectedId === conv.id
-                  ? "bg-orange-500/20"
-                  : "hover:bg-zinc-800/60"
-              }`}
+              className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${selectedId === conv.id
+                ? "bg-orange-500/20"
+                : "hover:bg-zinc-800/60"
+                }`}
             >
               {/* Avatar with online dot + unread badge */}
               <div className="relative">
@@ -87,13 +106,12 @@ export function ConversationList({
 
               {/* Username truncated */}
               <span
-                className={`max-w-[60px] truncate text-[11px] ${
-                  selectedId === conv.id
-                    ? "font-semibold text-orange-400"
-                    : conv.unread > 0
-                      ? "font-semibold text-zinc-100"
-                      : "text-zinc-400"
-                }`}
+                className={`max-w-[60px] truncate text-[11px] ${selectedId === conv.id
+                  ? "font-semibold text-orange-400"
+                  : conv.unread > 0
+                    ? "font-semibold text-zinc-100"
+                    : "text-zinc-400"
+                  }`}
               >
                 {conv.username.split(".")[0]}
               </span>

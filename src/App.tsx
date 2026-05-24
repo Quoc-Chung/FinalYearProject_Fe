@@ -35,6 +35,7 @@ import { ProtectedRoute } from "./components/client/auth/route-guard";
 import { HomeHeaderWrapper } from "./components/client/auth/home-header-wrapper";
 import { PublicOnlyRoute } from "./components/client/auth/route-guard";
 import { AdminRoute } from "./components/client/auth/route-guard";
+import { FollowPage } from "./pages/follow-page";
 function App() {
   return (
     <TokenRefreshGate>
@@ -48,7 +49,7 @@ function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/hot" element={<HomePage />} />
                   <Route path="/newest" element={<HomePage />} />
-                  <Route path="/filter" element={<HomePage />} />
+                  <Route path="/post-following" element={<FollowPage />} />      
                   <Route
                     path="/category/:categoryId"
                     element={<CategoryPostsPage />}
@@ -67,7 +68,7 @@ function App() {
                   />
                   <Route path="/edit-profile" element={<EditProfilePage />} />
                   <Route path="/create-post" element={<CreatePostPage />} />
-                  <Route path="/saved-posts" element={<SavedPostsPage />} />
+                  {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
                   <Route
                     path="/help/huong-dan-mua-ban"
                     element={<HelpBuySellPage />}

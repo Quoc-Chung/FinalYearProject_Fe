@@ -255,14 +255,6 @@ export function HomeHotFeed({ posts: propPosts }: HomeHotFeedProps) {
           key={post.id}
           className="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-2 shadow-[0_18px_30px_-24px_rgba(0,0,0,0.9)]"
         >
-          <div className="mb-2 flex items-center gap-2 px-2">
-            <span className="inline-flex size-6 items-center justify-center rounded-full bg-rose-500/20 text-xs font-semibold text-rose-300">
-              #{index + 1}
-            </span>
-            <p className="text-xs text-zinc-400">
-              Hot score: {getHotScore(post)}
-            </p>
-          </div>
           <PostCard post={post} />
         </div>
       ))}

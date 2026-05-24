@@ -17,9 +17,16 @@ import {
   } from "@/api/tab-home/tabHomeAPI";
 
 
-function SkeletonBlock({ className = "" }: { className?: string }) {
+function SkeletonBlock({
+  className = "",
+  style,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <div
+      style={style}
       className={`animate-pulse rounded bg-zinc-700/50 ${className}`}
     />
   );
@@ -72,7 +79,11 @@ function SearchSkeleton() {
   return (
     <div className="flex flex-wrap gap-2">
       {[80, 96, 64, 112, 72, 88].map((w, i) => (
-        <SkeletonBlock key={i} className={`h-7 rounded-xl w-[${w}px]`} />
+        <SkeletonBlock
+          key={i}
+          className="h-7 rounded-xl"
+          style={{ width: `${w}px` }}
+        />
       ))}
     </div>
   );

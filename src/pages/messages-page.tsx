@@ -1,10 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { LeftSidebar } from "@/components/layout/left-sidebar-client";
-import {
-  ChatMessages,
-  ConversationList,
-} from "@/components/client/messages";
+import { ChatMessages, ConversationList } from "@/components/client/messages";
 import { SellerInfoPanel } from "@/components/client/messages/seller-info-panel";
 import type { Conversation } from "@/components/client/messages";
 import { ChatFooter } from "@/components/client/messages/chat-footer";
@@ -12,10 +9,15 @@ import conversationAPI from "@/api/conversation/conversationAPI";
 import messageAPI from "@/api/message/messageAPI";
 import { followUser, unfollowUser } from "@/api/user/userAPI";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
-import type { ChatMessageResponse, TypingEvent, ReadReceiptEvent, AttachmentInfo, MessageType } from "@/hooks/useChatWebSocket";
+import type {
+  ChatMessageResponse,
+  TypingEvent,
+  ReadReceiptEvent,
+  AttachmentInfo,
+  MessageType,
+} from "@/hooks/useChatWebSocket";
 import { toast } from "sonner";
 import { useAppSelector } from "@/store/index";
-
 
 type ChatMessage = {
   id: number;
@@ -28,97 +30,79 @@ type ChatMessage = {
   senderAvatar?: string;
   messageType?: string;
 };
-
-const sellerInfoByConversation: Record<string, any> = {
-  "1": {
-    username: "minhhoang.dev",
-    joinDate: "Hà Nội - Tham gia 2022",
-    trustScore: "4.8 - 98 điểm uy tín",
-    stats: { sold: 34, active: 2, responseRate: "100%", responseTime: "<1h" },
-    listings: [
-      {
-        title: "MacBook Pro M1",
-        price: "20.900.000 đ",
-        status: "Bán",
-        emoji: "💻",
-      },
-      {
-        title: "AirPods Pro 2",
-        price: "4.200.000 đ",
-        status: "Đã bán",
-        emoji: "🎧",
-      },
-    ],
-    meetLocation: {
-      name: "Keangnam Landmark",
-      address: "Cầu Giấy, Hà Nội - ~2.3km",
-    },
-    sharedImages: [],
-    notes: [
-      "Gặp mặt ở nơi công cộng",
-      "Kiểm tra kỹ trước khi thanh toán",
-      "Không chuyển khoản trước khi gặp",
-    ],
-  },
-  "2": {
-    username: "tran_thuy",
-    joinDate: "TP.HCM - Tham gia 2023",
-    trustScore: "4.5 - 85 điểm uy tín",
-    stats: { sold: 12, active: 3, responseRate: "95%", responseTime: "<2h" },
-    listings: [
-      {
-        title: "iPhone 15 Pro Max",
-        price: "26.500.000 đ",
-        status: "Bán",
-        emoji: "📱",
-      },
-    ],
-    meetLocation: { name: "Saigon Centre", address: "Quận 1, TP.HCM - ~1.5km" },
-    sharedImages: [],
-    notes: ["Giao hàng toàn quốc", "Có thể ship nhanh trong ngày"],
-  },
-};
-
 const defaultSellerInfo = {
-  username: "minhhoang.dev",
-  joinDate: "Hà Nội - Tham gia 2022",
-  trustScore: "4.8 - 98 điểm uy tín",
-  stats: { sold: 34, active: 2, responseRate: "100%", responseTime: "<1h" },
+  username: "Nguyễn Minh Hoàng",
+
+  joinDate: "Tham gia từ 2023",
+
+  trustScore: "4.9 • Người dùng uy tín",
+
+  stats: {
+    exchanges: 28,
+    posts: 14,
+    responseRate: "98%",
+    responseTime: "< 10 phút",
+  },
+
   listings: [
     {
-      title: "MacBook Pro M1",
-      price: "20.900.000 đ",
-      status: "Bán",
-      emoji: "💻",
+      title: "Pass bàn phím cơ AKKO 5075B Plus còn mới",
+      price: "1.850.000₫",
+      postedAt: "2 giờ trước",
+      image:
+        "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?q=80&w=600",
     },
+
     {
-      title: "AirPods Pro 2",
-      price: "4.200.000 đ",
-      status: "Đã bán",
-      emoji: "🎧",
+      title: "Tai nghe Sony WH-1000XM4 fullbox",
+      price: "4.200.000₫",
+      postedAt: "Hôm qua",
+      image:
+        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=600",
+    },
+
+    {
+      title: "Màn hình LG UltraWide 29 inch",
+      price: "3.600.000₫",
+      postedAt: "3 ngày trước",
+      image:
+        "https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc?q=80&w=600",
     },
   ],
+
   meetLocation: {
-    name: "Keangnam Landmark",
-    address: "Cầu Giấy, Hà Nội - ~2.3km",
+    name: "Times City",
+    address: "Hai Bà Trưng, Hà Nội",
   },
-  sharedImages: [],
+
+  sharedImages: [
+    "https://images.unsplash.com/photo-1517336714739-489689fd1ca8?q=80&w=500",
+
+    "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=500",
+
+    "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?q=80&w=500",
+
+    "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=500",
+
+    "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=500",
+
+    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=500",
+  ],
+
   notes: [
-    "Gặp mặt ở nơi công cộng",
-    "Kiểm tra kỹ trước khi thanh toán",
-    "Không chuyển khoản trước khi gặp",
+    "Ưu tiên gặp trực tiếp để kiểm tra sản phẩm.",
+
+    "Có thể hỗ trợ ship nội thành Hà Nội.",
+
+    "Thường phản hồi rất nhanh vào buổi tối.",
+
+    "Cho test kỹ trước khi nhận hàng.",
   ],
 };
-
-const reactionOptions = [
-  { id: "like", emoji: "👍", label: "Thích" },
-  { id: "love", emoji: "❤️", label: "Yêu thích" },
-  { id: "haha", emoji: "😂", label: "Haha" },
-  { id: "wow", emoji: "😮", label: "Wow" },
-  { id: "sad", emoji: "😢", label: "Buồn" },
-  { id: "angry", emoji: "😡", label: "Phẫn nộ" },
-];
-
+type MessagePageState = {
+  selectedConversation?: string;
+  sellerUserId?: number;
+};
 export function MessagesPage() {
   const location = useLocation();
   const currentUser = useAppSelector((state) => state.auth.user);
@@ -127,26 +111,31 @@ export function MessagesPage() {
   const [selectedConversation, setSelectedConversation] = useState<
     string | null
   >(null);
-  const [selectedConversationData, setSelectedConversationData] = useState<any>(null);
+  const [sellerUserId, setSellerInfoId] = useState<number | null>(null);
+
+  const [selectedConversationData, setSelectedConversationData] =
+    useState<any>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [showEmoji, setShowEmoji] = useState(false);
-  const previewUrlsRef = useRef<string[]>([])
-  const [focusTrigger, setFocusTrigger] = useState(0)
+  const previewUrlsRef = useRef<string[]>([]);
+  const [focusTrigger, setFocusTrigger] = useState(0);
 
   type PreviewFile = {
-    file: File
-    url: string
-    type: "image" | "video" | "document"
-  }
+    file: File;
+    url: string;
+    type: "image" | "video" | "document";
+  };
 
-  const [previewFiles, setPreviewFiles] = useState<PreviewFile[]>([])
+  const [previewFiles, setPreviewFiles] = useState<PreviewFile[]>([]);
 
   const emojiRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [typingUsers, setTypingUsers] = useState<Record<number, TypingEvent>>({});
+  const [typingUsers, setTypingUsers] = useState<Record<number, TypingEvent>>(
+    {},
+  );
   const [uploadingImages, setUploadingImages] = useState(false);
 
   const handleMessageReceived = useCallback(
@@ -180,13 +169,10 @@ export function MessagesPage() {
 
           videos: videos.length > 0 ? videos : undefined,
 
-          time: new Date(message.createdAt).toLocaleTimeString(
-            "vi-VN",
-            {
-              hour: "2-digit",
-              minute: "2-digit",
-            }
-          ),
+          time: new Date(message.createdAt).toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
 
           senderName: message.senderName,
 
@@ -196,26 +182,28 @@ export function MessagesPage() {
         },
       ]);
     },
-    [selectedConversation, currentUser?.userId]
+    [selectedConversation, currentUser?.userId],
   );
-  const handleTypingReceived = useCallback((event: TypingEvent) => {
-    // Don't show typing if it's from current user
-    if (event.userId === currentUser?.userId) return;
+  const handleTypingReceived = useCallback(
+    (event: TypingEvent) => {
+      if (event.userId === currentUser?.userId) return;
 
-    setTypingUsers((prev) => ({
-      ...prev,
-      [event.userId]: event,
-    }));
+      setTypingUsers((prev) => ({
+        ...prev,
+        [event.userId]: event,
+      }));
 
-    // Clear typing after 3 seconds
-    setTimeout(() => {
-      setTypingUsers((prev) => {
-        const newState = { ...prev };
-        delete newState[event.userId];
-        return newState;
-      });
-    }, 3000);
-  }, [currentUser?.userId]);
+      // Clear typing after 3 seconds
+      setTimeout(() => {
+        setTypingUsers((prev) => {
+          const newState = { ...prev };
+          delete newState[event.userId];
+          return newState;
+        });
+      }, 3000);
+    },
+    [currentUser?.userId],
+  );
 
   const handleReadReceiptReceived = useCallback((event: ReadReceiptEvent) => {
     console.log("Read receipt received:", event);
@@ -247,7 +235,7 @@ export function MessagesPage() {
     if (conv) {
       // Find the other participant info from conversations list
       const otherParticipant = conversations.find(
-        (c) => c.id === selectedConversation
+        (c) => c.id === selectedConversation,
       );
       setSelectedConversationData(otherParticipant);
     }
@@ -278,10 +266,10 @@ export function MessagesPage() {
   useEffect(() => {
     return () => {
       previewUrlsRef.current.forEach((url) => {
-        URL.revokeObjectURL(url)
-      })
-    }
-  }, [])
+        URL.revokeObjectURL(url);
+      });
+    };
+  }, []);
 
   // Fetch conversations from API
   useEffect(() => {
@@ -293,9 +281,10 @@ export function MessagesPage() {
         if (res.status.code === "200" && res.data && Array.isArray(res.data)) {
           const mapped: Conversation[] = res.data.map((conv) => {
             // Find the other participant (not current user)
-            const otherParticipant = conv.participants?.find(
-              (p) => p.userId !== currentUser?.userId
-            ) || conv.creator;
+            const otherParticipant =
+              conv.participants?.find(
+                (p) => p.userId !== currentUser?.userId,
+              ) || conv.creator;
 
             return {
               id: String(conv.conversationId),
@@ -304,11 +293,11 @@ export function MessagesPage() {
               lastMessage: conv.lastMessage || "Chưa có tin nhắn",
               time: conv.lastMessageAt
                 ? new Date(conv.lastMessageAt).toLocaleString("vi-VN", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
                 : "Vừa xong",
               unread: 0,
               isOnline: otherParticipant?.isOnline || false,
@@ -319,13 +308,15 @@ export function MessagesPage() {
 
           setConversations(mapped);
 
-          // Auto-select conversation if passed from navigation state
-          const state = location.state as { selectedConversation?: string } | null;
+          const state = location.state as MessagePageState | null;
           if (state?.selectedConversation) {
             setSelectedConversation(state.selectedConversation);
-            // Clear the state after using it
-            window.history.replaceState({}, document.title);
           }
+
+          if (state?.sellerUserId) {
+            setSellerInfoId(state.sellerUserId);
+          }
+          window.history.replaceState({}, document.title);
         }
       } catch (error) {
         console.error("Lỗi khi tải danh sách cuộc trò chuyện:", error);
@@ -346,24 +337,25 @@ export function MessagesPage() {
       if (!selectedConversation) return;
 
       try {
-        const res = await conversationAPI.getMessages(parseInt(selectedConversation));
+        const res = await conversationAPI.getMessages(
+          parseInt(selectedConversation),
+        );
         if (res.status.code === "200" && res.data) {
           const mapped: ChatMessage[] = res.data.map((msg: any) => ({
             id: msg.messageId,
-            sender: msg.senderId === currentUser?.userId ? "me" as const : "them" as const,
+            sender:
+              msg.senderId === currentUser?.userId
+                ? ("me" as const)
+                : ("them" as const),
             content: msg.content || undefined,
             images:
               msg.attachments
-                ?.filter((a: any) =>
-                  a.mimeType?.startsWith("image/")
-                )
+                ?.filter((a: any) => a.mimeType?.startsWith("image/"))
                 .map((a: any) => a.url) || undefined,
 
             videos:
               msg.attachments
-                ?.filter((a: any) =>
-                  a.mimeType?.startsWith("video/")
-                )
+                ?.filter((a: any) => a.mimeType?.startsWith("video/"))
                 .map((a: any) => a.url) || undefined,
             time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
               hour: "2-digit",
@@ -396,81 +388,73 @@ export function MessagesPage() {
   }, [showEmoji]);
 
   const currentMessages = messages;
-  const currentSellerInfo = selectedConversation
-    ? sellerInfoByConversation[selectedConversation] || defaultSellerInfo
-    : defaultSellerInfo;
+  const currentSellerInfo = {};
 
   const canSend = draft.trim().length > 0 || previewFiles.length > 0;
 
   const handleSelectConversation = (id: string) => {
-    clearPreviewFiles()
+    clearPreviewFiles();
 
-    setSelectedConversation(id)
-    setMessages([])
-    setDraft("")
-    setShowEmoji(false)
+    setSelectedConversation(id);
+    setMessages([]);
+    setDraft("");
+    setShowEmoji(false);
 
-     setFocusTrigger((prev) => prev + 1)
-  }
-
-
+    setFocusTrigger((prev) => prev + 1);
+  };
 
   const handleAddFiles = (
     files: FileList,
-    type: "image" | "video" | "document"
+    type: "image" | "video" | "document",
   ) => {
-    const newFiles: PreviewFile[] = []
+    const newFiles: PreviewFile[] = [];
 
     for (let i = 0; i < files.length; i++) {
-      const file = files[i]
+      const file = files[i];
 
-      const url = URL.createObjectURL(file)
-
-      // Lưu để cleanup khi unmount
-      previewUrlsRef.current.push(url)
+      const url = URL.createObjectURL(file);
+      previewUrlsRef.current.push(url);
 
       newFiles.push({
         file,
         url,
         type,
-      })
+      });
     }
 
-    setPreviewFiles((prev) => [...prev, ...newFiles])
-  }
+    setPreviewFiles((prev) => [...prev, ...newFiles]);
+  };
 
   // Remove image from preview
   const handleRemovePreviewFile = (index: number) => {
     setPreviewFiles((prev) => {
-      const newFiles = [...prev]
+      const newFiles = [...prev];
 
-      const removedFile = newFiles[index]
+      const removedFile = newFiles[index];
 
       if (removedFile) {
-        URL.revokeObjectURL(removedFile.url)
+        URL.revokeObjectURL(removedFile.url);
 
-        previewUrlsRef.current =
-          previewUrlsRef.current.filter(
-            (url) => url !== removedFile.url
-          )
+        previewUrlsRef.current = previewUrlsRef.current.filter(
+          (url) => url !== removedFile.url,
+        );
       }
 
-      newFiles.splice(index, 1)
+      newFiles.splice(index, 1);
 
-      return newFiles
-    })
-  }
+      return newFiles;
+    });
+  };
 
-  // Clear all preview images
   const clearPreviewFiles = () => {
     previewFiles.forEach((file) => {
-      URL.revokeObjectURL(file.url)
-    })
+      URL.revokeObjectURL(file.url);
+    });
 
-    previewUrlsRef.current = []
+    previewUrlsRef.current = [];
 
-    setPreviewFiles([])
-  }
+    setPreviewFiles([]);
+  };
   // Gửi text message
   const handleSendText = () => {
     if (!draft.trim() || !selectedConversation) return;
@@ -518,7 +502,6 @@ export function MessagesPage() {
       .filter((img) => img.file.type.startsWith("video/"))
       .map((img) => img.url);
 
-
     const messageType: MessageType = "FILE";
 
     setMessages((prev) => [
@@ -558,7 +541,7 @@ export function MessagesPage() {
         const presignedRes = await messageAPI.getPresignedUrl(
           file.name,
           mimeType,
-          type
+          type,
         );
 
         const presignedData = presignedRes.data?.[0];
@@ -567,7 +550,7 @@ export function MessagesPage() {
         await messageAPI.uploadToPresignedUrl(
           presignedData.presignedUrl,
           file,
-          mimeType
+          mimeType,
         );
 
         uploadedAttachments.push({
@@ -577,8 +560,6 @@ export function MessagesPage() {
           fileSize: file.size,
         });
       }
-
-
 
       wsSendMessage({
         conversationId,
@@ -590,13 +571,12 @@ export function MessagesPage() {
         prev.map((msg) =>
           msg.id === tempId
             ? {
-              ...msg,
-              isUploading: false,
-            }
-            : msg
-        )
+                ...msg,
+                isUploading: false,
+              }
+            : msg,
+        ),
       );
-
     } catch (error) {
       console.error("Lỗi khi gửi:", error);
 
@@ -638,11 +618,10 @@ export function MessagesPage() {
     }
   };
 
-  const chatContainerRef = useRef<HTMLDivElement>(null)
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   return (
-    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-        <LeftSidebar height="max-h-[calc(100vh-6rem)]" />
-  
+    <main className="mx-auto flex w-full max-w-375 gap-1 px-4 py-4">
+      <LeftSidebar height="max-h-[calc(100vh-6rem)]" />
 
       {/* Chat Area - bên phải */}
       <section className="grid h-[85vh] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
@@ -663,8 +642,9 @@ export function MessagesPage() {
             >
               <ChatMessages
                 messages={currentMessages}
-
-                scrollContainerRef={chatContainerRef as React.RefObject<HTMLDivElement>}
+                scrollContainerRef={
+                  chatContainerRef as React.RefObject<HTMLDivElement>
+                }
               />
             </div>
           ) : (
@@ -709,9 +689,7 @@ export function MessagesPage() {
               isTyping={Object.keys(typingUsers).length > 0}
               isUploading={uploadingImages}
               typingUsers={Object.values(typingUsers).map((u) => u.fullName)}
-              
-               focusTrigger={focusTrigger}
-
+              focusTrigger={focusTrigger}
             />
           </footer>
         </div>
@@ -720,7 +698,10 @@ export function MessagesPage() {
         <div className="hidden xl:block">
           <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
             <SellerInfoPanel
-              {...currentSellerInfo}
+              {...defaultSellerInfo}
+              username={
+                selectedConversationData?.username || defaultSellerInfo.username
+              }
               avatar={selectedConversationData?.avatar}
               userId={selectedConversationData?.userId}
               isFollowing={isFollowing}

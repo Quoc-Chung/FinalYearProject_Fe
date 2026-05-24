@@ -1,0 +1,255 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Check, Loader2, UserCheck, UserPlus, Users, TrendingUp, Star, MapPin } from "lucide-react"
+import { useState } from "react"
+
+export interface FollowedUser {
+  userId: number
+  username: string
+  avatar?: string
+  fullName: string
+  bio?: string
+  location?: string
+  joinedDate?: string
+  trustScore?: number
+  stats: {
+    posts: number
+    followers: number
+    following: number
+    sold: number
+  }
+  isOnline?: boolean
+  recentPost?: {
+    title: string
+    price: string
+    image?: string
+  }
+}
+
+interface FollowInfoPanelProps {
+  selectedUser?: FollowedUser | null
+  isFollowing?: boolean
+  isLoading?: boolean
+  onFollowToggle?: () => void
+  onUserClick?: (user: FollowedUser) => void
+}
+
+export function FollowInfoPanel({
+  selectedUser,
+  isFollowing = false,
+  isLoading = false,
+  onFollowToggle,
+  onUserClick,
+}: FollowInfoPanelProps) {
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const handleFollowClick = () => {
+    setShowConfirm(true);
+  };
+
+  const handleConfirmFollow = () => {
+    setShowConfirm(false);
+    onFollowToggle?.();
+  };
+
+  const handleCancelFollow = () => {
+    setShowConfirm(false);
+  };
+
+  if (!selectedUser) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+        <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-800/50">
+          <Users className="size-8 text-zinc-500" />
+        </div>
+        <h3 className="mb-2 text-lg font-semibold text-zinc-200">
+          Chọn người dùng
+        </h3>
+        <p className="text-sm text-zinc-500">
+          Chọn một người dùng từ danh sách bên dưới để xem thông tin chi tiết
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col">
+      {/* Header Profile */}
+      <div className="border-b border-zinc-800 bg-linear-to-b from-zinc-900 to-zinc-950 px-5 py-6">
+        <div className="relative mx-auto mb-3 w-fit">
+          <Avatar className="size-20 border-2 border-zinc-700 bg-zinc-800 text-2xl font-semibold text-zinc-100">
+            {selectedUser.avatar ? (
+              <AvatarImage src={selectedUser.avatar} alt={selectedUser.username} />
+            ) : null}
+            <AvatarFallback>{selectedUser.username.slice(0, 2).toUpperCase()}</AvatarFallback>
+          </Avatar>
+          {selectedUser.isOnline && (
+            <span className="absolute bottom-1 right-1 size-4 rounded-full border-2 border-zinc-900 bg-emerald-500" />
+          )}
+        </div>
+
+        <p className="text-center text-base font-semibold text-zinc-100">
+          {selectedUser.fullName || selectedUser.username}
+        </p>
+        <p className="mt-0.5 text-center text-xs text-zinc-400">
+          @{selectedUser.username}
+        </p>
+
+        {selectedUser.location && (
+          <div className="mt-2 flex items-center justify-center gap-1 text-xs text-zinc-500">
+            <MapPin className="size-3.5" />
+            {selectedUser.location}
+          </div>
+        )}
+
+        {selectedUser.trustScore && (
+          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-200">
+            <Star className="size-3.5 fill-amber-400 text-amber-400" />
+            {selectedUser.trustScore} điểm uy tín
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-200 transition hover:bg-zinc-800"
+          >
+            <Users className="size-3.5" />
+            Nhắn tin 
+          </button>
+          <button
+            type="button"
+            onClick={handleFollowClick}
+            disabled={isLoading}
+            className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
+              isFollowing
+                ? "border border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                : "bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
+            } disabled:opacity-50`}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="size-3.5 animate-spin" />
+                Đang xử lý...
+              </>
+            ) : isFollowing ? (
+              <>
+                <UserCheck className="size-3.5" />
+                Đã theo dõi
+              </>
+            ) : (
+              <>
+                <UserPlus className="size-3.5" />
+                Theo dõi
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Stats Section */}
+      <div className="space-y-4 px-4 py-4">
+        <section>
+          <p className="mb-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+            Thống kê
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+              <div className="flex items-center justify-center gap-1 text-xl font-bold text-emerald-400">
+                <TrendingUp className="size-4" />
+                {selectedUser.stats.posts}
+              </div>
+              <p className="mt-0.5 text-[11px] text-zinc-500">Bài đăng</p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+              <div className="flex items-center justify-center gap-1 text-xl font-bold text-blue-400">
+                <Users className="size-4" />
+                {selectedUser.stats.followers}
+              </div>
+              <p className="mt-0.5 text-[11px] text-zinc-500">Người theo dõi</p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+              <div className="flex items-center justify-center gap-1 text-xl font-bold text-purple-400">
+                <UserCheck className="size-4" />
+                {selectedUser.stats.following}
+              </div>
+              <p className="mt-0.5 text-[11px] text-zinc-500">Đang theo dõi</p>
+            </div>
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+              <div className="flex items-center justify-center gap-1 text-xl font-bold text-amber-400">
+                <Check className="size-4" />
+                {selectedUser.stats.sold}
+              </div>
+              <p className="mt-0.5 text-[11px] text-zinc-500">Đã bán</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Recent Post Preview */}
+        {selectedUser.recentPost && (
+          <section>
+            <p className="mb-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+              Bài đăng gần đây
+            </p>
+            <div className="group cursor-pointer overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 transition-all hover:border-zinc-700">
+              {selectedUser.recentPost.image && (
+                <div className="aspect-video w-full overflow-hidden bg-zinc-800">
+                  <img
+                    src={selectedUser.recentPost.image}
+                    alt={selectedUser.recentPost.title}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+              )}
+              <div className="p-3">
+                <p className="truncate text-sm font-medium text-zinc-100">
+                  {selectedUser.recentPost.title}
+                </p>
+                <p className="mt-1 text-base font-semibold text-emerald-400">
+                  {selectedUser.recentPost.price}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Confirmation Dialog */}
+      {showConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="mx-4 w-full max-w-sm rounded-2xl border border-zinc-700 bg-zinc-900 p-5 shadow-2xl">
+            <h3 className="mb-2 text-lg font-semibold text-zinc-100">
+              {isFollowing ? "Hủy theo dõi" : "Theo dõi"} {selectedUser.username}?
+            </h3>
+            <p className="mb-5 text-sm text-zinc-400">
+              {isFollowing
+                ? `Bạn có chắc muốn hủy theo dõi ${selectedUser.username}? Bạn sẽ không nhận được thông báo từ họ nữa.`
+                : `Bạn có chắc muốn theo dõi ${selectedUser.username}? Bạn sẽ nhận được thông báo khi họ đăng tin mới.`}
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={handleCancelFollow}
+                className="rounded-lg border border-zinc-600 px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmFollow}
+                disabled={isLoading}
+                className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+                  isFollowing
+                    ? "bg-red-600 text-white hover:bg-red-700"
+                    : "bg-emerald-600 text-white hover:bg-emerald-700"
+                } disabled:opacity-50`}
+              >
+                {isFollowing ? "Hủy theo dõi" : "Theo dõi"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
