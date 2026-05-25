@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Flame, TrendingUp } from "lucide-react";
 import { PostCard } from "@/components/client/post/post-card";
 import type { Post as ApiPost } from "@/api/post/postAPI";
-import type { Post } from "@/components/client/post/types";
+import type { Post as CardPost } from "@/components/client/post/types";
 import postAPI from "@/api/post/postAPI";
 
 type HomeHotFeedProps = {
-  posts?: Post[];
+  posts?: CardPost[];
+  onPostsLoaded?: (posts: CardPost[]) => void;
 };
 
 function formatPrice(price: number): string {
@@ -18,7 +19,7 @@ function formatPrice(price: number): string {
   }).format(price);
 }
 
-function mapApiPostToCardPost(apiPost: ApiPost): Post {
+function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
   return {
     id: apiPost.postId,
     community: apiPost.author.fullName,
@@ -46,7 +47,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): Post {
   };
 }
 
-const getHotScore = (post: Post) =>
+const getHotScore = (post: CardPost) =>
   post.likes * 2 + post.comments * 3 + post.shares * 4;
 
 function HotFeedSkeleton() {
@@ -145,8 +146,8 @@ function HotFeedSkeleton() {
   );
 }
 
-export function HomeHotFeed({ posts: propPosts }: HomeHotFeedProps) {
-  const [hotPosts, setHotPosts] = useState<Post[]>([]);
+export function HomeHotFeed({ posts: propPosts, onPostsLoaded }: HomeHotFeedProps) {
+  const [hotPosts, setHotPosts] = useState<CardPost[]>([]);
   const [loading, setLoading] = useState(true);
   const topScore = hotPosts[0] ? getHotScore(hotPosts[0]) : 0;
 
@@ -157,11 +158,12 @@ export function HomeHotFeed({ posts: propPosts }: HomeHotFeedProps) {
         const data = await postAPI.getHotPosts();
         const mappedPosts = data.map(mapApiPostToCardPost);
         setHotPosts(mappedPosts);
+        onPostsLoaded?.(mappedPosts);
       } catch (error) {
         console.error("Failed to fetch hot posts:", error);
-        // Fallback to prop posts if API fails
         if (propPosts) {
           setHotPosts(propPosts);
+          onPostsLoaded?.(propPosts);
         }
       } finally {
         setLoading(false);
@@ -171,7 +173,6 @@ export function HomeHotFeed({ posts: propPosts }: HomeHotFeedProps) {
     fetchHotPosts();
   }, []);
 
-  // Use prop posts if hot posts are not yet loaded
   const displayPosts = hotPosts.length > 0
     ? [...hotPosts].sort((a, b) => getHotScore(b) - getHotScore(a))
     : propPosts

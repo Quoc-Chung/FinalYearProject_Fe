@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, useCallback } from "react"
 import { useLocation } from "react-router-dom"
 import { HomeFilterFeed } from "@/components/client/home/home-filter-feed"
 import { HomeFilterSidebar } from "@/components/client/home/home-filter-sidebar"
@@ -11,13 +11,10 @@ import { HomeNewestSidebar } from "@/components/client/home/home-newest-sidebar"
 import { HomeCreatePost } from "@/components/client/home/home-create-post"
 import { HomeCreateSidebar } from "@/components/client/home/home-create-sidebar"
 import {
-  categoryItems,
   discoverItems,
-  helpItems,
-  mineItems,
 } from "@/components/client/home/mock-data"
-import { posts } from "@/components/client/post/mock-data"
 import { RightFooter } from "@/components/layout/right-sidebar-client"
+import type { Post } from "@/components/client/post/types"
 
 type DiscoverView = "home" | "hot" | "newest" | "search" | "create"
 
@@ -66,6 +63,18 @@ export function HomePage() {
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
 
+  // Shared post state — populated by feed components via onPostsLoaded
+  const [hotPosts, setHotPosts] = useState<Post[]>([])
+  const [newestPosts, setNewestPosts] = useState<Post[]>([])
+
+  const handleHotPostsLoaded = useCallback((posts: Post[]) => {
+    setHotPosts(posts)
+  }, [])
+
+  const handleNewestPostsLoaded = useCallback((posts: Post[]) => {
+    setNewestPosts(posts)
+  }, [])
+
   const discoverItemsForView = discoverItems.map((item) => ({
     ...item,
     active:
@@ -74,15 +83,6 @@ export function HomePage() {
       (item.label === "Mới nhất" && discoverView === "newest") ||
       (item.label === "Tìm kiếm" && discoverView === "search"),
   }))
-
-  const mineItemsForView = mineItems.map((item) => ({
-    ...item,
-    active: item.label === "Tạo bài viết" && discoverView === "create",
-  }))
-
-  const handleCategorySelect = (categoryId: number) => {
-    setSelectedCategoryId(categoryId)
-  }
 
   const renderCenterContent = () => {
     if (discoverView === "search") {
@@ -98,8 +98,8 @@ export function HomePage() {
         />
       )
     }
-    if (discoverView === "hot") return <HomeHotFeed posts={posts} />
-    if (discoverView === "newest") return <HomeNewestFeed posts={posts} />
+    if (discoverView === "hot") return <HomeHotFeed onPostsLoaded={handleHotPostsLoaded} />
+    if (discoverView === "newest") return <HomeNewestFeed onPostsLoaded={handleNewestPostsLoaded} />
     if (discoverView === "create") return <HomeCreatePost />
     return <HomeFeed selectedCategoryId={selectedCategoryId} />
   }
@@ -108,8 +108,8 @@ export function HomePage() {
     if (discoverView === "search") {
       return <HomeFilterSidebar filterState={filterState} setFilterState={setFilterState} />
     }
-    if (discoverView === "hot") return <HomeHotSidebar posts={posts} />
-    if (discoverView === "newest") return <HomeNewestSidebar posts={posts} />
+    if (discoverView === "hot") return <HomeHotSidebar posts={hotPosts} />
+    if (discoverView === "newest") return <HomeNewestSidebar posts={newestPosts} />
     if (discoverView === "create") return <HomeCreateSidebar />
     return <RightFooter />
   }
@@ -117,9 +117,8 @@ export function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
       {/* Danh sách thanh ngang bên trái sau đó là nội dung chính và thanh ngang bên phải  */}
-      <LeftSidebar
-      
-      />
+      <LeftSidebar />
+
       {/* Danh sách các bài viết ở giữa màn hình */}
       {renderCenterContent()}
 

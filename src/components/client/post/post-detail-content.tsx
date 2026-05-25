@@ -1,8 +1,18 @@
-import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin } from "lucide-react"
+import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin, Flag } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, type MouseEvent } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { PostComments } from "@/components/client/post/post-comments"
 import type { Post } from "@/components/client/post/types"
 import {
@@ -15,6 +25,8 @@ import {
   type ReactionCounts,
   type PostReactionReportResponse,
 } from "@/api/reaction/reactionAPI"
+import { reviewUser, getMyReviews, type ReviewResponse } from "@/api/user-review/userReviewAPI"
+import { createReport, REPORT_REASONS, type ReportReason } from "@/api/report/reportAPI"
 import { toast } from "sonner"
 import { useAppSelector } from "@/store/index"
 
@@ -44,7 +56,7 @@ export function PostDetailContent({
   post,
   postId,
   focusCommentInput = false,
-  isLoading = false, 
+  isLoading = false,
 }: PostDetailContentProps) {
   const navigate = useNavigate()
   const { isAuthenticated } = useAppSelector((state: any) => state.auth)
@@ -62,6 +74,10 @@ export function PostDetailContent({
   const [reactionReport, setReactionReport] = useState<PostReactionReportResponse | null>(null)
   const [showReactionPanel, setShowReactionPanel] = useState(false)
 
+  // Review state
+  const [reviews, setReviews] = useState<ReviewResponse[]>([])
+  const [reviewsLoading, setReviewsLoading] = useState(false)
+
   // Initialize reaction from post prop (API provides currentUserReaction)
   useEffect(() => {
     if (post.currentUserReaction) {
@@ -69,28 +85,37 @@ export function PostDetailContent({
     }
   }, [post.currentUserReaction])
 
+  // Fetch reviews
+  const fetchReviews = async () => {
+    setReviewsLoading(true)
+    try {
+      const res = await getMyReviews(1, 20)
+      setReviews(res.data)
+    } catch (err) {
+      console.error("[PostDetail] Failed to fetch reviews:", err)
+    } finally {
+      setReviewsLoading(false)
+    }
+  }
+
   // Fetch reaction report
   const fetchReactionReport = async () => {
     try {
-      console.log("[PostDetail] Fetching reaction report for post:", post.id);
-      const reportRes = await getReactionReport(post.id);
-      console.log("[PostDetail] Reaction report response:", reportRes);
-
+      const reportRes = await getReactionReport(post.id)
       if (reportRes.success && reportRes.data) {
-        setReactionReport(reportRes.data);
-        setReactionCount(reportRes.data.totalReactions ?? 0);
-        const topEmoji = getTopReactionEmoji(reportRes.data.reactionCounts);
-        setTopReactionEmoji(topEmoji);
-      } else {
-        console.log("[PostDetail] Reaction report failed or no data:", reportRes.message);
+        setReactionReport(reportRes.data)
+        setReactionCount(reportRes.data.totalReactions ?? 0)
+        const topEmoji = getTopReactionEmoji(reportRes.data.reactionCounts)
+        setTopReactionEmoji(topEmoji)
       }
     } catch (error) {
-      console.error("[PostDetail] Error fetching reaction report:", error);
+      console.error("[PostDetail] Error fetching reaction report:", error)
     }
   }
 
   useEffect(() => {
     fetchReactionReport()
+    fetchReviews()
   }, [post.id])
 
   // Helper function to get top reaction emoji

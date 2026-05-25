@@ -9,6 +9,48 @@ export interface PageInfo {
   total_elements: number;
 }
 
+// ── UserMetadata ─────────────────────────────────────────────────────────────
+export interface UserMetadataResponse {
+  trustScore: number;
+  countPost: number;
+  countUserFollow: number;
+  ratingScore: number;
+}
+
+/**
+ * Lấy metadata của user hiện tại (trust score, số bài viết, số người theo dõi, rating).
+ * GET /api/user/metadata
+ */
+export const getUserMetadata = async (): Promise<ApiResponse<UserMetadataResponse>> => {
+  const response = await axiosInstance.get<ApiResponse<UserMetadataResponse>>("/user/metadata");
+  return response.data;
+};
+
+// ── TrustScore ────────────────────────────────────────────────────────────────
+export interface TrustScoreResponse {
+  userId: number;
+  trustScore: number;
+  avgRating: number;
+  reviewCount: number;
+  followerCount: number;
+  violationCount: number;
+  ratingBonus: number;
+  tenureBonus: number;
+  violationPenalty: number;
+  scoreBreakdown: string;
+}
+
+/**
+ * Lấy điểm trust score của một user.
+ * GET /api/user/trust-score/{userId}
+ */
+export const getTrustScore = async (userId: number): Promise<ApiResponse<TrustScoreResponse>> => {
+  const response = await axiosInstance.get<ApiResponse<TrustScoreResponse>>(
+    `/user/trust-score/${userId}`
+  );
+  return response.data;
+};
+
 export interface UpdateUserRequest {
   fullName?: string;
   phone?: string;
@@ -132,7 +174,7 @@ export const unfollowUser = async (
   return response.data;
 };
 
-// Types for Seller Info API
+// ── SellerInfo ─────────────────────────────────────────────────────────────────
 export interface SellerListing {
   postId: number;
   title: string;
@@ -149,7 +191,7 @@ export interface SellerStats {
   responseTime: string;
 }
 
-export interface SellerMeetLocation {
+export interface MeetLocation {
   name: string;
   address: string;
 }
@@ -161,52 +203,20 @@ export interface SellerInfo {
   trustScore: string;
   stats: SellerStats;
   listings: SellerListing[];
-  meetLocation: SellerMeetLocation;
+  meetLocation: MeetLocation;
   sharedImages: string[];
   notes: string[];
 }
 
-export interface TrustScore {
-  userId: number;
-  trustScore: number;
-  avgRating: number;
-  reviewCount: number;
-  followerCount: number;
-  violationCount: number;
-  ratingBonus: number;
-  tenureBonus: number;
-  violationPenalty: number;
-  scoreBreakdown: string;
-  responseRate?: string;
-  responseTime?: string;
-}
-
-export interface TrustScoreResponse extends ApiResponse<TrustScore[]> {}
-
 /**
  * Lấy thông tin seller profile của một user.
  * GET /api/user/seller/{userId}
- * @param userId - ID của người dùng cần lấy thông tin
  */
 export const getSellerInfo = async (
   userId: number
-): Promise<ApiResponse<SellerInfo[]>> => {
-  const response = await axiosInstance.get<ApiResponse<SellerInfo[]>>(
+): Promise<ApiResponse<SellerInfo>> => {
+  const response = await axiosInstance.get<ApiResponse<SellerInfo>>(
     `/user/seller/${userId}`
-  );
-  return response.data;
-};
-
-/**
- * Lấy điểm trust score của một user.
- * GET /api/user/trust-score/{userId}
- * @param userId - ID của người dùng cần lấy trust score
- */
-export const getTrustScore = async (
-  userId: number
-): Promise<TrustScoreResponse> => {
-  const response = await axiosInstance.get<TrustScoreResponse>(
-    `/user/trust-score/${userId}`
   );
   return response.data;
 };

@@ -16,7 +16,12 @@ import { useState, type MouseEvent, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Tooltip,
@@ -33,26 +38,13 @@ import {
   type ReactionType,
 } from "@/api/reaction/reactionAPI";
 import { toast } from "sonner";
-import { useAppSelector } from "@/store/index";''
-import { DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useAppSelector } from "@/store/index";
 import {
   getMyCollections,
   addPostCollection,
   type PostCollectionResponse,
 } from "@/api/post-collection/postCollectionAPI";
-
-  import { savePost } from "@/api/save-post/savePostAPI";
-
-
-type MockReview = {
-  id: number;
-  name: string;
-  avatar: string;
-  locationTime: string;
-  rating: number;
-  content: string;
-  images?: string[];
-};
+import { savePost } from "@/api/save-post/savePostAPI";
 
 type ReactionOption = {
   id: ReactionType;

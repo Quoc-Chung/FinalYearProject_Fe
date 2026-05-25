@@ -120,9 +120,10 @@ function PostCardSkeleton() {
 }
 interface HomeFeedProps {
   selectedCategoryId?: number | null
+  onPostsLoaded?: (posts: CardPost[]) => void
 }
 
-export function HomeFeed({ selectedCategoryId }: HomeFeedProps) {
+export function HomeFeed({ selectedCategoryId, onPostsLoaded }: HomeFeedProps) {
   const [posts, setPosts] = useState<CardPost[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -138,6 +139,7 @@ export function HomeFeed({ selectedCategoryId }: HomeFeedProps) {
         }
         const mappedPosts = response.map(mapApiPostToCardPost)
         setPosts(mappedPosts)
+        onPostsLoaded?.(mappedPosts)
       } catch (error) {
         console.error("Failed to fetch posts:", error)
       } finally {

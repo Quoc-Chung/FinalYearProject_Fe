@@ -249,26 +249,32 @@ export async function getReactionsForPosts(
     return { success: true, message: "No posts", data: {} };
   }
   const response = await axiosInstance.get<
-    BackendApiResponse<Record<string, { totalReactions: number; topReaction: string | null }>>
+    BackendApiResponse<ReactionCountItem[]>
   >(`/reactions/posts/counts`, {
     params: { postIds: postIds.join(",") },
   });
   const raw = response.data;
-  // Convert string keys to number keys
+  // Backend returns List<ReactionCountItem> — convert to Record<postId, count>
   const data: Record<number, { totalReactions: number; topReaction: ReactionType | null }> = {};
-  if (raw.data) {
-    Object.entries(raw.data).forEach(([key, value]) => {
-      data[Number(key)] = {
-        totalReactions: value.totalReactions,
-        topReaction: value.topReaction as ReactionType | null,
+  if (Array.isArray(raw.data)) {
+    for (const item of raw.data) {
+      data[item.postId] = {
+        totalReactions: item.totalReactions,
+        topReaction: item.topReaction as ReactionType | null,
       };
-    });
+    }
   }
   return {
     success: raw.status.code === "200",
     message: raw.status.message,
     data,
   };
+}
+
+interface ReactionCountItem {
+  postId: number;
+  totalReactions: number;
+  topReaction: string | null;
 }
 
 // ─── Reaction Labels ──────────────────────────────────────────────────────────

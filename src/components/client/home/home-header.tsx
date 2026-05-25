@@ -1,19 +1,15 @@
 import {
   Bell,
-  BookmarkCheck,
   CircleHelp,
   ExternalLink,
   FileText,
-  History,
   LogOut,
   MessageCircle,
-  Package,
   Plus,
   PlusCircle,
   Search,
   Settings,
   ShieldAlert,
-  Sparkles,
   Tag,
   User,
 } from "lucide-react";
@@ -31,54 +27,105 @@ import { Input } from "@/components/ui/input";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { useNavigate } from "react-router-dom";
 import { useLogout } from "@/hooks/useLogout";
+import { useEffect, useCallback } from "react";
+import {
+  loadNotifications,
+  loadUnreadCount,
+  markAsRead,
+  markAllAsRead,
+} from "@/store/slices/notificationSlice";
+import { useNotificationWebSocket } from "@/hooks/useNotificationWebSocket";
+import type { Notification } from "@/api/notification/notificationAPI";
 
-const mockNotifications = [
-  {
-    id: 1,
-    title: "minhhoang.dev đã nhắn tin cho bạn",
-    time: "5 phút trước",
-    unread: true,
-    icon: MessageCircle,
-    iconClass: "text-sky-400",
-  },
-  {
-    id: 2,
-    title: "Có người quan tâm bài đăng iPhone 14 Pro Max của bạn",
-    time: "1 giờ trước",
-    unread: true,
-    icon: Tag,
-    iconClass: "text-emerald-400",
-  },
-  {
-    id: 3,
-    title: "Nhắc nhở: xác nhận giao dịch trong 24h để giữ uy tín",
-    time: "2 giờ trước",
-    unread: false,
-    icon: ShieldAlert,
-    iconClass: "text-amber-400",
-  },
-  {
-    id: 4,
-    title: "MacBook trong danh sách theo dõi vừa hạ giá",
-    time: "Hôm qua",
-    unread: false,
-    icon: Package,
-    iconClass: "text-violet-400",
-  },
-  {
-    id: 5,
-    title: "Bài đăng của bạn đã được duyệt và hiển thị công khai",
-    time: "Hôm qua",
-    unread: false,
-    icon: FileText,
-    iconClass: "text-zinc-400",
-  },
-] as const;
+function getNotificationIcon(type: Notification["type"]) {
+  switch (type) {
+    case "CHAT_MESSAGE":
+      return MessageCircle;
+    case "POST_REACTED":
+      return Tag;
+    case "POST_COMMENTED":
+      return MessageCircle;
+    case "COMMENT_REACTED":
+      return Tag;
+    case "USER_FOLLOWED":
+      return User;
+    case "POST_APPROVED":
+      return FileText;
+    case "POST_REJECTED":
+      return ShieldAlert;
+    default:
+      return Bell;
+  }
+}
+
+function getIconColor(type: Notification["type"]): string {
+  switch (type) {
+    case "CHAT_MESSAGE":
+      return "text-sky-400";
+    case "POST_REACTED":
+      return "text-rose-400";
+    case "POST_COMMENTED":
+      return "text-emerald-400";
+    case "COMMENT_REACTED":
+      return "text-amber-400";
+    case "USER_FOLLOWED":
+      return "text-violet-400";
+    case "POST_APPROVED":
+      return "text-emerald-400";
+    case "POST_REJECTED":
+      return "text-red-400";
+    default:
+      return "text-zinc-400";
+  }
+}
+
+function formatTimeAgo(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return "Vừa xong";
+  if (diffMins < 60) return `${diffMins} phút trước`;
+  if (diffHours < 24) return `${diffHours} giờ trước`;
+  if (diffDays === 1) return "Hôm qua";
+  if (diffDays < 7) return `${diffDays} ngày trước`;
+  return date.toLocaleDateString("vi-VN");
+}
 
 export function HomeHeader() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
+  const { notifications, unreadCount, isLoading } = useAppSelector(
+    (state) => state.notification,
+  );
+  useNotificationWebSocket();
+
+  useEffect(() => {
+    if (user) {
+      dispatch(loadUnreadCount());
+      dispatch(loadNotifications({ page: 0, size: 10 }));
+    }
+  }, [user, dispatch]);
+
+  const handleMarkAllAsRead = useCallback(() => {
+    dispatch(markAllAsRead());
+  }, [dispatch]);
+
+  const handleNotificationClick = useCallback(
+    (notification: Notification) => {
+      if (!notification.isRead) {
+        dispatch(markAsRead(notification.notificationId));
+      }
+      if (notification.targetUrl) {
+        navigate(notification.targetUrl);
+      }
+    },
+    [dispatch, navigate],
+  );
 
   const goToMessages = () => {
     navigate("/messages");
@@ -88,16 +135,8 @@ export function HomeHeader() {
     navigate("/profile");
   };
 
-  const goToReputation = () => {
-    navigate("/profile/reputation");
-  };
-
   const goToHelpFeedback = () => {
     navigate("/help/phan-hoi-bao-loi");
-  };
-
-  const goToSavedPosts = () => {
-    navigate("/saved-posts");
   };
 
   const goToCreatePost = () => {
@@ -111,6 +150,11 @@ export function HomeHeader() {
   const goToEditProfile = () => {
     navigate("/edit-profile");
   };
+
+  const goToAllNotifications = () => {
+    navigate("/notifications");
+  };
+
   const handleLogout = useLogout();
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-[#09090b]/90 backdrop-blur">
@@ -156,9 +200,11 @@ export function HomeHeader() {
                 title="Thông báo"
               >
                 <Bell className="size-5" />
-                <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
-                  2
-                </span>
+                {unreadCount > 0 && (
+                  <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                  </span>
+                )}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent
@@ -168,48 +214,77 @@ export function HomeHeader() {
             >
               <div className="flex items-center justify-between border-b border-zinc-800 px-3 py-2.5">
                 <p className="text-sm font-semibold text-zinc-100">Thông báo</p>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-emerald-400 transition hover:text-emerald-300"
-                >
-                  Đánh dấu đã đọc
-                </button>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllAsRead}
+                    className="text-xs font-medium text-emerald-400 transition hover:text-emerald-300"
+                  >
+                    Đánh dấu đã đọc
+                  </button>
+                )}
               </div>
               <div className="no-scrollbar max-h-[min(420px,calc(100vh-200px))] overflow-y-auto">
-                {mockNotifications.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={[
-                      "flex w-full gap-3 border-b border-zinc-800/80 px-3 py-3 text-left transition hover:bg-zinc-800/60",
-                      item.unread ? "bg-zinc-800/30" : "",
-                    ].join(" ")}
-                  >
-                    <div
-                      className={[
-                        "grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-800",
-                        item.iconClass,
-                      ].join(" ")}
-                    >
-                      <item.icon className="size-5" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-snug text-zinc-100">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 text-xs text-zinc-500">{item.time}</p>
-                    </div>
-                    {item.unread ? (
-                      <span
-                        className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500"
-                        aria-hidden
-                      />
-                    ) : null}
-                  </button>
-                ))}
+                {isLoading && notifications.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <div className="size-6 animate-spin rounded-full border-2 border-zinc-600 border-t-cyan-500" />
+                  </div>
+                ) : notifications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-10 text-zinc-500">
+                    <Bell className="mb-2 size-10 opacity-30" />
+                    <p className="text-sm">Chưa có thông báo nào</p>
+                  </div>
+                ) : (
+                  notifications.map((item) => {
+                    const Icon = getNotificationIcon(item.type);
+                    const iconClass = getIconColor(item.type);
+                    return (
+                      <button
+                        key={item.notificationId}
+                        type="button"
+                        onClick={() => handleNotificationClick(item)}
+                        className={[
+                          "flex w-full gap-3 border-b border-zinc-800/80 px-3 py-3 text-left transition hover:bg-zinc-800/60",
+                          !item.isRead ? "bg-zinc-800/30" : "",
+                        ].join(" ")}
+                      >
+                        <div
+                          className={[
+                            "grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-800",
+                            iconClass,
+                          ].join(" ")}
+                        >
+                          <Icon className="size-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm leading-snug text-zinc-100">
+                            {item.title}
+                          </p>
+                          {item.content && (
+                            <p className="mt-1 text-xs text-zinc-400 line-clamp-1">
+                              {item.content}
+                            </p>
+                          )}
+                          <p className="mt-1 text-xs text-zinc-500">
+                            {formatTimeAgo(item.createdAt)}
+                          </p>
+                        </div>
+                        {!item.isRead ? (
+                          <span
+                            className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500"
+                            aria-hidden
+                          />
+                        ) : null}
+                      </button>
+                    );
+                  })
+                )}
               </div>
               <DropdownMenuSeparator className="m-0 bg-zinc-800" />
-              <DropdownMenuItem className="cursor-pointer justify-center rounded-none py-3 text-sm text-zinc-300 focus:bg-zinc-800 focus:text-zinc-100">
+              <DropdownMenuItem
+                className="cursor-pointer justify-center rounded-none py-3 text-sm text-zinc-300 focus:bg-zinc-800 focus:text-zinc-100"
+                onClick={goToAllNotifications}
+              >
                 Xem tất cả thông báo
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -318,18 +393,6 @@ export function HomeHeader() {
                     <p className="text-sm">Chỉnh sửa hồ sơ</p>
                     <p className="text-[11px] text-zinc-500">
                       Avatar, tên, địa chỉ giao dịch
-                    </p>
-                  </div>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100"
-                  onClick={goToReputation}
-                >
-                  <Sparkles className="size-4 text-zinc-400" />
-                  <div>
-                    <p className="text-sm">Điểm uy tín & huy hiệu</p>
-                    <p className="text-[11px] text-zinc-500">
-                      820 điểm · Top seller
                     </p>
                   </div>
                 </DropdownMenuItem>

@@ -13,6 +13,7 @@ import createWebStorage from "redux-persist/es/storage/createWebStorage"
 import authReducer from "@/store/slices/authSlice"
 import addressReducer from "@/store/slices/addressSlice"
 import categoryReducer from "@/store/slices/categorySlice"
+import notificationReducer from "@/store/slices/notificationSlice"
 import type { AuthState } from "@/types/auth"
 import type { Address } from "@/types/auth"
 import type { Category } from "@/api/category/categoryAPI"
@@ -45,6 +46,7 @@ const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
   address: addressReducer,
   category: categoryReducer,
+  notification: notificationReducer,
 })
 
 export type PersistedRootState = {
@@ -59,6 +61,15 @@ export type PersistedRootState = {
     categories: Category[];
     loading: boolean;
     error: string | null;
+  };
+  notification: {
+    notifications: import("@/api/notification/notificationAPI").Notification[];
+    unreadCount: number;
+    isLoading: boolean;
+    isLoadingMore: boolean;
+    error: string | null;
+    hasMore: boolean;
+    currentPage: number;
   };
 }
 

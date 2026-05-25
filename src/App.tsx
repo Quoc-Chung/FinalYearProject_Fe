@@ -11,13 +11,13 @@ import { MyPostsPage } from "@/pages/my-posts-page";
 import { PostDetailPage } from "@/pages/post-detail-page";
 import { CategoryPostsPage } from "@/pages/category-posts-page";
 import { AccountSettingsPage } from "@/pages/account-settings-page";
-import { ReputationBadgesPage } from "@/pages/reputation-badges-page";
 import { HelpGuidePage } from "@/pages/help-guide-page";
 import { SocialCallbackPage } from "@/pages/social-callback-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
 import { ResetPasswordPage } from "@/pages/reset-password-page";
 import { CreatePostPage } from "@/pages/create-post-page";
 import { EditProfilePage } from "@/pages/edit-profile-page";
+import NotificationsPage from "@/pages/notifications-page";
 
 // Admin pages
 import BrandManagement from "@/components/admin/branch/brand-management";
@@ -52,18 +52,16 @@ function App() {
                     element={<CategoryPostsPage />}
                   />
                   <Route path="/my-posts" element={<MyPostsPage />} />
+                  
                   <Route path="/post/:postId" element={<PostDetailPage />} />
                   <Route path="/messages" element={<MessagesPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
-                  <Route
-                    path="/profile/reputation"
-                    element={<ReputationBadgesPage />}
-                  />
                   <Route
                     path="/settings/account"
                     element={<AccountSettingsPage />}
                   />
                   <Route path="/edit-profile" element={<EditProfilePage />} />
+                  <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/create-post" element={<CreatePostPage />} />
                   {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
                   <Route

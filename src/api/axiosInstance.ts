@@ -139,4 +139,5 @@ axiosInstance.interceptors.response.use(
   },
 );
 
+export const axiosAuthInstance = axiosInstance;
 export default axiosInstance;
