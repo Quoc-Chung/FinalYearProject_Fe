@@ -1,13 +1,13 @@
-import { useState } from "react";
-import { LeftSidebar } from "@/components/layout/left-sidebar-client";
-import { FollowInfoPanel, type FollowedUser } from "@/components/client/follow/follow-info-panel";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { PostCard } from "@/components/client/post/post-card";
-import type { Post } from "@/components/client/post/types";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Users } from "lucide-react";
+import { useState, useEffect } from "react"
+import { LeftSidebar } from "@/components/layout/left-sidebar-client"
+import { FollowSidebar } from "@/components/client/follow/follow-sidebar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { PostCard } from "@/components/client/post/post-card"
+import type { Post } from "@/components/client/post/types"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Users } from "lucide-react"
+import { FollowInfoPanel, type FollowedUser } from "@/components/client/follow/follow-info-panel"
 
-// Mock Data - Following Users
 const mockFollowingUsers: FollowedUser[] = [
   {
     userId: 1,
@@ -105,9 +105,8 @@ const mockFollowingUsers: FollowedUser[] = [
       image: "https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=640&q=80"
     }
   }
-];
+]
 
-// Mock Posts Data
 const mockPosts: Post[] = [
   {
     id: 101,
@@ -295,38 +294,7 @@ const mockPosts: Post[] = [
     commentCount: 56,
     listingStatus: "active"
   }
-];
-
-// Skeleton Components
-function UserInfoSkeleton() {
-  return (
-    <div className="flex flex-col">
-      {/* Header Profile Skeleton */}
-      <div className="border-b border-zinc-800 bg-linear-to-b from-zinc-900 to-zinc-950 px-5 py-6 text-center">
-        <Skeleton className="mx-auto mb-3 size-20 rounded-full" />
-        <Skeleton className="mx-auto mb-2 h-5 w-32" />
-        <Skeleton className="mx-auto h-4 w-20" />
-        <Skeleton className="mx-auto mt-3 h-7 w-36 rounded-full" />
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Skeleton className="h-9 rounded-lg" />
-          <Skeleton className="h-9 rounded-lg" />
-        </div>
-      </div>
-
-      {/* Stats Skeleton */}
-      <div className="space-y-4 px-4 py-4">
-        <Skeleton className="h-4 w-20" />
-        <div className="grid grid-cols-2 gap-2">
-          {[1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-16 rounded-xl" />
-          ))}
-        </div>
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-40 rounded-xl" />
-      </div>
-    </div>
-  );
-}
+]
 
 function UserCardSkeleton() {
   return (
@@ -335,13 +303,12 @@ function UserCardSkeleton() {
       <Skeleton className="h-3 w-16" />
       <Skeleton className="h-2 w-10" />
     </div>
-  );
+  )
 }
 
 function PostCardSkeleton() {
   return (
     <div className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
-      {/* Header */}
       <div className="mb-3 flex items-center gap-3">
         <Skeleton className="size-8 rounded-full" />
         <div className="flex-1">
@@ -350,31 +317,19 @@ function PostCardSkeleton() {
         </div>
         <Skeleton className="h-6 w-16 rounded-full" />
       </div>
-
-      {/* Title */}
       <Skeleton className="mb-3 h-6 w-3/4" />
-
-      {/* Media */}
       <Skeleton className="mb-3 h-[360px] w-full rounded-xl" />
-
-      {/* Price */}
       <div className="mb-3 flex items-center gap-2">
         <Skeleton className="h-8 w-32" />
         <Skeleton className="h-5 w-20" />
       </div>
-
-      {/* Description */}
       <Skeleton className="mb-2 h-4 w-full" />
       <Skeleton className="mb-4 h-4 w-2/3" />
-
-      {/* Tags */}
       <div className="mb-4 flex gap-2">
         <Skeleton className="h-6 w-16 rounded-full" />
         <Skeleton className="h-6 w-20 rounded-full" />
         <Skeleton className="h-6 w-14 rounded-full" />
       </div>
-
-      {/* Actions */}
       <div className="flex gap-2">
         <Skeleton className="h-9 w-24 rounded-full" />
         <Skeleton className="h-9 w-28 rounded-full" />
@@ -383,265 +338,251 @@ function PostCardSkeleton() {
         <Skeleton className="h-9 w-28 rounded-full" />
       </div>
     </div>
-  );
+  )
 }
 
 export function FollowPage() {
-  const [selectedUser, setSelectedUser] = useState<FollowedUser | null>(null);
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followLoading, setFollowLoading] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isPostsLoading, setIsPostsLoading] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<FollowedUser | null>(null)
+  const [isFollowing, setIsFollowing] = useState(false)
+  const [followLoading, setFollowLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isPostsLoading, setIsPostsLoading] = useState(false)
+  const [showMobilePanel, setShowMobilePanel] = useState(false)
 
-  // Simulate initial loading
   useState(() => {
     const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-    return () => clearTimeout(timer);
-  });
+      setIsLoading(false)
+    }, 1500)
+    return () => clearTimeout(timer)
+  })
+
+  useEffect(() => {
+    const handler = () => setShowMobilePanel(true)
+    window.addEventListener("open-follow-user-panel", handler)
+    return () => window.removeEventListener("open-follow-user-panel", handler)
+  }, [])
 
   const handleUserClick = (user: FollowedUser) => {
-    setIsPostsLoading(true);
-    setSelectedUser(user);
-    // Simulate loading posts for selected user
+    setIsPostsLoading(true)
+    setSelectedUser(user)
+    setShowMobilePanel(false)
     setTimeout(() => {
-      setIsPostsLoading(false);
-    }, 800);
-  };
+      setIsPostsLoading(false)
+    }, 800)
+  }
 
   const handleFollowToggle = () => {
-    setFollowLoading(true);
+    setFollowLoading(true)
     setTimeout(() => {
-      setIsFollowing(!isFollowing);
-      setFollowLoading(false);
-    }, 500);
-  };
+      setIsFollowing(!isFollowing)
+      setFollowLoading(false)
+    }, 500)
+  }
 
   const handleShowAllPosts = () => {
-    setIsPostsLoading(true);
-    setSelectedUser(null);
+    setIsPostsLoading(true)
+    setSelectedUser(null)
+    setShowMobilePanel(false)
     setTimeout(() => {
-      setIsPostsLoading(false);
-    }, 600);
-  };
+      setIsPostsLoading(false)
+    }, 600)
+  }
 
   const filteredPosts = selectedUser
     ? mockPosts.filter(post => post.community === selectedUser.fullName)
-    : mockPosts;
+    : mockPosts
 
   return (
-    <main className="mx-auto flex w-full max-w-[1600px] gap-4 px-4 py-4">
-      <LeftSidebar height="max-h-[calc(100vh-6rem)]" />
+    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
+      {/* Left Sidebar */}
+      <LeftSidebar />
 
-      {/* Main Content Area */}
-      <section className="flex flex-1 gap-4">
-        {/* Left Panel - User Info */}
-        <div className="hidden w-80 shrink-0 xl:block">
-          <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+      {/* Main Content */}
+      <div className="min-w-0 flex-1 space-y-4">
+        {/* User Horizontal Selection List */}
+        <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+          <div className="mb-3 flex items-center gap-2">
+            <Users className="size-5 text-zinc-400" />
+            <h2 className="text-sm font-semibold text-zinc-200">
+              Người bạn đang theo dõi
+            </h2>
+            <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
+              {isLoading ? "..." : mockFollowingUsers.length}
+            </span>
+          </div>
+
+          <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
             {isLoading ? (
-              <UserInfoSkeleton />
+              <>
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <UserCardSkeleton key={i} />
+                ))}
+              </>
             ) : (
-              <FollowInfoPanel
-                selectedUser={selectedUser}
-                isFollowing={isFollowing}
-                isLoading={followLoading}
-                onFollowToggle={handleFollowToggle}
-                onUserClick={handleUserClick}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Middle Section - User List + Posts */}
-        <div className="flex flex-1 flex-col gap-4 min-w-0">
-          {/* User Horizontal List */}
-          <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-            <div className="mb-3 flex items-center gap-2">
-              <Users className="size-5 text-zinc-400" />
-              <h2 className="text-sm font-semibold text-zinc-200">
-                Người bạn đang theo dõi
-              </h2>
-              <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
-                {isLoading ? "..." : mockFollowingUsers.length}
-              </span>
-            </div>
-            
-            <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-              {isLoading ? (
-                <>
-                  {[1, 2, 3, 4, 5, 6].map((i) => (
-                    <UserCardSkeleton key={i} />
-                  ))}
-                </>
-              ) : (
-                mockFollowingUsers.map((user) => (
-                  <button
-                    key={user.userId}
-                    type="button"
-                    onClick={() => handleUserClick(user)}
-                    className={`group flex flex-col items-center gap-2 shrink-0 rounded-xl border p-3 transition-all duration-200 ${
+              mockFollowingUsers.map((user) => (
+                <button
+                  key={user.userId}
+                  type="button"
+                  onClick={() => handleUserClick(user)}
+                  className={`group flex flex-col items-center gap-2 shrink-0 rounded-xl border p-3 transition-all duration-200 ${
+                    selectedUser?.userId === user.userId
+                      ? "border-blue-500/50 bg-blue-500/10 shadow-lg shadow-blue-500/10"
+                      : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900"
+                  }`}
+                >
+                  <div className="relative">
+                    <Avatar className={`size-14 border-2 transition-colors ${
                       selectedUser?.userId === user.userId
-                        ? "border-blue-500/50 bg-blue-500/10 shadow-lg shadow-blue-500/10"
-                        : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900"
-                    }`}
-                  >
-                    <div className="relative">
-                      <Avatar className={`size-14 border-2 transition-colors ${
-                        selectedUser?.userId === user.userId
-                          ? "border-blue-500"
-                          : "border-zinc-700 group-hover:border-zinc-600"
-                      }`}>
-                        {user.avatar ? (
-                          <AvatarImage src={user.avatar} alt={user.username} />
-                        ) : null}
-                        <AvatarFallback className="bg-zinc-800 text-zinc-200">
-                          {user.username.slice(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      {user.isOnline && (
-                        <span className="absolute -bottom-0.5 -right-0.5 size-4 rounded-full border-2 border-zinc-900 bg-emerald-500" />
-                      )}
-                    </div>
-                    <div className="text-center">
-                      <p className={`truncate max-w-[80px] text-xs font-medium transition-colors ${
-                        selectedUser?.userId === user.userId
-                          ? "text-blue-400"
-                          : "text-zinc-200 group-hover:text-zinc-100"
-                      }`}>
-                        {user.username}
-                      </p>
-                      <p className="text-[10px] text-zinc-500">
-                        {user.stats.posts} bài
-                      </p>
-                    </div>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* Posts Section */}
-          <div className="flex-1 min-h-0">
-            {isPostsLoading || isLoading ? (
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-                <div className="mb-4 flex items-center gap-3">
-                  <Skeleton className="size-10 rounded-full" />
-                  <div className="flex-1">
-                    <Skeleton className="mb-1 h-5 w-40" />
-                    <Skeleton className="h-4 w-20" />
+                        ? "border-blue-500"
+                        : "border-zinc-700 group-hover:border-zinc-600"
+                    }`}>
+                      {user.avatar ? (
+                        <AvatarImage src={user.avatar} alt={user.username} />
+                      ) : null}
+                      <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                        {user.username.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    {user.isOnline && (
+                      <span className="absolute -bottom-0.5 -right-0.5 size-4 rounded-full border-2 border-zinc-900 bg-emerald-500" />
+                    )}
                   </div>
-                  <Skeleton className="h-9 w-24 rounded-lg" />
-                </div>
-
-                <div className="space-y-4">
-                  {[1, 2, 3].map((i) => (
-                    <PostCardSkeleton key={i} />
-                  ))}
-                </div>
-              </div>
-            ) : selectedUser ? (
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-                <div className="mb-4 flex items-center gap-3">
-                  <Avatar className="size-10 border border-zinc-700">
-                    {selectedUser.avatar ? (
-                      <AvatarImage src={selectedUser.avatar} alt={selectedUser.username} />
-                    ) : null}
-                    <AvatarFallback className="bg-zinc-800 text-zinc-200">
-                      {selectedUser.username.slice(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-sm font-semibold text-zinc-100">
-                      Bài đăng của {selectedUser.fullName || selectedUser.username}
+                  <div className="text-center">
+                    <p className={`truncate max-w-[80px] text-xs font-medium transition-colors ${
+                      selectedUser?.userId === user.userId
+                        ? "text-blue-400"
+                        : "text-zinc-200 group-hover:text-zinc-100"
+                    }`}>
+                      {user.username}
                     </p>
-                    <p className="text-xs text-zinc-500">
-                      {filteredPosts.length} bài đăng
+                    <p className="text-[10px] text-zinc-500">
+                      {user.stats.posts} bài
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleShowAllPosts}
-                    className="ml-auto rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 transition hover:bg-zinc-800"
-                  >
-                    Xem tất cả
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  {filteredPosts.length > 0 ? (
-                    filteredPosts.map((post) => (
-                      <PostCard key={post.id} post={post} />
-                    ))
-                  ) : (
-                    <div className="flex flex-col items-center justify-center py-12 text-center">
-                      <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-zinc-800/50">
-                        <Users className="size-7 text-zinc-500" />
-                      </div>
-                      <p className="text-sm font-medium text-zinc-300">
-                        Chưa có bài đăng nào
-                      </p>
-                      <p className="mt-1 text-xs text-zinc-500">
-                        {selectedUser.username} chưa đăng tin nào gần đây
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
-                <div className="mb-4 flex items-center gap-3">
-                  <h2 className="text-sm font-semibold text-zinc-200">
-                    Bài đăng từ người bạn theo dõi
-                  </h2>
-                  <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
-                    {mockPosts.length}
-                  </span>
-                </div>
-
-                <div className="space-y-4">
-                  {mockPosts.map((post) => (
-                    <PostCard key={post.id} post={post} />
-                  ))}
-                </div>
-              </div>
+                </button>
+              ))
             )}
           </div>
         </div>
 
-        {/* Mobile User Info Panel */}
-        <div className="xl:hidden">
-          {selectedUser && (
-            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center">
-              <div className="w-full max-w-md rounded-t-2xl border-t border-zinc-800 bg-zinc-950 sm:rounded-2xl sm:border">
-                <div className="flex items-center justify-between border-b border-zinc-800 p-4">
-                  <h3 className="text-sm font-semibold text-zinc-100">
-                    Thông tin {selectedUser.username}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedUser(null)}
-                    className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
-                  >
-                    <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
+        {/* Posts Section */}
+        <div className="min-h-0">
+          {isPostsLoading || isLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <PostCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : selectedUser ? (
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+              <div className="mb-4 flex items-center gap-3">
+                <Avatar className="size-10 border border-zinc-700">
+                  {selectedUser.avatar ? (
+                    <AvatarImage src={selectedUser.avatar} alt={selectedUser.username} />
+                  ) : null}
+                  <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                    {selectedUser.username.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="text-sm font-semibold text-zinc-100">
+                    Bài đăng của {selectedUser.fullName || selectedUser.username}
+                  </p>
+                  <p className="text-xs text-zinc-500">
+                    {filteredPosts.length} bài đăng
+                  </p>
                 </div>
-                <div className="max-h-[60vh] overflow-y-auto p-4">
-                  <FollowInfoPanel
-                    selectedUser={selectedUser}
-                    isFollowing={isFollowing}
-                    isLoading={followLoading}
-                    onFollowToggle={handleFollowToggle}
-                    onUserClick={handleUserClick}
-                  />
-                </div>
+                <button
+                  type="button"
+                  onClick={handleShowAllPosts}
+                  className="ml-auto rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 transition hover:bg-zinc-800"
+                >
+                  Xem tất cả
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {filteredPosts.length > 0 ? (
+                  filteredPosts.map((post) => (
+                    <PostCard key={post.id} post={post} />
+                  ))
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-12 text-center">
+                    <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-zinc-800/50">
+                      <Users className="size-7 text-zinc-500" />
+                    </div>
+                    <p className="text-sm font-medium text-zinc-300">
+                      Chưa có bài đăng nào
+                    </p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {selectedUser.username} chưa đăng tin nào gần đây
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+              <div className="mb-4 flex items-center gap-3">
+                <h2 className="text-sm font-semibold text-zinc-200">
+                  Bài đăng từ người bạn theo dõi
+                </h2>
+                <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
+                  {mockPosts.length}
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {mockPosts.map((post) => (
+                  <PostCard key={post.id} post={post} />
+                ))}
               </div>
             </div>
           )}
         </div>
-      </section>
+      </div>
+
+      {/* Right Sidebar */}
+      <FollowSidebar
+        selectedUser={selectedUser}
+        isFollowing={isFollowing}
+        followLoading={followLoading}
+        onFollowToggle={handleFollowToggle}
+        followingUsers={mockFollowingUsers}
+      />
+
+      {/* Mobile User Info Panel */}
+      <div className="lg:hidden">
+        {selectedUser && showMobilePanel && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center">
+            <div className="w-full max-w-md rounded-t-2xl border-t border-zinc-800 bg-zinc-950 sm:rounded-2xl sm:border">
+              <div className="flex items-center justify-between border-b border-zinc-800 p-4">
+                <h3 className="text-sm font-semibold text-zinc-100">
+                  Thông tin {selectedUser.username}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowMobilePanel(false)}
+                  className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
+                >
+                  <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div className="max-h-[60vh] overflow-y-auto p-4">
+                <FollowInfoPanel
+                  selectedUser={selectedUser}
+                  isFollowing={isFollowing}
+                  isLoading={followLoading}
+                  onFollowToggle={handleFollowToggle}
+                  onUserClick={handleUserClick}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </main>
-  );
+  )
 }

@@ -780,7 +780,7 @@ export function PostCard({
         if (res.success) {
           const newReaction = reactionType;
           setUserReaction(newReaction);
-          setReactionCount(res.data.totalReactions);
+          setReactionCount(res.data?.totalReactions ?? (reactionCount + 1));
           // Update top reaction emoji
           setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
           onReactionChange?.(post.id, newReaction);
@@ -812,7 +812,7 @@ export function PostCard({
         if (res.success) {
           const newReaction = reactionType;
           setUserReaction(newReaction);
-          setReactionCount(res.data.totalReactions);
+          setReactionCount(res.data?.totalReactions ?? reactionCount);
           setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
           onReactionChange?.(post.id, newReaction);
         }

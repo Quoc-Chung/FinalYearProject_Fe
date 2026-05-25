@@ -25,7 +25,7 @@ export function HelpSupportBanner() {
           <Button
             variant="outline"
             className="border-zinc-700 bg-zinc-900 text-zinc-200"
-            onClick={() => navigate("/help/chinh-sach-an-toan")}
+            onClick={() => navigate("/help")}
           >
             Chính sách & an toàn
           </Button>

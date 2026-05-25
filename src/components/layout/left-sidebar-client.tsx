@@ -14,8 +14,6 @@ import {
   chip,
   speechBubble,
   chat,
-  cyberSecurity,
-  feedback,
   application,
   videoLesson,
 } from "@/assets/left-sidebar";
@@ -153,19 +151,9 @@ export function LeftSidebar({
 
   const defaultHelpItems: SidebarItem[] = [
     {
-      label: "Hướng dẫn mua / bán",
-      path: "/help/huong-dan-mua-ban",
+      label: "Hỗ trợ & Hướng dẫn",
+      path: "/help",
       iconSrc: videoLesson,
-    },
-    {
-      label: "Chính sách & An toàn",
-      path: "/help/chinh-sach-an-toan",
-      iconSrc: cyberSecurity,
-    },
-    {
-      label: "Phản hồi & Báo lỗi",
-      path: "/help/phan-hoi-bao-loi",
-      iconSrc: feedback,
     },
   ];
 

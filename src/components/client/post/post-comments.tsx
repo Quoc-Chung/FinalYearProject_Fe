@@ -82,7 +82,7 @@ const reactionMeta: Record<
   LocalReactionType,
   { emoji: string; label: string }
 > = {
-  like: { emoji: "👍", label: "Thích" },
+  like: { emoji: "👍", label: "Cảm xúc" },
   love: { emoji: "❤️", label: "Yêu thích" },
   haha: { emoji: "😂", label: "Haha" },
   wow: { emoji: "😮", label: "Wow" },
@@ -476,7 +476,7 @@ function CommentTreeItem({
 
   return (
     <div className="relative">
-      <article className="rounded-xl py-1 pr-2 transition-colors hover:bg-zinc-900/40">
+      <article className={`rounded-xl py-1 pr-2 transition-colors hover:bg-zinc-900/40 `}>
         <div className="flex gap-3">
           {/* Avatar */}
           <div className="w-8 shrink-0">
@@ -549,7 +549,11 @@ function CommentTreeItem({
             <footer className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
               <div className="relative">
                 <button
-                  className="inline-flex items-center gap-1 hover:text-zinc-200"
+                  className={`inline-flex items-center gap-1 transition-all ${
+                    selectedReaction
+                      ? "text-orange-400 font-medium"
+                      : "hover:text-zinc-200"
+                  }`}
                   type="button"
                   onClick={() => {
                     if (selectedReaction) {
@@ -559,7 +563,9 @@ function CommentTreeItem({
                     }
                   }}
                 >
-                  <span className="text-sm">
+                  <span className={`text-base transition-transform ${
+                    selectedReaction ? "scale-110" : ""
+                  }`}>
                     {selectedReaction
                       ? reactionMeta[selectedReaction].emoji
                       : "👍"}
@@ -568,7 +574,7 @@ function CommentTreeItem({
                   <span>
                     {selectedReaction
                       ? reactionMeta[selectedReaction].label
-                      : "Thích"}
+                      : "Cảm xúc"}
                   </span>
                 </button>
                 {openReactionPickerFor === comment.id && (
@@ -899,6 +905,30 @@ export function PostComments({
         : (rawData as CommentResponse[]);
       if (isSuccess(res) && data?.length) {
         setCommentItems(data.map((c) => apiCommentToPostComment(c)));
+
+        // Initialize reactionByCommentId from API userReactionComment
+        const reactionMap: Record<number, LocalReactionType | undefined> = {};
+        const apiToLocal: Record<string, LocalReactionType> = {
+          LIKE: "like",
+          LOVE: "love",
+          HAHA: "haha",
+          WOW: "wow",
+          SAD: "sad",
+          ANGRY: "angry",
+        };
+        const collectReactions = (comments: CommentResponse[]) => {
+          for (const c of comments) {
+            if (c.userReactionComment && c.commentId) {
+              const local = apiToLocal[c.userReactionComment.toUpperCase()];
+              if (local) reactionMap[c.commentId] = local;
+            }
+            if (c.commentChildrenResponse?.length) {
+              collectReactions(c.commentChildrenResponse);
+            }
+          }
+        };
+        collectReactions(data);
+        setReactionByCommentId(reactionMap);
       }
     } catch (err) {
       console.error("Failed to fetch comments:", err);

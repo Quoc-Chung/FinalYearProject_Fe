@@ -8,14 +8,11 @@ import { AdminPage } from "@/pages/admin-page";
 import { MessagesPage } from "@/pages/messages-page";
 import { ProfilePage } from "@/pages/profile-page";
 import { MyPostsPage } from "@/pages/my-posts-page";
-import { SavedPostsPage } from "@/pages/saved-posts-page";
 import { PostDetailPage } from "@/pages/post-detail-page";
 import { CategoryPostsPage } from "@/pages/category-posts-page";
 import { AccountSettingsPage } from "@/pages/account-settings-page";
 import { ReputationBadgesPage } from "@/pages/reputation-badges-page";
-import { HelpBuySellPage } from "@/pages/help-buy-sell-page";
-import { HelpPolicyPage } from "@/pages/help-policy-page";
-import { HelpFeedbackPage } from "@/pages/help-feedback-page";
+import { HelpGuidePage } from "@/pages/help-guide-page";
 import { SocialCallbackPage } from "@/pages/social-callback-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
 import { ResetPasswordPage } from "@/pages/reset-password-page";
@@ -70,16 +67,8 @@ function App() {
                   <Route path="/create-post" element={<CreatePostPage />} />
                   {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
                   <Route
-                    path="/help/huong-dan-mua-ban"
-                    element={<HelpBuySellPage />}
-                  />
-                  <Route
-                    path="/help/chinh-sach-an-toan"
-                    element={<HelpPolicyPage />}
-                  />
-                  <Route
-                    path="/help/phan-hoi-bao-loi"
-                    element={<HelpFeedbackPage />}
+                    path="/help"
+                    element={<HelpGuidePage />}
                   />
                 </Route>
               </Route>

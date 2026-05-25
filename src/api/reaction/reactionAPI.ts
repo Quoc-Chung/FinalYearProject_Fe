@@ -85,11 +85,25 @@ export async function addReaction(
     BackendApiResponse<ReactionResponse[]>
   >(`/reactions/post/${postId}`, { reactionType });
   const raw = response.data;
-  const reactionData = Array.isArray(raw.data) ? raw.data[0] : raw.data;
+  const reactionData = Array.isArray(raw.data)
+    ? raw.data[0] ?? raw.data
+    : raw.data ?? {};
+  const data: ReactionResponse = {
+    reactionId: reactionData?.reactionId ?? 0,
+    postId: reactionData?.postId ?? postId,
+    userId: reactionData?.userId ?? 0,
+    reactionType: reactionData?.reactionType ?? reactionType,
+    createdAt: reactionData?.createdAt ?? new Date().toISOString(),
+    reactionCounts: reactionData?.reactionCounts ?? {
+      LIKE: 0, LOVE: 0, HAHA: 0, WOW: 0, SAD: 0, ANGRY: 0,
+    },
+    totalReactions: reactionData?.totalReactions ?? 0,
+    userReactionType: reactionData?.userReactionType ?? reactionType,
+  };
   return {
     success: raw.status.code === "200",
     message: raw.status.message,
-    data: reactionData as ReactionResponse,
+    data,
   };
 }
 
@@ -105,11 +119,25 @@ export async function updateReaction(
     BackendApiResponse<ReactionResponse[]>
   >(`/reactions/post/${postId}`, { reactionType });
   const raw = response.data;
-  const reactionData = Array.isArray(raw.data) ? raw.data[0] : raw.data;
+  const reactionData = Array.isArray(raw.data)
+    ? raw.data[0] ?? raw.data
+    : raw.data ?? {};
+  const data: ReactionResponse = {
+    reactionId: reactionData?.reactionId ?? 0,
+    postId: reactionData?.postId ?? postId,
+    userId: reactionData?.userId ?? 0,
+    reactionType: reactionData?.reactionType ?? reactionType,
+    createdAt: reactionData?.createdAt ?? new Date().toISOString(),
+    reactionCounts: reactionData?.reactionCounts ?? {
+      LIKE: 0, LOVE: 0, HAHA: 0, WOW: 0, SAD: 0, ANGRY: 0,
+    },
+    totalReactions: reactionData?.totalReactions ?? 0,
+    userReactionType: reactionData?.userReactionType ?? reactionType,
+  };
   return {
     success: raw.status.code === "200",
     message: raw.status.message,
-    data: reactionData as ReactionResponse,
+    data,
   };
 }
 
