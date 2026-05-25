@@ -349,19 +349,7 @@ export function HomeHeader() {
                 >
                   <PlusCircle className="size-4 text-zinc-400" />
                   <span className="text-sm">Tạo bài đăng mới</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100"
-                  onClick={goToSavedPosts}
-                >
-                  <BookmarkCheck className="size-4 text-zinc-400" />
-                  <span className="text-sm">Bài đã lưu</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100">
-                  <History className="size-4 text-zinc-400" />
-                  <span className="text-sm">Lịch sử xem & mua</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-zinc-700/80" />
+                </DropdownMenuItem>            
 
                 <DropdownMenuItem
                   className="gap-2.5 rounded-md px-2 py-2 text-zinc-200 focus:bg-zinc-800 focus:text-zinc-100"

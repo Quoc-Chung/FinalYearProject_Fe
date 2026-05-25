@@ -1,4 +1,5 @@
 import {
+  Eye,
   Image as ImageIcon,
   MessageCircle,
   Share2,
@@ -17,6 +18,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { Post } from "@/components/client/post/types";
 import {
   addReaction,
@@ -1022,41 +1029,61 @@ export function PostCard({
   return (
     <>
       <article
-        className="w-full cursor-pointer rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,0.8)] transition-colors hover:border-zinc-700"
-        onClick={handleNavigateToDetail}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            handleNavigateToDetail();
-          }
-        }}
+        className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,0.8)] transition-colors hover:border-zinc-700"
+        role="article"
       >
         {/* Header */}
         <header className="mb-3 flex items-center gap-3">
-          <Avatar className="size-8 border border-zinc-700/80">
+          <Avatar className="size-8 border border-zinc-700/80 shrink-0">
             {post.avatarSrc ? (
               <AvatarImage src={post.avatarSrc} alt={post.author} />
             ) : null}
             <AvatarFallback>{post.avatarFallback}</AvatarFallback>
           </Avatar>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-zinc-100">
               {post.community}
             </p>
             <p className="text-xs text-zinc-400">Hà Nội • {post.time}</p>
           </div>
-          <Button
-            variant="outline"
-            className={[
-              "ml-auto rounded-full px-4 text-xs",
-              listingButtonClass,
-            ].join(" ")}
-            onClick={stopBubbling}
-          >
-            {listingLabel}
-          </Button>
+
+          {/* Right actions group */}
+          <div className="flex items-center gap-2 shrink-0">
+            <TooltipProvider delayDuration={300}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/post/${post.id}`);
+                    }}
+                    className="rounded-full border border-zinc-700 bg-zinc-950 p-2 text-zinc-400 transition hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100"
+                    aria-label="Xem chi tiết bài đăng"
+                  >
+                    <Eye className="size-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  className="border-zinc-700 bg-zinc-800 text-zinc-100"
+                >
+                  <span>Xem chi tiết bài đăng</span>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
+            <Button
+              variant="outline"
+              className={[
+                "rounded-full px-4 text-xs",
+                listingButtonClass,
+              ].join(" ")}
+              onClick={stopBubbling}
+            >
+              {listingLabel}
+            </Button>
+          </div>
         </header>
 
         {/* Title */}
