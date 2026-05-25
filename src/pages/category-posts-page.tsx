@@ -3,13 +3,13 @@ import { Navigate, useParams } from "react-router-dom"
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import { CategoryPostsContent } from "@/components/client/category-posts"
 import categoryAPI from "@/api/category/categoryAPI"
-import postAPI, { type Post as ApiPostResponse } from "@/api/post/postAPI"
+import postAPI, { type Post as ApiPostResponse, type AuthorInfo } from "@/api/post/postAPI"
 import type { Category } from "@/api/category/categoryAPI"
 import type { Post as PostUI, PostImage, PostListingStatus } from "@/components/client/post/types"
 import { PostCardSkeleton } from "@/components/client/post/post-card-skeleton"
 import { Skeleton } from "@/components/ui/skeleton"
 
-function toPostUI(apiPost: ApiPostResponse): PostUI {
+function toPostUI(apiPost: ApiPostResponse): PostUI & { authorInfo: AuthorInfo } {
   return {
     id: apiPost.postId,
     title: apiPost.title,
@@ -29,6 +29,7 @@ function toPostUI(apiPost: ApiPostResponse): PostUI {
     conditionBadges: [apiPost.conditionGrade],
     community: apiPost.category.name,
     author: apiPost.author.fullName,
+    authorInfo: apiPost.author,
     time: apiPost.createdAt
       ? new Date(apiPost.createdAt).toLocaleDateString("vi-VN", {
           day: "2-digit",

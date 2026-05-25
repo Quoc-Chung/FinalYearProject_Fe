@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Flame, TrendingUp } from "lucide-react";
 import { PostCard } from "@/components/client/post/post-card";
-import type { Post as ApiPost } from "@/api/post/postAPI";
+import type { Post as ApiPost, AuthorInfo } from "@/api/post/postAPI";
 import type { Post as CardPost } from "@/components/client/post/types";
 import postAPI from "@/api/post/postAPI";
 
@@ -19,11 +19,12 @@ function formatPrice(price: number): string {
   }).format(price);
 }
 
-function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
+function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: AuthorInfo } {
   return {
     id: apiPost.postId,
     community: apiPost.author.fullName,
     author: apiPost.author.fullName,
+    authorInfo: apiPost.author,
     time: apiPost.approvedAt
       ? new Date(apiPost.approvedAt).toLocaleDateString("vi-VN")
       : "Vừa xong",

@@ -15,7 +15,7 @@ export interface FollowedUser {
     posts: number
     followers: number
     following: number
-    sold: number
+    sold: number // Used for rating
   }
   isOnline?: boolean
   recentPost?: {
@@ -31,6 +31,7 @@ interface FollowInfoPanelProps {
   isLoading?: boolean
   onFollowToggle?: () => void
   onUserClick?: (user: FollowedUser) => void
+  onMessageClick?: (userId: number) => void
 }
 
 export function FollowInfoPanel({
@@ -39,6 +40,7 @@ export function FollowInfoPanel({
   isLoading = false,
   onFollowToggle,
   onUserClick,
+  onMessageClick,
 }: FollowInfoPanelProps) {
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -101,21 +103,24 @@ export function FollowInfoPanel({
           </div>
         )}
 
-        {selectedUser.trustScore && (
+        {(selectedUser.trustScore || selectedUser.trustScore === 0) ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-200">
             <Star className="size-3.5 fill-amber-400 text-amber-400" />
-            {selectedUser.trustScore} điểm uy tín
+            {selectedUser.trustScore || 0} điểm đánh giá
           </div>
-        )}
+        ) : null}
 
         {/* Action Buttons */}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
+            onClick={() => onMessageClick?.(selectedUser.userId)}
             className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-200 transition hover:bg-zinc-800"
           >
-            <Users className="size-3.5" />
-            Nhắn tin 
+            <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            Nhắn tin
           </button>
           <button
             type="button"
@@ -147,6 +152,7 @@ export function FollowInfoPanel({
         </div>
       </div>
 
+{/* Hien thi thong tin cua nguoi dược chọn  */}
       {/* Stats Section */}
       <div className="space-y-4 px-4 py-4">
         <section>
@@ -177,10 +183,10 @@ export function FollowInfoPanel({
             </div>
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
               <div className="flex items-center justify-center gap-1 text-xl font-bold text-amber-400">
-                <Check className="size-4" />
-                {selectedUser.stats.sold}
+                <Star className="size-4 fill-amber-400" />
+                {selectedUser.stats.sold > 0 ? selectedUser.stats.sold.toFixed(1) : "0.0"}
               </div>
-              <p className="mt-0.5 text-[11px] text-zinc-500">Đã bán</p>
+              <p className="mt-0.5 text-[11px] text-zinc-500">Đánh giá</p>
             </div>
           </div>
         </section>

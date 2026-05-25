@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { PostCard } from "@/components/client/post/post-card"
-import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
+import postAPI, { type Post as ApiPost, type AuthorInfo } from "@/api/post/postAPI"
 import type { Post as CardPost } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -13,7 +13,7 @@ function formatPrice(price: number): string {
   }).format(price)
 }
 
-function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
+function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: AuthorInfo } {
   const formatTime = (dateStr: string | null | undefined) => {
     if (!dateStr) return "Vừa xong"
     const date = new Date(dateStr)
@@ -41,6 +41,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
     id: apiPost.postId,
     community: apiPost.author.fullName,
     author: apiPost.author.fullName,
+    authorInfo: apiPost.author,
     time: formatTime(apiPost.approvedAt),
     title: apiPost.title,
     price: formatPrice(apiPost.price),

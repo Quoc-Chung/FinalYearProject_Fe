@@ -40,6 +40,7 @@ export interface SuggestedSeller {
   countPost: string;
   countFlow: string;
   avatarUrl: string;
+  isFollowing: boolean;
 }
 
 export interface TodayActivity {

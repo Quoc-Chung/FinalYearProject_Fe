@@ -65,6 +65,7 @@ export type ApiPost = {
 
 export type Post = {
   id: number;
+  authorId?: number; // author userId for checking if own post
   community: string;
   author: string;
   time: string;
@@ -88,6 +89,13 @@ export type Post = {
   currentUserReaction?: string;
   listingStatus?: PostListingStatus;
   commentCount?: number;
+  // Author info for review button visibility check
+  authorInfo?: {
+    userId: number;
+    fullName: string;
+    avatarUrl?: string;
+    phone?: string;
+  };
 };
 
 export type PostComment = {

@@ -1,300 +1,17 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import { FollowSidebar } from "@/components/client/follow/follow-sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PostCard } from "@/components/client/post/post-card"
-import type { Post } from "@/components/client/post/types"
+import type { Post as PostCardType } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Users } from "lucide-react"
 import { FollowInfoPanel, type FollowedUser } from "@/components/client/follow/follow-info-panel"
-
-const mockFollowingUsers: FollowedUser[] = [
-  {
-    userId: 1,
-    username: "minhhoang.dev",
-    avatar: "https://i.pravatar.cc/150?img=68",
-    fullName: "Nguyễn Minh Hoàng",
-    bio: "Yêu công nghệ, đam mê MacBook",
-    location: "Hà Nội",
-    trustScore: 4.8,
-    isOnline: true,
-    stats: { posts: 24, followers: 156, following: 89, sold: 34 },
-    recentPost: {
-      title: "MacBook Pro M1 2020 16GB 512GB",
-      price: "20.900.000 đ",
-      image: "https://images.unsplash.com/photo-1517336714739-489689fd1ca8?auto=format&fit=crop&w=640&q=80"
-    }
-  },
-  {
-    userId: 2,
-    username: "tran_thuy_linhh",
-    avatar: "https://i.pravatar.cc/150?img=47",
-    fullName: "Trần Thùy Linh",
-    bio: "Chuyên iPhone chính hãng",
-    location: "TP.HCM",
-    trustScore: 4.9,
-    isOnline: true,
-    stats: { posts: 56, followers: 423, following: 112, sold: 89 },
-    recentPost: {
-      title: "iPhone 15 Pro Max 256GB",
-      price: "26.500.000 đ",
-      image: "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=640&q=80"
-    }
-  },
-  {
-    userId: 3,
-    username: "lequan_tech",
-    avatar: "https://i.pravatar.cc/150?img=12",
-    fullName: "Lê Minh Quân",
-    bio: "Gaming gear enthusiast",
-    location: "Đà Nẵng",
-    trustScore: 4.6,
-    isOnline: false,
-    stats: { posts: 18, followers: 98, following: 67, sold: 23 },
-    recentPost: {
-      title: "Razer DeathAdder V3 Pro",
-      price: "2.400.000 đ",
-      image: "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=640&q=80"
-    }
-  },
-  {
-    userId: 4,
-    username: "phamthao_tech",
-    avatar: "https://i.pravatar.cc/150?img=32",
-    fullName: "Phạm Thảo Nguyên",
-    bio: "Camera & Photography gear",
-    location: "Hồ Chí Minh",
-    trustScore: 4.7,
-    isOnline: true,
-    stats: { posts: 42, followers: 234, following: 145, sold: 56 },
-    recentPost: {
-      title: "Sony A7 III Body",
-      price: "32.000.000 đ",
-      image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=640&q=80"
-    }
-  },
-  {
-    userId: 5,
-    username: "nguyenhoangvu",
-    avatar: "https://i.pravatar.cc/150?img=15",
-    fullName: "Nguyễn Hoàng Vũ",
-    bio: "Smartwatch collector",
-    location: "Hà Nội",
-    trustScore: 4.5,
-    isOnline: false,
-    stats: { posts: 31, followers: 167, following: 203, sold: 45 },
-    recentPost: {
-      title: "Apple Watch Ultra 2",
-      price: "18.500.000 đ",
-      image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=640&q=80"
-    }
-  },
-  {
-    userId: 6,
-    username: "doantin_tech",
-    avatar: "https://i.pravatar.cc/150?img=53",
-    fullName: "Đỗ Anh Tú",
-    bio: "PC Build & Components",
-    location: "Bình Dương",
-    trustScore: 4.8,
-    isOnline: true,
-    stats: { posts: 67, followers: 312, following: 89, sold: 78 },
-    recentPost: {
-      title: "RTX 4080 Super Gaming X",
-      price: "42.000.000 đ",
-      image: "https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=640&q=80"
-    }
-  }
-]
-
-const mockPosts: Post[] = [
-  {
-    id: 101,
-    title: "MacBook Pro M1 2020 16GB 512GB Like New 99%",
-    description: "Máy like new 99%, không trầy xước, full phụ kiên chính hãng. Pin sức khỏe 95%.",
-    price: "20.900.000 đ",
-    oldPrice: "25.000.000 đ",
-    location: "Cầu Giấy, Hà Nội",
-    time: "2 giờ trước",
-    community: "Nguyễn Minh Hoàng",
-    author: "Nguyễn Minh Hoàng",
-    avatarSrc: "https://i.pravatar.cc/150?img=68",
-    avatarFallback: "MH",
-    comments: 23,
-    shares: 12,
-    apiStatus: "active",
-    images: [
-      {
-        publicUrl: "https://images.unsplash.com/photo-1517336714739-489689fd1ca8?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 1,
-        mediaType: "IMAGE"
-      },
-      {
-        publicUrl: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 2,
-        mediaType: "IMAGE"
-      }
-    ],
-    tags: ["MacBook", "Apple", "Laptop", "M1"],
-    conditionBadges: ["Like New"],
-    likes: 156,
-    commentCount: 23,
-    listingStatus: "active"
-  },
-  {
-    id: 102,
-    title: "iPhone 15 Pro Max 256GB Natural Titanium",
-    description: "Máy zin 100%, không sửa chữa, bảo hành 6 tháng. Đầy đủ phụ kiện.",
-    price: "26.500.000 đ",
-    oldPrice: "32.000.000 đ",
-    location: "Quận 1, TP.HCM",
-    time: "4 giờ trước",
-    community: "Trần Thùy Linh",
-    author: "Trần Thùy Linh",
-    avatarSrc: "https://i.pravatar.cc/150?img=47",
-    avatarFallback: "TL",
-    comments: 45,
-    shares: 18,
-    apiStatus: "active",
-    images: [
-      {
-        publicUrl: "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 1,
-        mediaType: "IMAGE"
-      }
-    ],
-    tags: ["iPhone", "Apple", "15 Pro Max"],
-    conditionBadges: ["Zin 100%"],
-    likes: 234,
-    commentCount: 45,
-    listingStatus: "active"
-  },
-  {
-    id: 103,
-    title: "Razer DeathAdder V3 Pro White Gaming Mouse",
-    description: "Chuột gaming cao cấp, pin trâu, kết nối wireless 2.4GHz. Mới 95%.",
-    price: "2.400.000 đ",
-    oldPrice: "3.500.000 đ",
-    location: "Hải Châu, Đà Nẵng",
-    time: "6 giờ trước",
-    community: "Lê Minh Quân",
-    author: "Lê Minh Quân",
-    avatarSrc: "https://i.pravatar.cc/150?img=12",
-    avatarFallback: "LQ",
-    comments: 12,
-    shares: 5,
-    apiStatus: "active",
-    images: [
-      {
-        publicUrl: "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 1,
-        mediaType: "IMAGE"
-      }
-    ],
-    tags: ["Razer", "Gaming Mouse", "Wireless"],
-    conditionBadges: ["Mới 95%"],
-    likes: 89,
-    commentCount: 12,
-    listingStatus: "active"
-  },
-  {
-    id: 104,
-    title: "Sony A7 III Body Fullbox Chính Hãng",
-    description: "Máy ảnh Sony A7 III body, fullbox, chính hãng Sony Việt Nam. Mới 98%.",
-    price: "32.000.000 đ",
-    oldPrice: "38.000.000 đ",
-    location: "Quận 3, TP.HCM",
-    time: "1 ngày trước",
-    community: "Phạm Thảo Nguyên",
-    author: "Phạm Thảo Nguyên",
-    avatarSrc: "https://i.pravatar.cc/150?img=32",
-    avatarFallback: "PT",
-    comments: 67,
-    shares: 34,
-    apiStatus: "active",
-    images: [
-      {
-        publicUrl: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 1,
-        mediaType: "IMAGE"
-      },
-      {
-        publicUrl: "https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 2,
-        mediaType: "IMAGE"
-      }
-    ],
-    tags: ["Sony", "A7 III", "Camera", "Mirrorless"],
-    conditionBadges: ["Mới 98%"],
-    likes: 312,
-    commentCount: 67,
-    listingStatus: "active"
-  },
-  {
-    id: 105,
-    title: "Apple Watch Ultra 2 49mm Titanium Natural",
-    description: "Đồng hồ Apple Watch Ultra 2, mới chưa active. Full phụ kiện.",
-    price: "18.500.000 đ",
-    oldPrice: "22.000.000 đ",
-    location: "Ba Đình, Hà Nội",
-    time: "1 ngày trước",
-    community: "Nguyễn Hoàng Vũ",
-    author: "Nguyễn Hoàng Vũ",
-    avatarSrc: "https://i.pravatar.cc/150?img=15",
-    avatarFallback: "NV",
-    comments: 34,
-    shares: 15,
-    apiStatus: "active",
-    images: [
-      {
-        publicUrl: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 1,
-        mediaType: "IMAGE"
-      }
-    ],
-    tags: ["Apple Watch", "Ultra 2", "Smartwatch"],
-    conditionBadges: ["Mới 100%"],
-    likes: 198,
-    commentCount: 34,
-    listingStatus: "active"
-  },
-  {
-    id: 106,
-    title: "NVIDIA RTX 4080 Super Gaming X Trio 16GB",
-    description: "Card đồ họa RTX 4080 Super, bảo hành còn 2 năm. Máy còn mới 95%.",
-    price: "42.000.000 đ",
-    oldPrice: "48.000.000 đ",
-    location: "Thu Dau Mot, Bình Dương",
-    time: "2 ngày trước",
-    community: "Đỗ Anh Tú",
-    author: "Đỗ Anh Tú",
-    avatarSrc: "https://i.pravatar.cc/150?img=53",
-    avatarFallback: "DA",
-    comments: 56,
-    shares: 28,
-    apiStatus: "active",
-    images: [
-      {
-        publicUrl: "https://images.unsplash.com/photo-1591488320449-011701bb6704?auto=format&fit=crop&w=640&q=80",
-        thumbnailUrl: null,
-        sortOrder: 1,
-        mediaType: "IMAGE"
-      }
-    ],
-    tags: ["RTX 4080 Super", "NVIDIA", "GPU", "Gaming"],
-    conditionBadges: ["Mới 95%"],
-    likes: 267,
-    commentCount: 56,
-    listingStatus: "active"
-  }
-]
+import { getFollowing, followUser, unfollowUser, type FollowResponse } from "@/api/follow/followAPI"
+import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
+import conversationAPI from "@/api/conversation/conversationAPI"
+import { store } from "@/store/store"
+import { useNavigate } from "react-router-dom"
 
 function UserCardSkeleton() {
   return (
@@ -342,19 +59,47 @@ function PostCardSkeleton() {
 }
 
 export function FollowPage() {
+  const navigate = useNavigate()
   const [selectedUser, setSelectedUser] = useState<FollowedUser | null>(null)
+  const [followingUsers, setFollowingUsers] = useState<FollowedUser[]>([])
+  const [followingIds, setFollowingIds] = useState<Set<number>>(new Set())
   const [isFollowing, setIsFollowing] = useState(false)
   const [followLoading, setFollowLoading] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isPostsLoading, setIsPostsLoading] = useState(false)
   const [showMobilePanel, setShowMobilePanel] = useState(false)
+  const [userPosts, setUserPosts] = useState<PostCardType[]>([])
 
-  useState(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 1500)
-    return () => clearTimeout(timer)
-  })
+  // Fetch following users
+  useEffect(() => {
+    const fetchFollowing = async () => {
+      setIsLoading(true)
+      try {
+        const response = await getFollowing(1, 50)
+        const users: FollowedUser[] = response.data.map((item: FollowResponse) => ({
+          followId: item.followId,
+          userId: item.user.userId,
+          username: item.user.fullName || `user_${item.user.userId}`,
+          fullName: item.user.fullName,
+          avatar: item.user.avatarUrl || undefined,
+          trustScore: item.user.trustScore,
+          stats: {
+            posts: item.user.postCount || 0,
+            followers: item.user.followerCount || 0,
+            following: item.user.followingCount || 0,
+            sold: item.user.trustScore || 0
+          }
+        }))
+        setFollowingUsers(users)
+        setFollowingIds(new Set(users.map(u => u.userId)))
+      } catch (err) {
+        console.error("[FollowPage] fetchFollowing error:", err)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchFollowing()
+  }, [])
 
   useEffect(() => {
     const handler = () => setShowMobilePanel(true)
@@ -362,35 +107,167 @@ export function FollowPage() {
     return () => window.removeEventListener("open-follow-user-panel", handler)
   }, [])
 
-  const handleUserClick = (user: FollowedUser) => {
+  const handleUserClick = async (user: FollowedUser) => {
     setIsPostsLoading(true)
     setSelectedUser(user)
+    setIsFollowing(followingIds.has(user.userId))
     setShowMobilePanel(false)
-    setTimeout(() => {
+    setUserPosts([])
+
+    try {
+      const response = await postAPI.getPostsByUser(user.userId, { page: 1, size: 20 })
+      const unwrapped = Array.isArray(response.data) ? response.data : []
+      setUserPosts(unwrapped.map(convertToPost))
+    } catch (err) {
+      console.error("[FollowPage] fetch user posts error:", err)
+      setUserPosts([])
+    } finally {
       setIsPostsLoading(false)
-    }, 800)
+    }
   }
 
-  const handleFollowToggle = () => {
+  const handleFollowToggle = useCallback(async () => {
+    const state = store.getState()
+    if (!state.auth.isAuthenticated) {
+      navigate("/login")
+      return
+    }
+
+    if (!selectedUser) return
+
+    const userId = selectedUser.userId
+    const isCurrentlyFollowing = followingIds.has(userId)
+
+    // Optimistic update
     setFollowLoading(true)
-    setTimeout(() => {
-      setIsFollowing(!isFollowing)
+    setFollowingIds(prev => {
+      const next = new Set(prev)
+      if (isCurrentlyFollowing) {
+        next.delete(userId)
+      } else {
+        next.add(userId)
+      }
+      return next
+    })
+    setIsFollowing(!isCurrentlyFollowing)
+
+    try {
+      if (isCurrentlyFollowing) {
+        await unfollowUser(userId)
+      } else {
+        await followUser(userId)
+      }
+    } catch (err) {
+      // Revert on error
+      setFollowingIds(prev => {
+        const next = new Set(prev)
+        if (isCurrentlyFollowing) {
+          next.add(userId)
+        } else {
+          next.delete(userId)
+        }
+        return next
+      })
+      setIsFollowing(isCurrentlyFollowing)
+      console.error("[FollowPage] Follow toggle error:", err)
+    } finally {
       setFollowLoading(false)
-    }, 500)
-  }
+    }
+  }, [selectedUser, followingIds, navigate])
 
   const handleShowAllPosts = () => {
     setIsPostsLoading(true)
     setSelectedUser(null)
     setShowMobilePanel(false)
+    setUserPosts([])
     setTimeout(() => {
       setIsPostsLoading(false)
     }, 600)
   }
 
-  const filteredPosts = selectedUser
-    ? mockPosts.filter(post => post.community === selectedUser.fullName)
-    : mockPosts
+  // Handle message click - navigate to messages page with selected user
+  const handleMessageClick = async (userId: number) => {
+    const state = store.getState()
+    if (!state.auth.isAuthenticated) {
+      navigate("/login")
+      return
+    }
+
+    try {
+      // Check if conversation exists
+      const checkRes = await conversationAPI.checkExists(userId)
+
+      let conversationId: number
+
+      // Backend trả về array: [ConversationResponse] hoặc rỗng []
+      if (
+        checkRes.data &&
+        Array.isArray(checkRes.data) &&
+        checkRes.data.length > 0 &&
+        checkRes.data[0] !== null
+      ) {
+        // Conversation exists, use the first one
+        conversationId = checkRes.data[0].conversationId
+      } else {
+        // No conversation, create new one
+        const createRes = await conversationAPI.create(userId)
+
+        if (
+          createRes.data &&
+          Array.isArray(createRes.data) &&
+          createRes.data.length > 0 &&
+          createRes.data[0] !== null
+        ) {
+          conversationId = createRes.data[0].conversationId
+        } else {
+          throw new Error("Không thể tạo cuộc trò chuyện")
+        }
+      }
+
+      navigate(`/messages`, {
+        state: {
+          selectedConversation: String(conversationId),
+          selectedUserId: userId,
+        }
+      })
+    } catch (err) {
+      console.error("[FollowPage] handleMessageClick error:", err)
+    }
+  }
+
+  // Convert API post to PostCardType for PostCard
+  const convertToPost = (apiPost: ApiPost): PostCardType => {
+    return {
+      id: apiPost.postId,
+      community: apiPost.author?.fullName || "",
+      author: apiPost.author?.fullName || "",
+      time: apiPost.createdAt ? new Date(apiPost.createdAt).toLocaleDateString("vi-VN") : "",
+      title: apiPost.title,
+      price: apiPost.price.toLocaleString("vi-VN"),
+      oldPrice: apiPost.originalPrice?.toLocaleString("vi-VN"),
+      location: apiPost.address?.fullAddress || "",
+      likes: 0,
+      likesCount: 0,
+      comments: apiPost.commentCount || 0,
+      shares: 0,
+      tags: apiPost.tags || [],
+      conditionBadges: apiPost.conditionGrade ? [apiPost.conditionGrade] : [],
+      description: apiPost.description,
+      avatarSrc: apiPost.author?.avatarUrl || undefined,
+      avatarFallback: (apiPost.author?.fullName || "U").slice(0, 2).toUpperCase(),
+      images: apiPost.images?.map((img: { publicUrl: string; thumbnailUrl?: string | null; sortOrder: number; mediaType?: string }) => ({
+        publicUrl: img.publicUrl,
+        thumbnailUrl: img.thumbnailUrl,
+        sortOrder: img.sortOrder,
+        mediaType: img.mediaType
+      })),
+      apiStatus: apiPost.status,
+      currentUserReaction: apiPost.currentUserReaction || undefined,
+      commentCount: apiPost.commentCount
+    }
+  }
+
+  const displayPosts = selectedUser ? userPosts : []
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
@@ -407,7 +284,7 @@ export function FollowPage() {
               Người bạn đang theo dõi
             </h2>
             <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
-              {isLoading ? "..." : mockFollowingUsers.length}
+              {isLoading ? "..." : followingUsers.length}
             </span>
           </div>
 
@@ -418,8 +295,13 @@ export function FollowPage() {
                   <UserCardSkeleton key={i} />
                 ))}
               </>
+            ) : followingUsers.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-8 w-full">
+                <Users className="size-10 text-zinc-600 mb-2" />
+                <p className="text-sm text-zinc-500">Bạn chưa theo dõi ai</p>
+              </div>
             ) : (
-              mockFollowingUsers.map((user) => (
+              followingUsers.map((user) => (
                 <button
                   key={user.userId}
                   type="button"
@@ -443,9 +325,6 @@ export function FollowPage() {
                         {user.username.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    {user.isOnline && (
-                      <span className="absolute -bottom-0.5 -right-0.5 size-4 rounded-full border-2 border-zinc-900 bg-emerald-500" />
-                    )}
                   </div>
                   <div className="text-center">
                     <p className={`truncate max-w-[80px] text-xs font-medium transition-colors ${
@@ -489,21 +368,15 @@ export function FollowPage() {
                     Bài đăng của {selectedUser.fullName || selectedUser.username}
                   </p>
                   <p className="text-xs text-zinc-500">
-                    {filteredPosts.length} bài đăng
+                    {displayPosts.length} bài đăng
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleShowAllPosts}
-                  className="ml-auto rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs text-zinc-300 transition hover:bg-zinc-800"
-                >
-                  Xem tất cả
-                </button>
+               
               </div>
 
               <div className="space-y-4">
-                {filteredPosts.length > 0 ? (
-                  filteredPosts.map((post) => (
+                {displayPosts.length > 0 ? (
+                  displayPosts.map((post) => (
                     <PostCard key={post.id} post={post} />
                   ))
                 ) : (
@@ -528,14 +401,20 @@ export function FollowPage() {
                   Bài đăng từ người bạn theo dõi
                 </h2>
                 <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
-                  {mockPosts.length}
+                  {followingUsers.length}
                 </span>
               </div>
 
-              <div className="space-y-4">
-                {mockPosts.map((post) => (
-                  <PostCard key={post.id} post={post} />
-                ))}
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-zinc-800/50">
+                  <Users className="size-7 text-zinc-500" />
+                </div>
+                <p className="text-sm font-medium text-zinc-300">
+                  Chọn một người dùng để xem bài đăng
+                </p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Click vào avatar phía trên để xem bài đăng của họ
+                </p>
               </div>
             </div>
           )}
@@ -548,7 +427,8 @@ export function FollowPage() {
         isFollowing={isFollowing}
         followLoading={followLoading}
         onFollowToggle={handleFollowToggle}
-        followingUsers={mockFollowingUsers}
+        followingUsers={followingUsers}
+        onMessageClick={handleMessageClick}
       />
 
       {/* Mobile User Info Panel */}
@@ -577,6 +457,7 @@ export function FollowPage() {
                   isLoading={followLoading}
                   onFollowToggle={handleFollowToggle}
                   onUserClick={handleUserClick}
+                  onMessageClick={handleMessageClick}
                 />
               </div>
             </div>

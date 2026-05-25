@@ -128,7 +128,7 @@ export function SellerInfoPanel({
               {trustScore}
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            {/* <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-200 transition hover:bg-zinc-800"
@@ -136,7 +136,7 @@ export function SellerInfoPanel({
                 <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
-                Nhắn tin
+                Đánh giá người dùng 
               </button>
 
               <button
@@ -163,7 +163,7 @@ export function SellerInfoPanel({
                   </>
                 )}
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -187,11 +187,11 @@ export function SellerInfoPanel({
                 },
                 {
                   label: "Đánh giá trung bình",
-                  value: stats.responseRate,
+                  value: stats.responseRate || "0.0",
                 },
                 {
                   label: "Lượt đánh giá",
-                  value: stats.responseTime,
+                  value: stats.responseTime || "0 đánh giá",
                 },
               ].map((item, index) => (
                 <div
@@ -217,7 +217,8 @@ export function SellerInfoPanel({
             </p>
 
             <div className="space-y-2">
-              {listings.map((item, index) => (
+              {listings.length > 0 ? (
+              listings.map((item, index) => (
                 <button
                   key={index}
                   type="button"
@@ -249,7 +250,12 @@ export function SellerInfoPanel({
                     </p>
                   </div>
                 </button>
-              ))}
+              ))
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <p className="text-zinc-500">Không có bài đăng</p>
+                </div>
+              )}
             </div>
           </section>
 
@@ -274,56 +280,7 @@ export function SellerInfoPanel({
                 </div>
               </div>
             </div>
-          </section>
-
-          {/* Shared Images */}
-          {/* <section>
-            <div className="mb-3 flex items-center gap-2">
-              <Images className="size-3.5 text-zinc-500" />
-
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                Ảnh đã chia sẻ
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              {sharedImages.map((imageUrl, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className="group aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900"
-                >
-                  <img
-                    src={imageUrl}
-                    alt={`Shared image ${index + 1}`}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                </button>
-              ))}
-            </div>
-          </section> */}
-
-          {/* Notes */}
-          <section>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-              Lưu ý trao đổi
-            </p>
-
-            <div className="space-y-2">
-              {notes.map((note, index) => (
-                <div
-                  key={index}
-                  className="flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2"
-                >
-                  <div className="mt-1 size-1.5 rounded-full bg-orange-400" />
-
-                  <p className="text-[11px] leading-relaxed text-zinc-400">
-                    {note}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
+          </section>  
         </div>
       </aside>
 

@@ -30,6 +30,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { Post } from "@/components/client/post/types";
+import type { AuthorInfo } from "@/api/post/postAPI";
 import {
   addReaction,
   updateReaction,
@@ -45,6 +46,13 @@ import {
   type PostCollectionResponse,
 } from "@/api/post-collection/postCollectionAPI";
 import { savePost } from "@/api/save-post/savePostAPI";
+import {
+  createPostReview,
+  getPostReviews,
+  getPostReviewStats,
+  type PostReviewResponse,
+  type PostReviewStats,
+} from "@/api/post-review/postReviewAPI";
 
 type ReactionOption = {
   id: ReactionType;
@@ -71,43 +79,6 @@ const reactionOptions: ReactionOption[] = [
   { id: "WOW", emoji: "😮", label: "Wow" },
   { id: "SAD", emoji: "😢", label: "Buồn" },
   { id: "ANGRY", emoji: "😡", label: "Giận" },
-];
-
-const mockSellerReviews: MockReview[] = [
-  {
-    id: 1,
-    name: "phamthao_tech",
-    avatar: "https://i.pravatar.cc/80?img=47",
-    locationTime: "Ha Noi • 2 gio truoc",
-    rating: 5,
-    content:
-      "Hang dung mo ta, may dep va pin dung nhu bai dang. Ban giao hang rat nhiet tinh.",
-    images: [
-      "https://images.unsplash.com/photo-1517336714739-489689fd1ca8?auto=format&fit=crop&w=640&q=80",
-      "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=640&q=80",
-    ],
-  },
-  {
-    id: 2,
-    name: "hoangvu98",
-    avatar: "https://i.pravatar.cc/80?img=22",
-    locationTime: "TP.HCM • 1 ngay truoc",
-    rating: 4,
-    content:
-      "Dong goi can than, test may on. Gia hop ly so voi tinh trang thuc te.",
-  },
-  {
-    id: 3,
-    name: "linhnguyen.review",
-    avatar: "https://i.pravatar.cc/80?img=32",
-    locationTime: "Da Nang • 3 ngay truoc",
-    rating: 5,
-    content:
-      "Seller uy tin, tra loi nhanh, giao dich vui ve. Se quay lai ung ho tiep.",
-    images: [
-      "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=640&q=80",
-    ],
-  },
 ];
 
 // ─── Lightbox Dialog ──────────────────────────────────────────────────────────
@@ -657,7 +628,13 @@ export function PostCard({
   onReactionChange?: (postId: number, newReaction: ReactionType | null) => void;
 }) {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAppSelector((state: any) => state.auth);
+  const { isAuthenticated, user } = useAppSelector((state: any) => state.auth);
+
+  // Check if current user is the author of this post (to hide review button if own post)
+  const currentUserId = user?.userId;
+  const postAuthorId = (post as any).authorInfo?.userId ?? (post as any).author?.userId;
+  // Only show review button if NOT own post AND we have author info
+  const canShowReviewButton = postAuthorId && currentUserId && currentUserId !== postAuthorId;
 
   // Review dialog
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
@@ -665,6 +642,11 @@ export function PostCard({
     "write",
   );
   const [selectedRating, setSelectedRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviews, setReviews] = useState<PostReviewResponse[]>([]);
+  const [reviewStats, setReviewStats] = useState<PostReviewStats | null>(null);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   // Share dialog
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
@@ -732,6 +714,62 @@ export function PostCard({
     stopBubbling(e);
     setActiveReviewTab("write");
     setIsReviewDialogOpen(true);
+  };
+
+  // Fetch reviews when dialog opens
+  useEffect(() => {
+    if (!isReviewDialogOpen) return;
+
+    const fetchReviews = async () => {
+      setReviewLoading(true);
+      try {
+        const [reviewsRes, statsRes] = await Promise.all([
+          getPostReviews(post.id, 1, 20),
+          getPostReviewStats(post.id).catch(() => null),
+        ]);
+        setReviews(reviewsRes.data);
+        setReviewStats(statsRes);
+      } catch (error) {
+        console.error("Failed to fetch reviews:", error);
+      } finally {
+        setReviewLoading(false);
+      }
+    };
+
+    fetchReviews();
+  }, [isReviewDialogOpen, post.id]);
+
+  // Submit review
+  const handleSubmitReview = async () => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để đánh giá");
+      return;
+    }
+    if (selectedRating === 0) {
+      toast.error("Vui lòng chọn số sao đánh giá");
+      return;
+    }
+
+    setReviewSubmitting(true);
+    try {
+      await createPostReview(post.id, {
+        rating: selectedRating,
+        comment: reviewComment,
+      });
+      toast.success("Đánh giá thành công!");
+      setSelectedRating(0);
+      setReviewComment("");
+      setActiveReviewTab("view");
+      // Refresh reviews
+      const reviewsRes = await getPostReviews(post.id, 1, 20);
+      setReviews(reviewsRes.data);
+      const statsRes = await getPostReviewStats(post.id).catch(() => null);
+      setReviewStats(statsRes);
+    } catch (error: any) {
+      toast.error(error?.message || "Gửi đánh giá thất bại");
+    } finally {
+      setReviewSubmitting(false);
+    }
   };
 
   const handleOpenComments = (e: MouseEvent) => {
@@ -1191,15 +1229,17 @@ export function PostCard({
             <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
           </button>
 
-          {/* Trust review button */}
-          <button
-            type="button"
-            onClick={handleOpenReviewDialog}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
-          >
-            <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
-            <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
-          </button>
+          {/* Trust review button - only show if not own post */}
+          {canShowReviewButton && (
+            <button
+              type="button"
+              onClick={handleOpenReviewDialog}
+              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+            >
+              <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+              <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
+            </button>
+          )}
 
         </footer>
 
@@ -1220,14 +1260,16 @@ export function PostCard({
               <div className="flex items-center gap-3">
                 <Avatar className="size-10 border border-zinc-700">
                   <AvatarImage
-                    src="https://i.pravatar.cc/100?img=15"
-                    alt={post.author}
+                    src={(post as any).authorInfo?.avatarUrl || "https://i.pravatar.cc/100?img=15"}
+                    alt={(post as any).authorInfo?.fullName || "User"}
                   />
-                  <AvatarFallback>TN</AvatarFallback>
+                  <AvatarFallback>
+                    {((post as any).authorInfo?.fullName || "UN").slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
                 </Avatar>
                 <div>
                   <p className="text-sm font-semibold text-zinc-100">
-                    minhhoang.dev
+                    {(post as any).authorInfo?.fullName || "Người dùng"}
                   </p>
                   <p className="text-xs text-zinc-400">
                     Đánh giá & uy tín người bán
@@ -1266,7 +1308,7 @@ export function PostCard({
                       : "border-zinc-700 text-zinc-300 hover:bg-zinc-800",
                   ].join(" ")}
                 >
-                  Xem đánh giá ({mockSellerReviews.length})
+                  Xem đánh giá ({reviewStats?.totalReviews ?? reviews.length})
                 </button>
               </div>
             </div>
@@ -1275,7 +1317,7 @@ export function PostCard({
               <div className="space-y-4 p-4">
                 <div>
                   <p className="mb-2 text-sm font-medium text-zinc-100">
-                    Bạn đánh giá người bán này thế nào?
+                    Bạn đánh giá bài viết này thế nào?
                   </p>
                   <div className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5].map((value) => (
@@ -1305,9 +1347,12 @@ export function PostCard({
                   <Textarea
                     placeholder="Chia sẻ trải nghiệm của bạn với người bán này..."
                     className="min-h-28 resize-none border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    maxLength={500}
                   />
                   <p className="mt-1 text-right text-[11px] text-zinc-500">
-                    0/500
+                    {reviewComment.length}/500
                   </p>
                 </div>
 
@@ -1319,64 +1364,73 @@ export function PostCard({
                   >
                     Huỷ
                   </Button>
-                  <Button className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300">
-                    Gửi đánh giá
+                  <Button
+                    className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
+                    onClick={handleSubmitReview}
+                    disabled={reviewSubmitting || selectedRating === 0}
+                  >
+                    {reviewSubmitting ? "Đang gửi..." : "Gửi đánh giá"}
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="max-h-[440px] space-y-3 overflow-y-auto p-4">
-                {mockSellerReviews.map((review) => (
-                  <article
-                    key={review.id}
-                    className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
-                  >
-                    <div className="mb-2 flex items-start gap-2.5">
-                      <Avatar className="size-8 border border-zinc-700">
-                        <AvatarImage src={review.avatar} alt={review.name} />
-                        <AvatarFallback>
-                          {review.name.slice(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-zinc-100">
-                          {review.name}
-                        </p>
-                        <p className="text-xs text-zinc-500">
-                          {review.locationTime}
-                        </p>
+                {reviewLoading ? (
+                  <div className="flex items-center justify-center py-8 text-sm text-zinc-500">
+                    Đang tải đánh giá...
+                  </div>
+                ) : reviews.length === 0 ? (
+                  <div className="py-8 text-center text-sm text-zinc-500">
+                    Chưa có đánh giá nào cho bài viết này.
+                  </div>
+                ) : (
+                  reviews.map((review) => (
+                    <article
+                      key={review.reviewId}
+                      className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
+                    >
+                      <div className="mb-2 flex items-start gap-2.5">
+                        <Avatar className="size-8 border border-zinc-700">
+                          <AvatarImage
+                            src={review.user?.avatarUrl || "https://i.pravatar.cc/80"}
+                            alt={review.user?.fullName}
+                          />
+                          <AvatarFallback>
+                            {review.user?.fullName?.slice(0, 2).toUpperCase() || "UN"}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-zinc-100">
+                            {review.user?.fullName || "Người dùng"}
+                          </p>
+                          <p className="text-xs text-zinc-500">
+                            {new Date(review.createdAt).toLocaleDateString("vi-VN", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            })}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="mb-2 flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((value) => (
-                        <Star
-                          key={value}
-                          className={[
-                            "size-4",
-                            review.rating >= value
-                              ? "fill-amber-300 text-amber-300"
-                              : "text-zinc-600",
-                          ].join(" ")}
-                        />
-                      ))}
-                    </div>
-                    <p className="text-sm leading-6 text-zinc-200">
-                      {review.content}
-                    </p>
-                    {review.images?.length ? (
-                      <div className="mt-3 grid grid-cols-3 gap-2">
-                        {review.images.map((imageUrl) => (
-                          <img
-                            key={imageUrl}
-                            src={imageUrl}
-                            alt="Ảnh minh chứng đánh giá"
-                            className="h-20 w-full rounded-lg object-cover"
+                      <div className="mb-2 flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((value) => (
+                          <Star
+                            key={value}
+                            className={[
+                              "size-4",
+                              review.rating >= value
+                                ? "fill-amber-300 text-amber-300"
+                                : "text-zinc-600",
+                            ].join(" ")}
                           />
                         ))}
                       </div>
-                    ) : null}
-                  </article>
-                ))}
+                      <p className="text-sm leading-6 text-zinc-200">
+                        {review.comment || "Không có nhận xét."}
+                      </p>
+                    </article>
+                  ))
+                )}
               </div>
             )}
           </DialogContent>

@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { PostCard } from "@/components/client/post/post-card"
-import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
+import postAPI, { type Post as ApiPost, type AuthorInfo } from "@/api/post/postAPI"
 import { type Post } from "@/components/client/post"
 import { getReactionsForPosts, getReactionReport, type ReactionCounts } from "@/api/reaction/reactionAPI"
 
@@ -29,7 +29,7 @@ function convertApiPostToPost(
   apiPost: ApiPost,
   reactionCount?: number,
   topReaction?: string | null,
-): Post {
+): Post & { authorInfo: AuthorInfo } {
   const formatTime = (dateStr: string | null | undefined) => {
     if (!dateStr) return "Vừa xong"
     const date = new Date(dateStr)
@@ -73,6 +73,7 @@ function convertApiPostToPost(
     id: apiPost.postId,
     community: apiPost.author.fullName,
     author: apiPost.author.fullName,
+    authorInfo: apiPost.author,
     time: formatTime(apiPost.approvedAt),
     title: apiPost.title,
     price: formatPrice(apiPost.price),

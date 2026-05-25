@@ -255,6 +255,17 @@ const postAPI = {
     return response.data.data[0] || [];
   },
 
+  getPostsByUser: async (
+    userId: number,
+    params?: MyPostsParams
+  ): Promise<PaginatedApiResponse<Post[]>> => {
+    const response = await axiosInstance.get<PaginatedApiResponse<Post[]>>(
+      `/post/user/${userId}`,
+      { params }
+    );
+    return response.data;
+  },
+
 };
 
 

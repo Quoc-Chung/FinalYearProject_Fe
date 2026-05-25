@@ -257,9 +257,9 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
 
   return (
     <aside className="hidden w-[340px] shrink-0 xl:block">
-      <div className="no-scrollbar sticky top-[76px] max-h-[calc(100vh-100px)] space-y-3 overflow-y-auto">
+      <div className="no-scrollbar sticky top-[76px] max-h-[calc(100vh-100px)]  overflow-y-auto">
 
-        <section className="rounded-2xl bg-zinc-900/60 p-4">
+        <section className="rounded-2xl bg-zinc-900/60 p-4 mb-4">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
               <Avatar className="size-11">
@@ -384,59 +384,7 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
           </div>
         </section>
 
-        <section className="rounded-2xl bg-zinc-900/60 p-4">
-          <div className="mb-3">
-            <p className="text-xs font-semibold text-zinc-400 uppercase">Danh mục bài đăng</p>
-          </div>
 
-          <div className="mb-4 grid grid-cols-2 gap-2">
-            {featuredCategories.map((category) => (
-              <button
-                key={category.label}
-                type="button"
-                className="flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 text-left text-xs text-zinc-200 transition-colors hover:bg-zinc-800"
-              >
-                <category.icon className="size-4 text-emerald-300" />
-                <span>{category.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="mb-3">
-            <p className="text-xs font-semibold text-zinc-400 uppercase">Quy định cộng đồng</p>
-          </div>
-          <div className="space-y-2.5">
-            {communityRules.map((rule, index) => (
-              <div
-                key={rule}
-                className="flex items-start gap-2 rounded-md bg-zinc-900 px-2.5 py-2"
-              >
-                <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[11px] font-semibold text-zinc-200">
-                  {index + 1}
-                </span>
-                <p className="text-xs leading-5 text-zinc-300">{rule}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="my-3 h-px bg-zinc-800" />
-
-          <div className="grid grid-cols-2 gap-1 text-xs">
-            {supportLinks.map((link) => (
-              <button
-                key={link}
-                type="button"
-                className="rounded-md px-2 py-1.5 text-left text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-zinc-200"
-              >
-                {link}
-              </button>
-            ))}
-          </div>
-
-          <p className="mt-3 text-[11px] leading-5 text-zinc-500">
-            TechCycle - Ra mắt T5 2026 - Công khai
-          </p>
-        </section>
       </div>
 
       {/* Follow Confirmation Dialog */}

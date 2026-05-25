@@ -1,4 +1,4 @@
-import { Users, TrendingUp, UserCheck, Check, Star, MapPin } from "lucide-react"
+import { Users, TrendingUp, UserCheck, Star, MapPin } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -10,6 +10,7 @@ interface FollowSidebarProps {
   followLoading: boolean
   onFollowToggle: () => void
   followingUsers: FollowedUser[]
+  onMessageClick?: (userId: number) => void
 }
 
 export function FollowSidebar({
@@ -18,6 +19,7 @@ export function FollowSidebar({
   followLoading,
   onFollowToggle,
   followingUsers,
+  onMessageClick,
 }: FollowSidebarProps) {
   return (
     <aside className="hidden w-[300px] shrink-0 lg:block">
@@ -72,8 +74,11 @@ export function FollowSidebar({
                   size="sm"
                   variant="outline"
                   className="border border-zinc-700 bg-zinc-800 text-xs text-zinc-200 hover:bg-zinc-700"
+                  onClick={() => selectedUser && onMessageClick?.(selectedUser.userId)}
                 >
-                  <Users className="mr-1.5 size-3.5" />
+                  <svg className="mr-1.5 size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
                   Nhắn tin
                 </Button>
                 <Button
@@ -139,10 +144,10 @@ export function FollowSidebar({
                 </div>
                 <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-center">
                   <div className="flex items-center justify-center gap-1 text-lg font-bold text-amber-400">
-                    <Check className="size-3.5" />
-                    {selectedUser.stats.sold}
+                    <Star className="size-3.5 fill-amber-400" />
+                    {selectedUser.stats.sold > 0 ? selectedUser.stats.sold.toFixed(1) : ""}
                   </div>
-                  <p className="text-[10px] text-zinc-500">Đã bán</p>
+                  <p className="text-[10px] text-zinc-500">Đánh giá</p>
                 </div>
               </div>
 

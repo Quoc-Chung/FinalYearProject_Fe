@@ -13,7 +13,7 @@ import {
   MyPostsSidebar,
   PostList,
 } from "@/components/client/my-posts"
-import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
+import postAPI, { type Post as ApiPost, type AuthorInfo } from "@/api/post/postAPI"
 import type { Post as CardPost } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -89,7 +89,7 @@ function formatPrice(price: number): string {
   }).format(price)
 }
 
-function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
+function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: AuthorInfo } {
   const time = apiPost.approvedAt
     ? new Date(apiPost.approvedAt).toLocaleDateString("vi-VN")
     : apiPost.createdAt
@@ -100,6 +100,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost {
     id: apiPost.postId,
     community: apiPost.author.fullName,
     author: apiPost.author.fullName,
+    authorInfo: apiPost.author,
     time,
     title: apiPost.title,
     price: formatPrice(apiPost.price),

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, ImageIcon, MessageSquare, TrendingUp, Search, Activity, Users } from "lucide-react";
+import { Heart, ImageIcon, MessageSquare, TrendingUp, Search, Activity, Users, UserPlus, UserCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,9 @@ import {
     type SuggestedSeller,
     type TodayActivity,
   } from "@/api/tab-home/tabHomeAPI";
+import { followUser, unfollowUser } from "@/api/follow/followAPI";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { store } from "@/store/store";
 
 
 function SkeletonBlock({
@@ -123,6 +125,8 @@ export function RightFooter() {
   const navigate = useNavigate();
   const [data, setData] = useState<TabHomeData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [followingSellers, setFollowingSellers] = useState<Set<number>>(new Set());
+  const [followLoading, setFollowLoading] = useState<Set<number>>(new Set());
 
   const fetchAll = async () => {
     setLoading(true);
@@ -136,6 +140,17 @@ export function RightFooter() {
           getTodayActivity(),
         ]);
 
+      // Initialize following state from API response
+      const followingSet = new Set<number>();
+      if (sellersRes.success && sellersRes.data) {
+        sellersRes.data.forEach((seller) => {
+          if (seller.isFollowing) {
+            followingSet.add(seller.userId);
+          }
+        });
+      }
+
+      setFollowingSellers(followingSet);
       setData({
         posts: postsRes.success ? postsRes.data : [],
         searches: searchesRes.success ? searchesRes.data : [],
@@ -149,6 +164,56 @@ export function RightFooter() {
       setLoading(false);
     }
   };
+
+  const handleFollowToggle = useCallback(async (seller: SuggestedSeller) => {
+    const isAuthenticated = store.getState().auth.isAuthenticated;
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+
+    const userId = seller.userId;
+    const isCurrentlyFollowing = followingSellers.has(userId);
+
+    // Optimistic update
+    setFollowingSellers((prev) => {
+      const next = new Set(prev);
+      if (isCurrentlyFollowing) {
+        next.delete(userId);
+      } else {
+        next.add(userId);
+      }
+      return next;
+    });
+
+    setFollowLoading((prev) => new Set(prev).add(userId));
+
+    try {
+      if (isCurrentlyFollowing) {
+        await unfollowUser(userId);
+      } else {
+        await followUser(userId);
+      }
+    } catch (err) {
+      // Revert on error
+      setFollowingSellers((prev) => {
+        const next = new Set(prev);
+        if (isCurrentlyFollowing) {
+          next.add(userId);
+        } else {
+          next.delete(userId);
+        }
+        return next;
+      });
+      console.error("[RightFooter] Follow toggle error:", err);
+    } finally {
+      setFollowLoading((prev) => {
+        const next = new Set(prev);
+        next.delete(userId);
+        return next;
+      });
+    }
+  }, [followingSellers, navigate]);
 
   useEffect(() => {
     fetchAll();
@@ -197,9 +262,28 @@ export function RightFooter() {
                   </div>
                   <Button
                     size="sm"
-                    className="bg-zinc-700 text-xs text-zinc-100 hover:bg-zinc-600"
+                    variant="ghost"
+                    disabled={followLoading.has(seller.userId)}
+                    onClick={() => handleFollowToggle(seller)}
+                    className={`text-xs ${
+                      followingSellers.has(seller.userId)
+                        ? "border border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                        : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                    } disabled:opacity-50`}
                   >
-                    Theo dõi
+                    {followLoading.has(seller.userId) ? (
+                      <span className="size-3.5 animate-spin rounded-full border border-zinc-400 border-t-transparent" />
+                    ) : followingSellers.has(seller.userId) ? (
+                      <>
+                        <UserCheck className="size-3.5 mr-1" />
+                        Đã theo dõi
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="size-3.5 mr-1" />
+                        Theo dõi
+                      </>
+                    )}
                   </Button>
                 </div>
               ))}

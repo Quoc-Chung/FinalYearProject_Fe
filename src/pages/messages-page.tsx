@@ -209,8 +209,8 @@ export function MessagesPage() {
             stats: {
               exchanges: seller.listings.length,
               posts: trustData?.followerCount ?? 0,
-              responseRate: trustData ? `${trustData.avgRating.toFixed(1)} sao` : "—",
-              responseTime: trustData ? `${trustData.reviewCount} đánh giá` : "—",
+              responseRate: trustData ? `${trustData.avgRating.toFixed(1)} sao` : "",
+              responseTime: trustData ? `${trustData.reviewCount} đánh giá` : "",
             },
             listings: seller.listings.map((item) => ({
               title: item.title,
@@ -684,9 +684,9 @@ export function MessagesPage() {
                 onFollowToggle={handleFollowToggle}
                 joinDate=""
                 trustScore=""
-                stats={{ exchanges: 0, posts: 0, responseRate: "—", responseTime: "—" }}
+                stats={{ exchanges: 0, posts: 0, responseRate: "", responseTime: "" }}
                 listings={[]}
-                meetLocation={{ name: "—", address: "—" }}
+                meetLocation={{ name: "", address: "" }}
                 sharedImages={[]}
                 notes={[]}
               />

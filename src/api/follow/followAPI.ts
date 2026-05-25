@@ -6,6 +6,7 @@ export interface FollowUserInfo {
   fullName: string;
   avatarUrl: string | null;
   trustScore: number;
+  postCount: number;
   followerCount: number;
   followingCount: number;
 }
@@ -17,6 +18,7 @@ export interface FollowResponse {
     fullName: string;
     avatarUrl: string | null;
     trustScore: number;
+    postCount: number;
     followerCount: number;
     followingCount: number;
   };
@@ -66,6 +68,35 @@ export interface PaginatedResponse<T> {
 }
 
 /**
+ * Follow một người dùng
+ * POST /api/user-follow/{targetUserId}
+ */
+export async function followUser(
+  targetUserId: number,
+  config?: AxiosRequestConfig,
+): Promise<void> {
+  await axiosInstance.post(
+    `/user-follow/${targetUserId}`,
+    {},
+    config,
+  );
+}
+
+/**
+ * Unfollow một người dùng
+ * DELETE /api/user-follow/{targetUserId}
+ */
+export async function unfollowUser(
+  targetUserId: number,
+  config?: AxiosRequestConfig,
+): Promise<void> {
+  await axiosInstance.delete(
+    `/user-follow/${targetUserId}`,
+    config,
+  );
+}
+
+/**
  * Lấy danh sách người mà mình đang follow
  * GET /api/user-follow/following
  */
@@ -73,8 +104,8 @@ export async function getFollowing(
   page: number = 1,
   size: number = 20,
   config?: AxiosRequestConfig,
-): Promise<PaginatedResponse<FollowUserInfo>> {
-  const response = await axiosInstance.get<BackendApiResponse<FollowUserInfo[]>>(
+): Promise<PaginatedResponse<FollowResponse>> {
+  const response = await axiosInstance.get<BackendApiResponse<FollowResponse[]>>(
     "/user-follow/following",
     { ...config, params: { page, size } },
   );
@@ -106,8 +137,8 @@ export async function getFollowers(
   page: number = 1,
   size: number = 20,
   config?: AxiosRequestConfig,
-): Promise<PaginatedResponse<FollowUserInfo>> {
-  const response = await axiosInstance.get<BackendApiResponse<FollowUserInfo[]>>(
+): Promise<PaginatedResponse<FollowResponse>> {
+  const response = await axiosInstance.get<BackendApiResponse<FollowResponse[]>>(
     "/user-follow/followers",
     { ...config, params: { page, size } },
   );
