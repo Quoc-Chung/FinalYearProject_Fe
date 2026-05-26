@@ -22,7 +22,7 @@ export type Brand = {
 export type Author = {
   userId: number;
   fullName: string;
-  avatarUrl?: string;
+  avatarUrl?: string | null;
   phone?: string;
 };
 
@@ -93,7 +93,7 @@ export type Post = {
   authorInfo?: {
     userId: number;
     fullName: string;
-    avatarUrl?: string;
+    avatarUrl?: string | null;
     phone?: string;
   };
 };

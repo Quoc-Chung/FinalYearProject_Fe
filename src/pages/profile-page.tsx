@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
-import {
-  categoryItems,
-  discoverItems,
-  helpItems,
-  mineItems,
-} from "@/components/client/home/mock-data"
 import type { User } from "@/types/auth"
 import { useAppSelector, useAppDispatch } from "@/store"
 import { fetchUserAddresses } from "@/store/slices/addressSlice"
@@ -15,12 +9,10 @@ import {
   PostsListSection,
   AddressSection,
   MediaSection,
-  SystemUpdateSection,
-  mockPosts,
   type ProfilePost,
 } from "@/components/client/profile/profile-page"
-import { Skeleton } from "@/components/ui/skeleton"
-import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
+import postAPI from "@/api/post/postAPI"
+import { getUserMetadata, type UserMetadataResponse } from "@/api/user/userAPI"
 
 export function ProfilePage() {
   const dispatch = useAppDispatch()
@@ -28,6 +20,7 @@ export function ProfilePage() {
   const { defaultAddress, isLoading: addressLoading } = useAppSelector((state) => state.address)
   const [profilePosts, setProfilePosts] = useState<ProfilePost[]>([])
   const [postsLoading, setPostsLoading] = useState(true)
+  const [userMetadata, setUserMetadata] = useState<UserMetadataResponse | null>(null)
 
   useEffect(() => {
     if (user?.userId) {
@@ -35,65 +28,83 @@ export function ProfilePage() {
     }
   }, [dispatch, user?.userId])
 
+  const fetchMyPosts = async () => {
+    try {
+      setPostsLoading(true)
+      const response = await postAPI.getMyPosts()
+      const resData = response.data
+      const postsArr = Array.isArray(resData) ? resData : []
+      const mapped: ProfilePost[] = postsArr.map((p) => ({
+        postId: p.postId,
+        title: p.title,
+        categoryName: p.category?.name ?? "Không rõ",
+        brandName: p.brand?.name,
+        price: p.price,
+        originalPrice: p.originalPrice,
+        conditionGrade: p.conditionGrade,
+        status: p.status as ProfilePost["status"],
+        createdAt: p.approvedAt ?? p.createdAt ?? "",
+        address: {
+          province: p.address?.city ?? "Không rõ",
+          district: p.address?.district ?? "",
+          ward: p.address?.fullAddress?.split(",")[0] ?? "",
+        },
+        images: (p.images || []).map((img) => ({
+          imageId: img.imageId,
+          mediaType: img.mediaType as "IMAGE" | "VIDEO",
+          objectKey: img.publicUrl,
+          thumbnailUrl: img.thumbnailUrl,
+          fileName: "",
+          sortOrder: img.sortOrder,
+        })),
+      }))
+      setProfilePosts(mapped)
+    } catch (error) {
+      console.error("Failed to fetch profile posts:", error)
+    } finally {
+      setPostsLoading(false)
+    }
+  }
+
   useEffect(() => {
-    const fetchMyPosts = async () => {
+    const fetchUserData = async () => {
       try {
-        setPostsLoading(true)
-        const response = await postAPI.getMyPosts()
-        const resData = response.data
-        console.log("getMyPosts response:", JSON.stringify(resData, null, 2))
-        const postsArr = Array.isArray(resData) ? resData : []
-        const mapped: ProfilePost[] = postsArr.map((p) => ({
-          postId: p.postId,
-          title: p.title,
-          categoryName: p.category?.name ?? "Không rõ",
-          brandName: p.brand?.name,
-          price: p.price,
-          originalPrice: p.originalPrice,
-          conditionGrade: p.conditionGrade,
-          status: p.status as ProfilePost["status"],
-          createdAt: p.approvedAt ?? p.createdAt ?? "",
-          address: {
-            province: p.address?.city ?? "Không rõ",
-            district: p.address?.district ?? "",
-            ward: p.address?.fullAddress?.split(",")[0] ?? "",
-          },
-          images: (p.images || []).map((img) => ({
-            imageId: img.imageId,
-            mediaType: img.mediaType as "IMAGE" | "VIDEO",
-            objectKey: img.publicUrl,
-            fileName: "",
-            sortOrder: img.sortOrder,
-          })),
-        }))
-        setProfilePosts(mapped)
-      } catch (error) {
-        console.error("Failed to fetch profile posts:", error)
-      } finally {
-        setPostsLoading(false)
+        // Fetch user metadata (trust score, followers, posts count)
+        const metadataRes = await getUserMetadata()
+        if (metadataRes.status.code === "200" && Array.isArray(metadataRes.data) && metadataRes.data.length > 0) {
+          setUserMetadata(metadataRes.data[0] as UserMetadataResponse)
+        }
+      } catch (err) {
+        console.error("[ProfilePage] fetch user metadata error:", err)
       }
     }
+    fetchUserData()
+  }, [])
+
+  useEffect(() => {
     fetchMyPosts()
   }, [])
 
-  const displayPosts = profilePosts.length > 0 ? profilePosts : mockPosts
+  const displayPosts = profilePosts.length > 0 ? profilePosts : []
 
-  const discoverItemsFlat = useMemo(
-    () => discoverItems.map((item) => ({ ...item, active: false })),
-    []
-  )
-  const mineItemsProfile = useMemo(
-    () => mineItems.map((item) => ({ ...item, active: item.label === "Bài đăng của tôi" })),
-    []
-  )
+  const handlePostsChange = () => {
+    fetchMyPosts()
+  }
 
+  // Summary from user metadata + posts data
   const summary = useMemo(() => {
-    const approved = displayPosts.filter((post) => post.status === "APPROVED").length
-    const pending = displayPosts.filter((post) => post.status === "PENDING").length
-    const sold = displayPosts.filter((post) => post.status === "SOLD").length
-    const totalValue = displayPosts.reduce((sum, post) => sum + post.price, 0)
-    return { approved, pending, sold, totalValue }
-  }, [displayPosts])
+    const approved = displayPosts.filter((post: ProfilePost) => post.status === "APPROVED").length
+    const pending = displayPosts.filter((post: ProfilePost) => post.status === "PENDING").length
+    const totalValue = displayPosts.reduce((sum: number, post: ProfilePost) => sum + post.price, 0)
+    return {
+      approved,
+      pending,
+      followers: userMetadata?.countUserFollow ?? 0,
+      rating: userMetadata?.ratingScore ?? 0,
+      reviewCount: userMetadata?.reviewCount ?? 0,
+      totalValue,
+    }
+  }, [displayPosts, userMetadata])
 
   const currentUser: User = user || {
     userId: 0,
@@ -140,13 +151,12 @@ export function ProfilePage() {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_350px]">
           <div className="space-y-4">
             <AccountInfoSection currentUser={currentUser} />
-            <PostsListSection posts={displayPosts} postsLoading={postsLoading} />
+            <PostsListSection posts={displayPosts} postsLoading={postsLoading} onPostsChange={handlePostsChange} />
           </div>
 
           <aside className="space-y-4">
             <AddressSection profileAddress={profileAddress} isLoading={addressLoading} />
-            <MediaSection posts={displayPosts} />
-            <SystemUpdateSection currentUser={currentUser} />
+            <MediaSection posts={displayPosts} />         
           </aside>
         </div>
       </section>

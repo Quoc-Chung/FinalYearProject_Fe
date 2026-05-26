@@ -66,13 +66,17 @@ export function HomePage() {
   // Shared post state — populated by feed components via onPostsLoaded
   const [hotPosts, setHotPosts] = useState<Post[]>([])
   const [newestPosts, setNewestPosts] = useState<Post[]>([])
+  const [hotLoading, setHotLoading] = useState(false)
+  const [newestLoading, setNewestLoading] = useState(false)
 
-  const handleHotPostsLoaded = useCallback((posts: Post[]) => {
+  const handleHotPostsLoaded = useCallback((posts: Post[], loading: boolean) => {
     setHotPosts(posts)
+    setHotLoading(loading)
   }, [])
 
-  const handleNewestPostsLoaded = useCallback((posts: Post[]) => {
+  const handleNewestPostsLoaded = useCallback((posts: Post[], loading: boolean) => {
     setNewestPosts(posts)
+    setNewestLoading(loading)
   }, [])
 
   const discoverItemsForView = discoverItems.map((item) => ({
@@ -108,8 +112,8 @@ export function HomePage() {
     if (discoverView === "search") {
       return <HomeFilterSidebar filterState={filterState} setFilterState={setFilterState} />
     }
-    if (discoverView === "hot") return <HomeHotSidebar posts={hotPosts} />
-    if (discoverView === "newest") return <HomeNewestSidebar posts={newestPosts} />
+    if (discoverView === "hot") return <HomeHotSidebar posts={hotPosts} isLoading={hotLoading} />
+    if (discoverView === "newest") return <HomeNewestSidebar posts={newestPosts} isLoading={newestLoading} />
     if (discoverView === "create") return <HomeCreateSidebar />
     return <RightFooter />
   }

@@ -92,6 +92,11 @@ export function FollowPage() {
         }))
         setFollowingUsers(users)
         setFollowingIds(new Set(users.map(u => u.userId)))
+
+        // Auto-select first user if exists and no user is selected
+        if (users.length > 0 && !selectedUser) {
+          handleUserClick(users[0])
+        }
       } catch (err) {
         console.error("[FollowPage] fetchFollowing error:", err)
       } finally {

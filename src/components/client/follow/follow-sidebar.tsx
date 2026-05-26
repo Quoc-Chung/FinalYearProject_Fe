@@ -1,4 +1,5 @@
 import { Users, TrendingUp, UserCheck, Star, MapPin } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,14 @@ export function FollowSidebar({
   followingUsers,
   onMessageClick,
 }: FollowSidebarProps) {
+  const navigate = useNavigate()
+
+  const handleAvatarClick = () => {
+    if (selectedUser) {
+      navigate(`/user/${selectedUser.userId}`)
+    }
+  }
+
   return (
     <aside className="hidden w-[300px] shrink-0 lg:block">
       <div className="sticky top-[76px] space-y-4">
@@ -41,7 +50,10 @@ export function FollowSidebar({
               {/* Avatar & Name */}
               <div className="flex flex-col items-center text-center">
                 <div className="relative mb-3">
-                  <Avatar className="size-16 border-2 border-zinc-700 bg-zinc-800 text-xl font-semibold text-zinc-100">
+                  <Avatar
+                    className="size-16 border-2 border-zinc-700 bg-zinc-800 text-xl font-semibold text-zinc-100 cursor-pointer hover:border-zinc-500 transition-colors"
+                    onClick={handleAvatarClick}
+                  >
                     {selectedUser.avatar ? (
                       <AvatarImage src={selectedUser.avatar} alt={selectedUser.username} />
                     ) : null}
@@ -63,7 +75,7 @@ export function FollowSidebar({
                 {selectedUser.trustScore && (
                   <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-zinc-200">
                     <Star className="size-3 fill-amber-400 text-amber-400" />
-                    {selectedUser.trustScore} điểm uy tín
+                    {selectedUser.trustScore} điểm đánh giá
                   </div>
                 )}
               </div>
@@ -199,7 +211,10 @@ export function FollowSidebar({
           <div className="space-y-2 px-4 pb-4">
             {followingUsers.slice(0, 4).map((user) => (
               <div key={user.userId} className="flex items-center gap-2 rounded-lg bg-zinc-950/60 p-2">
-                <Avatar className="size-7">
+                <Avatar
+                  className="size-7 cursor-pointer hover:opacity-80 transition-opacity"
+                  onClick={() => navigate(`/user/${user.userId}`)}
+                >
                   {user.avatar ? (
                     <AvatarImage src={user.avatar} alt={user.username} />
                   ) : null}

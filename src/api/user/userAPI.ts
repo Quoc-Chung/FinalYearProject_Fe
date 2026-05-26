@@ -15,6 +15,7 @@ export interface UserMetadataResponse {
   countPost: number;
   countUserFollow: number;
   ratingScore: number;
+  reviewCount: number;
 }
 
 /**

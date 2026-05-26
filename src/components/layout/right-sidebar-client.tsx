@@ -245,7 +245,10 @@ export function RightFooter() {
               {data?.sellers.map((seller) => (
                 <div key={seller.userId} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Avatar className="h-8 w-8">
+                    <Avatar
+                      className="h-8 w-8 cursor-pointer hover:opacity-80 transition-opacity"
+                      onClick={() => navigate(`/user/${seller.userId}`)}
+                    >
                       <AvatarImage src={seller.avatarUrl} />
                       <AvatarFallback className="bg-zinc-800 text-xs">
                         {seller.fullName?.[0]?.toUpperCase() ?? "U"}

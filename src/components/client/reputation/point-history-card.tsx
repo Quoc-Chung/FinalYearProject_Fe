@@ -16,7 +16,7 @@ export function PointHistoryCard({ history }: PointHistoryCardProps) {
   return (
     <Card className="border border-zinc-800 bg-zinc-950 py-4 text-zinc-100 ring-0">
       <CardHeader>
-        <CardTitle className="text-base text-zinc-50">Lịch sử điểm uy tín</CardTitle>
+        <CardTitle className="text-base text-zinc-50">Lịch sử điểm đánh giá</CardTitle>
         <CardDescription className="text-zinc-500">Các hoạt động gần đây ảnh hưởng điểm số</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">

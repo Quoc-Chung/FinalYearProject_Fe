@@ -266,6 +266,27 @@ const postAPI = {
     return response.data;
   },
 
+  hidePost: async (postId: number): Promise<ApiResponse<Post[]>> => {
+    const response = await axiosInstance.put<ApiResponse<Post[]>>(
+      `/post/hide/${postId}`
+    );
+    return response.data;
+  },
+
+  markAsSold: async (postId: number): Promise<ApiResponse<Post[]>> => {
+    const response = await axiosInstance.put<ApiResponse<Post[]>>(
+      `/post/sold/${postId}`
+    );
+    return response.data;
+  },
+
+  unhidePost: async (postId: number): Promise<ApiResponse<Post[]>> => {
+    const response = await axiosInstance.put<ApiResponse<Post[]>>(
+      `/post/unhide/${postId}`
+    );
+    return response.data;
+  },
+
 };
 
 

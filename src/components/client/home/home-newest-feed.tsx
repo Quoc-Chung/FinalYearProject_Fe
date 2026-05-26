@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type HomeNewestFeedProps = {
   posts: CardPost[];
-  onPostsLoaded?: (posts: CardPost[]) => void;
+  onPostsLoaded?: (posts: CardPost[], loading: boolean) => void;
 };
 
 const parseHoursAgo = (timeText: string) => {
@@ -141,7 +141,7 @@ export function HomeNewestFeed({ posts: _propPosts, onPostsLoaded }: HomeNewestF
         const raw = response.data as unknown as ApiPost[][];
         const mapped = (raw[0] || []).map(mapApiPostToCardPost);
         setPosts(mapped);
-        onPostsLoaded?.(mapped);
+        onPostsLoaded?.(mapped, false);
       } catch (error) {
         console.error("Failed to fetch latest posts:", error);
       } finally {

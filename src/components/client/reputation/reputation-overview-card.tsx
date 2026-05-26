@@ -25,14 +25,14 @@ export function ReputationOverviewCard({
       <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div>
           <p className="text-xs uppercase tracking-[0.12em] text-zinc-500">Hồ sơ uy tín</p>
-          <h1 className="mt-1 text-2xl font-semibold text-zinc-50">Điểm uy tín & huy hiệu</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-zinc-50">điểm đánh giá & huy hiệu</h1>
           <p className="mt-2 text-sm text-zinc-400">
             Theo dõi mức độ tin cậy tài khoản và các huy hiệu đạt được từ hoạt động mua bán.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-300 ring-1 ring-blue-500/30">
               <Star className="size-3.5" />
-              {trustScore} điểm uy tín
+              {trustScore} điểm đánh giá
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
               <Crown className="size-3.5" />

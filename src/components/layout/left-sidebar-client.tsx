@@ -194,7 +194,7 @@ export function LeftSidebar({
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-zinc-100">TechCycle</p>
           <p className="truncate text-[11px] text-amber-300">
-            +4.8 • 142 điểm uy tín
+            +4.8 • 142 điểm đánh giá
           </p>
         </div>
       </div>

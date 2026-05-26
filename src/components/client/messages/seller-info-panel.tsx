@@ -71,7 +71,6 @@ export function SellerInfoPanel({
   stats,
   listings,
   meetLocation,
-  sharedImages,
   notes,
   isFollowing = false,
   isLoading = false,
@@ -95,7 +94,7 @@ export function SellerInfoPanel({
 
   return (
     <>
-      <aside className="flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0a0a0a]">
+      <aside className="no-scrollbar flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0a0a0a]">
         {/* Header */}
         <div className="relative overflow-visible border-b border-zinc-800 px-5 py-6">
           <div className="absolute inset-0 from-orange-500/10 via-transparent to-transparent" />
@@ -329,7 +328,7 @@ export function SellerInfoPanel({
 // Skeleton loading component
 function SellerInfoPanelSkeleton() {
   return (
-    <aside className="flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0a0a0a]">
+    <aside className="no-scrollbar flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-800 bg-[#0a0a0a]">
       {/* Header Skeleton */}
       <div className="border-b border-zinc-800 px-5 py-6">
         <div className="text-center">

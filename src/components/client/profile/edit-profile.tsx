@@ -102,7 +102,7 @@ export function InfoUserEditHeader() {
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-300 ring-1 ring-blue-500/30">
               <Star className="size-3.5" />
-              {user.trustScore} điểm uy tín
+              {user.trustScore} điểm đánh giá
             </span>
           </div>
         </div>

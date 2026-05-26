@@ -24,32 +24,10 @@ type SellerInfoPanelProps = {
   isLoading?: boolean
   isOwnPost?: boolean
 }
-
-const featuredCategories = [
-  { label: "Điện thoại", icon: Smartphone },
-  { label: "Laptop / PC", icon: Laptop2 },
-  { label: "Máy ảnh", icon: Camera },
-  { label: "Gaming", icon: Gamepad2 },
-]
-
-const communityRules = [
-  "Thông tin sản phẩm phải trung thực, đúng tình trạng thực tế",
-  "Giá đăng phải hợp lý, không thổi phồng hay gây hiểu nhầm",
-  "Không đăng hàng giả, hàng nhái, hàng không rõ nguồn gốc",
-  "Giao dịch văn minh, tôn trọng lẫn nhau",
-]
-
-const supportLinks = [
-  "Hướng dẫn đăng bài",
-  "Báo cáo vi phạm",
-  "Chính sách giao dịch",
-  "Liên hệ admin",
-]
-
 function SellerInfoSkeleton() {
   return (
     <aside className="hidden w-[340px] shrink-0 xl:block">
-      <div className="no-scrollbar sticky top-[76px] max-h-[calc(100vh-100px)] space-y-3 overflow-y-auto">
+      <div className="no-scrollbar sticky top-[50px] max-h-[calc(100vh-100px)] space-y-3 overflow-y-auto">
         {/* Seller info skeleton */}
         <section className="rounded-2xl bg-zinc-900/60 p-4">
           <div className="space-y-3">
@@ -257,12 +235,15 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
 
   return (
     <aside className="hidden w-[340px] shrink-0 xl:block">
-      <div className="no-scrollbar sticky top-[76px] max-h-[calc(100vh-100px)]  overflow-y-auto">
+      <div className="no-scrollbar sticky max-h-[calc(100vh-100px)]  overflow-y-auto">
 
         <section className="rounded-2xl bg-zinc-900/60 p-4 mb-4">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <Avatar className="size-11">
+              <Avatar
+                className="size-11 cursor-pointer hover:opacity-80 transition-opacity"
+                onClick={() => navigate(`/user/${seller.sellerUserId}`)}
+              >
                 <AvatarImage src={seller.avatarUrl} alt={seller.name} />
                 <AvatarFallback>{seller.name.slice(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
@@ -271,23 +252,6 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 <p className="text-xs text-zinc-400">{seller.subtitle}</p>
                 <p className="text-xs text-zinc-500">Tham gia {formatDate(seller.memberSince)}</p>
               </div>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {seller.verified ? (
-                <span className="rounded-full bg-emerald-600/20 px-2 py-1 text-[10px] font-semibold text-emerald-300">
-                  <ShieldCheck className="mr-1 inline size-3" />
-                  Đã xác minh
-                </span>
-              ) : null}
-              {seller.topSeller ? (
-                <span className="rounded-full bg-amber-500/20 px-2 py-1 text-[10px] font-semibold text-amber-300">
-                  Top seller
-                </span>
-              ) : null}
-              <span className="rounded-full bg-blue-500/20 px-2 py-1 text-[10px] font-semibold text-blue-300">
-                {seller.totalDeals} giao dịch
-              </span>
             </div>
 
             <div className="grid grid-cols-3 gap-2">

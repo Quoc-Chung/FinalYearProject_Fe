@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { useNavigate } from "react-router-dom";
 import { useLogout } from "@/hooks/useLogout";
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useState, useRef } from "react";
 import {
   loadNotifications,
   loadUnreadCount,
@@ -36,6 +36,7 @@ import {
 } from "@/store/slices/notificationSlice";
 import { useNotificationWebSocket } from "@/hooks/useNotificationWebSocket";
 import type { Notification } from "@/api/notification/notificationAPI";
+import { getUserMetadata, type UserMetadataResponse } from "@/api/user/userAPI";
 
 function getNotificationIcon(type: Notification["type"]) {
   switch (type) {
@@ -102,7 +103,28 @@ export function HomeHeader() {
   const { notifications, unreadCount, isLoading } = useAppSelector(
     (state) => state.notification,
   );
+  const [userMeta, setUserMeta] = useState<UserMetadataResponse | null>(null);
+  const fetchedUserIdRef = useRef<number | null>(null);
   useNotificationWebSocket();
+
+  // Fetch user metadata once when userId changes (only if different user)
+  useEffect(() => {
+    if (!user?.userId) return;
+    if (fetchedUserIdRef.current === user.userId) return; // Already fetched for this user
+
+    fetchedUserIdRef.current = user.userId;
+    const fetchUserMeta = async () => {
+      try {
+        const res = await getUserMetadata();
+        if (res.status.code === "200" && Array.isArray(res.data) && res.data.length > 0) {
+          setUserMeta(res.data[0] as UserMetadataResponse);
+        }
+      } catch (err) {
+        console.error("[HomeHeader] fetch user metadata error:", err);
+      }
+    };
+    fetchUserMeta();
+  }, [user?.userId]);
 
   useEffect(() => {
     if (user) {
@@ -353,22 +375,22 @@ export function HomeHeader() {
                       {user?.email || "Chưa có email"}
                     </p>
                     <p className="truncate text-xs text-emerald-300">
-                      + 820 uy tín
+                      + {userMeta?.trustScore ?? user?.trustScore ?? 0} điểm uy tín
                     </p>
                   </div>
                 </div>
 
                 <div className="mb-2 grid grid-cols-3 gap-1 rounded-lg border border-zinc-700 bg-zinc-800/40 p-2 text-center">
                   <div>
-                    <p className="text-sm font-semibold text-zinc-100">12</p>
-                    <p className="text-[11px] text-zinc-400">Đang bán</p>
+                    <p className="text-sm font-semibold text-zinc-100">{userMeta?.countPost ?? 0}</p>
+                    <p className="text-[11px] text-zinc-400">Bài đăng</p>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-100">156</p>
-                    <p className="text-[11px] text-zinc-400">Đã bán</p>
+                    <p className="text-sm font-semibold text-zinc-100">{userMeta?.countUserFollow ?? 0}</p>
+                    <p className="text-[11px] text-zinc-400">Theo dõi</p>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-100">4.9★</p>
+                    <p className="text-sm font-semibold text-zinc-100">{(userMeta?.ratingScore ?? 0) > 0 ? `${(userMeta?.ratingScore ?? 0).toFixed(1)}★` : "—"}</p>
                     <p className="text-[11px] text-zinc-400">Đánh giá</p>
                   </div>
                 </div>

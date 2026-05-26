@@ -7,6 +7,7 @@ import { SignUpPage } from "@/pages/sign-up-page";
 import { AdminPage } from "@/pages/admin-page";
 import { MessagesPage } from "@/pages/messages-page";
 import { ProfilePage } from "@/pages/profile-page";
+import { UserPage } from "@/pages/user-page";
 import { MyPostsPage } from "@/pages/my-posts-page";
 import { PostDetailPage } from "@/pages/post-detail-page";
 import { CategoryPostsPage } from "@/pages/category-posts-page";
@@ -56,6 +57,7 @@ function App() {
                   <Route path="/post/:postId" element={<PostDetailPage />} />
                   <Route path="/messages" element={<MessagesPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/user/:userId" element={<UserPage />} />
                   <Route
                     path="/settings/account"
                     element={<AccountSettingsPage />}
@@ -63,6 +65,7 @@ function App() {
                   <Route path="/edit-profile" element={<EditProfilePage />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/create-post" element={<CreatePostPage />} />
+                  <Route path="/filter" element={<HomePage />} />
                   {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
                   <Route
                     path="/help"

@@ -81,3 +81,36 @@ export async function markAllNotificationsAsRead(): Promise<number> {
   const response = await axiosAuthInstance.put("/notifications/read-all");
   return response.data?.data?.[0] ?? 0;
 }
+
+// ── Notification Settings ──────────────────────────────────────────────────────
+
+export interface NotificationSettingsResponse {
+  prefId?: number;
+  type: string;
+  enabled: boolean;
+}
+
+export interface UpdateNotificationSettingRequest {
+  type: string;
+  enabled: boolean;
+}
+
+export async function getNotificationSettings(): Promise<NotificationSettingsResponse[]> {
+  const response = await axiosAuthInstance.get("/notifications/settings");
+  const data = response.data?.data;
+  return Array.isArray(data) ? data : [];
+}
+
+export async function updateNotificationSetting(
+  payload: UpdateNotificationSettingRequest
+): Promise<NotificationSettingsResponse | null> {
+  const response = await axiosAuthInstance.put("/notifications/settings", payload);
+  return response.data?.data?.[0] ?? null;
+}
+
+export async function updateMultipleNotificationSettings(
+  settings: UpdateNotificationSettingRequest[]
+): Promise<NotificationSettingsResponse[]> {
+  const response = await axiosAuthInstance.put("/notifications/settings/batch", settings);
+  return response.data?.data ?? [];
+}

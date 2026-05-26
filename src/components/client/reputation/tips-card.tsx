@@ -18,7 +18,7 @@ export function TipsCard() {
         </p>
         <p className="flex items-start gap-2">
           <ShieldCheck className="mt-0.5 size-3.5 text-amber-400" />
-          Tránh hủy giao dịch đột ngột để không bị trừ điểm uy tín.
+          Tránh hủy giao dịch đột ngột để không bị trừ điểm đánh giá.
         </p>
       </CardContent>
     </Card>

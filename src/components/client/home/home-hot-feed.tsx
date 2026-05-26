@@ -7,7 +7,7 @@ import postAPI from "@/api/post/postAPI";
 
 type HomeHotFeedProps = {
   posts?: CardPost[];
-  onPostsLoaded?: (posts: CardPost[]) => void;
+  onPostsLoaded?: (posts: CardPost[], loading: boolean) => void;
 };
 
 function formatPrice(price: number): string {
@@ -159,12 +159,12 @@ export function HomeHotFeed({ posts: propPosts, onPostsLoaded }: HomeHotFeedProp
         const data = await postAPI.getHotPosts();
         const mappedPosts = data.map(mapApiPostToCardPost);
         setHotPosts(mappedPosts);
-        onPostsLoaded?.(mappedPosts);
+        onPostsLoaded?.(mappedPosts, false);
       } catch (error) {
         console.error("Failed to fetch hot posts:", error);
         if (propPosts) {
           setHotPosts(propPosts);
-          onPostsLoaded?.(propPosts);
+          onPostsLoaded?.(propPosts, false);
         }
       } finally {
         setLoading(false);

@@ -1,34 +1,40 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
-import { Save, Trash2, User, KeyRound, Bell, Lock, Mail, Shield, Smartphone } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Save, Trash2, Bell, Mail, Shield, Smartphone, LogOut, User, AlertTriangle } from "lucide-react"
 import { toast } from "sonner"
-
-interface ProfileData {
-  displayName: string
-  username: string
-  phone: string
-  email: string
-  avatarUrl: string
-  bio: string
-}
-
-interface SecurityData {
-  currentPassword: string
-  newPassword: string
-  confirmPassword: string
-  twoFactorEnabled: boolean
-}
+import { useAppSelector, useAppDispatch } from "@/store"
+import { updateUser } from "@/store/slices/authSlice"
+import type { User as UserType } from "@/types/auth"
+import { updateUserApi } from "@/api/user/userAPI"
+import {
+  getNotificationSettings,
+  updateMultipleNotificationSettings,
+  type NotificationSettingsResponse,
+} from "@/api/notification/notificationAPI"
+import { logoutApi } from "@/api/auth/authAPI"
+import { useLogout } from "@/hooks/useLogout"
 
 interface NotificationData {
-  byEmail: boolean
-  byBrowser: boolean
   newMessage: boolean
   postApproved: boolean
-  priceDrop: boolean
+  postRejected: boolean
+  postCommented: boolean
+  postReacted: boolean
+  commentReacted: boolean
+  userFollowed: boolean
 }
 
 interface PrivacyData {
@@ -37,29 +43,42 @@ interface PrivacyData {
   allowSearchByPhone: boolean
 }
 
-export function useAccountSettings() {
-  const [profile] = useState<ProfileData>({
-    displayName: "Trần Nguyễn",
-    username: "trannguyen_tech",
-    phone: "0909 123 456",
-    email: "trannguyen.techmaster@gmail.com",
-    avatarUrl: "https://i.pravatar.cc/120?img=15",
-    bio: "Mình chuyên mua bán thiết bị công nghệ cũ uy tín, hỗ trợ test kỹ trước khi giao dịch.",
-  })
+interface ProfileFormData {
+  fullName: string
+  phone: string
+  bio: string
+}
 
-  const [security, setSecurity] = useState<SecurityData>({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-    twoFactorEnabled: true,
+export function useAccountSettings() {
+  const { user } = useAppSelector((state) => state.auth)
+  const dispatch = useAppDispatch()
+  const handleLogout = useLogout()
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [isSavingProfile, setIsSavingProfile] = useState(false)
+  const [isSavingNotifications, setIsSavingNotifications] = useState(false)
+
+  const [profileForm, setProfileForm] = useState<ProfileFormData>({
+    fullName: "",
+    phone: "",
+    bio: "",
   })
+  const [originalProfileForm, setOriginalProfileForm] = useState<ProfileFormData>({
+    fullName: "",
+    phone: "",
+    bio: "",
+  })
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [saveDialogOpen, setSaveDialogOpen] = useState(false)
 
   const [notify, setNotify] = useState<NotificationData>({
-    byEmail: true,
-    byBrowser: true,
     newMessage: true,
     postApproved: true,
-    priceDrop: false,
+    postRejected: true,
+    postCommented: true,
+    postReacted: true,
+    commentReacted: true,
+    userFollowed: true,
   })
 
   const [privacy, setPrivacy] = useState<PrivacyData>({
@@ -70,21 +89,145 @@ export function useAccountSettings() {
 
   const [savedMessage, setSavedMessage] = useState("")
 
-  const handleSave = () => {
-    setSavedMessage("Đã lưu cài đặt tài khoản (demo local).")
-    toast.success("Lưu cài đặt thành công!", { position: "top-right" })
+  useEffect(() => {
+    if (user) {
+      const formData: ProfileFormData = {
+        fullName: user.fullName || "",
+        phone: user.phone || "",
+        bio: user.bio || "",
+      }
+      setProfileForm(formData)
+      setOriginalProfileForm(formData)
+    }
+  }, [user])
+
+  useEffect(() => {
+    if (user) {
+      const isChanged =
+        profileForm.fullName !== originalProfileForm.fullName ||
+        profileForm.phone !== originalProfileForm.phone ||
+        profileForm.bio !== originalProfileForm.bio
+      setHasUnsavedChanges(isChanged)
+    }
+  }, [profileForm, originalProfileForm, user])
+
+  // Fetch notification settings
+  useEffect(() => {
+    const fetchNotificationSettings = async () => {
+      try {
+        const settings = await getNotificationSettings()
+        const settingMap: Record<string, boolean> = {}
+        settings.forEach((s: NotificationSettingsResponse) => {
+          settingMap[s.type] = s.enabled
+        })
+
+        setNotify({
+          newMessage: settingMap["CHAT_MESSAGE"] ?? true,
+          postApproved: settingMap["POST_APPROVED"] ?? true,
+          postRejected: settingMap["POST_REJECTED"] ?? true,
+          postCommented: settingMap["POST_COMMENTED"] ?? true,
+          postReacted: settingMap["POST_REACTED"] ?? true,
+          commentReacted: settingMap["COMMENT_REACTED"] ?? true,
+          userFollowed: settingMap["USER_FOLLOWED"] ?? true,
+        })
+      } catch (err) {
+        console.error("[AccountSettings] fetch notification settings error:", err)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    fetchNotificationSettings()
+  }, [])
+
+  const handleSaveProfile = async () => {
+    setIsSavingProfile(true)
+    try {
+      const updatedUser = await updateUserApi({
+        fullName: profileForm.fullName,
+        phone: profileForm.phone || undefined,
+        bio: profileForm.bio || undefined,
+      })
+      if (updatedUser.data) {
+        dispatch(updateUser({
+          fullName: profileForm.fullName,
+          phone: profileForm.phone || undefined,
+          bio: profileForm.bio || undefined,
+        }))
+      }
+      setOriginalProfileForm(profileForm)
+      setHasUnsavedChanges(false)
+      setSaveDialogOpen(false)
+      setSavedMessage("Đã lưu cài đặt tài khoản.")
+      toast.success("Lưu cài đặt thành công!")
+    } catch (err) {
+      console.error("[AccountSettings] save profile error:", err)
+      toast.error("Lưu cài đặt thất bại!")
+    } finally {
+      setIsSavingProfile(false)
+    }
+  }
+
+  const handleCancelChanges = () => {
+    setProfileForm(originalProfileForm)
+    setHasUnsavedChanges(false)
+  }
+
+  const openSaveDialog = () => {
+    setSaveDialogOpen(true)
+  }
+
+  const handleSaveNotifications = async () => {
+    setIsSavingNotifications(true)
+    try {
+      const settings = [
+        { type: "CHAT_MESSAGE", enabled: notify.newMessage },
+        { type: "POST_APPROVED", enabled: notify.postApproved },
+        { type: "POST_REJECTED", enabled: notify.postRejected },
+        { type: "POST_COMMENTED", enabled: notify.postCommented },
+        { type: "POST_REACTED", enabled: notify.postReacted },
+        { type: "COMMENT_REACTED", enabled: notify.commentReacted },
+        { type: "USER_FOLLOWED", enabled: notify.userFollowed },
+      ]
+      await updateMultipleNotificationSettings(settings)
+      toast.success("Lưu cài đặt thông báo thành công!")
+    } catch (err) {
+      console.error("[AccountSettings] save notifications error:", err)
+      toast.error("Lưu cài đặt thông báo thất bại!")
+    } finally {
+      setIsSavingNotifications(false)
+    }
+  }
+
+  const handleLogoutAllDevices = async () => {
+    try {
+      await logoutApi()
+      handleLogout()
+    } catch (err) {
+      console.error("[AccountSettings] logout error:", err)
+      handleLogout() // Still logout locally
+    }
   }
 
   return {
-    profile,
-    security,
-    setSecurity,
+    user,
+    isLoading,
+    isSavingProfile,
+    isSavingNotifications,
     notify,
     setNotify,
     privacy,
     setPrivacy,
     savedMessage,
-    handleSave,
+    profileForm,
+    setProfileForm,
+    hasUnsavedChanges,
+    saveDialogOpen,
+    setSaveDialogOpen,
+    handleSaveProfile,
+    handleCancelChanges,
+    openSaveDialog,
+    handleSaveNotifications,
+    handleLogoutAllDevices,
   }
 }
 
@@ -100,8 +243,31 @@ export function SettingsHeader() {
   )
 }
 
-export function PersonalInfoSection({ profile }: { profile: ProfileData }) {
+export function PersonalInfoSection({
+  user,
+  profileForm,
+  setProfileForm,
+  hasUnsavedChanges,
+  openSaveDialog,
+  handleCancelChanges,
+  isSaving,
+  saveDialogOpen,
+  setSaveDialogOpen,
+  handleSaveProfile,
+}: {
+  user: UserType | null
+  profileForm: ProfileFormData
+  setProfileForm: React.Dispatch<React.SetStateAction<ProfileFormData>>
+  hasUnsavedChanges: boolean
+  openSaveDialog: () => void
+  handleCancelChanges: () => void
+  isSaving?: boolean
+  saveDialogOpen: boolean
+  setSaveDialogOpen: React.Dispatch<React.SetStateAction<boolean>>
+  handleSaveProfile: () => void
+}) {
   return (
+    <>
     <Card className="border-zinc-800 bg-zinc-900/70 py-4 text-zinc-100 ring-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base text-zinc-100">
@@ -109,101 +275,201 @@ export function PersonalInfoSection({ profile }: { profile: ProfileData }) {
           Thông tin cá nhân
         </CardTitle>
         <CardDescription className="text-zinc-500">
-          Phần này chỉ hiển thị thông tin hiện tại, không cho phép chỉnh sửa trực tiếp.
+          Thông tin tài khoản của bạn.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="md:col-span-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
           <p className="mb-2 text-xs font-medium text-zinc-400">Ảnh đại diện</p>
           <div className="flex items-center gap-3">
-          <Avatar className="size-9 border border-zinc-700">
-                    <AvatarImage src={profile.avatarUrl || `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`} alt={profile.displayName || "User"} />
-                    <AvatarFallback>{profile.displayName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
-                  </Avatar>
+            <Avatar className="size-9 border border-zinc-700">
+              <AvatarImage
+                src={user?.avatarUrl || `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`}
+                alt={user?.fullName || "User"}
+              />
+              <AvatarFallback>{user?.fullName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
+            </Avatar>
             <div>
-              <p className="text-sm font-semibold text-zinc-100">{profile.displayName}</p>
-              <p className="text-xs text-zinc-500">@{profile.username}</p>
+              <p className="text-sm font-semibold text-zinc-100">{user?.fullName || "Người dùng"}</p>
+              <p className="text-xs text-zinc-500">{user?.email || "Chưa có email"}</p>
             </div>
           </div>
         </div>
 
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-zinc-400">Tên hiển thị</p>
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-sm text-zinc-100">{profile.displayName}</div>
-        </div>
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-zinc-400">Username</p>
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-sm text-zinc-100">@{profile.username}</div>
-        </div>
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium text-zinc-400">Số điện thoại</p>
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-sm text-zinc-100">{profile.phone}</div>
+          <Input
+            value={profileForm.fullName}
+            onChange={(e) => setProfileForm((prev) => ({ ...prev, fullName: e.target.value }))}
+            placeholder="Nhập tên hiển thị"
+            className="border-zinc-700 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-500"
+          />
         </div>
         <div className="space-y-1.5">
           <p className="text-xs font-medium text-zinc-400">Email</p>
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-sm text-zinc-100">{profile.email}</div>
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5 text-sm text-zinc-400">
+            {user?.email || "—"}
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-zinc-400">Số điện thoại</p>
+          <Input
+            value={profileForm.phone}
+            onChange={(e) => setProfileForm((prev) => ({ ...prev, phone: e.target.value }))}
+            placeholder="Nhập số điện thoại"
+            className="border-zinc-700 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-500"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-zinc-400">Trạng thái</p>
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5 text-sm text-zinc-400">
+            {user?.status || "ACTIVE"}
+          </div>
         </div>
         <div className="md:col-span-2 space-y-1.5">
           <p className="text-xs font-medium text-zinc-400">Giới thiệu</p>
-          <div className="min-h-20 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2.5 text-sm text-zinc-100 leading-relaxed">{profile.bio}</div>
+          <Textarea
+            value={profileForm.bio}
+            onChange={(e) => setProfileForm((prev) => ({ ...prev, bio: e.target.value }))}
+            placeholder="Nhập giới thiệu về bạn"
+            className="min-h-20 border-zinc-700 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-500 resize-none"
+          />
         </div>
+
+        {hasUnsavedChanges && (
+          <div className="md:col-span-2 flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCancelChanges}
+              disabled={isSaving}
+              className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+            >
+              Hủy
+            </Button>
+            <Button
+              type="button"
+              onClick={openSaveDialog}
+              disabled={isSaving}
+              className="bg-emerald-600 hover:bg-emerald-700"
+            >
+              <Save className="mr-1 size-4" />
+              {isSaving ? "Đang lưu..." : "Lưu"}
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
+
+    <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <AlertTriangle className="size-5 text-amber-500" />
+            Xác nhận lưu thay đổi
+          </DialogTitle>
+          <DialogDescription>
+            Bạn có chắc chắn muốn lưu các thay đổi thông tin cá nhân?
+          </DialogDescription>
+        </DialogHeader>
+        <div className="rounded-lg border border-zinc-700 bg-zinc-900/50 p-3 space-y-2">
+          <div className="flex justify-between">
+            <span className="text-xs text-zinc-400">Tên hiển thị:</span>
+            <span className="text-sm text-zinc-100">{profileForm.fullName || "—"}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-xs text-zinc-400">Số điện thoại:</span>
+            <span className="text-sm text-zinc-100">{profileForm.phone || "—"}</span>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => setSaveDialogOpen(false)}
+            disabled={isSaving}
+          >
+            Hủy
+          </Button>
+          <Button
+            onClick={handleSaveProfile}
+            disabled={isSaving}
+            className="bg-emerald-600 hover:bg-emerald-700"
+          >
+            {isSaving ? "Đang lưu..." : "Xác nhận lưu"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    </>
   )
 }
 
-export function SecuritySection({ security, setSecurity }: { security: SecurityData; setSecurity: React.Dispatch<React.SetStateAction<SecurityData>> }) {
-  return (
-    <Card className="border-zinc-800 bg-zinc-900/70 py-4 text-zinc-100 ring-0">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base text-zinc-100">
-          <KeyRound className="size-4 text-zinc-400" />
-          Bảo mật đăng nhập
-        </CardTitle>
-        <CardDescription className="text-zinc-500">Đổi mật khẩu và tăng cường bảo mật tài khoản.</CardDescription>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <label className="space-y-1.5">
-          <span className="text-xs font-medium text-zinc-400">Mật khẩu hiện tại</span>
-          <Input
-            type="password"
-            value={security.currentPassword}
-            onChange={(e) => setSecurity((prev) => ({ ...prev, currentPassword: e.target.value }))}
-            className="h-10 border-zinc-700 bg-zinc-950 text-zinc-100"
-          />
-        </label>
-        <div />
-        <label className="space-y-1.5">
-          <span className="text-xs font-medium text-zinc-400">Mật khẩu mới</span>
-          <Input
-            type="password"
-            value={security.newPassword}
-            onChange={(e) => setSecurity((prev) => ({ ...prev, newPassword: e.target.value }))}
-            className="h-10 border-zinc-700 bg-zinc-950 text-zinc-100"
-          />
-        </label>
-        <label className="space-y-1.5">
-          <span className="text-xs font-medium text-zinc-400">Nhập lại mật khẩu mới</span>
-          <Input
-            type="password"
-            value={security.confirmPassword}
-            onChange={(e) => setSecurity((prev) => ({ ...prev, confirmPassword: e.target.value }))}
-            className="h-10 border-zinc-700 bg-zinc-950 text-zinc-100"
-          />
-        </label>
-        <label className="md:col-span-2 flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-300">
-          <Checkbox
-            checked={security.twoFactorEnabled}
-            onCheckedChange={(checked) => setSecurity((prev) => ({ ...prev, twoFactorEnabled: checked === true }))}
-          />
-          Bật xác thực 2 lớp (2FA) qua email
-        </label>
-      </CardContent>
-    </Card>
-  )
+export enum NotificationType {
+  CHAT_MESSAGE = "CHAT_MESSAGE",
+  POST_APPROVED = "POST_APPROVED",
+  POST_REJECTED = "POST_REJECTED",
+  POST_COMMENTED = "POST_COMMENTED",
+  POST_REACTED = "POST_REACTED",
+  COMMENT_REACTED = "COMMENT_REACTED",
+  USER_FOLLOWED = "USER_FOLLOWED",
 }
 
-export function NotificationSection({ notify, setNotify }: { notify: NotificationData; setNotify: React.Dispatch<React.SetStateAction<NotificationData>> }) {
+const notificationSettings = [
+  {
+    type: NotificationType.CHAT_MESSAGE,
+    label: "Thông báo khi có tin nhắn mới",
+    icon: Smartphone,
+    key: "newMessage" as keyof NotificationData,
+  },
+  {
+    type: NotificationType.POST_APPROVED,
+    label: "Thông báo khi bài đăng được duyệt",
+    icon: Shield,
+    key: "postApproved" as keyof NotificationData,
+  },
+  {
+    type: NotificationType.POST_REJECTED,
+    label: "Thông báo khi bài đăng bị từ chối",
+    icon: Shield,
+    key: "postRejected" as keyof NotificationData,
+  },
+  {
+    type: NotificationType.POST_COMMENTED,
+    label: "Thông báo khi có bình luận mới",
+    icon: Bell,
+    key: "postCommented" as keyof NotificationData,
+  },
+  {
+    type: NotificationType.POST_REACTED,
+    label: "Thông báo khi có lượt thích bài viết",
+    icon: Bell,
+    key: "postReacted" as keyof NotificationData,
+  },
+  {
+    type: NotificationType.COMMENT_REACTED,
+    label: "Thông báo khi bình luận được thích",
+    icon: Bell,
+    key: "commentReacted" as keyof NotificationData,
+  },
+  {
+    type: NotificationType.USER_FOLLOWED,
+    label: "Thông báo khi có người theo dõi",
+    icon: Mail,
+    key: "userFollowed" as keyof NotificationData,
+  },
+]
+
+export function NotificationSection({
+  notify,
+  setNotify,
+  isSaving,
+  onSave,
+}: {
+  notify: NotificationData
+  setNotify: React.Dispatch<React.SetStateAction<NotificationData>>
+  isSaving?: boolean
+  onSave?: () => void
+}) {
   return (
     <Card className="border-zinc-800 bg-zinc-900/70 py-4 text-zinc-100 ring-0">
       <CardHeader>
@@ -213,56 +479,37 @@ export function NotificationSection({ notify, setNotify }: { notify: Notificatio
         </CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-2">
-        <SettingCheck checked={notify.byEmail} onCheckedChange={(checked) => setNotify((prev) => ({ ...prev, byEmail: checked === true }))} label="Nhận thông báo qua email" icon={Mail} />
-        <SettingCheck checked={notify.byBrowser} onCheckedChange={(checked) => setNotify((prev) => ({ ...prev, byBrowser: checked === true }))} label="Nhận thông báo trên trình duyệt" icon={Bell} />
-        <SettingCheck checked={notify.newMessage} onCheckedChange={(checked) => setNotify((prev) => ({ ...prev, newMessage: checked === true }))} label="Thông báo khi có tin nhắn mới" icon={Smartphone} />
-        <SettingCheck checked={notify.postApproved} onCheckedChange={(checked) => setNotify((prev) => ({ ...prev, postApproved: checked === true }))} label="Thông báo khi bài đăng được duyệt" icon={Shield} />
-        <SettingCheck checked={notify.priceDrop} onCheckedChange={(checked) => setNotify((prev) => ({ ...prev, priceDrop: checked === true }))} label="Thông báo giảm giá từ bài đã lưu" icon={Bell} />
-      </CardContent>
-    </Card>
-  )
-}
-
-export function PrivacySection({ privacy, setPrivacy }: { privacy: PrivacyData; setPrivacy: React.Dispatch<React.SetStateAction<PrivacyData>> }) {
-  return (
-    <Card className="border-zinc-800 bg-zinc-900/70 py-4 text-zinc-100 ring-0">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base text-zinc-100">
-          <Lock className="size-4 text-zinc-400" />
-          Quyền riêng tư
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <SettingCheck checked={privacy.showPhone} onCheckedChange={(checked) => setPrivacy((prev) => ({ ...prev, showPhone: checked === true }))} label="Hiển thị số điện thoại công khai" icon={Smartphone} />
-        <SettingCheck checked={privacy.showLastActive} onCheckedChange={(checked) => setPrivacy((prev) => ({ ...prev, showLastActive: checked === true }))} label="Hiển thị trạng thái hoạt động gần đây" icon={User} />
-        <SettingCheck checked={privacy.allowSearchByPhone} onCheckedChange={(checked) => setPrivacy((prev) => ({ ...prev, allowSearchByPhone: checked === true }))} label="Cho phép tìm tài khoản bằng số điện thoại" icon={Lock} />
-      </CardContent>
-    </Card>
-  )
-}
-
-export function ActionsSection({ savedMessage, onSave }: { savedMessage: string; onSave: () => void }) {
-  return (
-    <Card className="border-zinc-800 bg-zinc-900/70 py-4 text-zinc-100 ring-0">
-      <CardHeader>
-        <CardTitle className="text-base text-zinc-100">Hành động</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <Button type="button" onClick={onSave} className="w-full bg-zinc-100 text-zinc-900 hover:bg-zinc-200">
+        {notificationSettings.map((item) => (
+          <SettingCheck
+            key={item.type}
+            checked={notify[item.key] ?? true}
+            onCheckedChange={(checked) => {
+              setNotify((prev) => ({ ...prev, [item.key]: checked === true }))
+            }}
+            label={item.label}
+            icon={item.icon}
+          />
+        ))}
+        <Button
+          type="button"
+          onClick={onSave}
+          disabled={isSaving}
+          className="mt-2 bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+        >
           <Save className="mr-1 size-4" />
-          Lưu cài đặt
+          {isSaving ? "Đang lưu..." : "Lưu thông báo"}
         </Button>
-        {savedMessage && (
-          <p className="rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-300">
-            {savedMessage}
-          </p>
-        )}
       </CardContent>
     </Card>
   )
 }
 
-export function DangerZoneSection() {
+
+export function DangerZoneSection({
+  onLogoutAll,
+}: {
+  onLogoutAll: () => void
+}) {
   return (
     <Card className="border-rose-700/40 bg-rose-950/20 py-4 text-zinc-100 ring-0">
       <CardHeader>
@@ -275,10 +522,19 @@ export function DangerZoneSection() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
-        <Button type="button" variant="outline" className="w-full border-rose-600/60 bg-transparent text-rose-300 hover:bg-rose-500/10">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onLogoutAll}
+          className="w-full border-rose-600/60 bg-transparent text-rose-300 hover:bg-rose-500/10"
+        >
+          <LogOut className="mr-1 size-4" />
           Đăng xuất tất cả thiết bị
         </Button>
-        <Button type="button" className="w-full bg-rose-600 text-white hover:bg-rose-500">
+        <Button
+          type="button"
+          className="w-full bg-rose-600 text-white hover:bg-rose-500"
+        >
           Yêu cầu xóa tài khoản
         </Button>
       </CardContent>
