@@ -1,5 +1,5 @@
-import { FileText, Users, TrendingUp, Eye, PenSquare, UserPlus } from "lucide-react";
-import { weeklyData, categoryData, recentPosts, newUsers } from "./mock-data";
+import { FileText, Users, TrendingUp, AlertTriangle, PenSquare, UserPlus } from "lucide-react";
+import { useState, useEffect } from "react";
 import {
   ComposedChart,
   Bar,
@@ -14,9 +14,22 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import {
+  getDashboardStats,
+  getWeeklyStats,
+  getCategoryStats,
+  getRecentPosts,
+  getRecentUsers,
+  type DashboardStats,
+  type DailyStats,
+  type CategoryStats,
+  type RecentPost,
+  type RecentUser,
+} from "@/api/dashboard/dashboardAPI";
 
 // Hàm format thời gian
 function formatTime(dateStr: string): string {
+  if (!dateStr) return "N/A";
   const date = new Date(dateStr);
   const now = new Date();
   const diff = Math.floor((now.getTime() - date.getTime()) / 1000);
@@ -31,7 +44,7 @@ interface StatCardProps {
   title: string;
   value: string;
   icon: React.ElementType;
-  trend?: { value: string };
+  trend?: { value: string; isPositive: boolean };
   color: "emerald" | "blue" | "violet" | "rose";
 }
 
@@ -49,7 +62,6 @@ const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => 
     violet: "text-violet-400",
     rose: "text-rose-400",
   };
-  
 
   return (
     <div
@@ -60,10 +72,12 @@ const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => 
           <div>
             <p className="text-sm font-medium text-zinc-400">{title}</p>
             <p className="mt-2 text-3xl font-bold tracking-tight text-white">{value}</p>
-            {trend && (
+            {trend && trend.value && (
               <div className="mt-2 flex items-center gap-1">
-                <TrendingUp className="h-3 w-3 text-emerald-400" />
-                <span className="text-xs font-medium text-emerald-400">{trend.value}</span>
+                <TrendingUp className={`h-3 w-3 ${trend.isPositive ? "text-emerald-400" : "text-rose-400"}`} />
+                <span className={`text-xs font-medium ${trend.isPositive ? "text-emerald-400" : "text-rose-400"}`}>
+                  {trend.value}
+                </span>
               </div>
             )}
           </div>
@@ -77,63 +91,231 @@ const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => 
   );
 };
 
+// Component Skeleton cho loading state
+function StatCardSkeleton() {
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-800/50 to-zinc-900/50 border border-zinc-800 backdrop-blur-sm animate-pulse">
+      <div className="p-5">
+        <div className="flex items-start justify-between">
+          <div className="space-y-2">
+            <div className="h-4 w-24 rounded bg-zinc-700" />
+            <div className="h-8 w-16 rounded bg-zinc-700" />
+            <div className="h-3 w-20 rounded bg-zinc-700" />
+          </div>
+          <div className="h-10 w-10 rounded-xl bg-zinc-700" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function AdminDashboard() {
-  const totalPosts = "20";
-  const newUsersCount = "8";
-  const interactionRate = "8.6%";
-  const totalViews = "30";
-  
+  // State cho dữ liệu dashboard
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [weeklyStats, setWeeklyStats] = useState<DailyStats[]>([]);
+  const [categoryStats, setCategoryStats] = useState<CategoryStats[]>([]);
+  const [recentPosts, setRecentPosts] = useState<RecentPost[]>([]);
+  const [recentUsers, setRecentUsers] = useState<RecentUser[]>([]);
 
-  const chartData = [
-    { name: "T2", posts: 2, newUsers: 1 },
-    { name: "T3", posts: 3, newUsers: 2 },
-    { name: "T4", posts: 4, newUsers: 1 },
-    { name: "T5", posts: 3, newUsers: 3 },
-    { name: "T6", posts: 5, newUsers: 2 },
-    { name: "T7", posts: 2, newUsers: 1 },
-    { name: "CN", posts: 1, newUsers: 0 },
-  ];
-  
+  // Loading states
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [loadingWeekly, setLoadingWeekly] = useState(true);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [loadingUsers, setLoadingUsers] = useState(true);
 
-  const categoryDataSorted = [
-    { name: "Công nghệ", value: 7, color: "#10b981" },
-    { name: "Đời sống", value: 5, color: "#3b82f6" },
-    { name: "Thể thao", value: 4, color: "#8b5cf6" },
-    { name: "Giải trí", value: 4, color: "#f43f5e" },
-  ];
+  // Fetch tất cả dữ liệu
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      // Fetch stats
+      try {
+        setLoadingStats(true);
+        const statsRes = await getDashboardStats();
+        if (statsRes && statsRes.status && statsRes.status.code === "200" && statsRes.data && Array.isArray(statsRes.data) && statsRes.data.length > 0) {
+          setStats(statsRes.data[0]);
+        }
+      } catch (err) {
+        console.error("[AdminDashboard] Error fetching stats:", err);
+      } finally {
+        setLoadingStats(false);
+      }
+
+      // Fetch weekly stats
+      try {
+        setLoadingWeekly(true);
+        const weeklyRes = await getWeeklyStats();
+        if (weeklyRes && weeklyRes.data) {
+          const data = weeklyRes.data as unknown;
+          setWeeklyStats(Array.isArray(data) ? (data as DailyStats[]) : []);
+        }
+      } catch (err) {
+        console.error("[AdminDashboard] Error fetching weekly stats:", err);
+      } finally {
+        setLoadingWeekly(false);
+      }
+
+      // Fetch category stats
+      try {
+        setLoadingCategories(true);
+        const categoryRes = await getCategoryStats();
+        if (categoryRes && categoryRes.data) {
+          const data = categoryRes.data as unknown;
+          setCategoryStats(Array.isArray(data) ? (data as CategoryStats[]) : []);
+        }
+      } catch (err) {
+        console.error("[AdminDashboard] Error fetching category stats:", err);
+      } finally {
+        setLoadingCategories(false);
+      }
+
+      // Fetch recent posts
+      try {
+        setLoadingPosts(true);
+        const postsRes = await getRecentPosts(5);
+        if (postsRes && postsRes.data) {
+          const data = postsRes.data as unknown;
+          setRecentPosts(Array.isArray(data) ? (data as RecentPost[]) : []);
+        }
+      } catch (err) {
+        console.error("[AdminDashboard] Error fetching recent posts:", err);
+      } finally {
+        setLoadingPosts(false);
+      }
+
+      // Fetch recent users
+      try {
+        setLoadingUsers(true);
+        const usersRes = await getRecentUsers(5);
+        if (usersRes && usersRes.data) {
+          const data = usersRes.data as unknown;
+          setRecentUsers(Array.isArray(data) ? (data as RecentUser[]) : []);
+        }
+      } catch (err) {
+        console.error("[AdminDashboard] Error fetching recent users:", err);
+      } finally {
+        setLoadingUsers(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  // Format số với dấu phẩy
+  const formatNumber = (num: number | undefined | null): string => {
+    if (num === undefined || num === null) return "0";
+    return num.toLocaleString("vi-VN");
+  };
+
+  // Format percentage
+  const formatPercentage = (num: number | undefined | null): string => {
+    if (num === undefined || num === null) return "0%";
+    const sign = num >= 0 ? "+" : "";
+    return `${sign}${num.toFixed(1)}%`;
+  };
+
+  // Format price
+  const formatPrice = (priceStr: string): string => {
+    if (!priceStr) return "N/A";
+    return priceStr;
+  };
+
+  // Map category stats cho biểu đồ tròn
+  const categoryColors = ["#10b981", "#3b82f6", "#8b5cf6", "#f43f5e", "#f59e0b", "#06b6d4", "#ec4899", "#84cc16"];
+  const pieChartData = categoryStats.slice(0, 6).map((cat, idx) => ({
+    name: cat.categoryName,
+    value: cat.postCount,
+    color: categoryColors[idx % categoryColors.length],
+  }));
+
+  // Map weekly stats cho biểu đồ
+  const chartData = weeklyStats.length > 0
+    ? weeklyStats.map(day => ({
+        name: day.dayName,
+        posts: day.posts,
+        newUsers: day.newUsers,
+      }))
+    : [
+        { name: "T2", posts: 0, newUsers: 0 },
+        { name: "T3", posts: 0, newUsers: 0 },
+        { name: "T4", posts: 0, newUsers: 0 },
+        { name: "T5", posts: 0, newUsers: 0 },
+        { name: "T6", posts: 0, newUsers: 0 },
+        { name: "T7", posts: 0, newUsers: 0 },
+        { name: "CN", posts: 0, newUsers: 0 },
+      ];
+
+  // Get status color
+  const getStatusColor = (status: string): string => {
+    switch (status) {
+      case "APPROVED": return "text-emerald-400";
+      case "PENDING": return "text-amber-400";
+      case "SOLD": return "text-sky-400";
+      case "REJECTED": return "text-rose-400";
+      case "VIOLATION": return "text-red-400";
+      default: return "text-zinc-400";
+    }
+  };
+
+  // Get user status color
+  const getUserStatusColor = (status: string): string => {
+    switch (status) {
+      case "ACTIVE": return "bg-emerald-500";
+      case "INACTIVE": return "bg-zinc-500";
+      case "BANNED": return "bg-rose-500";
+      default: return "bg-zinc-500";
+    }
+  };
 
   return (
     <div className="space-y-8">
       {/* Hàng thẻ thống kê */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Tổng bài viết"
-          value={totalPosts}
-          icon={FileText}
-          trend={{ value: "+5% tháng này" }}
-          color="emerald"
-        />
-        <StatCard
-          title="Người dùng mới"
-          value={newUsersCount}
-          icon={Users}
-          trend={{ value: "+8% tháng này" }}
-          color="blue"
-        />
-        <StatCard
-          title="Tỉ lệ tương tác"
-          value={interactionRate}
-          icon={TrendingUp}
-          trend={{ value: "+2.1% tuần qua" }}
-          color="violet"
-        />
-        <StatCard
-          title="Tổng lượt xem"
-          value={totalViews}
-          icon={Eye}
-          trend={{ value: "+4% tháng này" }}
-          color="rose"
-        />
+        {loadingStats ? (
+          <>
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+          </>
+        ) : stats ? (
+          <>
+            <StatCard
+              title="Tổng bài viết"
+              value={formatNumber(stats.totalPosts)}
+              icon={FileText}
+              trend={{ value: formatPercentage(stats.postsGrowth), isPositive: stats.postsGrowth >= 0 }}
+              color="emerald"
+            />
+            <StatCard
+              title="Người dùng mới"
+              value={formatNumber(stats.totalUsers)}
+              icon={Users}
+              trend={{ value: formatPercentage(stats.usersGrowth), isPositive: stats.usersGrowth >= 0 }}
+              color="blue"
+            />
+            <StatCard
+              title="Số bài viết đánh dấu đã bán"
+              value={formatNumber(stats.soldPosts)}
+              icon={TrendingUp}
+              trend={{ value: `${stats.viewsToday} lượt xem hôm nay`, isPositive: true }}
+              color="violet"
+            />
+            <StatCard
+              title="Số bài viết vi phạm"
+              value={formatNumber(stats.violatedPosts)}
+              icon={AlertTriangle}
+              trend={{ value: formatPercentage(stats.viewsGrowth), isPositive: stats.viewsGrowth >= 0 }}
+              color="rose"
+            />
+          </>
+        ) : (
+          <>
+            <StatCard title="Tổng bài viết" value="-" icon={FileText} color="emerald" />
+            <StatCard title="Người dùng mới" value="-" icon={Users} color="blue" />
+            <StatCard title="Số bài viết đánh dấu đã bán" value="-" icon={TrendingUp} color="violet" />
+            <StatCard title="Số bài viết vi phạm" value="-" icon={AlertTriangle} color="rose" />
+          </>
+        )}
       </div>
 
       {/* Biểu đồ chính */}
@@ -160,7 +342,7 @@ export function AdminDashboard() {
             <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
               <XAxis dataKey="name" stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-              <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} domain={[0, 8]} />
+              <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} domain={[0, "auto"]} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: "#18181b",
@@ -171,7 +353,7 @@ export function AdminDashboard() {
                 labelStyle={{ color: "#e4e4e7" }}
               />
               <Legend verticalAlign="top" height={36} iconType="circle" />
-              <Bar dataKey="posts" fill="#10b981" radius={[6, 6, 0, 0]} barSize={32} name="📄 Bài viết" />
+              <Bar dataKey="posts" fill="#10b981" radius={[6, 6, 0, 0]} barSize={32} name="Bài viết" />
               <Line
                 type="monotone"
                 dataKey="newUsers"
@@ -179,7 +361,7 @@ export function AdminDashboard() {
                 strokeWidth={3}
                 dot={{ r: 4, fill: "#3b82f6", strokeWidth: 0 }}
                 activeDot={{ r: 6 }}
-                name="👥 Người dùng mới"
+                name="Người dùng mới"
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -193,139 +375,203 @@ export function AdminDashboard() {
               <p className="mt-0.5 text-xs text-zinc-400">Biểu đồ tròn - thống kê 30 ngày qua</p>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={340}>
-            <PieChart>
-              <Pie
-                data={categoryDataSorted}
-                cx="50%"
-                cy="50%"
-                innerRadius={50}
-                outerRadius={100}
-                paddingAngle={2}
-                dataKey="value"
-                label={({ cx, cy, midAngle, outerRadius, percent, name, payload }) => {
-                  const RADIAN = Math.PI / 180;
-                  const radius = outerRadius + 25;
-                  const x = cx + radius * Math.cos((midAngle ?? 0) * RADIAN);
-                  const y = cy + radius * Math.sin((midAngle ?? 0) * RADIAN);
-                  let color = "#a1a1aa";
-                  if (payload && payload.color) {
-                    color = payload.color;
-                  } else {
-                    const found = categoryDataSorted.find(item => item.name === name);
-                    if (found) color = found.color;
-                  }
-                  const percentValue = ((percent ?? 0) * 100).toFixed(0);
-                  return (
-                    <text
-                      x={x}
-                      y={y}
-                      fill={color}
-                      fontSize={9}
-                      fontWeight="500"
-                      textAnchor={x > cx ? "start" : "end"}
-                      dominantBaseline="central"
-                    >
-                      {`${name} ${percentValue}%`}
-                    </text>
-                  );
-                }}
-                labelLine={{ stroke: "#6b7280", strokeWidth: 1.5, strokeDasharray: "2 2" }}
-                stroke="none"
-              >
-                {categoryDataSorted.map((entry, idx) => (
-                  <Cell key={`cell-${idx}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#18181b",
-                  border: "1px solid #3f3f46",
-                  borderRadius: "12px",
-                  fontSize: "12px",
-                }}
-                formatter={(value: number | undefined, name: string, item: TooltipPayloadEntry, index: number, payload: TooltipPayload) => [`${value} bài viết`, "Số lượng"]}
-              />
-              <Legend
-                verticalAlign="bottom"
-                iconType="circle"
-                wrapperStyle={{ paddingTop: "16px", fontSize: "10px" }}
-                formatter={(value) => {
-                  const item = categoryDataSorted.find((c) => c.name === value);
-                  return <span style={{ color: item?.color || "#a1a1aa" }}>{value}</span>;
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          {loadingCategories ? (
+            <div className="flex h-[340px] items-center justify-center">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+            </div>
+          ) : pieChartData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={340}>
+              <PieChart>
+                <Pie
+                  data={pieChartData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={50}
+                  outerRadius={100}
+                  paddingAngle={2}
+                  dataKey="value"
+                  label={({ cx, cy, midAngle, outerRadius, percent, name, payload }) => {
+                    const RADIAN = Math.PI / 180;
+                    const radius = outerRadius + 25;
+                    const x = cx + radius * Math.cos((midAngle ?? 0) * RADIAN);
+                    const y = cy + radius * Math.sin((midAngle ?? 0) * RADIAN);
+                    const percentValue = ((percent ?? 0) * 100).toFixed(0);
+                    return (
+                      <text
+                        x={x}
+                        y={y}
+                        fill={payload?.color || "#a1a1aa"}
+                        fontSize={9}
+                        fontWeight="500"
+                        textAnchor={x > cx ? "start" : "end"}
+                        dominantBaseline="central"
+                      >
+                        {`${name} ${percentValue}%`}
+                      </text>
+                    );
+                  }}
+                  labelLine={{ stroke: "#6b7280", strokeWidth: 1.5, strokeDasharray: "2 2" }}
+                  stroke="none"
+                >
+                  {pieChartData.map((entry, idx) => (
+                    <Cell key={`cell-${idx}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#18181b",
+                    border: "1px solid #3f3f46",
+                    borderRadius: "12px",
+                    fontSize: "12px",
+                  }}
+                  formatter={(value) => [`${value} bài viết`]}
+                />
+                <Legend
+                  verticalAlign="bottom"
+                  iconType="circle"
+                  wrapperStyle={{ paddingTop: "16px", fontSize: "10px" }}
+                  formatter={(value) => {
+                    const item = pieChartData.find((c) => c.name === value);
+                    return <span style={{ color: item?.color || "#a1a1aa" }}>{value}</span>;
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-[340px] items-center justify-center text-zinc-500">
+              Chưa có dữ liệu danh mục
+            </div>
+          )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
-        {/* Bài viết mới trong ngày */}
+        {/* Bài viết mới gần đây */}
         <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">📝 Bài viết mới trong ngày</h2>
-              <p className="mt-0.5 text-xs text-zinc-400">Cập nhật gần nhất hôm nay</p>
+              <h2 className="text-base font-semibold text-white">Bài viết mới gần đây</h2>
+              <p className="mt-0.5 text-xs text-zinc-400">Cập nhật gần nhất</p>
             </div>
             <PenSquare className="h-4 w-4 text-emerald-400" />
           </div>
           <div className="space-y-3">
-            {recentPosts.slice(0, 4).map((post) => (
-              <div key={post.id} className="flex items-start gap-3 rounded-lg bg-white/5 p-3 transition hover:bg-white/10">
-                <img src={post.user.avatar} alt="" className="mt-0.5 h-8 w-8 rounded-full object-cover" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-white line-clamp-1">{post.title}</p>
-                  <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400">
-                    <span>{post.user.name}</span>
-                    <span>•</span>
-                    <span>{formatTime(post.createdAt)}</span>
+            {loadingPosts ? (
+              <>
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="flex items-start gap-3 rounded-lg bg-white/5 p-3 animate-pulse">
+                    <div className="h-8 w-8 rounded-full bg-zinc-700" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 w-3/4 rounded bg-zinc-700" />
+                      <div className="h-3 w-1/2 rounded bg-zinc-700" />
+                    </div>
+                  </div>
+                ))}
+              </>
+            ) : recentPosts.length > 0 ? (
+              recentPosts.slice(0, 4).map((post) => (
+                <div key={post.postId} className="flex items-start gap-3 rounded-lg bg-white/5 p-3 transition hover:bg-white/10">
+                  {post.authorAvatar ? (
+                    <img src={post.authorAvatar} alt="" className="mt-0.5 h-8 w-8 rounded-full object-cover" />
+                  ) : (
+                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-700 text-xs font-semibold text-zinc-300">
+                      {post.authorName?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-white line-clamp-1">{post.title}</p>
+                    <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400">
+                      <span>{post.authorName}</span>
+                      <span>•</span>
+                      <span className={getStatusColor(post.status)}>{post.status}</span>
+                      <span>•</span>
+                      <span>{formatTime(post.createdAt)}</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs font-semibold text-emerald-400">{formatPrice(post.price)}</p>
                   </div>
                 </div>
-                <button className="rounded-lg bg-zinc-800 px-2 py-1 text-[10px] font-semibold text-zinc-300 hover:bg-zinc-700">
-                  Xem
-                </button>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-center text-sm text-zinc-500">Chưa có bài viết nào</p>
+            )}
           </div>
         </div>
 
-        {/* Người dùng mới trong ngày */}
+        {/* Người dùng mới gần đây */}
         <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">👥 Người dùng mới trong ngày</h2>
+              <h2 className="text-base font-semibold text-white">Người dùng mới gần đây</h2>
               <p className="mt-0.5 text-xs text-zinc-400">Họ tên, email, ảnh đại diện</p>
             </div>
             <UserPlus className="h-4 w-4 text-blue-400" />
           </div>
           <div className="space-y-3">
-            {newUsers.slice(0, 3).map((user) => (
-              <div key={user.id} className="flex items-center gap-3 rounded-lg bg-white/5 p-3 transition hover:bg-white/10">
-                <img src={user.avatar} alt={user.fullName} className="h-9 w-9 rounded-full object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-white">{user.fullName}</p>
-                  <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+            {loadingUsers ? (
+              <>
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-3 rounded-lg bg-white/5 p-3 animate-pulse">
+                    <div className="h-9 w-9 rounded-full bg-zinc-700" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 w-24 rounded bg-zinc-700" />
+                      <div className="h-3 w-32 rounded bg-zinc-700" />
+                    </div>
+                  </div>
+                ))}
+              </>
+            ) : recentUsers.length > 0 ? (
+              recentUsers.slice(0, 3).map((user) => (
+                <div key={user.userId} className="flex items-center gap-3 rounded-lg bg-white/5 p-3 transition hover:bg-white/10">
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt={user.fullName} className="h-9 w-9 rounded-full object-cover" />
+                  ) : (
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-700 text-xs font-semibold text-zinc-300">
+                      {user.fullName?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-medium text-white truncate">{user.fullName}</p>
+                      <span className={`h-2 w-2 rounded-full ${getUserStatusColor(user.status)}`} />
+                    </div>
+                    <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+                  </div>
+                  <div className="text-right text-[10px] text-zinc-500">
+                    {formatTime(user.createdAt)}
+                  </div>
                 </div>
-                <div className="text-right text-[10px] text-zinc-500">
-                  {formatTime(user.joinedAt)}
-                </div>
-              </div>
-            ))}
+              ))
+            ) : (
+              <p className="text-center text-sm text-zinc-500">Chưa có người dùng nào</p>
+            )}
           </div>
         </div>
       </div>
 
       {/* Dòng tóm tắt xu hướng */}
       <div className="rounded-2xl border border-white/5 bg-gradient-to-r from-emerald-500/5 to-blue-500/5 p-4 text-center">
-        <div className="flex items-center justify-center gap-3 text-sm">
-          <span className="flex items-center gap-1 text-zinc-300"><TrendingUp className="h-4 w-4 text-emerald-400" />Tăng trưởng bài viết:</span>
-          <span className="font-semibold text-emerald-400">+5.2%</span>
+        <div className="flex items-center justify-center gap-3 text-sm flex-wrap">
+          <span className="flex items-center gap-1 text-zinc-300">
+            <TrendingUp className="h-4 w-4 text-emerald-400" />
+            Tăng trưởng bài viết:
+          </span>
+          <span className={`font-semibold ${(stats?.postsGrowth ?? 0) >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+            {stats ? formatPercentage(stats.postsGrowth) : "N/A"}
+          </span>
           <span className="mx-2 text-zinc-600">•</span>
-          <span className="flex items-center gap-1 text-zinc-300"><Users className="h-4 w-4 text-blue-400" />Người dùng mới tăng:</span>
-          <span className="font-semibold text-blue-400">+8.1%</span>
+          <span className="flex items-center gap-1 text-zinc-300">
+            <Users className="h-4 w-4 text-blue-400" />
+            Người dùng mới tăng:
+          </span>
+          <span className={`font-semibold ${(stats?.usersGrowth ?? 0) >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+            {stats ? formatPercentage(stats.usersGrowth) : "N/A"}
+          </span>
           <span className="mx-2 text-zinc-600">•</span>
-          <span className="text-zinc-500">Cập nhật gần nhất: hôm nay, 10:30</span>
+          <span className="text-zinc-500">
+            Bài chờ duyệt: {stats?.pendingPosts ?? 0} • Báo cáo: {stats?.pendingReports ?? 0}
+          </span>
         </div>
       </div>
     </div>

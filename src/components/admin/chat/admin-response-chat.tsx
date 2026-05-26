@@ -1,0 +1,665 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Search, Phone, MoreVertical, SendHorizonal, Smile, X, Video as VideoIcon } from "lucide-react";
+import Picker from "@emoji-mart/react";
+import data from "@emoji-mart/data";
+import { toast } from "sonner";
+import adminConversationAPI from "@/api/admin/adminConversationAPI";
+import adminMessageAPI from "@/api/admin/adminMessageAPI";
+import type { ConversationResponse } from "@/api/admin/adminConversationAPI";
+import { useAppSelector } from "@/store/index";
+import { Client, type Message } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
+
+type AdminChatMessage = {
+  id: number;
+  sender: "me" | "them";
+  content?: string;
+  images?: string[];
+  videos?: string[];
+  time: string;
+  senderName?: string;
+  senderAvatar?: string;
+  messageType?: string;
+  isUploading?: boolean;
+  conversationId?: number;
+};
+
+type PreviewFile = {
+  file: File;
+  url: string;
+  type: "image" | "video" | "document";
+};
+
+type WsMessageResponse = {
+  messageId: number;
+  conversationId: number;
+  senderId: number;
+  senderName: string;
+  senderAvatar: string | null;
+  content: string | null;
+  messageType: string | null;
+  attachments: Array<{
+    attachmentId: number | null;
+    mediaType: string;
+    objectKey: string;
+    url: string;
+    mimeType: string;
+    fileSize: number;
+  }> | null;
+  createdAt: string;
+};
+
+export function AdminResponseChat() {
+  const currentUser = useAppSelector((state) => state.auth.user);
+  const [conversations, setConversations] = useState<ConversationResponse[]>([]);
+  const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
+  const [messages, setMessages] = useState<AdminChatMessage[]>([]);
+  const [loadingConversations, setLoadingConversations] = useState(true);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [previewFiles, setPreviewFiles] = useState<PreviewFile[]>([]);
+  const [uploadingImages, setUploadingImages] = useState(false);
+  const [searchText, setSearchText] = useState("");
+
+  const previewUrlsRef = useRef<string[]>([]);
+  const emojiRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const wsClientRef = useRef<Client | null>(null);
+  const selectedConversationRef = useRef<number | null>(null);
+  const currentUserRef = useRef(currentUser);
+
+  // Keep refs updated
+  useEffect(() => {
+    selectedConversationRef.current = selectedConversation;
+  }, [selectedConversation]);
+
+  useEffect(() => {
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
+
+  // WebSocket setup - connect once and stay connected
+  useEffect(() => {
+    const token = localStorage.getItem("accessToken");
+    if (!token) return;
+
+    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+    const client = new Client({
+      webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
+      connectHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
+      reconnectDelay: 5000,
+      heartbeatIncoming: 10000,
+      heartbeatOutgoing: 10000,
+
+      onConnect: () => {
+        console.log("[Admin WS] Connected");
+
+        // Subscribe to all admin messages
+        client.subscribe("/topic/admin/messages", (message: Message) => {
+          try {
+            const wsMessage: WsMessageResponse = JSON.parse(message.body);
+            handleIncomingMessage(wsMessage);
+          } catch (e) {
+            console.error("[Admin WS] Parse error:", e);
+          }
+        });
+      },
+
+      onDisconnect: () => {
+        console.log("[Admin WS] Disconnected");
+      },
+
+      onStompError: (frame) => {
+        console.error("[Admin WS] STOMP error:", frame.body);
+      },
+    });
+
+    client.activate();
+    wsClientRef.current = client;
+
+    return () => {
+      if (wsClientRef.current) {
+        wsClientRef.current.deactivate();
+        wsClientRef.current = null;
+      }
+    };
+  }, []);
+
+  // Handle incoming WebSocket messages (defined as regular function, not callback)
+  const handleIncomingMessage = (wsMessage: WsMessageResponse) => {
+    const userId = currentUserRef.current?.userId;
+    const selectedConvId = selectedConversationRef.current;
+
+    const newMessage: AdminChatMessage = {
+      id: wsMessage.messageId,
+      conversationId: wsMessage.conversationId,
+      sender: wsMessage.senderId === userId ? ("me" as const) : ("them" as const),
+      content: wsMessage.content || undefined,
+      images: wsMessage.attachments
+        ?.filter((a) => a.mimeType?.startsWith("image/"))
+        .map((a) => a.url) || undefined,
+      videos: wsMessage.attachments
+        ?.filter((a) => a.mimeType?.startsWith("video/"))
+        .map((a) => a.url) || undefined,
+      time: new Date(wsMessage.createdAt).toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      senderName: wsMessage.senderName,
+      senderAvatar: wsMessage.senderAvatar || undefined,
+      messageType: wsMessage.messageType || undefined,
+    };
+
+    // If message is for current conversation, add to messages
+    if (wsMessage.conversationId === selectedConvId) {
+      setMessages((prev) => [...prev, newMessage]);
+    }
+
+    // Update conversations list (to show new message in preview)
+    fetchConversations();
+  };
+
+  // Fetch conversations only once on mount
+  const fetchConversations = async () => {
+    try {
+      const res = await adminConversationAPI.getMyConversations(0, 50);
+      if (res.status.code === "200" && res.data) {
+        setConversations(res.data);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải danh sách cuộc trò chuyện:", error);
+    } finally {
+      setLoadingConversations(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchConversations();
+  }, []);
+
+  // Fetch messages when selecting conversation
+  const fetchMessages = useCallback(async (conversationId: number) => {
+    setLoadingMessages(true);
+    try {
+      const res = await adminConversationAPI.getMessages(conversationId, 0, 100);
+      if (res.status.code === "200" && res.data) {
+        const mapped: AdminChatMessage[] = res.data.map((msg) => ({
+          id: msg.messageId,
+          sender: msg.senderId === currentUser?.userId ? ("me" as const) : ("them" as const),
+          content: msg.content || undefined,
+          images: msg.attachments
+            ?.filter((a) => a.mimeType?.startsWith("image/"))
+            .map((a) => a.url) || undefined,
+          videos: msg.attachments
+            ?.filter((a) => a.mimeType?.startsWith("video/"))
+            .map((a) => a.url) || undefined,
+          time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          senderName: msg.senderName,
+          senderAvatar: msg.senderAvatar || undefined,
+          messageType: msg.messageType || undefined,
+        }));
+        setMessages(mapped);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải tin nhắn:", error);
+      toast.error("Không thể tải tin nhắn");
+    } finally {
+      setLoadingMessages(false);
+    }
+  }, [currentUser?.userId]);
+
+
+  const handleSelectConversation = (conversationId: number) => {
+    clearPreviewFiles();
+    setSelectedConversation(conversationId);
+    setMessages([]);
+    setDraft("");
+    setShowEmoji(false);
+    fetchMessages(conversationId);
+  };
+
+  
+  const getOtherParticipant = (conv: ConversationResponse) => {
+    return conv.participants?.[0] || conv.creator;
+  };
+
+  const handleRemovePreviewFile = (index: number) => {
+    setPreviewFiles((prev) => {
+      const newFiles = [...prev];
+      const removedFile = newFiles[index];
+      if (removedFile) {
+        URL.revokeObjectURL(removedFile.url);
+        previewUrlsRef.current = previewUrlsRef.current.filter((url) => url !== removedFile.url);
+      }
+      newFiles.splice(index, 1);
+      return newFiles;
+    });
+  };
+
+  const clearPreviewFiles = () => {
+    previewFiles.forEach((file) => URL.revokeObjectURL(file.url));
+    previewUrlsRef.current = [];
+    setPreviewFiles([]);
+  };
+
+  // Send text message
+  const handleSendText = async () => {
+    if (!draft.trim() || !selectedConversation) return;
+
+    const tempId = Date.now();
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: tempId,
+        sender: "me" as const,
+        content: draft.trim(),
+        time: new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      },
+    ]);
+    setDraft("");
+
+    try {
+      await adminConversationAPI.sendMessage(selectedConversation, {
+        messageType: "TEXT",
+        content: draft.trim(),
+      });
+    } catch (error) {
+      console.error("Lỗi khi gửi tin nhắn:", error);
+      toast.error("Không thể gửi tin nhắn");
+      setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
+    }
+  };
+
+  // Send files
+  const handleSendFiles = async () => {
+    if (previewFiles.length === 0 || !selectedConversation) return;
+
+    setUploadingImages(true);
+    const filesToUpload = [...previewFiles];
+    const conversationId = selectedConversation;
+    const tempId = Date.now();
+
+    const imageUrls = filesToUpload.filter((img) => img.file.type.startsWith("image/")).map((img) => img.url);
+    const videoUrls = filesToUpload.filter((img) => img.file.type.startsWith("video/")).map((img) => img.url);
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: tempId,
+        sender: "me" as const,
+        images: imageUrls.length ? imageUrls : undefined,
+        videos: videoUrls.length ? videoUrls : undefined,
+        time: new Date().toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        messageType: "FILE",
+        isUploading: true,
+      },
+    ]);
+
+    setPreviewFiles([]);
+
+    try {
+      const uploadedAttachments: Array<{ objectKey: string; fileName: string; mimeType: string; fileSize: number }> = [];
+
+      for (const { file } of filesToUpload) {
+        const mimeType = file.type;
+        let type: "images" | "videos" | "documents";
+
+        if (mimeType.startsWith("image/")) {
+          type = "images";
+        } else if (mimeType.startsWith("video/")) {
+          type = "videos";
+        } else {
+          type = "documents";
+        }
+
+        const presignedRes = await adminMessageAPI.getPresignedUrl(file.name, mimeType, type);
+        const presignedData = presignedRes.data?.[0];
+
+        if (!presignedData) continue;
+
+        await adminMessageAPI.uploadToPresignedUrl(presignedData.presignedUrl, file, mimeType);
+
+        uploadedAttachments.push({
+          objectKey: presignedData.objectKey,
+          fileName: file.name,
+          mimeType,
+          fileSize: file.size,
+        });
+      }
+
+      await adminConversationAPI.sendMessage(conversationId, {
+        messageType: "FILE",
+        attachments: uploadedAttachments,
+      });
+
+      setMessages((prev) => prev.map((msg) => (msg.id === tempId ? { ...msg, isUploading: false } : msg)));
+    } catch (error) {
+      console.error("Lỗi khi gửi file:", error);
+      toast.error("Không thể gửi file");
+      setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
+    } finally {
+      setUploadingImages(false);
+    }
+  };
+
+  // Send handler
+  const handleSend = () => {
+    if (previewFiles.length > 0) {
+      handleSendFiles();
+    }
+    if (draft.trim()) {
+      handleSendText();
+    }
+    setShowEmoji(false);
+  };
+
+  // Emoji select
+  const handleEmojiSelect = (emoji: { native: string }) => {
+    setDraft((prev) => prev + emoji.native);
+  };
+
+  // Scroll to bottom
+  useEffect(() => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  // Click outside emoji
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (emojiRef.current && !emojiRef.current.contains(e.target as Node)) {
+        setShowEmoji(false);
+      }
+    };
+    if (showEmoji) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showEmoji]);
+
+  // Filter conversations
+  const filteredConversations = conversations.filter((conv) => {
+    const participant = getOtherParticipant(conv);
+    return participant.fullName.toLowerCase().includes(searchText.toLowerCase());
+  });
+
+  const selectedConvData = conversations.find((c) => c.conversationId === selectedConversation);
+  const selectedParticipant = selectedConvData ? getOtherParticipant(selectedConvData) : null;
+
+  const canSend = draft.trim().length > 0 || previewFiles.length > 0;
+
+  return (
+    <div className="flex h-[85vh] gap-3">
+      {/* Left: Conversation List */}
+      <div className="w-[320px] shrink-0 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col">
+        <div className="border-b border-zinc-800 p-4">
+          <h2 className="mb-3 text-lg font-semibold text-zinc-100">Tin nhắn</h2>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-500" />
+            <input
+              type="text"
+              placeholder="Tìm kiếm cuộc trò chuyện..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto">
+          {loadingConversations ? (
+            <div className="flex items-center justify-center p-8">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+            </div>
+          ) : filteredConversations.length === 0 ? (
+            <div className="p-4 text-center text-zinc-500">Không có cuộc trò chuyện nào</div>
+          ) : (
+            filteredConversations.map((conv) => {
+              // Use creator as the user who started the conversation
+              const user = conv.creator;
+              return (
+                <button
+                  key={conv.conversationId}
+                  onClick={() => handleSelectConversation(conv.conversationId)}
+                  className={`flex w-full items-center gap-3 border-b border-zinc-800/50 p-4 text-left transition-colors hover:bg-zinc-900 ${
+                    selectedConversation === conv.conversationId ? "bg-zinc-900" : ""
+                  }`}
+                >
+                  <div className="relative">
+                    <Avatar className="size-12">
+                      <AvatarImage src={user.avatarUrl || undefined} />
+                      <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                        {user.fullName.slice(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    {user.isOnline && (
+                      <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-zinc-950 bg-green-500" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between">
+                      <span className="truncate font-medium text-zinc-100">{user.fullName}</span>
+                      {conv.lastMessageAt && (
+                        <span className="shrink-0 text-xs text-zinc-500">
+                          {new Date(conv.lastMessageAt).toLocaleDateString("vi-VN", {
+                            day: "2-digit",
+                            month: "2-digit",
+                          })}
+                        </span>
+                      )}
+                    </div>
+                    <p className="truncate text-sm text-zinc-500">
+                      {typeof conv.lastMessage === 'string' 
+                        ? conv.lastMessage 
+                        : (conv.lastMessage as any)?.content || "Chưa có tin nhắn"}
+                    </p>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* Right: Chat Area */}
+      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        {selectedConversation && selectedParticipant ? (
+          <>
+            {/* Chat Header */}
+            <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <Avatar className="size-10">
+                  <AvatarImage src={selectedParticipant.avatarUrl || undefined} />
+                  <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                    {selectedParticipant.fullName.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h3 className="font-medium text-zinc-100">{selectedParticipant.fullName}</h3>
+                  <p className="text-xs text-zinc-500">
+                    {selectedParticipant.isOnline ? "Đang hoạt động" : "Offline"}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200">
+                  <Phone className="size-5" />
+                </button>
+                <button className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200">
+                  <VideoIcon className="size-5" />
+                </button>
+                <button className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200">
+                  <MoreVertical className="size-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Messages */}
+            <div ref={chatContainerRef} className="no-scrollbar flex-1 overflow-y-auto p-4">
+              {loadingMessages ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+                </div>
+              ) : messages.length === 0 ? (
+                <div className="flex h-full items-center justify-center">
+                  <p className="text-zinc-500">Chưa có tin nhắn nào</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {messages.map((message) => {
+                    const isMe = message.sender === "me";
+                    const initials = message.senderName
+                      ? message.senderName.split(" ").map((w) => w[0]).slice(-2).join("").toUpperCase()
+                      : "?";
+
+                    return (
+                      <div key={message.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
+                        <div className={`flex max-w-[70%] ${isMe ? "items-end" : "items-start"} gap-2`}>
+                          {!isMe && (
+                            <Avatar className="size-8">
+                              <AvatarImage src={message.senderAvatar} />
+                              <AvatarFallback className="bg-zinc-700 text-xs text-zinc-200">{initials}</AvatarFallback>
+                            </Avatar>
+                          )}
+                          <div className="flex flex-col gap-1">
+                            {message.content && (
+                              <div
+                                className={`rounded-2xl px-4 py-2.5 text-sm ${
+                                  isMe
+                                    ? "rounded-br-md bg-orange-500 text-white"
+                                    : "rounded-bl-md border border-zinc-700 bg-zinc-800 text-zinc-100"
+                                }`}
+                              >
+                                <p>{message.content}</p>
+                              </div>
+                            )}
+                            {(message.images || message.videos) && (
+                              <div className={`grid gap-1 ${(message.images?.length || 0) + (message.videos?.length || 0) === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+                                {message.images?.map((url, idx) => (
+                                  <img
+                                    key={idx}
+                                    src={url}
+                                    alt=""
+                                    className={`rounded-lg object-cover ${(message.images?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"}`}
+                                  />
+                                ))}
+                                {message.videos?.map((url, idx) => (
+                                  <video
+                                    key={idx}
+                                    src={url}
+                                    controls
+                                    className={`rounded-lg object-cover ${(message.videos?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"}`}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            <p className={`text-xs text-zinc-500 ${isMe ? "text-right" : ""}`}>
+                              {message.time}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Chat Footer */}
+            <div className="border-t border-zinc-800 p-4">
+              {/* Preview files */}
+              {previewFiles.length > 0 && (
+                <div className="mb-2 flex gap-2 overflow-x-auto">
+                  {previewFiles.map((item, index) => (
+                    <div key={item.url} className="relative w-20 shrink-0 rounded-lg bg-zinc-900 p-1">
+                      {item.type === "image" && (
+                        <img src={item.url} alt="" className="h-16 w-full rounded object-cover" />
+                      )}
+                      {item.type === "video" && (
+                        <video src={item.url} className="h-16 w-full rounded object-cover" />
+                      )}
+                      <button
+                        onClick={() => handleRemovePreviewFile(index)}
+                        className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-500"
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Emoji picker */}
+              {showEmoji && (
+                <div ref={emojiRef} className="absolute bottom-20 left-4 z-50">
+                  <Picker data={data} onEmojiSelect={handleEmojiSelect} theme="dark" locale="vi" previewPosition="none" skinTonePosition="none" />
+                </div>
+              )}
+
+              {/* Input row */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowEmoji(!showEmoji)}
+                  className="flex size-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-400 transition-colors hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-200"
+                >
+                  <Smile className="size-5" />
+                </button>
+
+                <div className="relative flex-1">
+                  <input
+                    value={draft}
+                    onChange={(e) => setDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
+                    placeholder="Nhập tin nhắn..."
+                    className="w-full rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  onClick={handleSend}
+                  disabled={!canSend || uploadingImages}
+                  className={`flex size-10 items-center justify-center rounded-full transition-colors ${
+                    canSend && !uploadingImages
+                      ? "bg-orange-500 text-white hover:bg-orange-400"
+                      : "cursor-not-allowed bg-zinc-800 text-zinc-600"
+                  }`}
+                >
+                  <SendHorizonal className="size-5" />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center">
+            <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-800">
+              <svg className="size-8 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+            </div>
+            <h3 className="mb-2 text-lg font-semibold text-zinc-200">Chọn cuộc trò chuyện</h3>
+            <p className="text-sm text-zinc-500">Chọn một cuộc trò chuyện từ danh sách bên trái</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

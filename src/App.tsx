@@ -26,6 +26,9 @@ import CategoryManagement from "@/components/admin/category/category-management"
 import PostManagement from "@/components/admin/post/post-management";
 import UserManagement from "@/components/admin/user/user-management";
 import { AdminLayout } from "@/components/layout/admin-layout";
+import { AdminPendingPostPage } from "@/pages/admin-pending-post-page";
+import { ResponseMessageAdminPage } from "@/pages/response-message-admin-page";
+import { ChatWithAdminPage } from "@/pages/chat-with-admin-page";
 
 import "./App.css";
 import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
@@ -66,6 +69,7 @@ function App() {
                   <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/create-post" element={<CreatePostPage />} />
                   <Route path="/filter" element={<HomePage />} />
+                  <Route path="/admin-support" element={<ChatWithAdminPage />} />
                   {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
                   <Route
                     path="/help"
@@ -82,6 +86,8 @@ function App() {
                   <Route path="/admin/brands" element={<BrandManagement />} />
                   <Route path="/admin/posts" element={<PostManagement />} />
                 </Route>
+                <Route path="/admin/posts/pending" element={<AdminPendingPostPage />} />
+                <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />
               </Route>
 
               {/* Public only */}

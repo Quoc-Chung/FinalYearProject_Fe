@@ -4,15 +4,15 @@ import { PostManagement } from "@/components/admin/post/post-management"
 
 export function AdminBrandManagementPage() {
   return (
-    <div className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
+    <div className="flex w-full gap-1 px-1 py-4">
       <LeftSidebarAdmin />
       <div className="flex flex-1 flex-col">
         <AdminHeader />
-        <main className="no-scrollbar mx-auto w-full max-w-[1500px] flex-1 overflow-y-auto px-4 py-6">
+        <main className="no-scrollbar flex-1 overflow-y-auto px-4 py-6">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-zinc-100">Tổng quan</h2>
             <p className="mt-1 text-sm text-zinc-400">
-               Trang quản lý thương hiệu 
+               Trang quản lý thương hiệu
             </p>
           </div>
           <PostManagement />

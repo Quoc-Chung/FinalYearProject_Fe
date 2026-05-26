@@ -289,7 +289,7 @@ export function MessagesPage() {
               id: String(conv.conversationId),
               username: otherParticipant?.fullName || "Người dùng",
               avatar: otherParticipant?.avatarUrl || undefined,
-              lastMessage: conv.lastMessage || "Chưa có tin nhắn",
+              lastMessage: typeof conv.lastMessage === 'string' ? conv.lastMessage : (conv.lastMessage as any)?.content || "Chưa có tin nhắn",
               time: conv.lastMessageAt
                 ? new Date(conv.lastMessageAt).toLocaleString("vi-VN", {
                     day: "2-digit",

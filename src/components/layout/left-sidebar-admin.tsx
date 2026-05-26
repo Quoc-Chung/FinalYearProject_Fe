@@ -52,21 +52,14 @@ const menuGroups: MenuGroup[] = [
       {
         iconSrc: shield,
         label: "Duyệt bài đăng",
-        path: "/admin/moderation/posts",
+        path: "/admin/posts/pending",
         badge: 12,
         badgeType: "red",
       },
       {
-        iconSrc: alarm,
-        label: "Báo cáo vi phạm",
-        path: "/admin/moderation/reports",
-        badge: 5,
-        badgeType: "amber",
-      },
-      {
         iconSrc: autoReply,
         label: "Phản hồi tin nhắn",
-        path: "/admin/moderation/messages",
+        path: "/admin/messages",
       },
     ],
   },
@@ -91,7 +84,6 @@ const menuGroups: MenuGroup[] = [
         label: "Cấu hình AI",
         path: "/admin/settings/ai",
       },
-      { iconSrc: log, label: "Nhật ký", path: "/admin/logs" },
       { iconSrc: programmer, label: "Xuất báo cáo", path: "/admin/reports" },
     ],
   },
@@ -170,7 +162,7 @@ export function LeftSidebarAdmin() {
       : location.pathname.startsWith(path);
 
   return (
-    <aside className="no-scrollbar sticky top-0 flex h-screen w-[248px] shrink-0 flex-col overflow-y-auto rounded-2xl bg-black px-3 pt-3 pb-3">
+    <aside className="no-scrollbar sticky top-0 flex h-screen w-[300px] shrink-0 flex-col overflow-y-auto rounded-2xl bg-black px-3 pt-3 pb-3">
       {/* Logo */}
       <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
         <div>

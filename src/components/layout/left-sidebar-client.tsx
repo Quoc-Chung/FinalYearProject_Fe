@@ -16,6 +16,7 @@ import {
   chat,
   application,
   videoLesson,
+  
 } from "@/assets/left-sidebar";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { fetchCategories } from "@/store/slices/categorySlice";
@@ -147,6 +148,7 @@ export function LeftSidebar({
     },
   
     { label: "Tin nhắn", path: "/messages", iconSrc: speechBubble },
+    { label: "Admin hỗ trợ", path: "/admin-support", iconSrc: application },
   ];
 
   const defaultHelpItems: SidebarItem[] = [

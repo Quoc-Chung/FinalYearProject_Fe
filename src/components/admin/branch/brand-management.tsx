@@ -582,7 +582,7 @@ const BrandManagement = () => {
   );
 
   return (
-    <div className="px-6 space-y-6">
+    <div className=" space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-zinc-100">Quản lý thương hiệu</h1>

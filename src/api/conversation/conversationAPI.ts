@@ -13,7 +13,7 @@ export interface ConversationResponse {
   conversationId: number;
   creator: ParticipantInfo;
   participants: ParticipantInfo[];
-  lastMessage: string | null;
+  lastMessage: string | { content: string | null; messageType: string | null } | null;
   lastMessageAt: string | null;
   createdAt: string;
 }
@@ -46,6 +46,14 @@ export interface ChatMessageResponse {
   content: string | null;
   attachmentUrl: string | null;
   attachmentType: string | null;
+  attachments?: Array<{
+    attachmentId: number | null;
+    mediaType: string;
+    objectKey: string;
+    url: string;
+    mimeType: string;
+    fileSize: number;
+  }> | null;
   createdAt: string;
   readAt: string | null;
 }
@@ -126,6 +134,41 @@ const conversationAPI = {
     const response = await axiosInstance.get<
       ApiResponse<ConversationResponse[]>
     >(`/conversations/messages/${conversationId}?${params.toString()}`);
+    return response.data;
+  },
+
+  /**
+   * Tạo hoặc lấy cuộc trò chuyện với admin.
+   * POST /api/conversations/with-admin
+   */
+  createWithAdmin: async (): Promise<ApiResponse<ConversationResponse[]>> => {
+    const response = await axiosInstance.post<
+      ApiResponse<ConversationResponse[]>
+    >("/conversations/with-admin");
+    return response.data;
+  },
+
+  /**
+   * Gửi tin nhắn.
+   * POST /api/conversations/send/{conversationId}
+   */
+  sendMessage: async (
+    conversationId: number,
+    data: {
+      messageType: "TEXT" | "FILE";
+      content?: string;
+      attachments?: Array<{
+        objectKey: string;
+        fileName: string;
+        mimeType: string;
+        fileSize: number;
+      }>;
+    }
+  ): Promise<ApiResponse<ChatMessageResponse>> => {
+    const response = await axiosInstance.post<ApiResponse<ChatMessageResponse>>(
+      `/conversations/send/${conversationId}`,
+      data
+    );
     return response.data;
   },
 };
