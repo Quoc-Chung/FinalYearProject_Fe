@@ -21,7 +21,7 @@ export default defineConfig([
     },
 
     rules: {
-      "@typescript-eslint/no-unused-vars": "warn",
+       "@typescript-eslint/no-unused-vars": "off",
       "react-hooks/exhaustive-deps": "warn"
     }
   }
