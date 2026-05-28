@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { useLocation } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import {
   categoryItems,
@@ -16,6 +16,7 @@ import {
 import postAPI, { type Post as ApiPost, type AuthorInfo } from "@/api/post/postAPI"
 import type { Post as CardPost } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
+import type { Post } from "@/components/client/post/types"
 
 type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
 type TimeFilter = "all" | "1d" | "7d" | "30d"
@@ -141,6 +142,7 @@ function daysFromRelativeTime(timeText: string) {
 
 export function MyPostsPage() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [tab, setTab] = useState<ListTab>("PENDING")
   const [searchKeyword, setSearchKeyword] = useState("")
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("all")
@@ -234,8 +236,18 @@ export function MyPostsPage() {
             ))}
           </div>
         ) : (
-          <PostList posts={filteredPosts} postCount={filteredPosts.length} />
-          
+          <PostList
+            posts={filteredPosts as unknown as Post[]}
+            postCount={filteredPosts.length}
+            showRejectedUI={tab === "REJECTED"}
+            onEdit={(postId) => {
+              const post = myPosts.find((p) => p.id === postId)
+              if (post) {
+                navigate(`/edit-post/${postId}`, { state: { post } })
+              }
+            }}
+          />
+
         )}
       </div>
 

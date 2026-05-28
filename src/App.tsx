@@ -29,6 +29,7 @@ import { AdminLayout } from "@/components/layout/admin-layout";
 import { AdminPendingPostPage } from "@/pages/admin-pending-post-page";
 import { ResponseMessageAdminPage } from "@/pages/response-message-admin-page";
 import { ChatWithAdminPage } from "@/pages/chat-with-admin-page";
+import AdminReportPage from "@/pages/admin-report-page";
 
 import "./App.css";
 import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
@@ -68,6 +69,7 @@ function App() {
                   <Route path="/edit-profile" element={<EditProfilePage />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/create-post" element={<CreatePostPage />} />
+                  <Route path="/edit-post/:postId" element={<CreatePostPage />} />
                   <Route path="/filter" element={<HomePage />} />
                   <Route path="/admin-support" element={<ChatWithAdminPage />} />
                   {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
@@ -85,6 +87,7 @@ function App() {
                   <Route path="/admin/categories" element={<CategoryManagement />} />
                   <Route path="/admin/brands" element={<BrandManagement />} />
                   <Route path="/admin/posts" element={<PostManagement />} />
+                  <Route path="/admin/reports" element={<AdminReportPage />} />
                 </Route>
                 <Route path="/admin/posts/pending" element={<AdminPendingPostPage />} />
                 <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />

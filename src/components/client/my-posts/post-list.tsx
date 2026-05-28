@@ -5,9 +5,11 @@ import { Sparkles } from "lucide-react"
 interface PostListProps {
   posts: Post[]
   postCount: number
+  showRejectedUI?: boolean
+  onEdit?: (postId: number) => void
 }
 
-export function PostList({ posts, postCount }: PostListProps) {
+export function PostList({ posts, postCount, showRejectedUI = false, onEdit }: PostListProps) {
   if (posts.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/40 px-6 py-14 text-center">
@@ -26,7 +28,12 @@ export function PostList({ posts, postCount }: PostListProps) {
         Hiển thị {postCount} bài đăng phù hợp.
       </p>
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard
+          key={post.id}
+          post={post}
+          showRejectedUI={showRejectedUI}
+          onEdit={onEdit}
+        />
       ))}
     </section>
   )

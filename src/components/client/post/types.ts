@@ -94,7 +94,7 @@ export type Post = {
     userId: number;
     fullName: string;
     avatarUrl?: string | null;
-    phone?: string;
+    phone?: string | null;
   };
 };
 

@@ -103,7 +103,7 @@ export function HomePage() {
       )
     }
     if (discoverView === "hot") return <HomeHotFeed onPostsLoaded={handleHotPostsLoaded} />
-    if (discoverView === "newest") return <HomeNewestFeed onPostsLoaded={handleNewestPostsLoaded} />
+    if (discoverView === "newest") return <HomeNewestFeed   posts={newestPosts} onPostsLoaded={handleNewestPostsLoaded} />
     if (discoverView === "create") return <HomeCreatePost />
     return <HomeFeed selectedCategoryId={selectedCategoryId} />
   }
@@ -120,13 +120,11 @@ export function HomePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      {/* Danh sách thanh ngang bên trái sau đó là nội dung chính và thanh ngang bên phải  */}
+    
       <LeftSidebar />
 
-      {/* Danh sách các bài viết ở giữa màn hình */}
       {renderCenterContent()}
 
-      {/* Danh sách các cụ content ở bên phải */}
       {renderRightContent()}
     </main>
   )

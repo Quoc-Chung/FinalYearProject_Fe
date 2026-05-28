@@ -124,6 +124,16 @@ export function useMediaUpload() {
 
     try {
       for (const item of mediaItems) {
+        if (item.objectKey && item.file === undefined) {
+          console.log("Skipping existing media:", item.fileName);
+          results.push({
+            ...item,
+            objectKey: item.objectKey,
+            thumbnailKey: item.thumbnailKey || "",
+          });
+          continue;
+        }
+
         let thumbnailKey = "";
 
         // Upload thumbnail cho video
@@ -186,5 +196,7 @@ export function useMediaUpload() {
 
   const reset = () => setMediaItems([]);
 
-  return { mediaItems, uploading, addFiles, uploadAll, removeItem, reset };
+  const setInitialItems = (items: MediaItem[]) => setMediaItems(items);
+
+  return { mediaItems, uploading, addFiles, uploadAll, removeItem, reset, setInitialItems };
 }

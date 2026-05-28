@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
@@ -14,12 +15,14 @@ import {
   ChevronRight,
   Paperclip,
   Loader2,
+  AlertTriangle,
 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -41,7 +44,7 @@ import categoryAPI from "@/api/category/categoryAPI";
 import brandAPI from "@/api/branch/brandAPI";
 import { getUserAddressesApi } from "@/api/address/addressAPI";
 import { useAppSelector } from "@/store/index";
-import postAPI from "@/api/post/postAPI";
+import postAPI, { type Post as ApiPost } from "@/api/post/postAPI";
 import { useMediaUpload } from "@/hooks/useMediaUpload";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -64,7 +67,14 @@ const TAG_SUGGESTIONS = [
   "256gb",
 ];
 
-export function HomeCreatePost() {
+interface HomeCreatePostProps {
+  editPost?: ApiPost;
+  onEditSuccess?: () => void;
+}
+
+export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps) {
+  const isEditMode = !!editPost;
+
   // Form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -85,6 +95,7 @@ export function HomeCreatePost() {
   const [slideOpen, setSlideOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [moderationConfirmOpen, setModerationConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   // Remote data
@@ -93,6 +104,7 @@ export function HomeCreatePost() {
   const [addresses, setAddresses] = useState<any[]>([]);
 
   const { user } = useAppSelector((state: any) => state.auth);
+  const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
@@ -102,7 +114,59 @@ export function HomeCreatePost() {
     uploadAll,
     removeItem,
     reset: resetMedia,
+    setInitialItems,
   } = useMediaUpload();
+
+  // Pre-fill form data when editing
+  useEffect(() => {
+    if (editPost) {
+      setTitle(editPost.title || "");
+      setDescription(editPost.description || "");
+      setPrice(editPost.price?.toString() || "");
+      setOriginalPrice(editPost.originalPrice?.toString() || "");
+      setCategory(editPost.category?.categoryId?.toString() || "");
+      setSelectedBrand(editPost.brand?.brandId?.toString() || "");
+      setCondition((editPost.conditionGrade as ConditionGrade) || "NEW");
+      setAddress(editPost.address?.addressId?.toString() || "");
+      setTags(editPost.tags || []);
+
+      // Pre-fill specs/attributes
+      if (editPost.attributes && editPost.attributes.length > 0) {
+        setSpecs(
+          editPost.attributes.map((attr) => ({
+            key: attr.attributeKey || "",
+            value: attr.attributeValue || "",
+          }))
+        );
+      }
+
+      // Pre-fill media from existing images
+      if (editPost.images && editPost.images.length > 0) {
+        const existingItems = editPost.images.map((img, idx) => {
+          // Normalize mimeType từ API (IMAGE -> image/jpeg, VIDEO -> video/mp4)
+          let mimeType = img.mediaType || "image/jpeg";
+          if (mimeType === "IMAGE") mimeType = "image/jpeg";
+          else if (mimeType === "VIDEO") mimeType = "video/mp4";
+
+          return {
+            file: undefined as unknown as File,
+            objectKey: img.publicUrl || "",
+            thumbnailKey: img.thumbnailUrl || null,
+            fileName: `image-${idx}.jpg`,
+            mimeType,
+            fileSize: 0,
+            width: img.width,
+            height: img.height,
+            duration: img.duration,
+            sortOrder: img.sortOrder || idx + 1,
+            localUrl: img.thumbnailUrl || img.publicUrl || "",
+            thumbnailUrl: img.thumbnailUrl || img.publicUrl || "",
+          };
+        });
+        setInitialItems(existingItems);
+      }
+    }
+  }, [editPost]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const fetchData = async () => {
@@ -180,45 +244,98 @@ export function HomeCreatePost() {
     if (!price || Number(price) <= 0)
       return toast.error("Vui lòng nhập giá bán");
 
+    if (isEditMode) {
+      // In edit mode, show moderation confirmation
+      setModerationConfirmOpen(true);
+    } else {
+      // In create mode, show normal confirmation
+      setConfirmOpen(true);
+    }
+  };
+
+  const handleConfirmSubmit = async () => {
     setConfirmOpen(false);
+    setModerationConfirmOpen(false);
     setSubmitting(true);
 
     try {
       const uploadedMedia = await uploadAll();
 
-      await postAPI.createPost({
-        title: title.trim(),
-        description: description.trim(),
-        price: Number(price),
-        originalPrice: Number(originalPrice) || 0,
-        categoryId: Number(category),
-        brandId: Number(selectedBrand) || 0,
-        conditionGrade: condition,
-        addressId: Number(address) || 0,
-        tagNames: tags,
-        attributes: specs
-          .filter((s) => s.key && s.value)
-          .map((s, idx) => ({
-            attributeKey: s.key,
-            attributeValue: s.value,
+      if (isEditMode && editPost) {
+        // Edit mode - call update API
+        await postAPI.updatePost(editPost.postId, {
+          title: title.trim(),
+          description: description.trim(),
+          price: Number(price),
+          originalPrice: Number(originalPrice) || 0,
+          categoryId: Number(category),
+          brandId: Number(selectedBrand) || 0,
+          conditionGrade: condition,
+          addressId: Number(address) || 0,
+          tagNames: tags,
+          attributes: specs
+            .filter((s) => s.key && s.value)
+            .map((s, idx) => ({
+              attributeKey: s.key,
+              attributeValue: s.value,
+              sortOrder: idx + 1,
+            })),
+          mediaList: uploadedMedia.map((m, idx) => ({
+            objectKey: m.objectKey,
+            thumbnailKey: m.thumbnailKey || null,
+            fileName: m.fileName,
+            mimeType: m.mimeType,
+            fileSize: m.fileSize,
+            width: m.width,
+            height: m.height,
+            duration: m.duration,
             sortOrder: idx + 1,
           })),
-        mediaList: uploadedMedia.map((m, idx) => ({
-          objectKey: m.objectKey,
-          thumbnailKey: m.thumbnailKey || null,
-          fileName: m.fileName,
-          mimeType: m.mimeType,
-          fileSize: m.fileSize,
-          width: m.width,
-          height: m.height,
-          duration: m.duration,
-          sortOrder: idx + 1,
-        })),
-      });
+        } as any);
 
-      toast.success(
-        "Đăng bài thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài",
-      );
+        toast.success(
+          "Chỉnh sửa thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài",
+        );
+        onEditSuccess?.();
+        navigate("/my-home-page");
+      } else {
+        // Create mode
+        await postAPI.createPost({
+          title: title.trim(),
+          description: description.trim(),
+          price: Number(price),
+          originalPrice: Number(originalPrice) || 0,
+          categoryId: Number(category),
+          brandId: Number(selectedBrand) || 0,
+          conditionGrade: condition,
+          addressId: Number(address) || 0,
+          tagNames: tags,
+          attributes: specs
+            .filter((s) => s.key && s.value)
+            .map((s, idx) => ({
+              attributeKey: s.key,
+              attributeValue: s.value,
+              sortOrder: idx + 1,
+            })),
+          mediaList: uploadedMedia.map((m, idx) => ({
+            objectKey: m.objectKey,
+            thumbnailKey: m.thumbnailKey || null,
+            fileName: m.fileName,
+            mimeType: m.mimeType,
+            fileSize: m.fileSize,
+            width: m.width,
+            height: m.height,
+            duration: m.duration,
+            sortOrder: idx + 1,
+          })),
+        });
+
+        toast.success(
+          "Đăng bài thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài",
+        );
+        navigate("/my-home-page");
+      }
+
       setTitle("");
       setDescription("");
       setPrice("");
@@ -231,7 +348,18 @@ export function HomeCreatePost() {
       setSpecs([{ key: "", value: "" }]);
       resetMedia();
     } catch (err: any) {
-      toast.error(err?.response?.data?.status?.message ?? "Đăng bài thất bại");
+      console.error("Lỗi submit:", JSON.stringify(err?.response?.data, null, 2));
+      console.error("Full error:", err);
+      const errorData = err?.response?.data;
+      let errorMsg = "Đăng bài thất bại";
+      if (errorData?.errors) {
+        // Validation errors
+        const errors = errorData.errors;
+        errorMsg = Object.values(errors)[0] as string || errorMsg;
+      } else if (errorData?.message) {
+        errorMsg = errorData.message;
+      }
+      toast.error(errorMsg);
     } finally {
       setSubmitting(false);
     }
@@ -243,7 +371,7 @@ export function HomeCreatePost() {
         {/* Header */}
         <div className="mb-4 flex items-center gap-2 text-rose-300">
           <p className="text-xs font-semibold uppercase tracking-widest">
-            Tạo bài viết
+            {isEditMode ? "Sửa bài viết" : "Tạo bài viết"}
           </p>
         </div>
 
@@ -610,6 +738,9 @@ export function HomeCreatePost() {
                     <Eye className="size-4 text-indigo-400" />
                     Xem trước bài đăng
                   </DialogTitle>
+                  <DialogDescription className="sr-only">
+                    Xem trước nội dung bài đăng trước khi đăng
+                  </DialogDescription>
                 </DialogHeader>
 
                 <div className="max-h-[80vh] overflow-y-auto p-4">
@@ -817,11 +948,11 @@ export function HomeCreatePost() {
               </DialogContent>
             </Dialog>
 
-            {/* Đăng bài */}
+            {/* Đăng bài / Cập nhật */}
             <Button
               size="sm"
               disabled={submitting || uploading}
-              onClick={() => setConfirmOpen(true)}
+              onClick={handleSubmit}
               className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
             >
               {submitting ? (
@@ -829,45 +960,91 @@ export function HomeCreatePost() {
               ) : (
                 <Send className="size-3.5" />
               )}
-              {submitting ? "Đang đăng..." : "Đăng bài"}
+              {submitting ? "Đang xử lý..." : isEditMode ? "Cập nhật" : "Đăng bài"}
             </Button>
           </div>
         </div>
 
-        {/* Dialog xác nhận */}
-        <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-          <DialogContent className="max-w-[400px] border-zinc-800 bg-zinc-950">
-            <DialogHeader>
-              <DialogTitle className="text-left text-lg font-semibold text-zinc-100">
-                Xác nhận đăng bài
-              </DialogTitle>
-            </DialogHeader>
-            <div className="py-4 text-center">
-              <p className="text-sm text-zinc-400">
-                Bạn có chắc chắn muốn đăng bài viết này không?
-              </p>
-            </div>
-            <div className="flex justify-end gap-3">
-              <Button
-                variant="outline"
-                onClick={() => setConfirmOpen(false)}
-                className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
-              >
-                Hủy
-              </Button>
-              <Button
-                onClick={handleSubmit}
-                className="bg-rose-600 text-white hover:bg-rose-700"
-              >
-                Xác nhận
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        {/* Dialog xác nhận đăng bài (create mode) */}
+        {!isEditMode && (
+          <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+            <DialogContent className="max-w-[400px] border-zinc-800 bg-zinc-950">
+              <DialogHeader>
+                <DialogTitle className="text-left text-lg font-semibold text-zinc-100">
+                  Xác nhận đăng bài
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Xác nhận đăng bài viết mới
+                </DialogDescription>
+              </DialogHeader>
+              <div className="py-4 text-center">
+                <p className="text-sm text-zinc-400">
+                  Bạn có chắc chắn muốn đăng bài viết này không?
+                </p>
+              </div>
+              <div className="flex justify-end gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmOpen(false)}
+                  className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                >
+                  Hủy
+                </Button>
+                <Button
+                  onClick={handleConfirmSubmit}
+                  className="bg-rose-600 text-white hover:bg-rose-700"
+                >
+                  Xác nhận
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
+
+        {/* Dialog xác nhận chỉnh sửa (edit mode) */}
+        {isEditMode && (
+          <Dialog open={moderationConfirmOpen} onOpenChange={setModerationConfirmOpen}>
+            <DialogContent className="max-w-[400px] border-zinc-800 bg-zinc-950">
+              <DialogHeader>
+                <DialogTitle className="text-left text-lg font-semibold text-zinc-100 flex items-center gap-2">
+                  <AlertTriangle className="size-5 text-amber-400" />
+                  Xác nhận chỉnh sửa
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Bài đăng bạn vừa chỉnh sửa sẽ cần kiểm duyệt lại trước khi hiển thị công khai.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="py-4 text-center">
+                <p className="text-sm text-zinc-400">
+                  Bài đăng bạn vừa chỉnh sửa sẽ cần kiểm duyệt lại trước khi hiển thị công khai. Bạn có đồng ý không?
+                </p>
+              </div>
+              <div className="flex justify-end gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setModerationConfirmOpen(false)}
+                  className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                >
+                  Hủy
+                </Button>
+                <Button
+                  onClick={handleConfirmSubmit}
+                  className="bg-rose-600 text-white hover:bg-rose-700"
+                >
+                  Đồng ý
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
 
         {/* Dialog slide xem ảnh/video */}
         <Dialog open={slideOpen} onOpenChange={setSlideOpen}>
           <DialogContent className="flex max-w-[90vw] items-center justify-center border-zinc-800 bg-zinc-950 p-0">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Xem ảnh</DialogTitle>
+              <DialogDescription>Xem ảnh hoặc video trong bài đăng</DialogDescription>
+            </DialogHeader>
             <div className="relative flex w-full items-center justify-center">
               {mediaItems.length > 0 &&
                 (mediaItems[currentSlide].mimeType.startsWith("video/") ? (

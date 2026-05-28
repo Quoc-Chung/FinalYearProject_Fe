@@ -138,8 +138,8 @@ export function HomeNewestFeed({ posts: _propPosts, onPostsLoaded }: HomeNewestF
       try {
         setLoading(true);
         const response = await postAPI.getLatestPosts();
-        const raw = response.data as unknown as ApiPost[][];
-        const mapped = (raw[0] || []).map(mapApiPostToCardPost);
+        const postsArray = Array.isArray(response.data) ? response.data : [];
+        const mapped = postsArray.map(mapApiPostToCardPost);
         setPosts(mapped);
         onPostsLoaded?.(mapped, false);
       } catch (error) {

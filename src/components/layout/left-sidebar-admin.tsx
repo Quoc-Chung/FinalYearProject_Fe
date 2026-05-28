@@ -79,11 +79,6 @@ const menuGroups: MenuGroup[] = [
   {
     title: "Hệ thống",
     items: [
-      {
-        iconSrc: machineLearning,
-        label: "Cấu hình AI",
-        path: "/admin/settings/ai",
-      },
       { iconSrc: programmer, label: "Xuất báo cáo", path: "/admin/reports" },
     ],
   },

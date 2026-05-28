@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Play,
+  AlertCircle,
 } from "lucide-react";
 import { useState, type MouseEvent, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -623,9 +624,13 @@ function MediaGrid({
 export function PostCard({
   post,
   onReactionChange,
+  showRejectedUI = false,
+  onEdit,
 }: {
   post: Post;
   onReactionChange?: (postId: number, newReaction: ReactionType | null) => void;
+  showRejectedUI?: boolean;
+  onEdit?: (postId: number) => void;
 }) {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector((state: any) => state.auth);
@@ -1079,6 +1084,21 @@ export function PostCard({
 
           {/* Right actions group */}
           <div className="flex items-center gap-2 shrink-0">
+            {/* Edit button for rejected posts */}
+            {showRejectedUI && onEdit && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit(post.id);
+                }}
+                className="gap-1.5 border-amber-500/40 text-amber-400 hover:border-amber-400 hover:bg-amber-500/10"
+              >
+                <span className="text-xs">Chỉnh sửa</span>
+              </Button>
+            )}
+
             <TooltipProvider delayDuration={300}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1115,6 +1135,23 @@ export function PostCard({
             </Button>
           </div>
         </header>
+
+        {/* Rejected reason banner */}
+        {showRejectedUI && post.rejectedReason && (
+          <div className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-400" />
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-red-400">
+                  Lý do bị từ chối
+                </p>
+                <p className="mt-1 text-sm text-zinc-300">
+                  {post.rejectedReason}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Title */}
         <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-50">

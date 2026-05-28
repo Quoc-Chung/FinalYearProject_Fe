@@ -512,27 +512,16 @@ export const PendingPostManagement = () => {
   const fetchPosts = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await postAPI.searchPosts({
+      const response = await postAPI.searchPendingPosts({
         keyword: searchText || undefined,
         page,
         size: pageSize,
       });
       if (response.status.code === "200") {
-        let rows: Post[] = [];
-        if (Array.isArray(response.data)) {
-          const first = response.data[0];
-          if (Array.isArray(first)) {
-            rows = first;
-          } else {
-            rows = response.data;
-          }
-        }
-        // Filter chỉ lấy bài PENDING
-        const pendingOnly = rows.filter((p) => p.status === "PENDING");
-        setData(pendingOnly);
+        setData(response.data || []);
         if (response.page) {
           setTotalPages(response.page.total_pages);
-          setTotalRecords(pendingOnly.length);
+          setTotalRecords(response.page.total_elements);
         }
       }
     } catch (err) {

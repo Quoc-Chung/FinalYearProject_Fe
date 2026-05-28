@@ -1,106 +1,102 @@
-import axiosInstance from "../axiosInstance";
+import axiosInstance from "@/api/axiosInstance";
+import type { ApiResponse } from "@/types/auth";
 
-export interface ReporterInfo {
+export type ReportReason =
+  | "SPAM"
+  | "FAKE"
+  | "INAPPROPRIATE"
+  | "PROHIBITED"
+  | "OTHER";
+
+export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
+  { value: "SPAM", label: "Spam hoặc quảng cáo" },
+  { value: "FAKE", label: "Hàng giả hoặc lừa đảo" },
+  { value: "INAPPROPRIATE", label: "Nội dung không phù hợp" },
+  { value: "PROHIBITED", label: "Hàng cấm hoặc bị hạn chế" },
+  { value: "OTHER", label: "Khác" },
+];
+
+export interface UserReportStats {
   userId: number;
   fullName: string;
-  avatarUrl: string;
+  email: string;
+  avatarUrl: string | null;
+  totalPosts: number;
+  approvedPosts: number;
+  rejectedPosts: number;
+  pendingPosts: number;
+  followerCount: number;
+  followingCount: number;
 }
 
-export interface ReportResponse {
-  reportId: number;
+export interface UserPostDetail {
   postId: number;
-  postTitle: string;
-  reporter: ReporterInfo;
-  reason: string;
-  description: string;
+  title: string;
+  description: string | null;
+  price: number | null;
   status: string;
+  categoryName: string | null;
+  brandName: string | null;
+  conditionGrade: string | null;
+  thumbnailUrl: string | null;
   createdAt: string;
+  viewCount: number;
+  reactionCount: number;
+  commentCount: number;
 }
 
-interface BackendApiResponse<T> {
-  status: {
-    code: string;
-    message: string;
-    label: string;
-  };
-  data: T;
-  page: null | unknown;
-  extraData: Record<string, unknown>;
+export interface FullReport {
+  postStatusSummary: Record<string, number>;
+  userStatusSummary: Record<string, number>;
+  totalUsers: number;
+  totalPosts: number;
+  totalComments: number;
+  totalReactions: number;
+  totalFollowers: number;
 }
 
-function unwrap<T>(raw: BackendApiResponse<T[]>): T | null {
-  const item = Array.isArray(raw.data) ? raw.data[0] : raw.data;
-  return (item as T) ?? null;
-}
-
-/**
- * Báo cáo một bài viết.
- * POST /api/reports/post/{postId}
- */
-export const createReport = async (
-  postId: number,
-  reason: string,
-  description?: string
-): Promise<ReportResponse> => {
-  const response = await axiosInstance.post<BackendApiResponse<ReportResponse[]>>(
-    `/reports/post/${postId}`,
-    { reason, description }
+export const getUserReportStats = async (
+  searchText?: string,
+  page: number = 1,
+  size: number = 10
+): Promise<ApiResponse<UserReportStats[]>> => {
+  const params = new URLSearchParams();
+  if (searchText) params.append("searchText", searchText);
+  params.append("page", String(page));
+  params.append("size", String(size));
+  const response = await axiosInstance.get<ApiResponse<UserReportStats[]>>(
+    `/reports/users?${params.toString()}`
   );
-  const result = unwrap<ReportResponse>(response.data);
-  if (!result) throw new Error("Không nhận được phản hồi từ máy chủ");
-  return result;
+  return response.data;
 };
 
-/**
- * Lấy danh sách báo cáo của một bài viết (admin).
- * GET /api/reports/post/{postId}
- */
-export const getReportsByPost = async (
-  postId: number,
-  page = 1,
-  size = 10
-): Promise<{ data: ReportResponse[]; total: number }> => {
-  const response = await axiosInstance.get<BackendApiResponse<ReportResponse[]>>(
-    `/reports/post/${postId}`,
-    { params: { page, size } }
-  );
-  const raw = response.data;
-  return {
-    data: Array.isArray(raw.data) ? raw.data : [],
-    total: (raw.page as { total_elements?: number })?.total_elements ?? 0,
-  };
+export const getFullReport = async (): Promise<ApiResponse<FullReport>> => {
+  const response = await axiosInstance.get<ApiResponse<FullReport>>("/reports/full");
+  return response.data;
 };
 
-/**
- * Lấy danh sách báo cáo của tôi.
- * GET /api/reports/my-reports
- */
-export const getMyReports = async (
-  page = 1,
-  size = 10
-): Promise<{ data: ReportResponse[]; total: number }> => {
-  const response = await axiosInstance.get<BackendApiResponse<ReportResponse[]>>(
-    `/reports/my-reports`,
-    { params: { page, size } }
+export const getUserPosts = async (
+  userId: number
+): Promise<ApiResponse<UserPostDetail[]>> => {
+  const response = await axiosInstance.get<ApiResponse<UserPostDetail[]>>(
+    `/reports/users/${userId}/posts`
   );
-  const raw = response.data;
-  return {
-    data: Array.isArray(raw.data) ? raw.data : [],
-    total: (raw.page as { total_elements?: number })?.total_elements ?? 0,
-  };
+  return response.data;
 };
 
-// ── Report reasons ────────────────────────────────────────────────────────────
+export const getUserStats = async (
+  userId: number
+): Promise<ApiResponse<UserReportStats>> => {
+  const response = await axiosInstance.get<ApiResponse<UserReportStats>>(
+    `/reports/users/${userId}`
+  );
+  return response.data;
+};
 
-export const REPORT_REASONS = [
-  { value: "SPAM", label: "Spam / Quảng cáo" },
-  { value: "FRAUD", label: "Lừa đảo" },
-  { value: "COUNTERFEIT", label: "Hàng giả / Hàng nhái" },
-  { value: "INAPPROPRIATE", label: "Nội dung không phù hợp" },
-  { value: "PRICE_MISMATCH", label: "Giá không đúng" },
-  { value: "WRONG_INFO", label: "Thông tin sai lệch" },
-  { value: "SELLER_RUDE", label: "Người bán thái độ không tốt" },
-  { value: "OTHER", label: "Khác" },
-] as const;
-
-export type ReportReason = (typeof REPORT_REASONS)[number]["value"];
+export const createReport = async (postId: number, reason: ReportReason, description?: string) => {
+  const response = await axiosInstance.post(`/reports/post/${postId}`, {
+    reason,
+    description,
+  });
+  return response.data;
+};

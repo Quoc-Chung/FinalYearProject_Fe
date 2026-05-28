@@ -1,0 +1,693 @@
+import { useState, useEffect, useCallback, useMemo } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import {
+  Search,
+  User as UserIcon,
+  Mail,
+  Users,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  Eye,
+  ThumbsUp,
+  CheckCircle,
+  MessageCircle,
+  TrendingUp,
+  Loader2,
+  List,
+  Download,
+  BarChart3,
+  UserCheck,
+  UserX,
+  Package,
+} from "lucide-react";
+import TableAdmin from "../common/table-admin";
+import {
+  getUserReportStats,
+  getFullReport,
+  getUserPosts,
+  type UserReportStats,
+  type UserPostDetail,
+  type FullReport,
+} from "@/api/report/reportAPI";
+
+const formatNumber = (num: number | undefined | null): string => {
+  if (num === undefined || num === null) return "0";
+  return num.toLocaleString("vi-VN");
+};
+
+const formatDate = (dateString: string) => {
+  if (!dateString) return "N/A";
+  const date = new Date(dateString);
+  return date.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const formatPrice = (price: number | null | undefined): string => {
+  if (price === null || price === undefined) return "N/A";
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+    maximumFractionDigits: 0,
+  }).format(price);
+};
+
+const getStatusBadge = (status: string) => {
+  switch (status) {
+    case "APPROVED":
+      return (
+        <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-600/30">
+          <CheckCircle2 className="h-3 w-3 mr-1" />
+          Đã duyệt
+        </Badge>
+      );
+    case "PENDING":
+      return (
+        <Badge className="bg-amber-600/20 text-amber-400 border-amber-600/30">
+          <Clock className="h-3 w-3 mr-1" />
+          Chờ duyệt
+        </Badge>
+      );
+    case "REJECTED":
+      return (
+        <Badge className="bg-red-600/20 text-red-400 border-red-600/30">
+          <XCircle className="h-3 w-3 mr-1" />
+          Từ chối
+        </Badge>
+      );
+    case "SOLD":
+      return (
+        <Badge className="bg-blue-600/20 text-blue-400 border-blue-600/30">
+          <Package className="h-3 w-3 mr-1" />
+          Đã bán
+        </Badge>
+      );
+    default:
+      return (
+        <Badge className="bg-zinc-600/20 text-zinc-400 border-zinc-600/30">
+          {status}
+        </Badge>
+      );
+  }
+};
+
+interface PostDetailDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: UserReportStats | null;
+  posts: UserPostDetail[];
+  loading: boolean;
+}
+
+const PostDetailDialog = ({
+  open,
+  onOpenChange,
+  user,
+  posts,
+  loading,
+}: PostDetailDialogProps) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col">
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2 text-zinc-100">
+          <FileText className="h-5 w-5 text-emerald-400" />
+          Danh sách bài đăng của{" "}
+          <span className="text-emerald-400">{user?.fullName}</span>
+        </DialogTitle>
+        {user && (
+          <div className="flex items-center gap-4 text-sm text-zinc-400">
+            <span className="flex items-center gap-1">
+              <Mail className="h-3.5 w-3.5" />
+              {user.email}
+            </span>
+            <span className="flex items-center gap-1">
+              <FileText className="h-3.5 w-3.5" />
+              {user.totalPosts} bài đăng
+            </span>
+          </div>
+        )}
+      </DialogHeader>
+
+      <div className="flex-1 overflow-y-auto">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+          </div>
+        ) : posts.length === 0 ? (
+          <div className="text-center py-12 text-zinc-500">
+            Người dùng này chưa có bài đăng nào
+          </div>
+        ) : (
+          <div className="space-y-3 pr-1">
+            {posts.map((post) => (
+              <div
+                key={post.postId}
+                className="flex items-start gap-4 rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 hover:bg-zinc-800/60 transition-colors"
+              >
+                {post.thumbnailUrl ? (
+                  <img
+                    src={post.thumbnailUrl}
+                    alt={post.title}
+                    className="h-20 w-20 rounded-lg object-cover shrink-0"
+                  />
+                ) : (
+                  <div className="h-20 w-20 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
+                    <FileText className="h-8 w-8 text-zinc-600" />
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-zinc-200 line-clamp-1">
+                        {post.title}
+                      </p>
+                      <div className="mt-1 flex items-center gap-2 flex-wrap">
+                        <span className="text-xs text-zinc-500">
+                          {post.categoryName}
+                          {post.brandName && ` · ${post.brandName}`}
+                          {post.conditionGrade && ` · ${post.conditionGrade}`}
+                        </span>
+                      </div>
+                      <p className="text-xs text-zinc-500 mt-1">
+                        {formatDate(post.createdAt)}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <span className="text-sm font-semibold text-emerald-400">
+                        {formatPrice(post.price)}
+                      </span>
+                      {getStatusBadge(post.status)}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-4">
+                    <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                      <ThumbsUp className="h-3.5 w-3.5" />
+                      {formatNumber(post.reactionCount)} cảm xúc
+                    </span>
+                    <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      {formatNumber(post.commentCount)} bình luận
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </DialogContent>
+  </Dialog>
+);
+
+interface ExportStatsDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  report: FullReport | null;
+}
+
+const ExportStatsDialog = ({
+  open,
+  onOpenChange,
+  report,
+}: ExportStatsDialogProps) => {
+  if (!report) return null;
+
+  const exportToCSV = (data: Record<string, number>, filename: string) => {
+    const rows = [["Trạng thái", "Số lượng"]];
+    Object.entries(data).forEach(([key, value]) => {
+      rows.push([key, String(value)]);
+    });
+    const csvContent = rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob(["\ufeff" + csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${filename}_${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Đã xuất file ${filename}.csv`);
+  };
+
+  const exportFullReport = () => {
+    const rows: string[][] = [
+      ["TechCycle - Báo cáo thống kê hệ thống"],
+      ["Ngày xuất:", new Date().toLocaleString("vi-VN")],
+      [],
+      ["TỔNG QUAN"],
+      ["Tổng người dùng", String(report.totalUsers)],
+      ["Tổng bài đăng", String(report.totalPosts)],
+      ["Tổng bình luận", String(report.totalComments)],
+      ["Tổng cảm xúc", String(report.totalReactions)],
+      ["Tổng theo dõi", String(report.totalFollowers)],
+      [],
+      ["TÌNH TRẠNG BÀI ĐĂNG"],
+      ["Trạng thái", "Số lượng"],
+      ...Object.entries(report.postStatusSummary).map(([k, v]) => [k, String(v)]),
+      [],
+      ["TÌNH TRẠNG NGƯỜI DÙNG"],
+      ["Trạng thái", "Số lượng"],
+      ...Object.entries(report.userStatusSummary).map(([k, v]) => [k, String(v)]),
+    ];
+    const csv = rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bao_cao_he_thong_${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Đã xuất báo cáo thống kê hệ thống");
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100 max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-zinc-100">
+            <BarChart3 className="h-5 w-5 text-emerald-400" />
+            Xuất báo cáo thống kê
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 space-y-3">
+            <h3 className="text-sm font-semibold text-zinc-300">Tổng quan</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <StatItem icon={Users} label="Người dùng" value={formatNumber(report.totalUsers)} />
+              <StatItem icon={FileText} label="Bài đăng" value={formatNumber(report.totalPosts)} />
+              <StatItem icon={MessageCircle} label="Bình luận" value={formatNumber(report.totalComments)} />
+              <StatItem icon={ThumbsUp} label="Cảm xúc" value={formatNumber(report.totalReactions)} />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 space-y-3">
+            <h3 className="text-sm font-semibold text-zinc-300">Tình trạng bài đăng</h3>
+            <div className="space-y-2">
+              {Object.entries(report.postStatusSummary).map(([key, value]) => (
+                <div key={key} className="flex items-center justify-between text-sm">
+                  <span className="text-zinc-400">{key}</span>
+                  <span className="font-semibold text-zinc-200">{formatNumber(value)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 space-y-3">
+            <h3 className="text-sm font-semibold text-zinc-300">Tình trạng người dùng</h3>
+            <div className="space-y-2">
+              {Object.entries(report.userStatusSummary).map(([key, value]) => (
+                <div key={key} className="flex items-center justify-between text-sm">
+                  <span className="text-zinc-400">{key}</span>
+                  <span className="font-semibold text-zinc-200">{formatNumber(value)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button
+            variant="outline"
+            onClick={() => exportToCSV(report.postStatusSummary, "tinh_trang_bai_dang")}
+            className="border-zinc-600 text-zinc-300 hover:bg-zinc-800"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Bài đăng
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => exportToCSV(report.userStatusSummary, "tinh_trang_nguoi_dung")}
+            className="border-zinc-600 text-zinc-300 hover:bg-zinc-800"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Người dùng
+          </Button>
+          <Button
+            onClick={exportFullReport}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Xuất toàn bộ
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const StatItem = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ElementType;
+  label: string;
+  value: string;
+}) => (
+  <div className="flex items-center gap-2">
+    <div className="rounded-lg bg-zinc-700/50 p-2">
+      <Icon className="h-4 w-4 text-zinc-400" />
+    </div>
+    <div>
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className="text-sm font-semibold text-zinc-200">{value}</p>
+    </div>
+  </div>
+);
+
+const ReportsPage = () => {
+  const [data, setData] = useState<UserReportStats[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [totalRecords, setTotalRecords] = useState(0);
+
+  const [fullReport, setFullReport] = useState<FullReport | null>(null);
+  const [loadingReport, setLoadingReport] = useState(false);
+
+  const [postDialogOpen, setPostDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<UserReportStats | null>(null);
+  const [userPosts, setUserPosts] = useState<UserPostDetail[]>([]);
+  const [loadingPosts, setLoadingPosts] = useState(false);
+
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
+
+  const [exportUserDialogOpen, setExportUserDialogOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchText);
+      setPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchText]);
+
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await getUserReportStats(debouncedSearch, page, pageSize);
+      if (response.status.code === "200" && response.data) {
+        const data = response.data as unknown;
+        setData(Array.isArray(data) ? (data as UserReportStats[]) : []);
+        setTotalRecords(Array.isArray(data) ? (data as UserReportStats[]).length > 0 ? 999 : 0 : 0);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải người dùng:", error);
+      toast.error("Không thể tải danh sách người dùng");
+    } finally {
+      setLoading(false);
+    }
+  }, [page, pageSize, debouncedSearch]);
+
+  const fetchFullReport = useCallback(async () => {
+    setLoadingReport(true);
+    try {
+      const response = await getFullReport();
+      if (response.status.code === "200" && response.data) {
+        const data = response.data as unknown;
+        if (Array.isArray(data) && data.length > 0) {
+          setFullReport(data[0] as FullReport);
+        }
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải báo cáo:", error);
+    } finally {
+      setLoadingReport(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  useEffect(() => {
+    fetchFullReport();
+  }, [fetchFullReport]);
+
+  const handleViewPosts = async (user: UserReportStats) => {
+    setSelectedUser(user);
+    setPostDialogOpen(true);
+    setLoadingPosts(true);
+    setUserPosts([]);
+    try {
+      const response = await getUserPosts(user.userId);
+      if (response.status.code === "200" && response.data) {
+        const d = response.data as unknown;
+        setUserPosts(Array.isArray(d) ? (d as UserPostDetail[]) : []);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải bài đăng:", error);
+      toast.error("Không thể tải danh sách bài đăng");
+    } finally {
+      setLoadingPosts(false);
+    }
+  };
+
+  const handleExportUserReport = (user: UserReportStats) => {
+    const rows: string[][] = [
+      ["Báo cáo người dùng - TechCycle"],
+      ["Họ tên:", user.fullName],
+      ["Email:", user.email],
+      ["Ngày xuất:", new Date().toLocaleString("vi-VN")],
+      [],
+      ["THÔNG TIN THỐNG KÊ"],
+      ["Tổng bài đăng", String(user.totalPosts)],
+      ["Bài đăng được duyệt", String(user.approvedPosts)],
+      ["Bài đăng bị từ chối", String(user.rejectedPosts)],
+      ["Bài đăng chờ duyệt", String(user.pendingPosts)],
+      ["Số người theo dõi", String(user.followerCount)],
+      ["Số người đang theo dõi", String(user.followingCount)],
+    ];
+    const csv = rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `bao_cao_${user.fullName.replace(/\s+/g, "_")}_${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Đã xuất báo cáo người dùng");
+  };
+
+  const columns = useMemo<any[]>(() => [
+    {
+      accessorKey: "userId",
+      header: "Mã",
+      cell: ({ row }: any) => (
+        <span className="text-zinc-500 text-xs">#{row.original.userId}</span>
+      ),
+    },
+    {
+      accessorKey: "user",
+      header: "Người dùng",
+      cell: ({ row }: any) => (
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center overflow-hidden border border-zinc-700 shrink-0">
+            {row.original.avatarUrl ? (
+              <img
+                src={row.original.avatarUrl}
+                alt={row.original.fullName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <UserIcon className="h-5 w-5 text-zinc-500" />
+            )}
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="text-zinc-200 text-sm font-medium truncate">
+              {row.original.fullName}
+            </span>
+            <span className="text-xs text-zinc-500 truncate">
+              {row.original.email}
+            </span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "followerCount",
+      header: "Người theo dõi",
+      cell: ({ row }: any) => (
+        <div className="flex items-center gap-1.5 text-sm text-zinc-300">
+          <Users className="h-4 w-4 text-zinc-500" />
+          {formatNumber(row.original.followerCount)}
+        </div>
+      ),
+    },
+    {
+      accessorKey: "totalPosts",
+      header: "Số bài đăng",
+      cell: ({ row }: any) => (
+        <div className="flex items-center gap-1.5 text-sm text-zinc-300">
+          <FileText className="h-4 w-4 text-zinc-500" />
+          {formatNumber(row.original.totalPosts)}
+        </div>
+      ),
+    },
+    {
+      accessorKey: "approvedPosts",
+      header: "Đã duyệt",
+      cell: ({ row }: any) => (
+        <span className="text-sm text-emerald-400 font-medium">
+          {formatNumber(row.original.approvedPosts)}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "rejectedPosts",
+      header: "Bị từ chối",
+      cell: ({ row }: any) => (
+        <span className="text-sm text-red-400 font-medium">
+          {formatNumber(row.original.rejectedPosts)}
+        </span>
+      ),
+    },
+    {
+      accessorKey: "pendingPosts",
+      header: "Chờ duyệt",
+      cell: ({ row }: any) => (
+        <span className="text-sm text-amber-400 font-medium">
+          {formatNumber(row.original.pendingPosts)}
+        </span>
+      ),
+    },
+  ], []);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-zinc-100">Xuất báo cáo</h1>
+          <p className="text-zinc-500 mt-1">
+            Thống kê người dùng, bài đăng và xuất báo cáo
+          </p>
+        </div>
+        <Button
+          onClick={() => setExportDialogOpen(true)}
+          className="bg-emerald-600 hover:bg-emerald-500 text-white gap-2"
+        >
+          <BarChart3 className="h-4 w-4" />
+          Xuất báo cáo thống kê
+        </Button>
+      </div>
+
+      {fullReport && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Users className="h-4 w-4 text-blue-400" />
+              <span className="text-xs text-zinc-500 font-medium">Người dùng</span>
+            </div>
+            <p className="text-2xl font-bold text-zinc-100">
+              {formatNumber(fullReport.totalUsers)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <FileText className="h-4 w-4 text-emerald-400" />
+              <span className="text-xs text-zinc-500 font-medium">Bài đăng</span>
+            </div>
+            <p className="text-2xl font-bold text-zinc-100">
+              {formatNumber(fullReport.totalPosts)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <CheckCircle className="h-4 w-4 text-emerald-400" />
+              <span className="text-xs text-zinc-500 font-medium">Đã duyệt</span>
+            </div>
+            <p className="text-2xl font-bold text-zinc-100">
+              {formatNumber(fullReport.postStatusSummary?.APPROVED || 0)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <XCircle className="h-4 w-4 text-red-400" />
+              <span className="text-xs text-zinc-500 font-medium">Từ chối</span>
+            </div>
+            <p className="text-2xl font-bold text-zinc-100">
+              {formatNumber(fullReport.postStatusSummary?.REJECTED || 0)}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="mb-6">
+        <div className="relative max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+          <Input
+            placeholder="Tìm kiếm theo tên, email..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            className="pl-9 bg-zinc-900 border-zinc-700 text-zinc-200 placeholder:text-zinc-500"
+          />
+        </div>
+      </div>
+
+      <TableAdmin<UserReportStats>
+        columns={columns}
+        data={data}
+        loading={loading}
+        pagination={{
+          currentPage: page,
+          totalPages: Math.ceil(totalRecords / pageSize) || 1,
+          totalRecords,
+          pageSize,
+          onPageChange: setPage,
+          onPageSizeChange: setPageSize,
+        }}
+        actions={[
+          {
+            label: "Xem bài đăng",
+            onClick: handleViewPosts,
+            icon: <List className="h-4 w-4" />,
+          },
+          {
+            label: "Xuất báo cáo",
+            onClick: handleExportUserReport,
+            icon: <Download className="h-4 w-4" />,
+          },
+        ]}
+        emptyMessage="Không có người dùng nào"
+      />
+
+      <PostDetailDialog
+        open={postDialogOpen}
+        onOpenChange={setPostDialogOpen}
+        user={selectedUser}
+        posts={userPosts}
+        loading={loadingPosts}
+      />
+
+      <ExportStatsDialog
+        open={exportDialogOpen}
+        onOpenChange={setExportDialogOpen}
+        report={fullReport}
+      />
+    </div>
+  );
+};
+
+export default ReportsPage;

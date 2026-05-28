@@ -170,6 +170,16 @@ const postAPI = {
     );
     return response.data;
   },
+  updatePost: async (
+    postId: number,
+    data: CreatePostRequest
+  ): Promise<ApiResponse<Post[]>> => {
+    const response = await axiosInstance.put<ApiResponse<Post[]>>(
+      `/post/${postId}`,
+      data
+    );
+    return response.data;
+  },
   searchPosts: async (
     params: SearchPostParams
   ): Promise<PaginatedApiResponse<Post[]>> => {
@@ -206,9 +216,12 @@ const postAPI = {
     }
   ): Promise<Post[]> => {
     const response = await axiosInstance.get<
-      { status: { code: string; message: string; label: string }; data: Post[][]; page: null; extraData: {} }
+      { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
     >("/post/all-post-data", { params });
-    return response.data.data[0] || [];
+    const data = response.data.data;
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === "object" && "postId" in data) return [data as unknown as Post];
+    return [];
   },
 
   getPostById: async (postId: number): Promise<ApiResponse<Post[]>> => {
@@ -236,9 +249,12 @@ const postAPI = {
     categoryId: number
   ): Promise<Post[]> => {
     const response = await axiosInstance.get<
-      { status: { code: string; message: string; label: string }; data: Post[][]; page: null; extraData: {} }
+      { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
     >("/post/search-category", { params: { categoryId } });
-    return response.data.data[0] || [];
+    const data = response.data.data;
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === "object" && "postId" in data) return [data as unknown as Post];
+    return [];
   },
 
   getPostDetailUser: async (postId: number): Promise<ApiResponse<PostSellerInfo[]>> => {
@@ -250,9 +266,9 @@ const postAPI = {
 
   getHotPosts: async (): Promise<Post[]> => {
     const response = await axiosInstance.get<
-      { status: { code: string; message: string; label: string }; data: Post[][]; page: null; extraData: {} }
+      { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
     >("/post/hot-post");
-    return response.data.data[0] || [];
+    return response.data.data || [];
   },
 
   getPostsByUser: async (
@@ -283,6 +299,16 @@ const postAPI = {
   unhidePost: async (postId: number): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.put<ApiResponse<Post[]>>(
       `/post/unhide/${postId}`
+    );
+    return response.data;
+  },
+
+  searchPendingPosts: async (
+    params: { keyword?: string; page?: number; size?: number }
+  ): Promise<PaginatedApiResponse<Post[]>> => {
+    const response = await axiosInstance.get<PaginatedApiResponse<Post[]>>(
+      "/post/pending",
+      { params }
     );
     return response.data;
   },

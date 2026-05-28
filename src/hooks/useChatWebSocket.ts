@@ -150,9 +150,7 @@ export function useChatWebSocket({
       return
     }
     const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
-
     const client = new Client({
-      // Dùng SockJS vì backend dùng .withSockJS()
       webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
       connectHeaders: {
         Authorization: token ? `Bearer ${token}` : "",
@@ -165,8 +163,6 @@ export function useChatWebSocket({
         setIsConnected(true);
         setIsConnecting(false);
         console.log("[WS] Connected");
-
-        // Subscribe tin nhắn
         client.subscribe(
           `/topic/conversation.${conversationId}`,
           (message: Message) => {
@@ -178,8 +174,6 @@ export function useChatWebSocket({
             }
           },
         );
-
-        // Subscribe typing
         client.subscribe(
           `/topic/conversation.${conversationId}.typing`,
           (message: Message) => {
@@ -191,8 +185,6 @@ export function useChatWebSocket({
             }
           },
         );
-
-        // Subscribe read receipt
         client.subscribe(
           `/topic/conversation.${conversationId}.read`,
           (message: Message) => {
@@ -205,7 +197,6 @@ export function useChatWebSocket({
           },
         );
       },
-
       onDisconnect: () => {
         setIsConnected(false);
         setIsConnecting(false);
@@ -276,7 +267,6 @@ export function useChatWebSocket({
     });
   }, [conversationId]);
 
-  // Kết nối/ngắt kết nối theo conversationId
   useEffect(() => {
     if (conversationId) {
       connect();
@@ -287,7 +277,7 @@ export function useChatWebSocket({
     return () => {
       disconnect();
     };
-  }, [conversationId]); // Chỉ chạy lại khi conversationId thay đổi
+  }, [conversationId]); 
 
   return {
     isConnected,

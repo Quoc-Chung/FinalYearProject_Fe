@@ -176,10 +176,9 @@ export function LeftSidebar({
     if (item.label === "Trang chủ") {
       onDiscoverSelect?.(item.label);
       onNavigateHome?.();
-      onCategorySelect?.(0); // Reset category
+      onCategorySelect?.(0); 
       navigate(item.path);
     } else if (item.id) {
-      // Navigate to the category page
       navigate(`/category/${item.id}`);
     } else {
       navigate(item.path);
@@ -196,7 +195,7 @@ export function LeftSidebar({
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-zinc-100">TechCycle</p>
           <p className="truncate text-[11px] text-amber-300">
-            +4.8 • 142 điểm đánh giá
+
           </p>
         </div>
       </div>
@@ -250,6 +249,7 @@ export function LeftSidebar({
           />
         ))}
       </div>
+      
 
       <div className="my-3 h-px bg-zinc-800" />
       <SectionTitle title="Hỗ trợ" />
