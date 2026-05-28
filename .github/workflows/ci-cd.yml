@@ -108,7 +108,7 @@ jobs:
             docker pull quocchung/techcycle-frontend:latest
 
             echo "Xóa container frontend cũ..."
-            docker compose stop frontend
+            docker-compose rm -f frontend
             docker-compose rm -f frontend
 
             echo "Khởi động lại frontend..."
