@@ -109,13 +109,17 @@ jobs:
 
             echo "Xóa container frontend cũ..."
             docker compose stop frontend
-            docker compose rm -f frontend
+            docker-compose rm -f frontend
 
             echo "Khởi động lại frontend..."
-            docker compose up -d --no-deps frontend
+            docker-compose up -d --no-deps frontend
 
             echo "Dọn image cũ..."
             docker image prune -f
 
             echo "Kiểm tra:"
             docker ps | grep techcycle-frontend && echo "✅ Deploy thành công!" || (echo "❌ Container không chạy!" && exit 1)
+
+
+            docker-compose stop frontend
+
