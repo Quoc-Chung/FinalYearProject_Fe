@@ -104,20 +104,16 @@ jobs:
             set -e
             cd ~/techcycle
 
-            echo "Pulling image mới nhất..."
-            docker pull quocchung/techcycle-frontend:latest
+            echo "Pull image mới..."
+            docker-compose pull frontend || true
 
-            echo "Xóa container frontend cũ..."
-            docker-compose rm -f frontend
-            docker-compose rm -f frontend
+            echo "Recreate frontend..."
+            docker-compose up -d --no-deps --force-recreate frontend
 
-            echo "Khởi động lại frontend..."
-            docker-compose up -d --no-deps frontend
-
-            echo "Dọn image cũ..."
+            echo "Cleanup..."
             docker image prune -f
 
-            echo "Kiểm tra:"
-            docker ps | grep techcycle-frontend && echo "✅ Deploy thành công!" || (echo "❌ Container không chạy!" && exit 1)
+            echo "Check..."
+            docker ps | grep techcycle-frontend && echo "OK" || exit 1
 
 
