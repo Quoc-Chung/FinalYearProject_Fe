@@ -1,4 +1,4 @@
-import type { Address, ApiResponse } from "@/types/auth";
+import type { Address } from "@/types/auth";
 import addressData from "@/utils/address/address.json";
 import axiosInstance from "@/api/axiosInstance";
 
