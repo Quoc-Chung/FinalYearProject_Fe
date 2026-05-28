@@ -121,5 +121,3 @@ jobs:
             docker ps | grep techcycle-frontend && echo "✅ Deploy thành công!" || (echo "❌ Container không chạy!" && exit 1)
 
 
-            docker-compose stop frontend
-
