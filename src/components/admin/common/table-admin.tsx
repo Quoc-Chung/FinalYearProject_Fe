@@ -24,6 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -107,14 +108,83 @@ export function TableAdmin<TData>({
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i} className="border-zinc-200 dark:border-zinc-800">
-                  {table.getVisibleLeafColumns().map((_, j) => (
-                    <TableCell key={j} className="px-4 py-3">
-                      <div className="h-4 w-full rounded bg-zinc-200 animate-pulse dark:bg-zinc-800" />
-                    </TableCell>
-                  ))}
+                  {table.getVisibleLeafColumns().map((col, j) => {
+                    const accessorKey = String((col.columnDef as any).accessorKey ?? "");
+                    const header = String(col.columnDef.header ?? "");
+
+                    // Render skeleton based on accessorKey or header
+                    if (accessorKey === "postId" || accessorKey === "userId" || accessorKey === "categoryId" || accessorKey === "brandId") {
+                      return (
+                        <TableCell key={j} className="px-4 py-3">
+                          <Skeleton className="h-4 w-8 rounded" />
+                        </TableCell>
+                      );
+                    }
+
+                    if (accessorKey === "email" || accessorKey === "fullName" || accessorKey === "name" || accessorKey === "title") {
+                      return (
+                        <TableCell key={j} className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-10 w-10 rounded-full shrink-0" />
+                            <Skeleton className="h-4 w-32 rounded" />
+                          </div>
+                        </TableCell>
+                      );
+                    }
+
+                    if (accessorKey === "author") {
+                      return (
+                        <TableCell key={j} className="px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <Skeleton className="h-7 w-7 rounded-full shrink-0" />
+                            <Skeleton className="h-4 w-24 rounded" />
+                          </div>
+                        </TableCell>
+                      );
+                    }
+
+                    if (accessorKey === "price") {
+                      return (
+                        <TableCell key={j} className="px-4 py-3">
+                          <Skeleton className="h-4 w-20 rounded" />
+                        </TableCell>
+                      );
+                    }
+
+                    if (accessorKey === "status") {
+                      return (
+                        <TableCell key={j} className="px-4 py-3">
+                          <Skeleton className="h-6 w-24 rounded-full" />
+                        </TableCell>
+                      );
+                    }
+
+                    if (accessorKey === "createdAt") {
+                      return (
+                        <TableCell key={j} className="px-4 py-3">
+                          <Skeleton className="h-4 w-28 rounded" />
+                        </TableCell>
+                      );
+                    }
+
+                    if (accessorKey === "parentName" || accessorKey === "categoryName") {
+                      return (
+                        <TableCell key={j} className="px-4 py-3">
+                          <Skeleton className="h-4 w-24 rounded" />
+                        </TableCell>
+                      );
+                    }
+
+                    // Default skeleton
+                    return (
+                      <TableCell key={j} className="px-4 py-3">
+                        <Skeleton className="h-4 w-full rounded" />
+                      </TableCell>
+                    );
+                  })}
                   {actions && actions.length > 0 && (
-                    <TableCell className="px-4 py-3">
-                      <div className="h-4 w-16 rounded bg-zinc-200 animate-pulse ml-auto dark:bg-zinc-800" />
+                    <TableCell className="px-4 py-3 text-right">
+                      <Skeleton className="h-8 w-8 rounded ml-auto" />
                     </TableCell>
                   )}
                 </TableRow>
@@ -255,7 +325,7 @@ export function TableAdmin<TData>({
                 size="sm"
                 onClick={() => pagination.onPageChange(pagination.currentPage + 1)}
                 disabled={pagination.currentPage >= pagination.totalPages}
-                className="h-8 w-8 p-0 border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-8 w-8 p-0 border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>

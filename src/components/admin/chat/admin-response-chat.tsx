@@ -70,7 +70,6 @@ export function AdminResponseChat() {
   const selectedConversationRef = useRef<number | null>(null);
   const currentUserRef = useRef(currentUser);
 
-  // Keep refs updated
   useEffect(() => {
     selectedConversationRef.current = selectedConversation;
   }, [selectedConversation]);
@@ -79,7 +78,6 @@ export function AdminResponseChat() {
     currentUserRef.current = currentUser;
   }, [currentUser]);
 
-  // WebSocket setup - connect once and stay connected
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
     if (!token) return;
@@ -98,7 +96,6 @@ export function AdminResponseChat() {
       onConnect: () => {
         console.log("[Admin WS] Connected");
 
-        // Subscribe to all admin messages
         client.subscribe("/topic/admin/messages", (message: Message) => {
           try {
             const wsMessage: WsMessageResponse = JSON.parse(message.body);
@@ -129,7 +126,6 @@ export function AdminResponseChat() {
     };
   }, []);
 
-  // Handle incoming WebSocket messages (defined as regular function, not callback)
   const handleIncomingMessage = (wsMessage: WsMessageResponse) => {
     const userId = currentUserRef.current?.userId;
     const selectedConvId = selectedConversationRef.current;
@@ -153,17 +149,11 @@ export function AdminResponseChat() {
       senderAvatar: wsMessage.senderAvatar || undefined,
       messageType: wsMessage.messageType || undefined,
     };
-
-    // If message is for current conversation, add to messages
     if (wsMessage.conversationId === selectedConvId) {
       setMessages((prev) => [...prev, newMessage]);
     }
-
-    // Update conversations list (to show new message in preview)
     fetchConversations();
   };
-
-  // Fetch conversations only once on mount
   const fetchConversations = async () => {
     try {
       const res = await adminConversationAPI.getMyConversations(0, 50);
@@ -181,7 +171,6 @@ export function AdminResponseChat() {
     fetchConversations();
   }, []);
 
-  // Fetch messages when selecting conversation
   const fetchMessages = useCallback(async (conversationId: number) => {
     setLoadingMessages(true);
     try {
@@ -215,7 +204,6 @@ export function AdminResponseChat() {
     }
   }, [currentUser?.userId]);
 
-
   const handleSelectConversation = (conversationId: number) => {
     clearPreviewFiles();
     setSelectedConversation(conversationId);
@@ -225,7 +213,6 @@ export function AdminResponseChat() {
     fetchMessages(conversationId);
   };
 
-  
   const getOtherParticipant = (conv: ConversationResponse) => {
     return conv.participants?.[0] || conv.creator;
   };
@@ -249,7 +236,6 @@ export function AdminResponseChat() {
     setPreviewFiles([]);
   };
 
-  // Send text message
   const handleSendText = async () => {
     if (!draft.trim() || !selectedConversation) return;
 
@@ -280,7 +266,6 @@ export function AdminResponseChat() {
     }
   };
 
-  // Send files
   const handleSendFiles = async () => {
     if (previewFiles.length === 0 || !selectedConversation) return;
 
@@ -355,7 +340,6 @@ export function AdminResponseChat() {
     }
   };
 
-  // Send handler
   const handleSend = () => {
     if (previewFiles.length > 0) {
       handleSendFiles();
@@ -366,19 +350,16 @@ export function AdminResponseChat() {
     setShowEmoji(false);
   };
 
-  // Emoji select
   const handleEmojiSelect = (emoji: { native: string }) => {
     setDraft((prev) => prev + emoji.native);
   };
 
-  // Scroll to bottom
   useEffect(() => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
     }
   }, [messages]);
 
-  // Click outside emoji
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (emojiRef.current && !emojiRef.current.contains(e.target as Node)) {
@@ -391,7 +372,6 @@ export function AdminResponseChat() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showEmoji]);
 
-  // Filter conversations
   const filteredConversations = conversations.filter((conv) => {
     const participant = getOtherParticipant(conv);
     return participant.fullName.toLowerCase().includes(searchText.toLowerCase());
@@ -403,71 +383,79 @@ export function AdminResponseChat() {
   const canSend = draft.trim().length > 0 || previewFiles.length > 0;
 
   return (
-    <div className="flex h-[85vh] gap-3">
-      {/* Left: Conversation List */}
-      <div className="w-[320px] shrink-0 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 flex flex-col">
-        <div className="border-b border-zinc-800 p-4">
-          <h2 className="mb-3 text-lg font-semibold text-zinc-100">Tin nhắn</h2>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-500" />
+    <div className="flex flex-col h-[calc(100vh-8rem)] gap-4">
+      {/* Conversation List - Horizontal Scrollable (like client version) */}
+      <div className="border-b border-zinc-200 bg-zinc-50 px-4 pt-3 dark:border-zinc-800 dark:bg-zinc-950 rounded-t-xl">
+        {/* Header row: title + search */}
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="shrink-0 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            Tin nhắn
+          </h2>
+          <div className="relative flex flex-1 justify-center">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             <input
               type="text"
-              placeholder="Tìm kiếm cuộc trò chuyện..."
+              placeholder="Tìm kiếm..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2 pl-9 pr-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+              className="w-full rounded-lg border border-zinc-300 bg-white py-1.5 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
             />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
+        {/* Horizontal scrollable conversation list */}
+        <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
           {loadingConversations ? (
-            <div className="flex items-center justify-center p-8">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+            <div className="flex gap-3">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex shrink-0 flex-col items-center gap-1.5 px-3 py-2">
+                  <div className="relative">
+                    <div className="size-11 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                    <div className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-white bg-zinc-400 dark:border-zinc-950 dark:bg-zinc-700" />
+                  </div>
+                  <div className="h-2.5 w-12 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+                </div>
+              ))}
             </div>
           ) : filteredConversations.length === 0 ? (
-            <div className="p-4 text-center text-zinc-500">Không có cuộc trò chuyện nào</div>
+            <p className="py-2 text-xs text-zinc-500 dark:text-zinc-500">
+              Chưa có cuộc trò chuyện nào
+            </p>
           ) : (
             filteredConversations.map((conv) => {
-              // Use creator as the user who started the conversation
-              const user = conv.creator;
+              const user = getOtherParticipant(conv);
               return (
                 <button
                   key={conv.conversationId}
                   onClick={() => handleSelectConversation(conv.conversationId)}
-                  className={`flex w-full items-center gap-3 border-b border-zinc-800/50 p-4 text-left transition-colors hover:bg-zinc-900 ${
-                    selectedConversation === conv.conversationId ? "bg-zinc-900" : ""
+                  className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${
+                    selectedConversation === conv.conversationId
+                      ? "bg-orange-100 dark:bg-orange-500/20"
+                      : "hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
                   }`}
                 >
                   <div className="relative">
-                    <Avatar className="size-12">
+                    <Avatar className="size-11 bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                       <AvatarImage src={user.avatarUrl || undefined} />
-                      <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                      <AvatarFallback className="text-xs">
                         {user.fullName.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
+
                     {user.isOnline && (
-                      <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-zinc-950 bg-green-500" />
+                      <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-zinc-50 bg-green-500 dark:border-zinc-950" />
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="truncate font-medium text-zinc-100">{user.fullName}</span>
-                      {conv.lastMessageAt && (
-                        <span className="shrink-0 text-xs text-zinc-500">
-                          {new Date(conv.lastMessageAt).toLocaleDateString("vi-VN", {
-                            day: "2-digit",
-                            month: "2-digit",
-                          })}
-                        </span>
-                      )}
-                    </div>
-                    <p className="truncate text-sm text-zinc-500">
-                      {typeof conv.lastMessage === 'string' 
-                        ? conv.lastMessage 
-                        : (conv.lastMessage as any)?.content || "Chưa có tin nhắn"}
-                    </p>
-                  </div>
+
+                  <span
+                    className={`max-w-[60px] truncate text-[11px] ${
+                      selectedConversation === conv.conversationId
+                        ? "font-semibold text-orange-600 dark:text-orange-400"
+                        : "text-zinc-600 dark:text-zinc-400"
+                    }`}
+                  >
+                    {user.fullName.split(" ")[0]}
+                  </span>
                 </button>
               );
             })
@@ -475,34 +463,34 @@ export function AdminResponseChat() {
         </div>
       </div>
 
-      {/* Right: Chat Area */}
-      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+      {/* Chat Area */}
+      <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         {selectedConversation && selectedParticipant ? (
           <>
             {/* Chat Header */}
-            <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
               <div className="flex items-center gap-3">
-                <Avatar className="size-10">
+                <Avatar className="size-10 bg-zinc-100 dark:bg-zinc-800">
                   <AvatarImage src={selectedParticipant.avatarUrl || undefined} />
-                  <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                  <AvatarFallback className="bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
                     {selectedParticipant.fullName.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="font-medium text-zinc-100">{selectedParticipant.fullName}</h3>
-                  <p className="text-xs text-zinc-500">
+                  <h3 className="font-medium text-zinc-900 dark:text-zinc-100">{selectedParticipant.fullName}</h3>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     {selectedParticipant.isOnline ? "Đang hoạt động" : "Offline"}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200">
+                <button className="rounded-full p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
                   <Phone className="size-5" />
                 </button>
-                <button className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200">
+                <button className="rounded-full p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
                   <VideoIcon className="size-5" />
                 </button>
-                <button className="rounded-full p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200">
+                <button className="rounded-full p-2 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
                   <MoreVertical className="size-5" />
                 </button>
               </div>
@@ -516,7 +504,7 @@ export function AdminResponseChat() {
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex h-full items-center justify-center">
-                  <p className="text-zinc-500">Chưa có tin nhắn nào</p>
+                  <p className="text-zinc-500 dark:text-zinc-400">Chưa có tin nhắn nào</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -530,9 +518,9 @@ export function AdminResponseChat() {
                       <div key={message.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
                         <div className={`flex max-w-[70%] ${isMe ? "items-end" : "items-start"} gap-2`}>
                           {!isMe && (
-                            <Avatar className="size-8">
+                            <Avatar className="size-8 bg-zinc-100 dark:bg-zinc-800">
                               <AvatarImage src={message.senderAvatar} />
-                              <AvatarFallback className="bg-zinc-700 text-xs text-zinc-200">{initials}</AvatarFallback>
+                              <AvatarFallback className="bg-zinc-200 text-xs text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">{initials}</AvatarFallback>
                             </Avatar>
                           )}
                           <div className="flex flex-col gap-1">
@@ -540,8 +528,8 @@ export function AdminResponseChat() {
                               <div
                                 className={`rounded-2xl px-4 py-2.5 text-sm ${
                                   isMe
-                                    ? "rounded-br-md text-pink-500 text-white"
-                                    : "rounded-bl-md border border-zinc-700 bg-zinc-800 text-zinc-100"
+                                    ? "rounded-br-md bg-orange-500 text-white"
+                                    : "rounded-bl-md border border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                                 }`}
                               >
                                 <p>{message.content}</p>
@@ -567,7 +555,7 @@ export function AdminResponseChat() {
                                 ))}
                               </div>
                             )}
-                            <p className={`text-xs text-zinc-500 ${isMe ? "text-right" : ""}`}>
+                            <p className={`text-xs text-zinc-500 dark:text-zinc-400 ${isMe ? "text-right" : ""}`}>
                               {message.time}
                             </p>
                           </div>
@@ -580,12 +568,12 @@ export function AdminResponseChat() {
             </div>
 
             {/* Chat Footer */}
-            <div className="border-t border-zinc-800 p-4">
+            <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
               {/* Preview files */}
               {previewFiles.length > 0 && (
                 <div className="mb-2 flex gap-2 overflow-x-auto">
                   {previewFiles.map((item, index) => (
-                    <div key={item.url} className="relative w-20 shrink-0 rounded-lg bg-zinc-900 p-1">
+                    <div key={item.url} className="relative w-20 shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
                       {item.type === "image" && (
                         <img src={item.url} alt="" className="h-16 w-full rounded object-cover" />
                       )}
@@ -594,7 +582,7 @@ export function AdminResponseChat() {
                       )}
                       <button
                         onClick={() => handleRemovePreviewFile(index)}
-                        className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-500"
+                        className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-red-500 text-white hover:bg-red-400"
                       >
                         <X className="size-3" />
                       </button>
@@ -606,7 +594,7 @@ export function AdminResponseChat() {
               {/* Emoji picker */}
               {showEmoji && (
                 <div ref={emojiRef} className="absolute bottom-20 left-4 z-50">
-                  <Picker data={data} onEmojiSelect={handleEmojiSelect} theme="dark" locale="vi" previewPosition="none" skinTonePosition="none" />
+                  <Picker data={data} onEmojiSelect={handleEmojiSelect} theme="auto" locale="vi" previewPosition="none" skinTonePosition="none" />
                 </div>
               )}
 
@@ -614,7 +602,7 @@ export function AdminResponseChat() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowEmoji(!showEmoji)}
-                  className="flex size-10 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-400 transition-colors hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-200"
+                  className="flex size-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-orange-500 dark:hover:bg-zinc-700"
                 >
                   <Smile className="size-5" />
                 </button>
@@ -630,7 +618,7 @@ export function AdminResponseChat() {
                       }
                     }}
                     placeholder="Nhập tin nhắn..."
-                    className="w-full rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+                    className="w-full rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                   />
                 </div>
 
@@ -639,8 +627,8 @@ export function AdminResponseChat() {
                   disabled={!canSend || uploadingImages}
                   className={`flex size-10 items-center justify-center rounded-full transition-colors ${
                     canSend && !uploadingImages
-                      ? "text-pink-500 text-white hover:text-pink-400"
-                      : "cursor-not-allowed bg-zinc-800 text-zinc-600"
+                      ? "bg-orange-500 text-white hover:bg-orange-600"
+                      : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
                   }`}
                 >
                   <SendHorizonal className="size-5" />
@@ -650,13 +638,13 @@ export function AdminResponseChat() {
           </>
         ) : (
           <div className="flex h-full flex-col items-center justify-center">
-            <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-800">
-              <svg className="size-8 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
+              <svg className="size-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
             </div>
-            <h3 className="mb-2 text-lg font-semibold text-zinc-200">Chọn cuộc trò chuyện</h3>
-            <p className="text-sm text-zinc-500">Chọn một cuộc trò chuyện từ danh sách bên trái</p>
+            <h3 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">Chọn cuộc trò chuyện</h3>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">Chọn một cuộc trò chuyện từ danh sách bên trên</p>
           </div>
         )}
       </div>

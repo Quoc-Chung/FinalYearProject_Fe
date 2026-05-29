@@ -44,7 +44,7 @@ type MenuGroup = {
 const menuGroups: MenuGroup[] = [
   {
     title: "Tổng quan",
-    items: [{ iconSrc: dashboard, label: "Dashboard", path: "/admin" }],
+    items: [{ iconSrc: dashboard, label: "Dashboard", path: "/admin/dashboard" }],
   },
   {
     title: "Kiểm duyệt",
@@ -52,7 +52,7 @@ const menuGroups: MenuGroup[] = [
       {
         iconSrc: shield,
         label: "Duyệt bài đăng",
-        path: "/admin/posts/pending",
+        path: "/admin/pending",
         badge: 12,
         badgeType: "red",
       },
@@ -91,7 +91,7 @@ const bottomItems: MenuItem[] = [
 
 function SectionTitle({ title }: { title: string }) {
   return (
-    <p className="mb-2 px-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase dark:text-zinc-500">
+    <p className="mb-2 px-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase">
       {title}
     </p>
   );
@@ -124,7 +124,7 @@ function SidebarLink({
       className={[
         "group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition-colors",
         active
-          ? "bg-zinc-800 text-zinc-100 dark:bg-zinc-800 dark:text-zinc-100"
+          ? "bg-zinc-900 text-zinc-100 dark:bg-zinc-800 dark:text-zinc-100"
           : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
       ].join(" ")}
       type="button"
@@ -151,10 +151,14 @@ export function LeftSidebarAdmin() {
   const location = useLocation();
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
-  const isActive = (path: string) =>
-    path === "/admin"
-      ? location.pathname === "/admin"
-      : location.pathname.startsWith(path);
+  const isActive = (path: string) => {
+    const currentPath = location.pathname;
+    // Exact match
+    if (currentPath === path) return true;
+    // For /admin/posts, also match /admin/posts/pending
+    if (currentPath.startsWith(path + "/")) return true;
+    return false;
+  };
 
   return (
     <aside className="no-scrollbar sticky top-0 flex h-screen w-[300px] shrink-0 flex-col overflow-y-auto rounded-2xl bg-white px-3 pt-3 pb-3 dark:bg-black">
@@ -163,7 +167,7 @@ export function LeftSidebarAdmin() {
         <div>
           <Avatar className="h-9 w-9 rounded-full bg-zinc-200 dark:bg-zinc-700">
             <AvatarImage src={technologicalAdvancement} alt="TechCycle Logo" />
-            <AvatarFallback>TC</AvatarFallback>
+            <AvatarFallback className="bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-100">TC</AvatarFallback>
           </Avatar>
         </div>
         <div className="min-w-0">

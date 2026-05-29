@@ -79,18 +79,18 @@ const FilterCategory = ({
     <div className="mb-6 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
       <div className="flex flex-1 gap-4 items-center">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           <Input
             placeholder="Tìm kiếm danh mục..."
             value={searchText}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-9 bg-zinc-900 border-zinc-700 text-zinc-200 placeholder:text-zinc-500"
+            className="pl-9 bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-500"
           />
         </div>
       </div>
       <Button
         onClick={onAddClick}
-        className="bg-emerald-600 hover:bg-emerald-500 text-white gap-2"
+        className="bg-emerald-500 hover:bg-emerald-600 text-white gap-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
       >
         <Plus className="h-4 w-4" />
         Thêm danh mục
@@ -158,9 +158,9 @@ const CategoryDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100 max-w-lg">
+      <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-lg dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="text-zinc-900 dark:text-zinc-100">
             {isAdd && "Thêm danh mục mới"}
             {isEdit && "Chỉnh sửa danh mục"}
             {isView && "Chi tiết danh mục"}
@@ -170,7 +170,7 @@ const CategoryDialog = ({
         <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
           {/* Icon Preview */}
           <div className="flex justify-center">
-            <div className="relative w-24 h-24 rounded-lg border-2 border-dashed border-zinc-600 flex items-center justify-center bg-zinc-800/50 overflow-hidden">
+            <div className="relative w-24 h-24 rounded-lg border-2 border-dashed border-zinc-300 flex items-center justify-center bg-zinc-50 overflow-hidden dark:border-zinc-600 dark:bg-zinc-800/50">
               {category?.iconUrl ? (
                 <img
                   src={category.iconUrl}
@@ -178,7 +178,7 @@ const CategoryDialog = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <ImageIcon className="h-10 w-10 text-zinc-600" />
+                <ImageIcon className="h-10 w-10 text-zinc-400 dark:text-zinc-600" />
               )}
             </div>
           </div>
@@ -186,7 +186,7 @@ const CategoryDialog = ({
           {/* Icon Upload */}
           {(isAdd || isEdit) && (
             <div className="space-y-2">
-              <Label htmlFor="icon">Icon danh mục</Label>
+              <Label htmlFor="icon" className="text-zinc-700 dark:text-zinc-300">Icon danh mục</Label>
               <Input
                 id="icon"
                 type="file"
@@ -197,14 +197,14 @@ const CategoryDialog = ({
                     setValue("logo", file);
                   }
                 }}
-                className="bg-zinc-800 border-zinc-700 text-zinc-200 cursor-pointer file:cursor-pointer file:bg-emerald-600 file:border-0 file:text-white file:px-3 file:py-1 file:rounded file:mr-2"
+                className="bg-white border-zinc-300 text-zinc-800 cursor-pointer file:cursor-pointer file:bg-emerald-500 file:border-0 file:text-white file:px-3 file:py-1 file:rounded file:mr-2 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
               />
             </div>
           )}
 
           {/* Name */}
           <div className="space-y-2">
-            <Label htmlFor="name">
+            <Label htmlFor="name" className="text-zinc-700 dark:text-zinc-300">
               Tên danh mục <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -212,7 +212,7 @@ const CategoryDialog = ({
               {...register("name", { required: "Tên danh mục là bắt buộc" })}
               disabled={isView}
               placeholder="Nhập tên danh mục"
-              className="bg-zinc-800 border-zinc-700 text-zinc-200"
+              className="bg-white border-zinc-300 text-zinc-800 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
             />
             {errors.name && (
               <p className="text-xs text-red-500">{errors.name.message}</p>
@@ -221,7 +221,7 @@ const CategoryDialog = ({
 
           {/* Parent Category */}
           <div className="space-y-2">
-            <Label>Danh mục cha</Label>
+            <Label className="text-zinc-700 dark:text-zinc-300">Danh mục cha</Label>
             <Select
               value={selectedParentId ? String(selectedParentId) : ""}
               onValueChange={(value) =>
@@ -229,10 +229,10 @@ const CategoryDialog = ({
               }
               disabled={isView}
             >
-              <SelectTrigger className="bg-zinc-800 border-zinc-700 text-zinc-200">
+              <SelectTrigger className="bg-white border-zinc-300 text-zinc-800 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200">
                 <SelectValue placeholder="Chọn danh mục cha (không bắt buộc)" />
               </SelectTrigger>
-              <SelectContent className="bg-zinc-800 border-zinc-700 text-zinc-200">
+              <SelectContent className="bg-white border-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200">
                 <SelectGroup>
                   <SelectItem value="none">-- Không có danh mục cha --</SelectItem>
                   {parentCategories.map((cat) => (
@@ -246,12 +246,12 @@ const CategoryDialog = ({
           </div>
 
           {/* Active Status */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-zinc-800/50">
+          <div className="flex items-center justify-between p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/50">
             <div className="space-y-0.5">
-              <Label htmlFor="isActive" className="text-base">
+              <Label htmlFor="isActive" className="text-base text-zinc-800 dark:text-zinc-200">
                 Trạng thái hoạt động
               </Label>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 {isActive ? "Danh mục đang hoạt động" : "Danh mục bị vô hiệu hóa"}
               </p>
             </div>
@@ -266,8 +266,8 @@ const CategoryDialog = ({
           {/* Category ID (for view mode) */}
           {isView && category && (
             <div className="space-y-2">
-              <Label>Mã danh mục</Label>
-              <p className="text-zinc-300">#{category.categoryId}</p>
+              <Label className="text-zinc-700 dark:text-zinc-300">Mã danh mục</Label>
+              <p className="text-zinc-900 dark:text-zinc-300">#{category.categoryId}</p>
             </div>
           )}
 
@@ -276,7 +276,7 @@ const CategoryDialog = ({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+              className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               {isView ? "Đóng" : "Hủy"}
             </Button>
@@ -284,7 +284,7 @@ const CategoryDialog = ({
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-emerald-600 hover:bg-emerald-500"
+                className="bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
                 {loading ? (
                   <>
@@ -316,23 +316,23 @@ const ConfirmDialog = ({
 }: ConfirmDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100 max-w-md">
+      <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-md dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle className="text-zinc-900 dark:text-zinc-100">{title}</DialogTitle>
         </DialogHeader>
-        <p className="text-zinc-400">{description}</p>
+        <p className="text-zinc-600 dark:text-zinc-400">{description}</p>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+            className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             Hủy
           </Button>
           <Button
             onClick={onConfirm}
             disabled={loading}
-            className="bg-red-600 hover:bg-red-500"
+            className="bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-500"
           >
             {loading ? (
               <>
@@ -356,7 +356,7 @@ const CategoryManagement = () => {
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
 
@@ -502,7 +502,7 @@ const CategoryManagement = () => {
         accessorKey: "categoryId",
         header: "Mã",
         cell: ({ row }) => (
-          <span className="text-zinc-400">#{row.original.categoryId}</span>
+          <span className="text-zinc-500 dark:text-zinc-400">#{row.original.categoryId}</span>
         ),
       },
       {
@@ -510,7 +510,7 @@ const CategoryManagement = () => {
         header: "Tên danh mục",
         cell: ({ row }) => (
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center overflow-hidden border border-zinc-700">
+            <div className="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700">
               {row.original.iconUrl ? (
                 <img
                   src={row.original.iconUrl}
@@ -518,12 +518,12 @@ const CategoryManagement = () => {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-lg font-bold text-zinc-500">
+                <span className="text-lg font-bold text-zinc-500 dark:text-zinc-400">
                   {row.original.name.charAt(0).toUpperCase()}
                 </span>
               )}
             </div>
-            <span className="font-medium text-zinc-200">{row.original.name}</span>
+            <span className="font-medium text-zinc-900 dark:text-zinc-200">{row.original.name}</span>
           </div>
         ),
       },
@@ -531,8 +531,8 @@ const CategoryManagement = () => {
         accessorKey: "parentName",
         header: "Danh mục cha",
         cell: ({ row }) => (
-          <span className="text-zinc-300">
-            {row.original.parentName || <span className="text-zinc-500 italic">-- Không có --</span>}
+          <span className="text-zinc-700 dark:text-zinc-300">
+            {row.original.parentName || <span className="text-zinc-400 italic dark:text-zinc-500">-- Không có --</span>}
           </span>
         ),
       },
@@ -544,8 +544,8 @@ const CategoryManagement = () => {
             variant={row.original.isActive ? "default" : "destructive"}
             className={
               row.original.isActive
-                ? "bg-emerald-600/20 text-emerald-400 border-emerald-600/30"
-                : "bg-red-600/20 text-red-400 border-red-600/30"
+                ? "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-600/20 dark:text-emerald-400 dark:border-emerald-600/30"
+                : "bg-red-100 text-red-700 border-red-200 dark:bg-red-600/20 dark:text-red-400 dark:border-red-600/30"
             }
           >
             {row.original.isActive ? (
@@ -588,8 +588,8 @@ const CategoryManagement = () => {
     <div className=" space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-zinc-100">Quản lý danh mục</h1>
-        <p className="text-zinc-500 mt-1">
+        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Quản lý danh mục</h1>
+        <p className="text-zinc-500 mt-1 dark:text-zinc-400">
           Quản lý danh sách danh mục sản phẩm trong hệ thống
         </p>
       </div>

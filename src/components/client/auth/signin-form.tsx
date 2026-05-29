@@ -40,7 +40,7 @@ export function SigninForm() {
       toast.success("Đăng nhập thành công!", { position: "top-right" });
 
       if (isAdminUser(result.user)) {
-        navigate("/admin", { replace: true })
+        navigate("/admin/dashboard", { replace: true })
       } else {
         navigate("/", { replace: true })
       }

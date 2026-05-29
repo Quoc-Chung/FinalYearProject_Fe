@@ -23,15 +23,15 @@ import { EditProfilePage } from "@/pages/edit-profile-page";
 import NotificationsPage from "@/pages/notifications-page";
 
 // Admin pages
-import BrandManagement from "@/components/admin/branch/brand-management";
-import CategoryManagement from "@/components/admin/category/category-management";
-import PostManagement from "@/components/admin/post/post-management";
-import UserManagement from "@/components/admin/user/user-management";
 import { AdminLayout } from "@/components/layout/admin-layout";
 import { AdminPendingPostPage } from "@/pages/admin-pending-post-page";
+import { AdminPostPage } from "@/pages/admin-post-page";
+import { AdminBrandManagementPage } from "@/pages/admin-brand-page";
+import { AdminCategoryManagementPage } from "@/pages/admin-category-page";
 import { ResponseMessageAdminPage } from "@/pages/response-message-admin-page";
 import { ChatWithAdminPage } from "@/pages/chat-with-admin-page";
 import AdminReportPage from "@/pages/admin-report-page";
+import UserManagement from "@/components/admin/user/user-management";
 
 import "./App.css";
 import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
@@ -85,17 +85,17 @@ function App() {
               </Route>
               {/* Admin only */}
               <Route element={<AdminRoute />}>
-                <Route path="/admin" element={<AdminPage />} />
                 <Route element={<AdminLayout />}>
+                  <Route path="/admin/dashboard" element={<AdminPage />} />
                   <Route path="/admin/users" element={<UserManagement />} />
-                  <Route path="/admin/categories" element={<CategoryManagement />} />
-                  <Route path="/admin/brands" element={<BrandManagement />} />
-                  <Route path="/admin/posts" element={<PostManagement />} />
+                  <Route path="/admin/categories" element={<AdminCategoryManagementPage />} />
+                  <Route path="/admin/brands" element={<AdminBrandManagementPage />} />
+                  <Route path="/admin/posts" element={<AdminPostPage />} />
                   <Route path="/admin/reports" element={<AdminReportPage />} />
                   <Route path="/admin/settings" element={<AdminSettingsPage />} />
+                  <Route path="/admin/pending" element={<AdminPendingPostPage />} />
+                  <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />
                 </Route>
-                <Route path="/admin/posts/pending" element={<AdminPendingPostPage />} />
-                <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />
               </Route>
 
               {/* Public only */}

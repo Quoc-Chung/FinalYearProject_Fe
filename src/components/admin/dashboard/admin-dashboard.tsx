@@ -50,17 +50,17 @@ interface StatCardProps {
 
 const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => {
   const colorClasses = {
-    emerald: "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30",
-    blue: "from-blue-500/20 to-blue-600/10 border-blue-500/30",
-    violet: "from-violet-500/20 to-violet-600/10 border-violet-500/30",
-    rose: "from-rose-500/20 to-rose-600/10 border-rose-500/30",
+    emerald: "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 dark:from-emerald-500/20 dark:to-emerald-600/10 dark:border-emerald-500/30",
+    blue: "from-blue-500/20 to-blue-600/10 border-blue-500/30 dark:from-blue-500/20 dark:to-blue-600/10 dark:border-blue-500/30",
+    violet: "from-violet-500/20 to-violet-600/10 border-violet-500/30 dark:from-violet-500/20 dark:to-violet-600/10 dark:border-violet-500/30",
+    rose: "from-rose-500/20 to-rose-600/10 border-rose-500/30 dark:from-rose-500/20 dark:to-rose-600/10 dark:border-rose-500/30",
   };
 
   const iconColors = {
-    emerald: "text-emerald-400",
-    blue: "text-blue-400",
-    violet: "text-violet-400",
-    rose: "text-rose-400",
+    emerald: "text-emerald-500 dark:text-emerald-400",
+    blue: "text-blue-500 dark:text-blue-400",
+    violet: "text-violet-500 dark:text-violet-400",
+    rose: "text-rose-500 dark:text-rose-400",
   };
 
   return (
@@ -70,23 +70,23 @@ const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => 
       <div className="p-5">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-sm font-medium text-zinc-400">{title}</p>
-            <p className="mt-2 text-3xl font-bold tracking-tight text-white">{value}</p>
+            <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{title}</p>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">{value}</p>
             {trend && trend.value && (
               <div className="mt-2 flex items-center gap-1">
-                <TrendingUp className={`h-3 w-3 ${trend.isPositive ? "text-emerald-400" : "text-rose-400"}`} />
-                <span className={`text-xs font-medium ${trend.isPositive ? "text-emerald-400" : "text-rose-400"}`}>
+                <TrendingUp className={`h-3 w-3 ${trend.isPositive ? "text-emerald-500 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"}`} />
+                <span className={`text-xs font-medium ${trend.isPositive ? "text-emerald-500 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"}`}>
                   {trend.value}
                 </span>
               </div>
             )}
           </div>
-          <div className={`rounded-xl bg-black/30 p-2 backdrop-blur-sm ${iconColors[color]}`}>
+          <div className={`rounded-xl p-2 backdrop-blur-sm ${iconColors[color]}`}>
             <Icon className="h-5 w-5" />
           </div>
         </div>
       </div>
-      <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/5 blur-2xl" />
+      <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/5 blur-2xl dark:bg-white/5" />
     </div>
   );
 };
@@ -94,15 +94,15 @@ const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => 
 // Component Skeleton cho loading state
 function StatCardSkeleton() {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-800/50 to-zinc-900/50 border border-zinc-800 backdrop-blur-sm animate-pulse">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-200/50 to-zinc-300/50 border border-zinc-200 backdrop-blur-sm animate-pulse dark:from-zinc-800/50 dark:to-zinc-900/50 dark:border-zinc-800">
       <div className="p-5">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <div className="h-4 w-24 rounded bg-zinc-700" />
-            <div className="h-8 w-16 rounded bg-zinc-700" />
-            <div className="h-3 w-20 rounded bg-zinc-700" />
+            <div className="h-4 w-24 rounded bg-zinc-300 dark:bg-zinc-700" />
+            <div className="h-8 w-16 rounded bg-zinc-300 dark:bg-zinc-700" />
+            <div className="h-3 w-20 rounded bg-zinc-300 dark:bg-zinc-700" />
           </div>
-          <div className="h-10 w-10 rounded-xl bg-zinc-700" />
+          <div className="h-10 w-10 rounded-xl bg-zinc-300 dark:bg-zinc-700" />
         </div>
       </div>
     </div>
@@ -321,36 +321,36 @@ export function AdminDashboard() {
       {/* Biểu đồ chính */}
       <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
         {/* Cột + Đường */}
-        <div className="group rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/30">
+        <div className="group rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/30 dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Bài viết & Người dùng mới</h2>
-              <p className="mt-0.5 text-xs text-zinc-400">Biểu đồ cột + đường (7 ngày qua)</p>
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Bài viết & Người dùng mới</h2>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Biểu đồ cột + đường (7 ngày qua)</p>
             </div>
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1">
                 <span className="inline-block h-2 w-4 rounded bg-emerald-500"></span>
-                <span className="text-zinc-400">Bài viết</span>
+                <span className="text-zinc-600 dark:text-zinc-400">Bài viết</span>
               </span>
               <span className="flex items-center gap-1">
                 <span className="inline-block h-0.5 w-4 rounded-full bg-blue-400"></span>
-                <span className="text-zinc-400">Người dùng mới</span>
+                <span className="text-zinc-600 dark:text-zinc-400">Người dùng mới</span>
               </span>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={320}>
             <ComposedChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-              <XAxis dataKey="name" stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-              <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} domain={[0, "auto"]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" className="dark:stroke-[#334155]" />
+              <XAxis dataKey="name" stroke="#71717a" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} className="dark:stroke-[#94a3b8]" />
+              <YAxis stroke="#71717a" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} domain={[0, "auto"]} className="dark:stroke-[#94a3b8]" />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#18181b",
-                  border: "1px solid #3f3f46",
+                  backgroundColor: "#ffffff",
+                  border: "1px solid #e4e4e7",
                   borderRadius: "12px",
                   fontSize: "12px",
                 }}
-                labelStyle={{ color: "#e4e4e7" }}
+                labelStyle={{ color: "#18181b" }}
               />
               <Legend verticalAlign="top" height={36} iconType="circle" />
               <Bar dataKey="posts" fill="#10b981" radius={[6, 6, 0, 0]} barSize={32} name="Bài viết" />
@@ -368,11 +368,11 @@ export function AdminDashboard() {
         </div>
 
         {/* Biểu đồ tròn */}
-        <div className="group rounded-2xl border border-white/10 bg-linear-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/30">
+        <div className="group rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/30 dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Bài đăng theo danh mục</h2>
-              <p className="mt-0.5 text-xs text-zinc-400">Biểu đồ tròn - thống kê 30 ngày qua</p>
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Bài đăng theo danh mục</h2>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Biểu đồ tròn - thống kê 30 ngày qua</p>
             </div>
           </div>
           {loadingCategories ? (
@@ -447,40 +447,40 @@ export function AdminDashboard() {
 
       <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
         {/* Bài viết mới gần đây */}
-        <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Bài viết mới gần đây</h2>
-              <p className="mt-0.5 text-xs text-zinc-400">Cập nhật gần nhất</p>
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Bài viết mới gần đây</h2>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Cập nhật gần nhất</p>
             </div>
-            <PenSquare className="h-4 w-4 text-emerald-400" />
+            <PenSquare className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
           </div>
           <div className="space-y-3">
             {loadingPosts ? (
               <>
                 {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="flex items-start gap-3 rounded-lg bg-white/5 p-3 animate-pulse">
-                    <div className="h-8 w-8 rounded-full bg-zinc-700" />
+                  <div key={i} className="flex items-start gap-3 rounded-lg bg-zinc-100 p-3 animate-pulse dark:bg-white/5">
+                    <div className="h-8 w-8 rounded-full bg-zinc-200 dark:bg-zinc-700" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-4 w-3/4 rounded bg-zinc-700" />
-                      <div className="h-3 w-1/2 rounded bg-zinc-700" />
+                      <div className="h-4 w-3/4 rounded bg-zinc-200 dark:bg-zinc-700" />
+                      <div className="h-3 w-1/2 rounded bg-zinc-200 dark:bg-zinc-700" />
                     </div>
                   </div>
                 ))}
               </>
             ) : recentPosts.length > 0 ? (
               recentPosts.slice(0, 4).map((post) => (
-                <div key={post.postId} className="flex items-start gap-3 rounded-lg bg-white/5 p-3 transition hover:bg-white/10">
+                <div key={post.postId} className="flex items-start gap-3 rounded-lg bg-zinc-50 p-3 transition hover:bg-zinc-100 dark:bg-white/5 dark:hover:bg-white/10">
                   {post.authorAvatar ? (
                     <img src={post.authorAvatar} alt="" className="mt-0.5 h-8 w-8 rounded-full object-cover" />
                   ) : (
-                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-700 text-xs font-semibold text-zinc-300">
+                    <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
                       {post.authorName?.charAt(0)?.toUpperCase() || "U"}
                     </div>
                   )}
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-white line-clamp-1">{post.title}</p>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-zinc-400">
+                    <p className="text-sm font-medium text-zinc-900 line-clamp-1 dark:text-white">{post.title}</p>
+                    <div className="mt-1 flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                       <span>{post.authorName}</span>
                       <span>•</span>
                       <span className={getStatusColor(post.status)}>{post.status}</span>
@@ -489,7 +489,7 @@ export function AdminDashboard() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs font-semibold text-emerald-400">{formatPrice(post.price)}</p>
+                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{formatPrice(post.price)}</p>
                   </div>
                 </div>
               ))
@@ -500,45 +500,45 @@ export function AdminDashboard() {
         </div>
 
         {/* Người dùng mới gần đây */}
-        <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-zinc-900/80 to-zinc-950/80 p-5 backdrop-blur-sm">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Người dùng mới gần đây</h2>
-              <p className="mt-0.5 text-xs text-zinc-400">Họ tên, email, ảnh đại diện</p>
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Người dùng mới gần đây</h2>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Họ tên, email, ảnh đại diện</p>
             </div>
-            <UserPlus className="h-4 w-4 text-blue-400" />
+            <UserPlus className="h-4 w-4 text-blue-500 dark:text-blue-400" />
           </div>
           <div className="space-y-3">
             {loadingUsers ? (
               <>
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="flex items-center gap-3 rounded-lg bg-white/5 p-3 animate-pulse">
-                    <div className="h-9 w-9 rounded-full bg-zinc-700" />
+                  <div key={i} className="flex items-center gap-3 rounded-lg bg-zinc-100 p-3 animate-pulse dark:bg-white/5">
+                    <div className="h-9 w-9 rounded-full bg-zinc-200 dark:bg-zinc-700" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-4 w-24 rounded bg-zinc-700" />
-                      <div className="h-3 w-32 rounded bg-zinc-700" />
+                      <div className="h-4 w-24 rounded bg-zinc-200 dark:bg-zinc-700" />
+                      <div className="h-3 w-32 rounded bg-zinc-200 dark:bg-zinc-700" />
                     </div>
                   </div>
                 ))}
               </>
             ) : recentUsers.length > 0 ? (
               recentUsers.slice(0, 3).map((user) => (
-                <div key={user.userId} className="flex items-center gap-3 rounded-lg bg-white/5 p-3 transition hover:bg-white/10">
+                <div key={user.userId} className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition hover:bg-zinc-100 dark:bg-white/5 dark:hover:bg-white/10">
                   {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt={user.fullName} className="h-9 w-9 rounded-full object-cover" />
                   ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-700 text-xs font-semibold text-zinc-300">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
                       {user.fullName?.charAt(0)?.toUpperCase() || "U"}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-white truncate">{user.fullName}</p>
+                      <p className="text-sm font-medium text-zinc-900 truncate dark:text-white">{user.fullName}</p>
                       <span className={`h-2 w-2 rounded-full ${getUserStatusColor(user.status)}`} />
                     </div>
-                    <p className="text-xs text-zinc-400 truncate">{user.email}</p>
+                    <p className="text-xs text-zinc-500 truncate dark:text-zinc-400">{user.email}</p>
                   </div>
-                  <div className="text-right text-[10px] text-zinc-500">
+                  <div className="text-right text-[10px] text-zinc-400 dark:text-zinc-500">
                     {formatTime(user.createdAt)}
                   </div>
                 </div>
@@ -551,25 +551,25 @@ export function AdminDashboard() {
       </div>
 
       {/* Dòng tóm tắt xu hướng */}
-      <div className="rounded-2xl border border-white/5 bg-gradient-to-r from-emerald-500/5 to-blue-500/5 p-4 text-center">
+      <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-center dark:border-white/5 dark:bg-gradient-to-r dark:from-emerald-500/5 dark:to-blue-500/5">
         <div className="flex items-center justify-center gap-3 text-sm flex-wrap">
-          <span className="flex items-center gap-1 text-zinc-300">
-            <TrendingUp className="h-4 w-4 text-emerald-400" />
+          <span className="flex items-center gap-1 text-zinc-600 dark:text-zinc-300">
+            <TrendingUp className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
             Tăng trưởng bài viết:
           </span>
-          <span className={`font-semibold ${(stats?.postsGrowth ?? 0) >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+          <span className={`font-semibold ${(stats?.postsGrowth ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
             {stats ? formatPercentage(stats.postsGrowth) : "N/A"}
           </span>
-          <span className="mx-2 text-zinc-600">•</span>
-          <span className="flex items-center gap-1 text-zinc-300">
-            <Users className="h-4 w-4 text-blue-400" />
+          <span className="mx-2 text-zinc-400 dark:text-zinc-600">•</span>
+          <span className="flex items-center gap-1 text-zinc-600 dark:text-zinc-300">
+            <Users className="h-4 w-4 text-blue-500 dark:text-blue-400" />
             Người dùng mới tăng:
           </span>
-          <span className={`font-semibold ${(stats?.usersGrowth ?? 0) >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+          <span className={`font-semibold ${(stats?.usersGrowth ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
             {stats ? formatPercentage(stats.usersGrowth) : "N/A"}
           </span>
-          <span className="mx-2 text-zinc-600">•</span>
-          <span className="text-zinc-500">
+          <span className="mx-2 text-zinc-400 dark:text-zinc-600">•</span>
+          <span className="text-zinc-500 dark:text-zinc-400">
             Bài chờ duyệt: {stats?.pendingPosts ?? 0} • Báo cáo: {stats?.pendingReports ?? 0}
           </span>
         </div>
