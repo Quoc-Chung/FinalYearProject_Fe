@@ -21,19 +21,15 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  MapPin,
   Tag,
   Package,
-  User,
-  Calendar,
-  DollarSign,
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
-  Video,
   ThumbsUp,
   ThumbsDown,
-  AlertCircle,
+  X,
+  Play,
   RefreshCw,
 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -55,81 +51,116 @@ const fmtDate = (s?: string | null) => {
   });
 };
 
+interface ViewPostDialogProps {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  post: Post | null;
+  onApprove: (post: Post) => void;
+  onReject: (post: Post) => void;
+  actionLoading?: boolean;
+}
 
-const MediaGrid = ({ images }: { images: Post["images"] }) => {
+// ─── Media Grid giống PostCard ───────────────────────────────────────────────────
+function DetailMediaGrid({ images }: { images: Post["images"] }) {
   const [active, setActive] = useState(0);
 
-  if (!images.length)
+  if (!images || images.length === 0) {
     return (
-      <div className="flex h-60 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950/60">
-        <div className="flex flex-col items-center gap-2 text-zinc-600">
-          <ImageIcon className="h-10 w-10" />
-          <span className="text-xs">Không có ảnh</span>
+      <div className="mb-4 h-[360px] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+        <div className="flex h-full items-center justify-center bg-zinc-900">
+          <div className="rounded-xl bg-zinc-800 p-4">
+            <ImageIcon className="h-10 w-10 text-indigo-300" />
+          </div>
         </div>
       </div>
     );
+  }
+
+  const getThumb = (img: Post["images"][0]) =>
+    img.mediaType?.startsWith("video/") ? img.thumbnailUrl ?? img.publicUrl : img.publicUrl;
 
   const main = images[active];
   const isVideo = main.mediaType?.startsWith("video/");
 
   return (
-    <div className="space-y-2">
-      {/* Main */}
-      <div className="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-        <div className="flex h-72 items-center justify-center">
+    <div className="mb-4 space-y-2">
+      {/* Main media */}
+      <div className="relative h-[360px] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+        <div className="flex h-full items-center justify-center">
           {isVideo ? (
             <video
               src={main.publicUrl}
               controls
-              className="h-full w-full object-contain"
+              className="max-h-full max-w-full object-contain"
+              poster={main.thumbnailUrl ?? undefined}
             />
           ) : (
             <img
               src={main.publicUrl}
               alt=""
-              className="h-full w-full object-contain"
+              className="max-h-full max-w-full object-contain transition duration-200"
             />
           )}
         </div>
+
+        {/* Counter */}
+        {images.length > 1 && (
+          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-zinc-700 bg-black/60 px-3 py-0.5 text-xs text-zinc-400 backdrop-blur-sm">
+            {active + 1} / {images.length}
+          </span>
+        )}
+
+        {/* Prev / Next */}
         {images.length > 1 && (
           <>
             <button
-              onClick={() => setActive((p) => (p - 1 + images.length) % images.length)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1 text-white hover:bg-black/80"
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setActive((p) => (p - 1 + images.length) % images.length); }}
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
             <button
-              onClick={() => setActive((p) => (p + 1) % images.length)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1 text-white hover:bg-black/80"
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setActive((p) => (p + 1) % images.length); }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="absolute bottom-2 right-3 rounded-full bg-black/50 px-2 py-0.5 text-xs text-white">
-              {active + 1}/{images.length}
-            </span>
           </>
         )}
+
+        {/* Close button */}
+        <button
+          type="button"
+          onClick={(e) => e.stopPropagation()}
+          className="absolute right-2.5 top-2.5 rounded-md border border-zinc-700 bg-zinc-900/80 p-1.5 text-zinc-400 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
+
       {/* Thumbnails */}
       {images.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <button
               key={img.imageId}
-              onClick={() => setActive(i)}
-              className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                i === active ? "border-indigo-500" : "border-zinc-700 opacity-60"
-              }`}
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setActive(i); }}
+              className={[
+                "relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition",
+                i === active ? "border-indigo-500" : "border-zinc-700 opacity-60 hover:opacity-100",
+              ].join(" ")}
             >
               <img
-                src={img.thumbnailUrl ?? img.publicUrl}
+                src={getThumb(img)}
                 alt=""
                 className="h-full w-full object-cover"
               />
               {img.mediaType?.startsWith("video/") && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                  <Video className="h-4 w-4 text-white" />
+                  <Play className="h-4 w-4 text-white" />
                 </div>
               )}
             </button>
@@ -138,16 +169,6 @@ const MediaGrid = ({ images }: { images: Post["images"] }) => {
       )}
     </div>
   );
-};
-
-
-interface ViewPostDialogProps {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
-  post: Post | null;
-  onApprove: (post: Post) => void;
-  onReject: (post: Post) => void;
-  actionLoading?: boolean;
 }
 
 const ViewPostDialog = ({
@@ -162,102 +183,118 @@ const ViewPostDialog = ({
 
   const authorInitials = post.author.fullName
     ?.split(" ")
-    .map((w) => w[0])
+    .map((w: string) => w[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
 
+  const avatarFallback = authorInitials || "UN";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl! border-zinc-800 bg-zinc-950 p-0 text-zinc-100">
-        {/* Header */}
-        <DialogHeader className="flex flex-row items-center justify-between border-b border-zinc-800 px-5 py-4">
-          <div className="flex items-center gap-2">
-            <Eye className="h-4 w-4 text-indigo-400" />
-            <DialogTitle className="text-sm font-semibold text-zinc-200">
-              Chi tiết bài đăng #{post.postId}
-            </DialogTitle>
+      <DialogContent
+        showCloseButton={false}
+        className="max-w-2xl! gap-0 overflow-hidden border border-zinc-800 bg-zinc-950 p-0 text-zinc-100"
+      >
+        {/* Header - giống PostCard */}
+        <div className="border-b border-zinc-800 p-4">
+          <div className="flex items-center gap-3">
+            <Avatar className="size-8 border border-zinc-700/80 shrink-0">
+              {post.author.avatarUrl ? (
+                <AvatarImage src={post.author.avatarUrl} alt={post.author.fullName} />
+              ) : null}
+              <AvatarFallback className="bg-indigo-900 text-[10px] text-indigo-200">
+                {avatarFallback}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-zinc-100">
+                {post.author.fullName}
+              </p>
+              <p className="text-xs text-zinc-400">
+                {post.address ? `${post.address.district}, ${post.address.city}` : ""} •{" "}
+                {fmtDate(post.createdAt)}
+              </p>
+            </div>
+
+            {/* Status badge */}
+            <Badge
+              variant="outline"
+              className="bg-amber-500/15 text-amber-400 border-amber-500/30 flex items-center shrink-0"
+            >
+              <Clock className="h-3 w-3 mr-1" />
+              Chờ duyệt
+            </Badge>
+
+            {/* Close button */}
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200 shrink-0"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          <Badge variant="outline" className="bg-amber-500/15 text-amber-400 border-amber-500/30 flex items-center">
-            <Clock className="h-3 w-3 mr-1" />
-            Chờ duyệt
-          </Badge>
-        </DialogHeader>
+        </div>
 
         {/* Body */}
-        <div className="max-h-[75vh] overflow-y-auto px-5 py-4 space-y-5">
-          {/* Media */}
-          <MediaGrid images={post.images} />
+        <div className="max-h-[75vh] overflow-y-auto px-5 py-4">
+          {/* Title */}
+          <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-50">
+            {post.title}
+          </h2>
 
-          {/* Title + price */}
-          <div>
-            <h2 className="text-xl font-semibold leading-snug text-zinc-50">
-              {post.title}
-            </h2>
-            <div className="mt-1 flex items-baseline gap-3">
-              <span className="text-2xl font-bold text-emerald-400">
-                {fmtPrice(post.price)}
+          {/* Media Grid - giống PostCard */}
+          <DetailMediaGrid images={post.images} />
+
+          {/* Price */}
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-2xl font-semibold text-emerald-400">
+              {fmtPrice(post.price)}
+            </span>
+            {post.originalPrice > post.price && (
+              <span className="text-sm text-zinc-500 line-through">
+                {fmtPrice(post.originalPrice)}
               </span>
-              {post.originalPrice > post.price && (
-                <span className="text-sm text-zinc-500 line-through">
-                  {fmtPrice(post.originalPrice)}
-                </span>
-              )}
-            </div>
+            )}
+            <span className="rounded-full bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-300">
+              {post.conditionGrade}
+            </span>
           </div>
 
-          {/* Meta grid */}
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            {[
-              {
-                icon: <User className="h-3.5 w-3.5" />,
-                label: "Người đăng",
-                value: post.author.fullName,
-              },
-              {
-                icon: <MapPin className="h-3.5 w-3.5" />,
-                label: "Địa chỉ",
-                value: `${post.address.district}, ${post.address.city}`,
-              },
-              {
-                icon: <Package className="h-3.5 w-3.5" />,
-                label: "Tình trạng",
-                value: post.conditionGrade,
-              },
-              {
-                icon: <Tag className="h-3.5 w-3.5" />,
-                label: "Danh mục",
-                value: post.category.name,
-              },
-              {
-                icon: <Calendar className="h-3.5 w-3.5" />,
-                label: "Ngày tạo",
-                value: fmtDate(post.createdAt),
-              },
-              {
-                icon: <DollarSign className="h-3.5 w-3.5" />,
-                label: "Thương hiệu",
-                value: post.brand.name,
-              },
-            ].map(({ icon, label, value }) => (
-              <div
-                key={label}
-                className="flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5"
-              >
-                <span className="mt-0.5 text-zinc-500">{icon}</span>
-                <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-                    {label}
-                  </p>
-                  <p className="truncate font-medium text-zinc-200">{value}</p>
-                </div>
-              </div>
-            ))}
+          {/* Description */}
+          {post.description && (
+            <p className="mb-2 text-sm leading-relaxed text-zinc-200">
+              {post.description}
+            </p>
+          )}
+
+          {/* Location */}
+          {post.address && (
+            <p className="mb-4 text-xs text-zinc-400">
+              Địa điểm: {post.address.fullAddress}
+            </p>
+          )}
+
+          {/* Meta info - category, brand */}
+          <div className="mb-4 flex flex-wrap gap-3 text-sm text-zinc-300">
+            {post.category && (
+              <span className="flex items-center gap-1.5">
+                <Tag className="h-3.5 w-3.5 text-zinc-500" />
+                {post.category.name}
+              </span>
+            )}
+            {post.brand && (
+              <span className="flex items-center gap-1.5">
+                <Package className="h-3.5 w-3.5 text-zinc-500" />
+                {post.brand.name}
+              </span>
+            )}
           </div>
 
           {/* Attributes */}
-          {post.attributes.length > 0 && (
-            <div>
+          {post.attributes && post.attributes.length > 0 && (
+            <div className="mb-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 Thông số kỹ thuật
               </p>
@@ -277,25 +314,13 @@ const ViewPostDialog = ({
             </div>
           )}
 
-          {/* Description */}
-          {post.description && (
-            <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                Mô tả
-              </p>
-              <p className="text-sm leading-relaxed text-zinc-300">
-                {post.description}
-              </p>
-            </div>
-          )}
-
           {/* Tags */}
           {post.tags && post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="mb-4 flex flex-wrap gap-2">
               {post.tags.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-zinc-700 px-2.5 py-0.5 text-xs text-zinc-400"
+                  className="rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200"
                 >
                   #{t}
                 </span>
@@ -304,8 +329,8 @@ const ViewPostDialog = ({
           )}
         </div>
 
-        {/* Footer — always show approve/reject actions */}
-        <DialogFooter className="border-t border-zinc-800 px-5 py-3 gap-2">
+        {/* Footer — approve/reject actions */}
+        <div className="border-t border-zinc-800 px-5 py-3 flex items-center justify-end gap-2">
           <Button
             variant="outline"
             onClick={() => onReject(post)}
@@ -327,7 +352,7 @@ const ViewPostDialog = ({
             )}
             Duyệt bài
           </Button>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
