@@ -238,7 +238,7 @@ const ViewPostDialog = ({
         </div>
 
         {/* Body */}
-        <div className="max-h-[75vh] overflow-y-auto px-5 py-4">
+        <div className="max-h-[75vh] overflow-y-auto  no-scrollbar px-5 py-4">
           {/* Title */}
           <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-900 dark:text-zinc-50">
             {post.title}

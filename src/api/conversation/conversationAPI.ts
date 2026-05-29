@@ -140,12 +140,19 @@ const conversationAPI = {
   /**
    * Tạo hoặc lấy cuộc trò chuyện với admin.
    * POST /api/conversations/with-admin
+   * Backend trả về: { data: [ConversationResponse] }
+   * NOTE: Sửa lại để xử lý cả single object và array
    */
   createWithAdmin: async (): Promise<ApiResponse<ConversationResponse[]>> => {
     const response = await axiosInstance.post<
-      ApiResponse<ConversationResponse[]>
+      ApiResponse<ConversationResponse | ConversationResponse[]>
     >("/conversations/with-admin");
-    return response.data;
+    // Backend có thể trả về single object hoặc array, chuẩn hóa về array
+    const data = response.data.data;
+    return {
+      ...response.data,
+      data: Array.isArray(data) ? data : [data]
+    };
   },
 
   /**

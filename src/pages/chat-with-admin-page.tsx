@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LeftSidebar } from "@/components/layout/left-sidebar-client";
 import { SendHorizonal, Smile, Paperclip, X, HelpCircle, MessageSquare, Shield, Clock, Phone, Mail } from "lucide-react";
 import Picker from "@emoji-mart/react";
@@ -7,7 +7,12 @@ import data from "@emoji-mart/data";
 import { toast } from "sonner";
 import conversationAPI from "@/api/conversation/conversationAPI";
 import messageAPI from "@/api/message/messageAPI";
-import { useAppSelector } from "@/store/index";
+import { useAppSelector, useAppDispatch } from "@/store/index";
+import { setTokens } from "@/store/slices/authSlice";
+import { Client, type Message } from "@stomp/stompjs";
+import SockJS from "sockjs-client";
+import axios from "axios";
+import { API_BASE_URL } from "@/constants";
 
 type ChatMessage = {
   id: number;
@@ -20,6 +25,7 @@ type ChatMessage = {
   senderAvatar?: string;
   messageType?: string;
   isUploading?: boolean;
+  conversationId?: number;
 };
 
 type PreviewFile = {
@@ -28,7 +34,27 @@ type PreviewFile = {
   type: "image" | "video" | "document";
 };
 
+type WsMessageResponse = {
+  messageId: number;
+  conversationId: number;
+  senderId: number;
+  senderName: string;
+  senderAvatar: string | null;
+  content: string | null;
+  messageType: string | null;
+  attachments: Array<{
+    attachmentId: number | null;
+    mediaType: string;
+    objectKey: string;
+    url: string;
+    mimeType: string;
+    fileSize: number;
+  }> | null;
+  createdAt: string;
+};
+
 export function ChatWithAdminPage() {
+  const dispatch = useAppDispatch();
   const currentUser = useAppSelector((state) => state.auth.user);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -41,28 +67,210 @@ export function ChatWithAdminPage() {
   const previewUrlsRef = useRef<string[]>([]);
   const emojiRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const wsClientRef = useRef<Client | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const currentUserRef = useRef(currentUser);
+  const conversationIdRef = useRef<number | null>(null);
+
+  // Keep refs updated
+  useEffect(() => {
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
+
+  useEffect(() => {
+    conversationIdRef.current = conversationId;
+  }, [conversationId]);
+
+  // Refresh token helper - không đăng xuất khi thất bại, chỉ trả về null
+  const refreshToken = useCallback(async (): Promise<string | null> => {
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/auth/refresh-token`,
+        {},
+        { withCredentials: true }
+      );
+      const newToken = response.data?.data?.[0]?.accessToken;
+      const user = response.data?.data?.[0]?.user;
+      if (newToken && user) {
+        dispatch(setTokens({ accessToken: newToken, user }));
+        return newToken;
+      }
+      return null;
+    } catch (error) {
+      console.warn("[Auth] Refresh token failed:", error);
+      // Không đăng xuất, chỉ trả về null để fallback sang token cũ
+      return null;
+    }
+  }, [dispatch]);
+
+  // Handle incoming message
+  const handleIncomingMessage = useCallback((wsMessage: WsMessageResponse) => {
+    const userId = currentUserRef.current?.userId;
+    const convId = conversationIdRef.current;
+
+    // Don't add if it's our own message
+    if (wsMessage.senderId === userId) return;
+
+    // Only add if it's for the current conversation
+    if (wsMessage.conversationId !== convId) return;
+
+    const images = wsMessage.attachments
+      ?.filter((a) => a.mimeType?.startsWith("image/"))
+      .map((a) => a.url) || [];
+    const videos = wsMessage.attachments
+      ?.filter((a) => a.mimeType?.startsWith("video/"))
+      .map((a) => a.url) || [];
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: wsMessage.messageId,
+        sender: "them" as const,
+        content: wsMessage.content || undefined,
+        images: images.length > 0 ? images : undefined,
+        videos: videos.length > 0 ? videos : undefined,
+        time: new Date(wsMessage.createdAt).toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        senderName: wsMessage.senderName,
+        senderAvatar: wsMessage.senderAvatar || undefined,
+        messageType: wsMessage.messageType || undefined,
+        conversationId: wsMessage.conversationId,
+      },
+    ]);
+  }, []);
+
+  // Connect WebSocket
+  const connectWebSocket = useCallback(async (convId: number) => {
+    // Disconnect existing client
+    if (wsClientRef.current) {
+      wsClientRef.current.deactivate();
+      wsClientRef.current = null;
+    }
+
+    // Refresh token trước khi kết nối
+    let token = await refreshToken();
+    if (!token) {
+      token = localStorage.getItem("accessToken");
+    }
+
+    // Kiểm tra token có hợp lệ không
+    if (token) {
+      try {
+        const payload = JSON.parse(atob(token.split(".")[1]));
+        if (payload.exp * 1000 < Date.now()) {
+          token = await refreshToken();
+        }
+      } catch {
+        token = await refreshToken();
+      }
+    }
+
+    if (!token) {
+      console.error("[User WS] No valid token");
+      return;
+    }
+
+    // WebSocket URL không có /api prefix
+    const wsUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/ws`;
+    const client = new Client({
+      webSocketFactory: () => new SockJS(wsUrl),
+      connectHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
+      reconnectDelay: 5000,
+      heartbeatIncoming: 10000,
+      heartbeatOutgoing: 10000,
+
+      onConnect: () => {
+        console.log("[User WS] Connected");
+
+        // Subscribe to conversation topic
+        client.subscribe(
+          `/topic/conversation.${convId}`,
+          (message: Message) => {
+            try {
+              const wsMessage: WsMessageResponse = JSON.parse(message.body);
+              handleIncomingMessage(wsMessage);
+            } catch (e) {
+              console.error("[User WS] Parse error:", e);
+            }
+          }
+        );
+
+        // Subscribe to typing events
+        client.subscribe(
+          `/topic/conversation.${convId}.typing`,
+          (message: Message) => {
+            try {
+              const event = JSON.parse(message.body);
+              console.log("[User WS] Typing event:", event);
+            } catch (e) {
+              console.error("[User WS] Parse typing error:", e);
+            }
+          }
+        );
+      },
+
+      onDisconnect: () => {
+        console.log("[User WS] Disconnected");
+      },
+
+      onStompError: (frame) => {
+        console.error("[User WS] STOMP error:", frame.body);
+      },
+
+      onWebSocketError: (event) => {
+        console.error("[User WS] WebSocket error:", event);
+      },
+    });
+
+    client.activate();
+    wsClientRef.current = client;
+  }, [refreshToken, handleIncomingMessage]);
 
   // Initialize conversation with admin
   useEffect(() => {
     const initConversation = async () => {
+      setLoading(true);
       try {
         const res = await conversationAPI.createWithAdmin();
         if (res.status.code === "200" && res.data) {
           const convData = Array.isArray(res.data) ? res.data[0] : res.data;
-          setConversationId(convData.conversationId);
+          if (convData && convData.conversationId) {
+            setConversationId(convData.conversationId);
+          }
         }
       } catch (error) {
         console.error("Lỗi khi khởi tạo cuộc trò chuyện:", error);
         toast.error("Không thể kết nối với admin");
+      } finally {
+        setLoading(false);
       }
     };
 
-    initConversation();
-  }, []);
+    if (currentUser?.userId) {
+      initConversation();
+    }
+  }, [currentUser?.userId]);
+
+  // Connect WebSocket when conversationId is available
+  useEffect(() => {
+    if (conversationId) {
+      connectWebSocket(conversationId);
+    }
+
+    return () => {
+      if (wsClientRef.current) {
+        wsClientRef.current.deactivate();
+        wsClientRef.current = null;
+      }
+    };
+  }, [conversationId, connectWebSocket]);
 
   // Fetch messages
   const fetchMessages = useCallback(async (convId: number) => {
-    setLoading(true);
     try {
       const res = await conversationAPI.getMessages(convId, 0, 100);
       if (res.status.code === "200" && res.data) {
@@ -92,8 +300,6 @@ export function ChatWithAdminPage() {
     } catch (error) {
       console.error("Lỗi khi tải tin nhắn:", error);
       toast.error("Không thể tải tin nhắn");
-    } finally {
-      setLoading(false);
     }
   }, [currentUser?.userId]);
 
@@ -149,8 +355,33 @@ export function ChatWithAdminPage() {
     });
   };
 
+  // Send typing notification
+  const sendTyping = useCallback((isTyping: boolean) => {
+    if (!wsClientRef.current?.connected || !conversationId) return;
+
+    wsClientRef.current.publish({
+      destination: `/app/chat.typing/${conversationId}`,
+      body: JSON.stringify({ isTyping }),
+    });
+  }, [conversationId]);
+
+  // Handle typing input
+  const handleDraftChange = (value: string) => {
+    setDraft(value);
+
+    if (value.trim().length > 0) {
+      sendTyping(true);
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+      typingTimeoutRef.current = setTimeout(() => {
+        sendTyping(false);
+      }, 2000);
+    }
+  };
+
   // Send text message
-  const handleSendText = async () => {
+  const handleSendText = useCallback(() => {
     if (!draft.trim() || !conversationId) return;
 
     const tempId = Date.now();
@@ -168,28 +399,35 @@ export function ChatWithAdminPage() {
     ]);
     setDraft("");
 
-    try {
-      const res = await conversationAPI.sendMessage(conversationId, {
+    if (wsClientRef.current?.connected) {
+      wsClientRef.current.publish({
+        destination: `/app/chat.send/${conversationId}`,
+        body: JSON.stringify({
+          conversationId,
+          messageType: "TEXT",
+          content: draft.trim(),
+          attachments: [],
+        }),
+      });
+    } else {
+      // Fallback to REST API
+      conversationAPI.sendMessage(conversationId, {
         messageType: "TEXT",
         content: draft.trim(),
+      }).catch((error) => {
+        console.error("Lỗi khi gửi tin nhắn:", error);
+        toast.error("Không thể gửi tin nhắn");
+        setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
       });
-      if (res.status.code === "200") {
-        // Message sent successfully
-      }
-    } catch (error) {
-      console.error("Lỗi khi gửi tin nhắn:", error);
-      toast.error("Không thể gửi tin nhắn");
-      setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
     }
-  };
+  }, [draft, conversationId]);
 
   // Send files
-  const handleSendFiles = async () => {
+  const handleSendFiles = useCallback(async () => {
     if (previewFiles.length === 0 || !conversationId) return;
 
     setUploadingImages(true);
     const filesToUpload = [...previewFiles];
-    const convId = conversationId;
     const tempId = Date.now();
 
     const imageUrls = filesToUpload.filter((img) => img.file.type.startsWith("image/")).map((img) => img.url);
@@ -243,12 +481,13 @@ export function ChatWithAdminPage() {
         });
       }
 
-      await conversationAPI.sendMessage(convId, {
+      await conversationAPI.sendMessage(conversationId, {
         messageType: "FILE",
         attachments: uploadedAttachments,
       });
 
       setMessages((prev) => prev.map((msg) => (msg.id === tempId ? { ...msg, isUploading: false } : msg)));
+      toast.success("Đã gửi file");
     } catch (error) {
       console.error("Lỗi khi gửi file:", error);
       toast.error("Không thể gửi file");
@@ -256,10 +495,10 @@ export function ChatWithAdminPage() {
     } finally {
       setUploadingImages(false);
     }
-  };
+  }, [previewFiles, conversationId]);
 
   // Send handler
-  const handleSend = () => {
+  const handleSend = useCallback(() => {
     if (previewFiles.length > 0) {
       handleSendFiles();
     }
@@ -267,7 +506,7 @@ export function ChatWithAdminPage() {
       handleSendText();
     }
     setShowEmoji(false);
-  };
+  }, [draft, previewFiles, handleSendText, handleSendFiles]);
 
   // Emoji select
   const handleEmojiSelect = (emoji: { native: string }) => {
@@ -429,7 +668,7 @@ export function ChatWithAdminPage() {
               <div className="relative flex-1">
                 <input
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={(e) => handleDraftChange(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
@@ -468,7 +707,7 @@ export function ChatWithAdminPage() {
                 disabled={!canSend || uploadingImages}
                 className={`flex size-10 items-center justify-center rounded-full transition-colors ${
                   canSend && !uploadingImages
-                    ? "text-pink-500 text-white hover:text-pink-400 dark:text-pink-500"
+                    ? "bg-orange-500 text-white hover:bg-orange-600"
                     : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
                 }`}
               >
@@ -554,5 +793,5 @@ export function ChatWithAdminPage() {
         </div>
       </section>
     </main>
-  )
+  );
 }

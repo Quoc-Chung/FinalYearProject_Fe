@@ -1,15 +1,18 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Phone, MoreVertical, SendHorizonal, Smile, X, Video as VideoIcon } from "lucide-react";
+import { Search, Phone, MoreVertical, SendHorizonal, Smile, X, Video as VideoIcon, Paperclip } from "lucide-react";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
 import { toast } from "sonner";
 import adminConversationAPI from "@/api/admin/adminConversationAPI";
 import adminMessageAPI from "@/api/admin/adminMessageAPI";
 import type { ConversationResponse } from "@/api/admin/adminConversationAPI";
-import { useAppSelector } from "@/store/index";
+import { useAppSelector, useAppDispatch } from "@/store/index";
+import { setTokens } from "@/store/slices/authSlice";
 import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
+import axios from "axios";
+import { API_BASE_URL } from "@/constants";
 
 type AdminChatMessage = {
   id: number;
@@ -52,6 +55,7 @@ type WsMessageResponse = {
 
 export function AdminResponseChat() {
   const currentUser = useAppSelector((state) => state.auth.user);
+  const dispatch = useAppDispatch();
   const [conversations, setConversations] = useState<ConversationResponse[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
   const [messages, setMessages] = useState<AdminChatMessage[]>([]);
@@ -67,68 +71,58 @@ export function AdminResponseChat() {
   const emojiRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const wsClientRef = useRef<Client | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedConversationRef = useRef<number | null>(null);
   const currentUserRef = useRef(currentUser);
+  const messagesRef = useRef<AdminChatMessage[]>([]);
+
+  // Keep refs updated
+  useEffect(() => {
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
 
   useEffect(() => {
     selectedConversationRef.current = selectedConversation;
   }, [selectedConversation]);
 
   useEffect(() => {
-    currentUserRef.current = currentUser;
-  }, [currentUser]);
+    messagesRef.current = messages;
+  }, [messages]);
 
-  useEffect(() => {
-    const token = localStorage.getItem("accessToken");
-    if (!token) return;
-
-    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
-
-    const client = new Client({
-      webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
-      connectHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
-      reconnectDelay: 5000,
-      heartbeatIncoming: 10000,
-      heartbeatOutgoing: 10000,
-
-      onConnect: () => {
-        console.log("[Admin WS] Connected");
-
-        client.subscribe("/topic/admin/messages", (message: Message) => {
-          try {
-            const wsMessage: WsMessageResponse = JSON.parse(message.body);
-            handleIncomingMessage(wsMessage);
-          } catch (e) {
-            console.error("[Admin WS] Parse error:", e);
-          }
-        });
-      },
-
-      onDisconnect: () => {
-        console.log("[Admin WS] Disconnected");
-      },
-
-      onStompError: (frame) => {
-        console.error("[Admin WS] STOMP error:", frame.body);
-      },
-    });
-
-    client.activate();
-    wsClientRef.current = client;
-
-    return () => {
-      if (wsClientRef.current) {
-        wsClientRef.current.deactivate();
-        wsClientRef.current = null;
+  // Refresh token helper - không logout khi thất bại
+  const refreshToken = useCallback(async (): Promise<string | null> => {
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}/auth/refresh-token`,
+        {},
+        { withCredentials: true }
+      );
+      const newToken = response.data?.data?.[0]?.accessToken;
+      const user = response.data?.data?.[0]?.user;
+      if (newToken && user) {
+        dispatch(setTokens({ accessToken: newToken, user }));
+        return newToken;
       }
-    };
-  }, []);
+      return null;
+    } catch (error) {
+      console.warn("[Admin] Refresh token failed:", error);
+      // Không logout, chỉ trả về null
+      return null;
+    }
+  }, [dispatch]);
 
-  const handleIncomingMessage = (wsMessage: WsMessageResponse) => {
+  // Handle incoming message - xử lý tin nhắn realtime
+  const handleIncomingMessage = useCallback((wsMessage: WsMessageResponse) => {
     const userId = currentUserRef.current?.userId;
     const selectedConvId = selectedConversationRef.current;
+
+    console.log("[Admin] WS Message received:", {
+      wsConversationId: wsMessage.conversationId,
+      selectedConvId,
+      selectedConversation,
+      userId,
+      senderId: wsMessage.senderId
+    });
 
     const newMessage: AdminChatMessage = {
       id: wsMessage.messageId,
@@ -149,11 +143,20 @@ export function AdminResponseChat() {
       senderAvatar: wsMessage.senderAvatar || undefined,
       messageType: wsMessage.messageType || undefined,
     };
-    if (wsMessage.conversationId === selectedConvId) {
+
+    // Cập nhật messages nếu đang xem conversation này
+    if (selectedConvId && wsMessage.conversationId === selectedConvId) {
+      console.log("[Admin] Adding message to current chat:", newMessage.id);
       setMessages((prev) => [...prev, newMessage]);
+    } else {
+      console.log("[Admin] Message is for different conversation, not adding to view");
     }
+
+    // Refresh conversations list để cập nhật last message
     fetchConversations();
-  };
+  }, [selectedConversation]);
+
+  // Fetch conversations
   const fetchConversations = async () => {
     try {
       const res = await adminConversationAPI.getMyConversations(0, 50);
@@ -171,6 +174,87 @@ export function AdminResponseChat() {
     fetchConversations();
   }, []);
 
+  // Connect WebSocket - Khởi tạo khi mount
+  useEffect(() => {
+    const connectWebSocket = async () => {
+      // Refresh token trước khi kết nối
+      let token = await refreshToken();
+      if (!token) {
+        token = localStorage.getItem("accessToken");
+      }
+
+      // Kiểm tra token có hợp lệ không
+      if (token) {
+        try {
+          const payload = JSON.parse(atob(token.split(".")[1]));
+          if (payload.exp * 1000 < Date.now()) {
+            token = await refreshToken();
+          }
+        } catch {
+          token = await refreshToken();
+        }
+      }
+
+      if (!token) {
+        console.error("[Admin WS] No valid token");
+        return;
+      }
+
+      // WebSocket URL không có /api prefix
+      const wsUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/ws`;
+
+      const client = new Client({
+        webSocketFactory: () => new SockJS(wsUrl),
+        connectHeaders: {
+          Authorization: `Bearer ${token}`,
+        },
+        reconnectDelay: 5000,
+        heartbeatIncoming: 10000,
+        heartbeatOutgoing: 10000,
+
+        onConnect: () => {
+          console.log("[Admin WS] Connected");
+
+          // Subscribe to all admin messages - nhận tất cả tin nhắn admin gửi
+          client.subscribe("/topic/admin/messages", (message: Message) => {
+            try {
+              const wsMessage: WsMessageResponse = JSON.parse(message.body);
+              console.log("[Admin WS] Received admin message:", wsMessage);
+              handleIncomingMessage(wsMessage);
+            } catch (e) {
+              console.error("[Admin WS] Parse error:", e);
+            }
+          });
+        },
+
+        onDisconnect: () => {
+          console.log("[Admin WS] Disconnected");
+        },
+
+        onStompError: (frame) => {
+          console.error("[Admin WS] STOMP error:", frame.body);
+        },
+
+        onWebSocketError: (event) => {
+          console.error("[Admin WS] WebSocket error:", event);
+        },
+      });
+
+      client.activate();
+      wsClientRef.current = client;
+    };
+
+    connectWebSocket();
+
+    return () => {
+      if (wsClientRef.current) {
+        wsClientRef.current.deactivate();
+        wsClientRef.current = null;
+      }
+    };
+  }, [refreshToken, handleIncomingMessage]);
+
+  // Fetch messages for selected conversation
   const fetchMessages = useCallback(async (conversationId: number) => {
     setLoadingMessages(true);
     try {
@@ -236,7 +320,33 @@ export function AdminResponseChat() {
     setPreviewFiles([]);
   };
 
-  const handleSendText = async () => {
+  // Send typing notification
+  const sendTyping = useCallback((isTyping: boolean) => {
+    if (!wsClientRef.current?.connected || !selectedConversation) return;
+
+    wsClientRef.current.publish({
+      destination: `/app/admin.chat.typing/${selectedConversation}`,
+      body: JSON.stringify({ isTyping }),
+    });
+  }, [selectedConversation]);
+
+  // Handle typing input
+  const handleDraftChange = (value: string) => {
+    setDraft(value);
+
+    if (value.trim().length > 0) {
+      sendTyping(true);
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+      typingTimeoutRef.current = setTimeout(() => {
+        sendTyping(false);
+      }, 2000);
+    }
+  };
+
+  // Send text message via WebSocket
+  const handleSendText = useCallback(() => {
     if (!draft.trim() || !selectedConversation) return;
 
     const tempId = Date.now();
@@ -254,24 +364,35 @@ export function AdminResponseChat() {
     ]);
     setDraft("");
 
-    try {
-      await adminConversationAPI.sendMessage(selectedConversation, {
+    if (wsClientRef.current?.connected) {
+      wsClientRef.current.publish({
+        destination: `/app/admin.chat.send/${selectedConversation}`,
+        body: JSON.stringify({
+          conversationId: selectedConversation,
+          messageType: "TEXT",
+          content: draft.trim(),
+          attachments: [],
+        }),
+      });
+    } else {
+      // Fallback to REST API
+      adminConversationAPI.sendMessage(selectedConversation, {
         messageType: "TEXT",
         content: draft.trim(),
+      }).catch((error) => {
+        console.error("Lỗi khi gửi tin nhắn:", error);
+        toast.error("Không thể gửi tin nhắn");
+        setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
       });
-    } catch (error) {
-      console.error("Lỗi khi gửi tin nhắn:", error);
-      toast.error("Không thể gửi tin nhắn");
-      setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
     }
-  };
+  }, [draft, selectedConversation]);
 
-  const handleSendFiles = async () => {
+  // Send files via REST API
+  const handleSendFiles = useCallback(async () => {
     if (previewFiles.length === 0 || !selectedConversation) return;
 
     setUploadingImages(true);
     const filesToUpload = [...previewFiles];
-    const conversationId = selectedConversation;
     const tempId = Date.now();
 
     const imageUrls = filesToUpload.filter((img) => img.file.type.startsWith("image/")).map((img) => img.url);
@@ -315,6 +436,7 @@ export function AdminResponseChat() {
 
         if (!presignedData) continue;
 
+        // Upload directly to MinIO via presigned URL
         await adminMessageAPI.uploadToPresignedUrl(presignedData.presignedUrl, file, mimeType);
 
         uploadedAttachments.push({
@@ -325,12 +447,14 @@ export function AdminResponseChat() {
         });
       }
 
-      await adminConversationAPI.sendMessage(conversationId, {
+      // Send via REST API for file attachments
+      await adminConversationAPI.sendMessage(selectedConversation, {
         messageType: "FILE",
         attachments: uploadedAttachments,
       });
 
       setMessages((prev) => prev.map((msg) => (msg.id === tempId ? { ...msg, isUploading: false } : msg)));
+      toast.success("Đã gửi file");
     } catch (error) {
       console.error("Lỗi khi gửi file:", error);
       toast.error("Không thể gửi file");
@@ -338,9 +462,10 @@ export function AdminResponseChat() {
     } finally {
       setUploadingImages(false);
     }
-  };
+  }, [previewFiles, selectedConversation]);
 
-  const handleSend = () => {
+  // Send handler
+  const handleSend = useCallback(() => {
     if (previewFiles.length > 0) {
       handleSendFiles();
     }
@@ -348,10 +473,22 @@ export function AdminResponseChat() {
       handleSendText();
     }
     setShowEmoji(false);
-  };
+  }, [draft, previewFiles, handleSendText, handleSendFiles]);
 
   const handleEmojiSelect = (emoji: { native: string }) => {
     setDraft((prev) => prev + emoji.native);
+  };
+
+  // Handle file selection
+  const handleAddFiles = (files: FileList, type: "image" | "video") => {
+    const newFiles: PreviewFile[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const url = URL.createObjectURL(file);
+      previewUrlsRef.current.push(url);
+      newFiles.push({ file, url, type });
+    }
+    setPreviewFiles((prev) => [...prev, ...newFiles]);
   };
 
   useEffect(() => {
@@ -384,7 +521,7 @@ export function AdminResponseChat() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-8rem)] gap-4">
-      {/* Conversation List - Horizontal Scrollable (like client version) */}
+      {/* Conversation List - Horizontal Scrollable */}
       <div className="border-b border-zinc-200 bg-zinc-50 px-4 pt-3 dark:border-zinc-800 dark:bg-zinc-950 rounded-t-xl">
         {/* Header row: title + search */}
         <div className="mb-3 flex items-center justify-between gap-3">
@@ -607,10 +744,32 @@ export function AdminResponseChat() {
                   <Smile className="size-5" />
                 </button>
 
+                <label className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-orange-500 dark:hover:bg-zinc-700">
+                  <Paperclip className="size-5" />
+                  <input
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files) {
+                        const files = Array.from(e.target.files);
+                        files.forEach((file) => {
+                          const type = file.type.startsWith("image/") ? "image" : "video";
+                          const dataTransfer = new DataTransfer();
+                          dataTransfer.items.add(file);
+                          handleAddFiles(dataTransfer.files, type);
+                        });
+                        e.target.value = "";
+                      }
+                    }}
+                  />
+                </label>
+
                 <div className="relative flex-1">
                   <input
                     value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
+                    onChange={(e) => handleDraftChange(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();

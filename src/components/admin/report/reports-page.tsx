@@ -393,19 +393,23 @@ const ReportsPage = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchText);
-      setPage(1);
     }, 500);
     return () => clearTimeout(timer);
   }, [searchText]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
       const response = await getUserReportStats(debouncedSearch, page, pageSize);
-      if (response.status.code === "200" && response.data) {
-        const data = response.data as unknown;
-        setData(Array.isArray(data) ? (data as UserReportStats[]) : []);
-        setTotalRecords(Array.isArray(data) ? (data as UserReportStats[]).length > 0 ? 999 : 0 : 0);
+      if (response.data) {
+        setData(response.data);
+        if (response.page) {
+          setTotalRecords(response.page.total_elements);
+        }
       }
     } catch (error) {
       console.error("Lỗi khi tải người dùng:", error);

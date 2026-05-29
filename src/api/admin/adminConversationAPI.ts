@@ -11,7 +11,10 @@ export interface ConversationResponse {
   conversationId: number;
   creator: ParticipantInfo;
   participants: ParticipantInfo[];
-  lastMessage: string | { content: string | null; messageType: string | null } | null;
+  lastMessage:
+    | string
+    | { content: string | null; messageType: string | null }
+    | null;
   lastMessageAt: string | null;
   createdAt: string;
 }
@@ -63,11 +66,11 @@ const adminConversationAPI = {
    */
   getMyConversations: async (
     page: number = 0,
-    size: number = 50
+    size: number = 50,
   ): Promise<ApiResponse<ConversationResponse[]>> => {
-    const response = await axiosInstance.get<ApiResponse<ConversationResponse[]>>(
-      `/conversations/list?page=${page}&size=${size}`
-    );
+    const response = await axiosInstance.get<
+      ApiResponse<ConversationResponse[]>
+    >(`/conversations/list?page=${page}&size=${size}`);
     return response.data;
   },
 
@@ -77,11 +80,11 @@ const adminConversationAPI = {
    */
   getAllConversations: async (
     page: number = 0,
-    size: number = 50
+    size: number = 50,
   ): Promise<ApiResponse<ConversationResponse[]>> => {
-    const response = await axiosInstance.get<ApiResponse<ConversationResponse[]>>(
-      `/conversations/admin/all?page=${page}&size=${size}`
-    );
+    const response = await axiosInstance.get<
+      ApiResponse<ConversationResponse[]>
+    >(`/conversations/admin/all?page=${page}&size=${size}`);
     return response.data;
   },
 
@@ -92,10 +95,12 @@ const adminConversationAPI = {
   getMessages: async (
     conversationId: number,
     page: number = 0,
-    size: number = 100
+    size: number = 100,
   ): Promise<ApiResponse<ChatMessageResponse[]>> => {
-    const response = await axiosInstance.get<ApiResponse<ChatMessageResponse[]>>(
-      `/conversations/admin/messages/${conversationId}?page=${page}&size=${size}`
+    const response = await axiosInstance.get<
+      ApiResponse<ChatMessageResponse[]>
+    >(
+      `/message-admin/admin/messages/${conversationId}?page=${page}&size=${size}`,
     );
     return response.data;
   },
@@ -106,7 +111,7 @@ const adminConversationAPI = {
    */
   getUnreadCount: async (): Promise<ApiResponse<number>> => {
     const response = await axiosInstance.get<ApiResponse<number>>(
-      "/conversations/admin/unread-count"
+      "/conversations/admin/unread-count",
     );
     return response.data;
   },
@@ -126,11 +131,11 @@ const adminConversationAPI = {
         mimeType: string;
         fileSize: number;
       }>;
-    }
+    },
   ): Promise<ApiResponse<ChatMessageResponse>> => {
     const response = await axiosInstance.post<ApiResponse<ChatMessageResponse>>(
       `/conversations/admin/send/${conversationId}`,
-      data
+      data,
     );
     return response.data;
   },

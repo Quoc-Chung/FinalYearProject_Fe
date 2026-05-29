@@ -55,11 +55,24 @@ export interface FullReport {
   totalFollowers: number;
 }
 
+export interface PageInfo {
+  total_pages: number;
+  has_next: boolean;
+  has_previous: boolean;
+  current_page: number;
+  total_elements: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  page: PageInfo | null;
+}
+
 export const getUserReportStats = async (
   searchText?: string,
   page: number = 1,
   size: number = 10
-): Promise<ApiResponse<UserReportStats[]>> => {
+): Promise<PaginatedResponse<UserReportStats>> => {
   const params = new URLSearchParams();
   if (searchText) params.append("searchText", searchText);
   params.append("page", String(page));
@@ -67,7 +80,10 @@ export const getUserReportStats = async (
   const response = await axiosInstance.get<ApiResponse<UserReportStats[]>>(
     `/reports/users?${params.toString()}`
   );
-  return response.data;
+  return {
+    data: response.data.data as unknown as UserReportStats[],
+    page: response.data.page
+  };
 };
 
 export const getFullReport = async (): Promise<ApiResponse<FullReport>> => {
