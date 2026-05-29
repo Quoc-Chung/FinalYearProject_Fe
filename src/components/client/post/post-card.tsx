@@ -1225,10 +1225,10 @@ export function PostCard({
               setShowReactionPicker((p) => !p);
             }}
             className={[
-              "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
+              "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-150",
               userReaction
-                ? "border-blue-500/40 bg-blue-500/10 text-blue-300 shadow-sm shadow-blue-900/30"
-                : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300",
+                ? "border-blue-500/40 bg-blue-500/10 font-semibold text-zinc-900 shadow-sm shadow-blue-900/30 dark:border-blue-500/40 dark:bg-blue-500/10 dark:font-semibold dark:text-blue-300 dark:shadow-blue-900/30"
+                : "border-zinc-300 bg-white font-normal text-zinc-900 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100",
             ].join(" ")}
           >
             {userReaction ? (
@@ -1238,7 +1238,7 @@ export function PostCard({
             ) : topReactionEmoji ? (
               <span className="text-sm leading-none">{topReactionEmoji}</span>
             ) : (
-              <ThumbsUp className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+              <ThumbsUp className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
             )}
             <span className="tabular-nums text-[11px]">{reactionCount} cảm xúc</span>
           </button>
@@ -1247,11 +1247,11 @@ export function PostCard({
           <button
             type="button"
             onClick={handleOpenComments}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
           >
-            <MessageCircle className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <MessageCircle className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
             <span className="tabular-nums">{post.commentCount ?? 0}</span>
-            <span className="hidden text-[11px] text-zinc-600 group-hover:text-blue-400/60 sm:inline">
+            <span className="hidden text-[11px] text-zinc-600 group-hover:text-zinc-900 sm:inline">
               bình luận
             </span>
           </button>
@@ -1260,9 +1260,9 @@ export function PostCard({
           <button
             type="button"
             onClick={handleOpenShareDialog}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
           >
-            <Share2 className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <Share2 className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
             <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
           </button>
 
@@ -1271,9 +1271,9 @@ export function PostCard({
             <button
               type="button"
               onClick={handleOpenReviewDialog}
-              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
             >
-              <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+              <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
               <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
             </button>
           )}

@@ -476,7 +476,7 @@ function CommentTreeItem({
 
   return (
     <div className="relative">
-      <article className={`rounded-xl py-1 pr-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900/40 `}>
+      <article className={`rounded-xl py-1 pr-2 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/40 `}>
         <div className="flex gap-3">
           {/* Avatar */}
           <div className="w-8 shrink-0">
@@ -495,7 +495,7 @@ function CommentTreeItem({
                 {comment.author}
               </p>
               {comment.role ? (
-                <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                   {comment.role}
                 </span>
               ) : null}
@@ -523,7 +523,7 @@ function CommentTreeItem({
                       href={src}
                       target="_blank"
                       rel="noreferrer"
-                      className="block overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-700/90 dark:bg-zinc-950"
+                      className="block overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50 dark:border-zinc-700/90 dark:bg-zinc-950"
                     >
                       {isVideo ? (
                         <video
@@ -552,7 +552,7 @@ function CommentTreeItem({
                   className={`inline-flex items-center gap-1 transition-all ${
                     selectedReaction
                       ? "text-orange-500 font-medium dark:text-orange-400"
-                      : "hover:text-zinc-900 dark:hover:text-zinc-200"
+                      : "text-zinc-600 hover:text-zinc-900 dark:hover:text-zinc-200"
                   }`}
                   type="button"
                   onClick={() => {
@@ -596,7 +596,7 @@ function CommentTreeItem({
                 )}
               </div>
               <button
-                className="inline-flex items-center gap-1 hover:text-zinc-900 dark:hover:text-zinc-200"
+                className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                 type="button"
                 onClick={() => onOpenReply(comment.id)}
               >
@@ -604,7 +604,7 @@ function CommentTreeItem({
                 Bình luận
               </button>
               <button
-                className="inline-flex items-center gap-1 hover:text-zinc-900 dark:hover:text-zinc-200"
+                className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                 type="button"
                 onClick={() => onOpenShare(comment.id)}
               >
@@ -612,7 +612,7 @@ function CommentTreeItem({
                 Share
               </button>
               {hasReplies && (
-                <span className="rounded-full bg-zinc-200/90 px-2 py-0.5 text-[11px] text-zinc-700 dark:bg-zinc-800/90 dark:text-zinc-300">
+                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700 dark:bg-zinc-800/90 dark:text-zinc-300">
                   {comment.replies?.length} phản hồi
                 </span>
               )}
@@ -879,6 +879,8 @@ export function PostComments({
     }));
   }, [selectedReaction, reactionReport]);
 
+
+
   const topReactionEmoji = useMemo(() => {
     const report = reactionReport;
     if (!report?.reactionCounts) return null;
@@ -894,6 +896,9 @@ export function PostComments({
     const localReaction = apiToLocalReaction[top.type];
     return reactionMeta[localReaction]?.emoji ?? null;
   }, [reactionReport]);
+
+
+
 
   const fetchComments = useCallback(async () => {
     setLoadingComments(true);
@@ -950,7 +955,9 @@ export function PostComments({
     return () => window.clearTimeout(timer);
   }, [focusCommentInput]);
 
-  // tạo bình luận gốc, không có cha
+
+
+
   const handleSubmitComment = async () => {
     const content = commentInput.trim();
     if (!content && mainCommentImageFiles.length === 0) return;
@@ -1048,6 +1055,9 @@ export function PostComments({
       setIsSubmittingComment(false);
     }
   };
+
+
+
 
   // reply vào bình luận đã có sẵn
   const handleSubmitReply = async (targetCommentId: number) => {
@@ -1147,6 +1157,8 @@ export function PostComments({
       setIsSubmittingReply(false);
     }
   };
+
+
 
   const handleToggleReactionPicker = (commentId: number) => {
     setOpenReactionPickerFor((prev) => (prev === commentId ? null : commentId));
@@ -1314,6 +1326,8 @@ export function PostComments({
       },
     ];
 
+    
+
     const handleCopy = async () => {
       try {
         await navigator.clipboard.writeText(shareUrl);
@@ -1386,10 +1400,10 @@ export function PostComments({
           type="button"
           onClick={() => setActiveTab("reactions")}
           className={[
-            "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
+            "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-150",
             activeTab === "reactions"
-              ? "border-orange-500/40 text-pink-500/10 text-orange-600 shadow-sm shadow-orange-900/20 dark:text-orange-300 dark:shadow-orange-900/20"
-              : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/60 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+              ? "border-orange-500/40 bg-orange-500/10 font-semibold text-orange-600 shadow-sm shadow-orange-900/20 dark:border-orange-500/40 dark:bg-orange-500/10 dark:font-semibold dark:text-orange-300 dark:shadow-orange-900/20"
+              : "border-zinc-300 bg-white font-normal text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700/60 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
           ].join(" ")}
         >
           {userReaction ? (
@@ -1404,7 +1418,7 @@ export function PostComments({
                 "size-3.5 transition-transform duration-150 group-hover:scale-110",
                 activeTab === "reactions"
                   ? "text-orange-500 dark:text-orange-400"
-                  : "text-zinc-400 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300",
+                  : "text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-500 dark:group-hover:text-zinc-300",
               ].join(" ")}
             />
           )}
@@ -1425,10 +1439,10 @@ export function PostComments({
           type="button"
           onClick={() => setActiveTab("comments")}
           className={[
-            "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
+            "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-150",
             activeTab === "comments"
-              ? "border-blue-500/40 bg-blue-500/10 text-blue-600 shadow-sm shadow-blue-900/20 dark:text-blue-300 dark:shadow-blue-900/20"
-              : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/60 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+              ? "border-blue-500/40 bg-blue-500/10 font-semibold text-blue-600 shadow-sm shadow-blue-900/20 dark:border-blue-500/40 dark:bg-blue-500/10 dark:font-semibold dark:text-blue-300 dark:shadow-blue-900/20"
+              : "border-zinc-300 bg-white font-normal text-zinc-800 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700/60 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
           ].join(" ")}
         >
           <MessageCircle
@@ -1436,7 +1450,7 @@ export function PostComments({
               "size-3.5 transition-transform duration-150 group-hover:scale-110",
               activeTab === "comments"
                 ? "text-blue-500 dark:text-blue-400"
-                : "text-zinc-400 group-hover:text-zinc-600 dark:text-zinc-500 dark:group-hover:text-zinc-300",
+                : "text-zinc-500 group-hover:text-zinc-800 dark:text-zinc-500 dark:group-hover:text-zinc-300",
             ].join(" ")}
           />
           <span>{totalComments}</span>
@@ -1453,18 +1467,18 @@ export function PostComments({
         <button
           type="button"
           onClick={() => setPostShareDialogOpen(true)}
-          className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-600 transition-all duration-150 hover:border-emerald-600/40 hover:bg-emerald-500/10 hover:text-emerald-600 dark:border-zinc-700/60 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-emerald-600/40 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
+          className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-800 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700/60 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
         >
-          <Share2 className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-emerald-500 dark:text-zinc-500 dark:group-hover:text-emerald-400" />
+          <Share2 className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-800 dark:text-zinc-500 dark:group-hover:text-zinc-300" />
           <span className="hidden sm:inline">Chia sẻ</span>
         </button>
 
         <button
           type="button"
           onClick={(event) => event.stopPropagation()}
-          className="group inline-flex h-10 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-medium text-zinc-600 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-600 dark:border-zinc-700/60 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-blue-600/40 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
+          className="group inline-flex h-10 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-800 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700/60 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
         >
-          <ShieldCheck className="size-4 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-500 dark:text-zinc-500 dark:group-hover:text-blue-400" />
+          <ShieldCheck className="size-4 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-800 dark:text-zinc-500 dark:group-hover:text-zinc-300" />
           <span className="text-sm">Đánh giá</span>
         </button>
       </div>
@@ -1535,14 +1549,14 @@ export function PostComments({
                   <button
                     type="button"
                     onClick={() => setShowEmojiPicker((prev) => !prev)}
-                    className="grid size-7 place-items-center rounded-full text-base transition hover:bg-zinc-800"
+                    className="grid size-7 place-items-center rounded-full text-base transition hover:bg-zinc-200 dark:hover:bg-zinc-800"
                     title="Thêm emoji"
                   >
                     😊
                   </button>
                 </div>
                 {showEmojiPicker ? (
-                  <div className="absolute top-[calc(100%+8px)] right-0 z-20 flex flex-wrap gap-1 rounded-xl border border-zinc-700 bg-zinc-900 p-2 shadow-xl">
+                  <div className="absolute top-[calc(100%+8px)] right-0 z-20 flex flex-wrap gap-1 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                     {quickEmojis.map((emoji) => (
                       <button
                         key={emoji}
@@ -1551,7 +1565,7 @@ export function PostComments({
                           setCommentInput((prev) => `${prev}${emoji}`);
                           commentInputRef.current?.focus();
                         }}
-                        className="grid size-8 place-items-center rounded-md text-lg transition hover:bg-zinc-200 dark:hover:bg-zinc-800"
+                        className="grid size-8 place-items-center rounded-md text-lg transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
                       >
                         {emoji}
                       </button>
@@ -1766,17 +1780,17 @@ export function PostComments({
         </>
       ) : (
         /* Reactions tab */
-        <div className="mt-6 rounded-2xl border border-zinc-800/60 bg-linear-to-b from-zinc-900 to-zinc-950 p-5 shadow-xl shadow-black/20">
+        <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50/80 p-5 dark:border-zinc-800/60 dark:bg-zinc-900/40">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-zinc-200 dark:bg-zinc-800">
+              <div className="flex size-7 items-center justify-center rounded-lg bg-zinc-100 dark:bg-zinc-800">
                 <span className="text-sm">❤️</span>
               </div>
               <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                 Cảm xúc bài viết
               </h3>
             </div>
-            <span className="rounded-full border border-zinc-300 bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700/60 dark:bg-zinc-800/80 dark:text-zinc-300">
+            <span className="rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-medium text-zinc-700 dark:border-zinc-700/60 dark:bg-zinc-800/80 dark:text-zinc-300">
               {reactionCounts.all} lượt
             </span>
           </div>
@@ -1791,8 +1805,8 @@ export function PostComments({
                   className={[
                     "inline-flex items-center justify-between gap-1 rounded-full border px-2 py-1.5 text-xs font-medium shadow-sm transition-all duration-150",
                     selectedReaction === reaction
-                      ? "border-orange-500/60 text-pink-500/15 text-orange-600 shadow-orange-900/20 dark:text-orange-300 dark:shadow-orange-900/20"
-                      : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/60 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
+                      ? "border-orange-500/60 bg-orange-500/10 text-orange-600 shadow-orange-900/20 dark:border-orange-500/60 dark:bg-orange-500/10 dark:text-orange-300 dark:shadow-orange-900/20"
+                      : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700/60 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
                   ].join(" ")}
                 >
                   <span className="text-sm leading-none">
@@ -1803,8 +1817,8 @@ export function PostComments({
                     className={[
                       "rounded-full px-1.5 py-0.5 text-[10px] tabular-nums",
                       selectedReaction === reaction
-                        ? "text-pink-500/20 text-orange-600 dark:text-orange-300"
-                        : "bg-zinc-200 text-zinc-500 dark:bg-zinc-700/60 dark:text-zinc-500",
+                        ? "bg-orange-500/10 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300"
+                        : "bg-zinc-100 text-zinc-500 dark:bg-zinc-700/60 dark:text-zinc-500",
                     ].join(" ")}
                   >
                     {reactionCounts[reaction as keyof typeof reactionCounts] ??
@@ -1815,19 +1829,19 @@ export function PostComments({
             )}
           </div>
 
-          <div className="mb-3 h-px bg-linear-to-r from-transparent via-zinc-300 to-transparent dark:via-zinc-700/50" />
+          <div className="mb-3 h-px bg-zinc-200 dark:bg-zinc-700/50" />
 
-          <div className="max-h-[360px] space-y-1.5 overflow-y-auto pr-0.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-400 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700 [&::-webkit-scrollbar-track]:bg-transparent">
+          <div className="max-h-[360px] space-y-1.5 overflow-y-auto pr-0.5 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-300 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700 [&::-webkit-scrollbar-track]:bg-transparent">
             {filteredReactionUsers.map((u, index) => (
               <article
                 key={u.id}
-                className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800/60 dark:bg-zinc-900/40 dark:hover:border-zinc-700/60 dark:hover:bg-zinc-800/60"
+                className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800/60 dark:bg-zinc-900/40 dark:hover:border-zinc-700/60 dark:hover:bg-zinc-800/60"
                 style={{ animationDelay: `${index * 30}ms` }}
               >
                 <div className="relative shrink-0">
-                  <Avatar className="size-9 ring-1 ring-zinc-300 ring-offset-2 transition group-hover:ring-zinc-400 dark:ring-zinc-700/60 dark:ring-offset-zinc-950 dark:group-hover:ring-zinc-600">
+                  <Avatar className="size-9 ring-1 ring-zinc-200 ring-offset-2 transition group-hover:ring-zinc-300 dark:ring-zinc-700/60 dark:ring-offset-zinc-950 dark:group-hover:ring-zinc-600">
                     <AvatarImage src={u.avatarSrc} alt={u.name} />
-                    <AvatarFallback className="bg-zinc-200 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                    <AvatarFallback className="bg-zinc-100 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                       {u.name.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -1847,16 +1861,16 @@ export function PostComments({
                   className={[
                     "shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium transition",
                     u.reaction === "love"
-                      ? "border-pink-300 bg-pink-100 text-pink-700 dark:border-pink-800/50 dark:bg-pink-950/50 dark:text-pink-300"
+                      ? "border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-800/50 dark:bg-pink-950/50 dark:text-pink-300"
                       : u.reaction === "haha"
-                        ? "border-yellow-300 bg-yellow-100 text-yellow-700 dark:border-yellow-800/50 dark:bg-yellow-950/50 dark:text-yellow-300"
+                        ? "border-yellow-200 bg-yellow-50 text-yellow-700 dark:border-yellow-800/50 dark:bg-yellow-950/50 dark:text-yellow-300"
                         : u.reaction === "wow"
-                          ? "border-blue-300 bg-blue-100 text-blue-700 dark:border-blue-800/50 dark:bg-blue-950/50 dark:text-blue-300"
+                          ? "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800/50 dark:bg-blue-950/50 dark:text-blue-300"
                           : u.reaction === "sad"
-                            ? "border-indigo-300 bg-indigo-100 text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/50 dark:text-indigo-300"
+                            ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800/50 dark:bg-indigo-950/50 dark:text-indigo-300"
                             : u.reaction === "angry"
-                              ? "border-red-300 bg-red-100 text-red-700 dark:border-red-800/50 dark:bg-red-950/50 dark:text-red-300"
-                              : "border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:text-zinc-300",
+                              ? "border-red-200 bg-red-50 text-red-700 dark:border-red-800/50 dark:bg-red-950/50 dark:text-red-300"
+                              : "border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:text-zinc-300",
                   ].join(" ")}
                 >
                   {reactionMeta[u.reaction].label}

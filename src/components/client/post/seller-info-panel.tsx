@@ -29,54 +29,54 @@ function SellerInfoSkeleton() {
     <aside className="hidden w-[340px] shrink-0 xl:block">
       <div className="no-scrollbar sticky top-[50px] max-h-[calc(100vh-100px)] space-y-3 overflow-y-auto">
         {/* Seller info skeleton */}
-        <section className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 p-4">
+        <section className="rounded-2xl bg-white p-4 dark:bg-zinc-900/60">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
-              <div className="size-11 animate-pulse rounded-full bg-zinc-800" />
+              <div className="size-11 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="h-4 w-24 animate-pulse rounded bg-zinc-800" />
-                <div className="h-3 w-32 animate-pulse rounded bg-zinc-800" />
-                <div className="h-3 w-20 animate-pulse rounded bg-zinc-800" />
+                <div className="h-4 w-24 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-32 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-20 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
               </div>
             </div>
 
             <div className="flex gap-1.5">
-              <div className="h-6 w-20 animate-pulse rounded-full bg-zinc-800" />
-              <div className="h-6 w-24 animate-pulse rounded-full bg-zinc-800" />
+              <div className="h-6 w-20 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+              <div className="h-6 w-24 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="rounded-md bg-zinc-900 px-2 py-2 text-center">
-                  <div className="mx-auto h-5 w-8 animate-pulse rounded bg-zinc-800" />
-                  <div className="mx-auto mt-1 h-2 w-10 animate-pulse rounded bg-zinc-800" />
+                <div key={i} className="rounded-md bg-zinc-100 px-2 py-2 text-center dark:bg-zinc-800">
+                  <div className="mx-auto h-5 w-8 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                  <div className="mx-auto mt-1 h-2 w-10 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
                 </div>
               ))}
             </div>
 
             <div className="space-y-2">
-              <div className="h-3 w-full animate-pulse rounded bg-zinc-800" />
-              <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-800" />
+              <div className="h-3 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+              <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
             </div>
 
-            <div className="h-9 w-full animate-pulse rounded-lg bg-zinc-800" />
-            <div className="h-9 w-full animate-pulse rounded-lg bg-zinc-800" />
+            <div className="h-9 w-full animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-700" />
+            <div className="h-9 w-full animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-700" />
           </div>
         </section>
 
         {/* Posts section skeleton */}
-        <section className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 p-4">
+        <section className="rounded-2xl bg-white p-4 dark:bg-zinc-900/60">
           <div className="mb-2 flex items-center justify-between">
-            <div className="h-3 w-32 animate-pulse rounded bg-zinc-800" />
-            <div className="h-3 w-16 animate-pulse rounded bg-zinc-800" />
+            <div className="h-3 w-32 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+            <div className="h-3 w-16 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
           </div>
           <div className="space-y-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="flex items-center gap-2 rounded-md bg-zinc-900 p-2">
-                <div className="size-8 animate-pulse rounded bg-zinc-800" />
+              <div key={i} className="flex items-center gap-2 rounded-md bg-zinc-100 p-2 dark:bg-zinc-800">
+                <div className="size-8 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="h-3 w-full animate-pulse rounded bg-zinc-800" />
-                  <div className="h-3 w-16 animate-pulse rounded bg-zinc-800" />
+                  <div className="h-3 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                  <div className="h-3 w-16 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
                 </div>
               </div>
             ))}
@@ -84,29 +84,29 @@ function SellerInfoSkeleton() {
         </section>
 
         {/* Categories & Rules skeleton */}
-        <section className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 p-4">
-          <div className="mb-3 h-3 w-24 animate-pulse rounded bg-zinc-800" />
+        <section className="rounded-2xl bg-white p-4 dark:bg-zinc-900/60">
+          <div className="mb-3 h-3 w-24 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
           <div className="mb-4 grid grid-cols-2 gap-2">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-9 animate-pulse rounded-lg bg-zinc-800" />
+              <div key={i} className="h-9 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-700" />
             ))}
           </div>
 
-          <div className="mb-3 h-3 w-32 animate-pulse rounded bg-zinc-800" />
+          <div className="mb-3 h-3 w-32 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
           <div className="space-y-2.5">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex items-start gap-2 rounded-md bg-zinc-900 px-2.5 py-2">
-                <div className="size-5 animate-pulse rounded-full bg-zinc-800" />
-                <div className="h-3 flex-1 animate-pulse rounded bg-zinc-800" />
+              <div key={i} className="flex items-start gap-2 rounded-md bg-zinc-100 px-2.5 py-2 dark:bg-zinc-800">
+                <div className="size-5 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 flex-1 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
               </div>
             ))}
           </div>
 
-          <div className="my-3 h-px bg-zinc-800" />
+          <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-700" />
 
           <div className="grid grid-cols-2 gap-1">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-6 animate-pulse rounded-md bg-zinc-800" />
+              <div key={i} className="h-6 animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-700" />
             ))}
           </div>
         </section>

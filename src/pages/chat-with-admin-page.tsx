@@ -754,32 +754,6 @@ export function ChatWithAdminPage() {
               </div>
             </div>
 
-            {/* Common Issues */}
-            <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
-              <h4 className="mb-3 flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-                <HelpCircle className="size-4 text-orange-500" />
-                Câu hỏi thường gặp
-              </h4>
-              <div className="space-y-2">
-                <button className="flex w-full items-center gap-2 rounded-lg bg-zinc-50 p-2 text-left text-sm text-zinc-600 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
-                  <Shield className="size-3 text-green-500" />
-                  Báo cáo lừa đảo
-                </button>
-                <button className="flex w-full items-center gap-2 rounded-lg bg-zinc-50 p-2 text-left text-sm text-zinc-600 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
-                  <HelpCircle className="size-3 text-blue-500" />
-                  Hướng dẫn sử dụng
-                </button>
-                <button className="flex w-full items-center gap-2 rounded-lg bg-zinc-50 p-2 text-left text-sm text-zinc-600 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
-                  <Clock className="size-3 text-yellow-500" />
-                  Chính sách hoàn tiền
-                </button>
-                <button className="flex w-full items-center gap-2 rounded-lg bg-zinc-50 p-2 text-left text-sm text-zinc-600 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
-                  <MessageSquare className="size-3 text-purple-500" />
-                  Khiếu nại bài đăng
-                </button>
-              </div>
-            </div>
-
             {/* Working Hours */}
             <div className="p-4">
               <div className="space-y-2 text-sm">

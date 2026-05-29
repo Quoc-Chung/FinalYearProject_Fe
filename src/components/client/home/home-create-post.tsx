@@ -176,7 +176,16 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
           brandAPI.getAllData(),
         ]);
         if (categoryRes.data) setCategories(categoryRes.data);
-        if (brandRes) setBrands(brandRes);
+        // Ensure brands is always an array
+        if (Array.isArray(brandRes)) {
+          setBrands(brandRes);
+        } else if (brandRes && typeof brandRes === 'object') {
+          // Handle nested data format
+          const brandData = (brandRes as any).data?.[0] || (brandRes as any).data || [];
+          setBrands(Array.isArray(brandData) ? brandData : []);
+        } else {
+          setBrands([]);
+        }
 
         if (user?.userId) {
           const addressRes = await getUserAddressesApi(user.userId);

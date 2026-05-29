@@ -55,7 +55,7 @@ function mapApiSellerToProfile(sellerInfo: PostSellerInfo): SellerProfile {
     totalDeals: Math.floor(Math.random() * 50) + 1,
     stats: [
       { label: "Đánh giá", value: sellerInfo.rating.toFixed(1) },
-      { label: "Tin đăng", value: String(sellerInfo.postSellerList?.length || 0) },
+      { label: "Số bài đăng", value: String(sellerInfo.postSellerList?.length || 0) },
       { label: "Theo dõi", value: String(Math.floor(sellerInfo.countFlow)) },
     ],
     location: sellerInfo.addressLine,

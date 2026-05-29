@@ -37,12 +37,9 @@ export function FollowSidebar({
         {/* ── Selected User Info Card ── */}
         <Card className="border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70">
           <CardHeader className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
-            <CardTitle className="text-base text-zinc-900 dark:text-zinc-50">
+            <CardTitle className="text-base text-zinc-900 dark:text-zinc-50 text-center">
               Thông tin người dùng
             </CardTitle>
-            <CardDescription className="text-zinc-600 dark:text-zinc-400">
-              {selectedUser ? `@${selectedUser.username}` : "Chọn người dùng để xem"}
-            </CardDescription>
           </CardHeader>
 
           {selectedUser ? (
@@ -103,7 +100,7 @@ export function FollowSidebar({
                       : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                   }`}
                 >
-                  {isFollowing ? (
+                  {!isFollowing ? (
                     <>
                       <UserCheck className="mr-1.5 size-3.5" />
                       Đã theo dõi

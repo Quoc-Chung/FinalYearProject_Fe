@@ -53,8 +53,8 @@ const brandAPI = {
     return response.data;
   },
   getAllData: async (): Promise<Brand[]> => {
-    const response = await axiosInstance.get<{ status: any; data: Brand[][] }>("/brand/get-all-brand");
-    return response.data.data[0] || [];
+    const response = await axiosInstance.get<{ status: any; data: Brand[] }>("/brand/get-all-brand");
+    return response.data.data || [];
   },
 
   add: async (data: BrandFormData): Promise<ApiResponse<Brand[]>> => {
