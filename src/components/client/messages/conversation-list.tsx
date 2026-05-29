@@ -51,18 +51,18 @@ export function ConversationList({
   isLoading,
 }: ConversationListProps) {
   return (
-    <div className="border-b border-zinc-800 bg-zinc-950 px-4">
+    <div className="border-b border-zinc-200 bg-zinc-50 px-4 dark:border-zinc-800 dark:bg-zinc-950">
       {/* Header row: title + search */}
       <div className="mb-3 flex items-center justify-between gap-3 pt-3">
-        <h2 className="shrink-0 text-base font-semibold text-zinc-100">
+        <h2 className="shrink-0 text-base font-semibold text-zinc-900 dark:text-zinc-100">
           Tin nhắn
         </h2>
         <div className="relative flex flex-1 justify-center">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
           <input
             type="text"
             placeholder="Tìm kiếm..."
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-1.5 pl-9 pr-3 text-sm text-zinc-100 placeholder-zinc-500 focus:border-orange-500 focus:outline-none"
+            className="w-full rounded-lg border border-zinc-300 bg-white py-1.5 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
           />
         </div>
       </div>
@@ -72,7 +72,7 @@ export function ConversationList({
         {isLoading ? (
           <ConversationSkeleton length={conversations.length} />
         ) : conversations.length === 0 ? (
-          <p className="py-2 text-xs text-zinc-500">
+          <p className="py-2 text-xs text-zinc-500 dark:text-zinc-500">
             Chưa có cuộc trò chuyện nào
           </p>
         ) : (
@@ -82,12 +82,12 @@ export function ConversationList({
               onClick={() => onSelect(conv.id)}
               className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${selectedId === conv.id
                 ? "bg-orange-500/20"
-                : "hover:bg-zinc-800/60"
+                : "hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
                 }`}
             >
               {/* Avatar with online dot + unread badge */}
               <div className="relative">
-                <Avatar className="size-11 bg-zinc-800 text-zinc-200">
+                <Avatar className="size-11 bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                   {conv.avatar && <AvatarImage src={conv.avatar} />}
                   <AvatarFallback className="text-xs">
                     {conv.username.slice(0, 2).toUpperCase()}
@@ -95,7 +95,7 @@ export function ConversationList({
                 </Avatar>
 
                 {conv.isOnline && (
-                  <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-zinc-950 bg-green-500" />
+                  <span className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-zinc-50 bg-green-500 dark:border-zinc-950" />
                 )}
 
                 {conv.unread > 0 && (
@@ -108,10 +108,10 @@ export function ConversationList({
               {/* Username truncated */}
               <span
                 className={`max-w-[60px] truncate text-[11px] ${selectedId === conv.id
-                  ? "font-semibold text-orange-400"
+                  ? "font-semibold text-orange-600 dark:text-orange-400"
                   : conv.unread > 0
-                    ? "font-semibold text-zinc-100"
-                    : "text-zinc-400"
+                    ? "font-semibold text-zinc-900 dark:text-zinc-100"
+                    : "text-zinc-600 dark:text-zinc-400"
                   }`}
               >
                 {conv.username.split(".")[0]}

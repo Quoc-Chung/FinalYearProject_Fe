@@ -2,7 +2,7 @@ import { login } from "@/assets/sign-in"
 
 export function AuthHero() {
   return (
-    <aside className="relative hidden h-[1250px] w-full max-w-[920px] self-center overflow-hidden rounded-r-3xl border border-zinc-800 border-l-0 bg-zinc-950 lg:block xl:h-[870px]">
+    <aside className="relative hidden h-[1250px] w-full max-w-[920px] self-center overflow-hidden rounded-r-3xl border border-zinc-200 border-l-0 bg-zinc-50 lg:block xl:h-[870px] dark:border-zinc-800 dark:bg-zinc-950">
       <img
         src={login}
         alt="Tech marketplace preview"

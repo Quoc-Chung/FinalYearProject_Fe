@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useTheme } from "next-themes";
 
 import { HomePage } from "@/pages/home-page";
 import { SignInPage } from "@/pages/sign-in-page";
@@ -12,6 +13,7 @@ import { MyPostsPage } from "@/pages/my-posts-page";
 import { PostDetailPage } from "@/pages/post-detail-page";
 import { CategoryPostsPage } from "@/pages/category-posts-page";
 import { AccountSettingsPage } from "@/pages/account-settings-page";
+import { AdminSettingsPage } from "@/pages/admin-settings-page";
 import { HelpGuidePage } from "@/pages/help-guide-page";
 import { SocialCallbackPage } from "@/pages/social-callback-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
@@ -39,11 +41,13 @@ import { PublicOnlyRoute } from "./components/client/auth/route-guard";
 import { AdminRoute } from "./components/client/auth/route-guard";
 import { FollowPage } from "./pages/follow-page";
 function App() {
+  const { resolvedTheme } = useTheme();
+  
   return (
     <TokenRefreshGate>
       <BrowserRouter>
         <TooltipProvider>
-          <div className="dark min-h-screen bg-[#0a0a0b] text-zinc-100">
+          <div className={`min-h-screen ${resolvedTheme === 'dark' ? 'dark bg-[#0a0a0b]' : 'light bg-zinc-50'} text-zinc-100 dark:text-zinc-100`}>
             <Routes>
               {/* Protected */}
               <Route element={<ProtectedRoute />}>
@@ -88,6 +92,7 @@ function App() {
                   <Route path="/admin/brands" element={<BrandManagement />} />
                   <Route path="/admin/posts" element={<PostManagement />} />
                   <Route path="/admin/reports" element={<AdminReportPage />} />
+                  <Route path="/admin/settings" element={<AdminSettingsPage />} />
                 </Route>
                 <Route path="/admin/posts/pending" element={<AdminPendingPostPage />} />
                 <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />

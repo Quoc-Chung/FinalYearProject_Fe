@@ -66,50 +66,50 @@ export function SignupForm() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-900/80 p-6 backdrop-blur">
-      <p className="text-sm font-medium text-emerald-300">Create account</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-50">
+    <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white/80 p-6 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
+      <p className="text-sm font-medium text-emerald-600 dark:text-emerald-300">Create account</p>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
         Tạo tài khoản mới
       </h1>
-      <p className="mt-2 text-sm text-zinc-400">
+      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         Đăng ký nhanh để bắt đầu đăng bài, chat và mua bán.
       </p>
 
       <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-zinc-300">Họ và tên</span>
+          <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Họ và tên</span>
           <Input
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Nhập họ và tên của bạn"
-            className="h-11 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
+            className="h-11 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-zinc-300">Email</span>
+          <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Email</span>
           <Input
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder="Nhập email của bạn..."
-            className="h-11 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
+            className="h-11 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-zinc-300">Mật khẩu</span>
+          <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Mật khẩu</span>
           <Input
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder="Nhập mật khẩu của bạn..."
-            className="h-11 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
+            className="h-11 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
           />
         </label>
 
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-zinc-300">
+          <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
             Xác nhận mật khẩu
           </span>
           <Input
@@ -117,24 +117,24 @@ export function SignupForm() {
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
             placeholder="Nhập lại mật khẩu vừa tạo"
-            className="h-11 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
+            className="h-11 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500"
           />
         </label>
 
         <Button
           type="submit"
           disabled={!canSubmit}
-          className="h-11 w-full bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+          className="h-11 w-full bg-zinc-900 text-zinc-100 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           {isLoading ? "Đang tạo tài khoản..." : "Đăng ký"}
         </Button>
       </form>
 
-      <p className="mt-4 text-center text-xs text-zinc-400">
+      <p className="mt-4 text-center text-xs text-zinc-600 dark:text-zinc-400">
         Đã có tài khoản?
         <Link
           to="/sign-in"
-          className="ml-1 font-semibold text-emerald-300 hover:text-emerald-200"
+          className="ml-1 font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-300 dark:hover:text-emerald-200"
         >
           Đăng nhập
         </Link>

@@ -91,7 +91,7 @@ const bottomItems: MenuItem[] = [
 
 function SectionTitle({ title }: { title: string }) {
   return (
-    <p className="mb-2 px-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase">
+    <p className="mb-2 px-2 text-[11px] font-semibold tracking-[0.08em] text-zinc-500 uppercase dark:text-zinc-500">
       {title}
     </p>
   );
@@ -114,18 +114,18 @@ function SidebarLink({
 }) {
   const badgeColor =
     badgeType === "red"
-      ? "bg-red-500/20 text-red-400"
+      ? "bg-red-500/20 text-red-600 dark:bg-red-500/20 dark:text-red-400"
       : badgeType === "amber"
-        ? "bg-amber-500/20 text-amber-400"
-        : "bg-emerald-500/20 text-emerald-400";
+        ? "bg-amber-500/20 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400"
+        : "bg-emerald-500/20 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400";
 
   return (
     <button
       className={[
         "group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition-colors",
         active
-          ? "bg-zinc-800 text-zinc-100"
-          : "text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100",
+          ? "bg-zinc-800 text-zinc-100 dark:bg-zinc-800 dark:text-zinc-100"
+          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
       ].join(" ")}
       type="button"
       onClick={onClick}
@@ -136,7 +136,7 @@ function SidebarLink({
         <span
           className={[
             "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold",
-            active ? "bg-white/20 text-white" : badgeColor,
+            active ? "bg-white/20 text-white dark:bg-white/20 dark:text-white" : badgeColor,
           ].join(" ")}
         >
           {badge}
@@ -157,20 +157,20 @@ export function LeftSidebarAdmin() {
       : location.pathname.startsWith(path);
 
   return (
-    <aside className="no-scrollbar sticky top-0 flex h-screen w-[300px] shrink-0 flex-col overflow-y-auto rounded-2xl bg-black px-3 pt-3 pb-3">
+    <aside className="no-scrollbar sticky top-0 flex h-screen w-[300px] shrink-0 flex-col overflow-y-auto rounded-2xl bg-white px-3 pt-3 pb-3 dark:bg-black">
       {/* Logo */}
-      <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
+      <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-900">
         <div>
-          <Avatar className="h-9 w-9 rounded-full bg-zinc-700">
+          <Avatar className="h-9 w-9 rounded-full bg-zinc-200 dark:bg-zinc-700">
             <AvatarImage src={technologicalAdvancement} alt="TechCycle Logo" />
             <AvatarFallback>TC</AvatarFallback>
           </Avatar>
         </div>
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-zinc-100">
+          <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
             TechCycle
           </p>
-          <p className="truncate text-[11px] text-emerald-400">Quản trị viên</p>
+          <p className="truncate text-[11px] text-emerald-600 dark:text-emerald-400">Quản trị viên</p>
         </div>
       </div>
 
@@ -197,7 +197,7 @@ export function LeftSidebarAdmin() {
       </div>
 
       {/* Bottom */}
-      <div className="mt-4 border-t border-zinc-800 pt-3 space-y-1">
+      <div className="mt-4 border-t border-zinc-200 pt-3 space-y-1 dark:border-zinc-800">
         {bottomItems.map((item) => (
           <SidebarLink
             key={item.label}
@@ -215,19 +215,19 @@ export function LeftSidebarAdmin() {
 
       {/* Logout Dialog */}
       <Dialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
-        <DialogContent className="max-w-sm border border-zinc-700 bg-zinc-900 text-zinc-100">
+        <DialogContent className="max-w-sm border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
           <DialogHeader>
-            <DialogTitle className="text-zinc-100">
+            <DialogTitle className="text-zinc-900 dark:text-zinc-100">
               Xác nhận đăng xuất
             </DialogTitle>
-            <DialogDescription className="text-zinc-400">
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Bạn có chắc chắn muốn đăng xuất khỏi tài khoản admin không?
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-2 gap-2">
             <Button
               variant="outline"
-              className="border-zinc-600 text-zinc-300 hover:bg-zinc-800"
+              className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
               onClick={() => setIsLogoutDialogOpen(false)}
             >
               Hủy

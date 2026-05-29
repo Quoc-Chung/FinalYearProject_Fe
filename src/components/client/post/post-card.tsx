@@ -136,13 +136,13 @@ function LightboxDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-none w-[min(800px,calc(100vw-4rem))] gap-0 overflow-hidden border border-zinc-800 bg-zinc-950 p-0"
+        className="sm:max-w-none w-[min(800px,calc(100vw-4rem))] gap-0 overflow-hidden border border-zinc-200 bg-white p-0 dark:border-zinc-800 dark:bg-zinc-950"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex">
           {/* ── Media chính ── */}
           <div
-            className="relative flex flex-1 items-center justify-center bg-zinc-950"
+            className="relative flex flex-1 items-center justify-center bg-zinc-100 dark:bg-zinc-950"
             style={{ minHeight: 360, maxHeight: "75vh" }}
           >
             {isVideo ? (
@@ -165,14 +165,14 @@ function LightboxDialog({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="absolute right-2.5 top-2.5 rounded-md border border-zinc-700 bg-zinc-900/80 p-1.5 text-zinc-400 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+              className="absolute right-2.5 top-2.5 rounded-md border border-zinc-300 bg-white/80 p-1.5 text-zinc-600 backdrop-blur-sm transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <X className="size-3.5" />
             </button>
 
             {/* Counter — overlay dưới giữa */}
             {items.length > 1 && (
-              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-zinc-700 bg-black/60 px-3 py-0.5 text-xs text-zinc-500 backdrop-blur-sm">
+              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-zinc-300 bg-white/80 px-3 py-0.5 text-xs text-zinc-600 backdrop-blur-sm dark:border-zinc-700 dark:bg-black/60 dark:text-zinc-500">
                 {current + 1} / {items.length}
               </span>
             )}
@@ -183,14 +183,14 @@ function LightboxDialog({
                 <button
                   type="button"
                   onClick={prev}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-300 bg-white/80 p-2 text-zinc-700 backdrop-blur-sm transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-300 bg-white/80 p-2 text-zinc-700 backdrop-blur-sm transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   <ChevronRight className="size-5" />
                 </button>
@@ -200,7 +200,7 @@ function LightboxDialog({
 
           {/* ── Thumbnail dọc bên phải ── */}
           {items.length > 1 && (
-            <div className="flex w-[76px] shrink-0 flex-col gap-1.5 overflow-y-auto border-l border-zinc-800 bg-zinc-950 p-2">
+            <div className="flex w-[76px] shrink-0 flex-col gap-1.5 overflow-y-auto border-l border-zinc-200 bg-zinc-50 p-2 dark:border-zinc-800 dark:bg-zinc-950">
               {items.map((it, idx) => {
                 const thumb =
                   it.mediaType === "VIDEO" ? it.thumbnailUrl : it.publicUrl;
@@ -215,8 +215,8 @@ function LightboxDialog({
                     className={[
                       "relative aspect-square w-full shrink-0 overflow-hidden rounded-md border-2 transition",
                       idx === current
-                        ? "border-zinc-100"
-                        : "border-zinc-800 opacity-50 hover:opacity-90",
+                        ? "border-zinc-400 dark:border-zinc-100"
+                        : "border-zinc-300 opacity-50 hover:opacity-90 dark:border-zinc-800",
                     ].join(" ")}
                   >
                     {thumb ? (
@@ -226,8 +226,8 @@ function LightboxDialog({
                         className="size-full object-cover"
                       />
                     ) : (
-                      <div className="flex size-full items-center justify-center bg-zinc-800">
-                        <ImageIcon className="size-3.5 text-zinc-500" />
+                      <div className="flex size-full items-center justify-center bg-zinc-200 dark:bg-zinc-800">
+                        <ImageIcon className="size-3.5 text-zinc-500 dark:text-zinc-500" />
                       </div>
                     )}
                     {it.mediaType === "VIDEO" && (
@@ -339,20 +339,20 @@ function SavePostDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="border border-zinc-700 bg-zinc-900 text-zinc-100 sm:max-w-sm"
+        className="border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-sm"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
         {step === "confirm" ? (
           <>
-            <DialogTitle className="text-zinc-50">Lưu bài viết?</DialogTitle>
-            <DialogDescription className="text-zinc-400">
+            <DialogTitle className="text-zinc-900 dark:text-zinc-50">Lưu bài viết?</DialogTitle>
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Bạn có muốn lưu bài viết này vào bộ sưu tập của mình không?
             </DialogDescription>
             <div className="mt-2 flex justify-end gap-2">
               <Button
                 variant="outline"
-                className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                className="border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:bg-zinc-800"
                 onClick={() => onOpenChange(false)}
               >
                 Huỷ
@@ -367,21 +367,21 @@ function SavePostDialog({
           </>
         ) : (
           <>
-            <DialogTitle className="text-zinc-50">
+            <DialogTitle className="text-zinc-900 dark:text-zinc-50">
               Chọn bộ sưu tập
             </DialogTitle>
-            <DialogDescription className="text-zinc-400">
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Chọn hoặc tạo mới bộ sưu tập để lưu bài viết vào.
             </DialogDescription>
 
             {/* Dropdown / list bộ sưu tập */}
             <div className="mt-1 max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {loadingCollections ? (
-                <div className="flex items-center justify-center py-8 text-sm text-zinc-500">
+                <div className="flex items-center justify-center py-8 text-sm text-zinc-600 dark:text-zinc-500">
                   Đang tải...
                 </div>
               ) : collections.length === 0 ? (
-                <p className="py-4 text-center text-sm text-zinc-500">
+                <p className="py-4 text-center text-sm text-zinc-600 dark:text-zinc-500">
                   Chưa có bộ sưu tập nào.
                 </p>
               ) : (
@@ -393,15 +393,15 @@ function SavePostDialog({
                     className={[
                       "flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition",
                       selectedId === col.collectionId
-                        ? "border-zinc-100 bg-zinc-800 text-zinc-50"
-                        : "border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-800/60",
+                        ? "border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50"
+                        : "border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                     ].join(" ")}
                   >
                     <span className="flex-1 truncate font-medium">
                       {col.name}
                     </span>
                     {col.isDefault && (
-                      <span className="shrink-0 rounded-full border border-zinc-700 px-2 py-0.5 text-[10px] text-zinc-500">
+                      <span className="shrink-0 rounded-full border border-zinc-300 dark:border-zinc-700 px-2 py-0.5 text-[10px] text-zinc-600 dark:text-zinc-500">
                         Mặc định
                       </span>
                     )}
@@ -427,7 +427,7 @@ function SavePostDialog({
                     if (e.key === "Escape") setShowAddNew(false);
                   }}
                   placeholder="Tên bộ sưu tập..."
-                  className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
+                  className="flex-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
                 />
                 <Button
                   size="sm"
@@ -440,7 +440,7 @@ function SavePostDialog({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                  className="border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:bg-zinc-800"
                   onClick={() => {
                     setShowAddNew(false);
                     setNewName("");
@@ -453,17 +453,17 @@ function SavePostDialog({
               <button
                 type="button"
                 onClick={() => setShowAddNew(true)}
-                className="mt-1 flex w-full items-center gap-2 rounded-xl border border-dashed border-zinc-700 px-3 py-2.5 text-sm text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+                className="mt-1 flex w-full items-center gap-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 px-3 py-2.5 text-sm text-zinc-600 dark:text-zinc-400 transition hover:border-zinc-400 dark:hover:border-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
               >
                 <span className="text-lg leading-none">+</span>
                 Tạo bộ sưu tập mới
               </button>
             )}
 
-            <div className="mt-2 flex justify-end gap-2 border-t border-zinc-800 pt-3">
+            <div className="mt-2 flex justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800 pt-3">
               <Button
                 variant="outline"
-                className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                className="border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:bg-zinc-800"
                 onClick={() => setStep("confirm")}
               >
                 Quay lại
@@ -523,8 +523,8 @@ function MediaGrid({
             className="size-full object-cover transition duration-200 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-zinc-900">
-            <div className="rounded-xl bg-zinc-800 p-4">
+          <div className="flex size-full items-center justify-center bg-white dark:bg-zinc-900">
+            <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
               <Smartphone className="size-7 text-indigo-300" />
             </div>
           </div>
@@ -543,17 +543,17 @@ function MediaGrid({
 
   if (count === 0) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-        <div className="flex items-center justify-center bg-zinc-900">
-          <div className="rounded-xl bg-zinc-800 p-4">
+      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <div className="flex items-center justify-center bg-white dark:bg-zinc-900">
+          <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
             <Smartphone className="size-7 text-indigo-300" />
           </div>
         </div>
         <div className="grid grid-rows-2 gap-2 p-2">
-          <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+          <div className="flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900">
             <ImageIcon className="size-5 text-emerald-300" />
           </div>
-          <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+          <div className="flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900">
             <ThumbsUp className="size-5 text-amber-300" />
           </div>
         </div>
@@ -563,7 +563,7 @@ function MediaGrid({
 
   if (count === 1) {
     return (
-      <div className="mb-4 h-[360px] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+      <div className="mb-4 h-[360px] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
         <Cell item={items[0]} index={0} className="h-full w-full" />
       </div>
     );
@@ -571,7 +571,7 @@ function MediaGrid({
 
   if (count === 2) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-2">
+      <div className="mb-4 grid h-[360px] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-2">
         <Cell item={items[0]} index={0} className="h-full" />
         <Cell item={items[1]} index={1} className="h-full" />
       </div>
@@ -580,7 +580,7 @@ function MediaGrid({
 
   if (count === 3) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
         <Cell
           item={items[0]}
           index={0}
@@ -596,7 +596,7 @@ function MediaGrid({
 
   const remaining = count - 3;
   return (
-    <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+    <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
       <Cell
         item={items[0]}
         index={0}
@@ -880,10 +880,10 @@ export function PostCard({
         : "Đang bán";
   const listingButtonClass =
     listingStatus === "sold"
-      ? "border-zinc-600 bg-zinc-800/80 text-zinc-300"
+      ? "border-zinc-300 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
       : listingStatus === "hidden"
         ? "border-amber-700/60 bg-amber-950/40 text-amber-200"
-        : "border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-800";
+        : "border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800";
 
         function ShareDialog({
           open,
@@ -906,7 +906,7 @@ export function PostCard({
                   <path d="M8.7 15.9L4.8 12l3.9-3.9c.39-.39.39-1.01 0-1.4-.39-.39-1.01-.39-1.4 0l-4.59 4.59c-.39.39-.39 1.02 0 1.41l4.59 4.6c.39.39 1.01.39 1.4 0 .39-.39.39-1.01 0-1.41zm6.6 0l3.9-3.9-3.9-3.9c-.39-.39-.39-1.01 0-1.4.39-.39 1.01-.39 1.4 0l4.59 4.59c.39.39.39 1.02 0 1.41l-4.59 4.6c-.39.39-1.01.39-1.4 0-.39-.39-.39-1.01 0-1.41z" />
                 </svg>
               ),
-              bg: "bg-zinc-700",
+              bg: "bg-zinc-200 dark:bg-zinc-700",
               action: () => {
                 navigator.clipboard.writeText(
                   `<iframe src="${shareUrl}" width="560" height="315" frameborder="0" allowfullscreen></iframe>`,
@@ -1006,8 +1006,8 @@ export function PostCard({
       
           return (
             <Dialog open={open} onOpenChange={onOpenChange}>
-              <DialogContent className="border border-zinc-700 bg-zinc-900 text-zinc-100 sm:max-w-md">
-                <DialogTitle className="text-center text-zinc-50">
+              <DialogContent className="border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-md">
+                <DialogTitle className="text-center text-zinc-900 dark:text-zinc-50">
                   {title}
                 </DialogTitle>
                 <DialogDescription className="sr-only">
@@ -1015,7 +1015,7 @@ export function PostCard({
                 </DialogDescription>
       
                 {/* App icons row */}
-                <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700">
+                <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-300 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700">
                   {shareApps.map((app) => (
                     <button
                       key={app.name}
@@ -1030,16 +1030,16 @@ export function PostCard({
                       >
                         {app.icon}
                       </div>
-                      <span className="text-[11px] text-zinc-400">{app.name}</span>
+                      <span className="text-[11px] text-zinc-600 dark:text-zinc-400">{app.name}</span>
                     </button>
                   ))}
                 </div>
       
-                <div className="my-1 h-px bg-zinc-800" />
+                <div className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
       
                 {/* Copy link row */}
-                <div className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/70 p-3">
-                  <p className="min-w-0 flex-1 truncate text-sm text-zinc-300">
+                <div className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3">
+                  <p className="min-w-0 flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
                     {shareUrl}
                   </p>
                   <button
@@ -1049,7 +1049,7 @@ export function PostCard({
                       "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
                       copied
                         ? "bg-emerald-600 text-white"
-                        : "bg-zinc-700 text-zinc-200 hover:bg-zinc-600",
+                        : "bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-600",
                     ].join(" ")}
                   >
                     {copied ? "Đã sao chép!" : "Sao chép"}
@@ -1064,22 +1064,22 @@ export function PostCard({
   return (
     <>
       <article
-        className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,0.8)] transition-colors hover:border-zinc-700"
+        className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,0.8)] transition-colors hover:border-zinc-300 dark:hover:border-zinc-700"
         role="article"
       >
         {/* Header */}
         <header className="mb-3 flex items-center gap-3">
-          <Avatar className="size-8 border border-zinc-700/80 shrink-0">
+          <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700 shrink-0">
             {post.avatarSrc ? (
               <AvatarImage src={post.avatarSrc} alt={post.author} />
             ) : null}
             <AvatarFallback>{post.avatarFallback}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-zinc-100">
+            <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {post.community}
             </p>
-            <p className="text-xs text-zinc-400">Hà Nội • {post.time}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">Hà Nội • {post.time}</p>
           </div>
 
           {/* Right actions group */}
@@ -1108,7 +1108,7 @@ export function PostCard({
                       e.stopPropagation();
                       navigate(`/post/${post.id}`);
                     }}
-                    className="rounded-full border border-zinc-700 bg-zinc-950 p-2 text-zinc-400 transition hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100"
+                    className="rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-zinc-600 dark:text-zinc-400 transition hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
                     aria-label="Xem chi tiết bài đăng"
                   >
                     <Eye className="size-4" />
@@ -1116,7 +1116,7 @@ export function PostCard({
                 </TooltipTrigger>
                 <TooltipContent
                   side="bottom"
-                  className="border-zinc-700 bg-zinc-800 text-zinc-100"
+                  className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
                 >
                   <span>Xem chi tiết bài đăng</span>
                 </TooltipContent>
@@ -1145,7 +1145,7 @@ export function PostCard({
                 <p className="text-xs font-semibold uppercase tracking-wide text-red-400">
                   Lý do bị từ chối
                 </p>
-                <p className="mt-1 text-sm text-zinc-300">
+                <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
                   {post.rejectedReason}
                 </p>
               </div>
@@ -1154,7 +1154,7 @@ export function PostCard({
         )}
 
         {/* Title */}
-        <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-50">
+        <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-900 dark:text-zinc-50">
           {post.title}
         </h2>
 
@@ -1166,30 +1166,30 @@ export function PostCard({
           <span className="text-2xl font-semibold text-emerald-400">
             {post.price}
           </span>
-          <span className="text-sm text-zinc-500 line-through">
+          <span className="text-sm text-zinc-600 dark:text-zinc-500 line-through">
             {post.oldPrice}
           </span>
           {post.conditionBadges.map((badge) => (
             <span
               key={badge}
-              className="rounded-full bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-300"
+              className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
             >
               {badge}
             </span>
           ))}
         </div>
 
-        <p className="mb-2 text-sm leading-relaxed text-zinc-200">
+        <p className="mb-2 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
           {post.description}
         </p>
-        <p className="mb-4 text-xs text-zinc-400">Địa điểm: {post.location}</p>
+        <p className="mb-4 text-xs text-zinc-600 dark:text-zinc-400">Địa điểm: {post.location}</p>
 
         {/* Tags */}
         <div className="mb-4 flex flex-wrap gap-2">
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200"
+              className="rounded-full border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs text-zinc-800 dark:text-zinc-200"
             >
               {tag}
             </span>
@@ -1201,14 +1201,14 @@ export function PostCard({
           {/* Reaction picker */}
           <div className="relative">
             {showReactionPicker && (
-              <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 p-1.5 shadow-xl">
+              <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1.5 shadow-xl">
                 {reactionOptions.map((reaction) => (
                   <button
                     key={reaction.id}
                     type="button"
                     title={reaction.label}
                     onClick={(e) => handleSelectReaction(e, reaction.id)}
-                    className="grid size-8 place-items-center rounded-full text-lg transition hover:bg-zinc-800"
+                    className="grid size-8 place-items-center rounded-full text-lg transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
                   >
                     {reaction.emoji}
                   </button>
@@ -1228,7 +1228,7 @@ export function PostCard({
               "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
               userReaction
                 ? "border-blue-500/40 bg-blue-500/10 text-blue-300 shadow-sm shadow-blue-900/30"
-                : "border-zinc-700/60 bg-zinc-900 text-zinc-400 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300",
+                : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300",
             ].join(" ")}
           >
             {userReaction ? (
@@ -1238,7 +1238,7 @@ export function PostCard({
             ) : topReactionEmoji ? (
               <span className="text-sm leading-none">{topReactionEmoji}</span>
             ) : (
-              <ThumbsUp className="size-3.5 text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+              <ThumbsUp className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-blue-400" />
             )}
             <span className="tabular-nums text-[11px]">{reactionCount} cảm xúc</span>
           </button>
@@ -1247,9 +1247,9 @@ export function PostCard({
           <button
             type="button"
             onClick={handleOpenComments}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
           >
-            <MessageCircle className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <MessageCircle className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
             <span className="tabular-nums">{post.commentCount ?? 0}</span>
             <span className="hidden text-[11px] text-zinc-600 group-hover:text-blue-400/60 sm:inline">
               bình luận
@@ -1260,9 +1260,9 @@ export function PostCard({
           <button
             type="button"
             onClick={handleOpenShareDialog}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
           >
-            <Share2 className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <Share2 className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
             <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
           </button>
 
@@ -1271,9 +1271,9 @@ export function PostCard({
             <button
               type="button"
               onClick={handleOpenReviewDialog}
-              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 text-sm font-medium text-zinc-600 dark:text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
             >
-              <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+              <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
               <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
             </button>
           )}
@@ -1290,12 +1290,12 @@ export function PostCard({
         >
           <DialogContent
             showCloseButton={false}
-            className="max-w-[820px] gap-0 overflow-hidden border border-zinc-700 bg-zinc-900 p-0 text-zinc-100 sm:max-w-[820px]"
+            className="max-w-[820px] gap-0 overflow-hidden border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0 text-zinc-900 dark:text-zinc-100 sm:max-w-[820px]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-zinc-800 p-4">
+            <div className="border-b border-zinc-200 dark:border-zinc-800 p-4">
               <div className="flex items-center gap-3">
-                <Avatar className="size-10 border border-zinc-700">
+                <Avatar className="size-10 border border-zinc-300 dark:border-zinc-700">
                   <AvatarImage
                     src={(post as any).authorInfo?.avatarUrl || "https://i.pravatar.cc/100?img=15"}
                     alt={(post as any).authorInfo?.fullName || "User"}
@@ -1305,17 +1305,17 @@ export function PostCard({
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100">
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {(post as any).authorInfo?.fullName || "Người dùng"}
                   </p>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-500 dark:text-zinc-400">
                     Đánh giá & uy tín người bán
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsReviewDialogOpen(false)}
-                  className="ml-auto rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
+                  className="ml-auto rounded-lg p-2 text-zinc-600 dark:text-zinc-400 transition hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-800 dark:hover:text-zinc-200"
                   aria-label="Đóng"
                 >
                   <X className="size-4" />
@@ -1329,8 +1329,8 @@ export function PostCard({
                   className={[
                     "rounded-lg border px-3 py-1.5 text-sm transition",
                     activeReviewTab === "write"
-                      ? "border-zinc-100 bg-zinc-100 text-zinc-900"
-                      : "border-zinc-700 text-zinc-300 hover:bg-zinc-800",
+                      ? "border-zinc-200 bg-zinc-100 text-zinc-900"
+                      : "border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                   ].join(" ")}
                 >
                   Viết đánh giá
@@ -1341,8 +1341,8 @@ export function PostCard({
                   className={[
                     "rounded-lg border px-3 py-1.5 text-sm transition",
                     activeReviewTab === "view"
-                      ? "border-zinc-100 bg-zinc-100 text-zinc-900"
-                      : "border-zinc-700 text-zinc-300 hover:bg-zinc-800",
+                      ? "border-zinc-200 bg-zinc-100 text-zinc-900"
+                      : "border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                   ].join(" ")}
                 >
                   Xem đánh giá ({reviewStats?.totalReviews ?? reviews.length})
@@ -1353,7 +1353,7 @@ export function PostCard({
             {activeReviewTab === "write" ? (
               <div className="space-y-4 p-4">
                 <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">
+                  <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     Bạn đánh giá bài viết này thế nào?
                   </p>
                   <div className="flex items-center gap-2">
@@ -1362,14 +1362,14 @@ export function PostCard({
                         key={value}
                         type="button"
                         onClick={() => setSelectedRating(value)}
-                        className="rounded-md border border-zinc-700 p-1.5 transition hover:bg-zinc-800"
+                        className="rounded-md border border-zinc-200 dark:border-zinc-700 p-1.5 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
                       >
                         <Star
                           className={[
                             "size-6",
                             selectedRating >= value
                               ? "fill-amber-300 text-amber-300"
-                              : "text-zinc-500",
+                              : "text-zinc-500 dark:text-zinc-500",
                           ].join(" ")}
                         />
                       </button>
@@ -1378,25 +1378,25 @@ export function PostCard({
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">
+                  <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     Nhận xét chi tiết
                   </p>
                   <Textarea
                     placeholder="Chia sẻ trải nghiệm của bạn với người bán này..."
-                    className="min-h-28 resize-none border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
+                    className="min-h-28 resize-none border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-500"
                     value={reviewComment}
                     onChange={(e) => setReviewComment(e.target.value)}
                     maxLength={500}
                   />
-                  <p className="mt-1 text-right text-[11px] text-zinc-500">
+                  <p className="mt-1 text-right text-[11px] text-zinc-600 dark:text-zinc-500">
                     {reviewComment.length}/500
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 border-t border-zinc-800 pt-4">
+                <div className="flex items-center justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800 pt-4">
                   <Button
                     variant="outline"
-                    className="border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                    className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     onClick={() => setIsReviewDialogOpen(false)}
                   >
                     Huỷ
@@ -1413,21 +1413,21 @@ export function PostCard({
             ) : (
               <div className="max-h-[440px] space-y-3 overflow-y-auto p-4">
                 {reviewLoading ? (
-                  <div className="flex items-center justify-center py-8 text-sm text-zinc-500">
+                  <div className="flex items-center justify-center py-8 text-sm text-zinc-600 dark:text-zinc-500">
                     Đang tải đánh giá...
                   </div>
                 ) : reviews.length === 0 ? (
-                  <div className="py-8 text-center text-sm text-zinc-500">
+                  <div className="py-8 text-center text-sm text-zinc-600 dark:text-zinc-500">
                     Chưa có đánh giá nào cho bài viết này.
                   </div>
                 ) : (
                   reviews.map((review) => (
                     <article
                       key={review.reviewId}
-                      className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
+                      className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3"
                     >
                       <div className="mb-2 flex items-start gap-2.5">
-                        <Avatar className="size-8 border border-zinc-700">
+                        <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700">
                           <AvatarImage
                             src={review.user?.avatarUrl || "https://i.pravatar.cc/80"}
                             alt={review.user?.fullName}
@@ -1437,10 +1437,10 @@ export function PostCard({
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-zinc-100">
+                          <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                             {review.user?.fullName || "Người dùng"}
                           </p>
-                          <p className="text-xs text-zinc-500">
+                          <p className="text-xs text-zinc-600 dark:text-zinc-500">
                             {new Date(review.createdAt).toLocaleDateString("vi-VN", {
                               day: "2-digit",
                               month: "2-digit",
@@ -1457,12 +1457,12 @@ export function PostCard({
                               "size-4",
                               review.rating >= value
                                 ? "fill-amber-300 text-amber-300"
-                                : "text-zinc-600",
+                                : "text-zinc-500",
                             ].join(" ")}
                           />
                         ))}
                       </div>
-                      <p className="text-sm leading-6 text-zinc-200">
+                      <p className="text-sm leading-6 text-zinc-800 dark:text-zinc-200">
                         {review.comment || "Không có nhận xét."}
                       </p>
                     </article>

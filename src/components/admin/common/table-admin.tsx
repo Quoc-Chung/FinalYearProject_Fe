@@ -74,18 +74,18 @@ export function TableAdmin<TData>({
   return (
     <div className={cn("space-y-4", className)}>
       {/* Table */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 overflow-hidden">
+      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden dark:border-zinc-800 dark:bg-zinc-900/50">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup: HeaderGroup<TData>) => (
               <TableRow
                 key={headerGroup.id}
-                className="border-zinc-800 bg-zinc-900 hover:bg-zinc-800/50"
+                className="border-zinc-200 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800/50"
               >
                 {headerGroup.headers.map((header: Header<TData, unknown>) => (
                   <TableHead
                     key={header.id}
-                    className="text-zinc-300 font-semibold text-xs uppercase tracking-wider h-10 px-4"
+                    className="text-zinc-600 font-semibold text-xs uppercase tracking-wider h-10 px-4 dark:text-zinc-300"
                   >
                     {header.isPlaceholder
                       ? null
@@ -96,7 +96,7 @@ export function TableAdmin<TData>({
                   </TableHead>
                 ))}
                 {actions && actions.length > 0 && (
-                  <TableHead className="text-zinc-300 font-semibold text-xs uppercase tracking-wider h-10 px-4 text-right w-20">
+                  <TableHead className="text-zinc-600 font-semibold text-xs uppercase tracking-wider h-10 px-4 text-right w-20 dark:text-zinc-300">
                     Thao tác
                   </TableHead>
                 )}
@@ -106,15 +106,15 @@ export function TableAdmin<TData>({
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i} className="border-zinc-800">
+                <TableRow key={i} className="border-zinc-200 dark:border-zinc-800">
                   {table.getVisibleLeafColumns().map((_, j) => (
                     <TableCell key={j} className="px-4 py-3">
-                      <div className="h-4 w-full rounded bg-zinc-800 animate-pulse" />
+                      <div className="h-4 w-full rounded bg-zinc-200 animate-pulse dark:bg-zinc-800" />
                     </TableCell>
                   ))}
                   {actions && actions.length > 0 && (
                     <TableCell className="px-4 py-3">
-                      <div className="h-4 w-16 rounded bg-zinc-800 animate-pulse ml-auto" />
+                      <div className="h-4 w-16 rounded bg-zinc-200 animate-pulse ml-auto dark:bg-zinc-800" />
                     </TableCell>
                   )}
                 </TableRow>
@@ -123,10 +123,10 @@ export function TableAdmin<TData>({
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className="border-zinc-800 hover:bg-zinc-800/30 transition-colors"
+                  className="border-zinc-200 hover:bg-zinc-50 transition-colors dark:border-zinc-800 dark:hover:bg-zinc-800/30"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-4 py-3 text-sm text-zinc-300">
+                    <TableCell key={cell.id} className="px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -137,7 +137,7 @@ export function TableAdmin<TData>({
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800"
+                            className="h-8 w-8 p-0 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800"
                           >
                             <MoreHorizontal className="h-4 w-4" />
                             <span className="sr-only">Mở menu</span>
@@ -145,17 +145,17 @@ export function TableAdmin<TData>({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          className="w-44 border-zinc-800 bg-zinc-900"
+                          className="w-44 border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
                         >
                           {actions.map((action, index) => (
                             <React.Fragment key={index}>
-                              {index > 0 && <DropdownMenuSeparator className="bg-zinc-800" />}
+                              {index > 0 && <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-800" />}
                               <DropdownMenuItem
                                 onClick={() => action.onClick(row.original)}
                                 className={cn(
-                                  "cursor-pointer text-zinc-300 focus:text-zinc-100 focus:bg-zinc-800",
+                                  "cursor-pointer text-zinc-700 focus:text-zinc-900 focus:bg-zinc-100 dark:text-zinc-300 dark:focus:text-zinc-100 dark:focus:bg-zinc-800",
                                   action.variant === "destructive" &&
-                                    "text-red-400 focus:text-red-300 focus:bg-red-500/10"
+                                    "text-red-600 focus:text-red-500 focus:bg-red-50 dark:text-red-400 dark:focus:text-red-300 dark:focus:bg-red-500/10"
                                 )}
                               >
                                 {action.icon && (
@@ -172,7 +172,7 @@ export function TableAdmin<TData>({
                 </TableRow>
               ))
             ) : (
-              <TableRow className="border-zinc-800">
+              <TableRow className="border-zinc-200 dark:border-zinc-800">
                 <TableCell
                   colSpan={columns.length + (actions ? 1 : 0)}
                   className="h-32 text-center text-zinc-500"
@@ -188,14 +188,14 @@ export function TableAdmin<TData>({
       {/* Pagination */}
       {pagination && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2">
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <div className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-500">
             <span>Hiển thị</span>
             <select
               value={pagination.pageSize}
               onChange={(e) =>
                 pagination.onPageSizeChange?.(Number(e.target.value))
               }
-              className="h-8 rounded-md border border-zinc-700 bg-zinc-900 px-2 text-zinc-300 focus:border-emerald-500 focus:outline-none"
+              className="h-8 rounded-md border border-zinc-300 bg-white px-2 text-zinc-700 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
             >
               {pageSizes.map((size) => (
                 <option key={size} value={size}>
@@ -209,7 +209,7 @@ export function TableAdmin<TData>({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-zinc-600 dark:text-zinc-500">
               Trang {pagination.currentPage} / {pagination.totalPages}
             </span>
             <div className="flex items-center gap-1">
@@ -218,7 +218,7 @@ export function TableAdmin<TData>({
                 size="sm"
                 onClick={() => pagination.onPageChange(pagination.currentPage - 1)}
                 disabled={pagination.currentPage <= 1}
-                className="h-8 w-8 p-0 border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-8 w-8 p-0 border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -243,7 +243,7 @@ export function TableAdmin<TData>({
                       "h-8 w-8 p-0 text-xs",
                       pagination.currentPage === page
                         ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                        : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                        : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                     )}
                   >
                     {page}

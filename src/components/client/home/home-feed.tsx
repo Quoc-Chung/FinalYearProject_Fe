@@ -63,7 +63,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: Author
 }
 function PostCardSkeleton() {
   return (
-    <div className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
+    <div className="w-full rounded-2xl border border-zinc-200 bg-white/90 p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
       {/* Header */}
       <div className="mb-3 flex items-center gap-3">
         <Skeleton className="size-8 rounded-full bg-zinc-800" />
@@ -164,10 +164,10 @@ export function HomeFeed({ selectedCategoryId, onPostsLoaded }: HomeFeedProps) {
   if (posts.length === 0) {
     return (
       <section className="w-full max-w-[820px]">
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/80 py-16">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white/80 py-16 dark:border-zinc-800 dark:bg-zinc-900/80">
           <div className="mb-4 text-5xl">📦</div>
-          <p className="text-zinc-400">Không có bài viết nào</p>
-          <p className="text-xs text-zinc-500 mt-1">trong danh mục này</p>
+          <p className="text-zinc-600 dark:text-zinc-400">Không có bài viết nào</p>
+          <p className="text-xs text-zinc-500 mt-1 dark:text-zinc-500">trong danh mục này</p>
         </div>
       </section>
     )

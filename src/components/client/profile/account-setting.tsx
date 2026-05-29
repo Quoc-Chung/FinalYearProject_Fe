@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Save, Trash2, Bell, Mail, Shield, Smartphone, LogOut, User, AlertTriangle } from "lucide-react"
+import { Save, Trash2, Bell, Mail, Shield, Smartphone, LogOut, User, AlertTriangle, Moon, Sun, Monitor, Check as CheckIcon } from "lucide-react"
 import { toast } from "sonner"
 import { useAppSelector, useAppDispatch } from "@/store"
 import { updateUser } from "@/store/slices/authSlice"
@@ -26,6 +26,8 @@ import {
 } from "@/api/notification/notificationAPI"
 import { logoutApi } from "@/api/auth/authAPI"
 import { useLogout } from "@/hooks/useLogout"
+import { useTheme } from "next-themes"
+import { cn } from "@/lib/utils"
 
 interface NotificationData {
   newMessage: boolean
@@ -554,10 +556,116 @@ export function SettingCheck({
   icon: React.ComponentType<{ className?: string }>
 }) {
   return (
-    <label className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-300">
+    <label className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300">
       <Checkbox checked={checked} onCheckedChange={onCheckedChange} />
       <Icon className="size-4 text-zinc-500" />
       <span>{label}</span>
     </label>
   )
+}
+
+export function ThemeSection() {
+  const { theme, setTheme } = useTheme();
+
+  const themeOptions = [
+    {
+      value: "dark",
+      label: "Tối",
+      icon: Moon,
+      description: "Giao diện màu đen",
+    },
+    {
+      value: "light",
+      label: "Sáng",
+      icon: Sun,
+      description: "Giao diện màu trắng",
+    },
+    {
+      value: "system",
+      label: "Hệ thống",
+      icon: Monitor,
+      description: "Theo cài đặt thiết bị",
+    },
+  ];
+
+  const isDark = theme === "dark";
+  const isLight = theme === "light";
+  const isSystem = theme === "system";
+
+  return (
+    <Card className="border-zinc-200 bg-white py-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base text-zinc-900 dark:text-zinc-100">
+          <Moon className="size-4 text-zinc-500 dark:text-zinc-400" />
+          Giao diện
+        </CardTitle>
+        <CardDescription className="text-zinc-500 dark:text-zinc-500">
+          Chọn giao diện hiển thị cho ứng dụng.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {themeOptions.map((option) => {
+            const isSelected = (isDark && option.value === "dark") ||
+              (isLight && option.value === "light") ||
+              (isSystem && option.value === "system");
+
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTheme(option.value)}
+                className={cn(
+                  "relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all",
+                  isSelected
+                    ? "border-emerald-500 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-500/10"
+                    : "border-zinc-200 bg-zinc-50 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-950/50 dark:hover:border-zinc-600"
+                )}
+              >
+                <div
+                  className={cn(
+                    "flex size-12 items-center justify-center rounded-xl",
+                    isSelected
+                      ? "bg-emerald-100 dark:bg-emerald-500/20"
+                      : "bg-zinc-200 dark:bg-zinc-800"
+                  )}
+                >
+                  <option.icon
+                    className={cn(
+                      "size-6",
+                      isSelected
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-zinc-500 dark:text-zinc-400"
+                    )}
+                  />
+                </div>
+                <div className="text-center">
+                  <p
+                    className={cn(
+                      "text-sm font-semibold",
+                      isSelected
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-zinc-700 dark:text-zinc-200"
+                    )}
+                  >
+                    {option.label}
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-500">
+                    {option.description}
+                  </p>
+                </div>
+                {isSelected && (
+                  <div className="absolute right-2 top-2">
+                    <div className="flex size-5 items-center justify-center rounded-full bg-emerald-500">
+                      <CheckIcon className="size-3 text-white" />
+                    </div>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
 }

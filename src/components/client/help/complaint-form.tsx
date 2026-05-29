@@ -19,10 +19,10 @@ interface ComplaintFormProps {
 
 export function ComplaintForm({ formData, onFieldChange, onSubmit, statusMessage }: ComplaintFormProps) {
   return (
-    <Card className="border-zinc-800 bg-zinc-900/80">
+    <Card className="border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/80">
       <CardContent className="space-y-4 p-5">
-        <div className="flex items-center gap-2 text-zinc-200">
-          <Mail className="size-4 text-violet-300" />
+        <div className="flex items-center gap-2 text-zinc-900 dark:text-zinc-200">
+          <Mail className="size-4 text-violet-500 dark:text-violet-300" />
           <h2 className="text-base font-semibold">Gửi khiếu nại qua email admin</h2>
         </div>
         <form className="space-y-3" onSubmit={onSubmit}>
@@ -32,7 +32,7 @@ export function ComplaintForm({ formData, onFieldChange, onSubmit, statusMessage
                 value={formData.fullName}
                 onChange={(e) => onFieldChange("fullName", e.target.value)}
                 placeholder="Nguyễn Văn A"
-                className="h-10 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-600"
+                className="h-10 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </Field>
             <Field title="Email liên hệ *">
@@ -40,7 +40,7 @@ export function ComplaintForm({ formData, onFieldChange, onSubmit, statusMessage
                 value={formData.email}
                 onChange={(e) => onFieldChange("email", e.target.value)}
                 placeholder="you@example.com"
-                className="h-10 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-600"
+                className="h-10 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </Field>
             <Field title="Tiêu đề khiếu nại *">
@@ -48,7 +48,7 @@ export function ComplaintForm({ formData, onFieldChange, onSubmit, statusMessage
                 value={formData.subject}
                 onChange={(e) => onFieldChange("subject", e.target.value)}
                 placeholder="Ví dụ: Bị khóa bài đăng không rõ lý do"
-                className="h-10 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-600"
+                className="h-10 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </Field>
             <Field title="Mã đơn / mã bài (nếu có)">
@@ -56,7 +56,7 @@ export function ComplaintForm({ formData, onFieldChange, onSubmit, statusMessage
                 value={formData.orderCode}
                 onChange={(e) => onFieldChange("orderCode", e.target.value)}
                 placeholder="POST-8921"
-                className="h-10 border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-600"
+                className="h-10 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               />
             </Field>
           </div>
@@ -65,18 +65,18 @@ export function ComplaintForm({ formData, onFieldChange, onSubmit, statusMessage
               value={formData.detail}
               onChange={(e) => onFieldChange("detail", e.target.value)}
               placeholder="Mô tả rõ vấn đề, thời gian xảy ra, bằng chứng liên quan..."
-              className="min-h-32 resize-none border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-600"
+              className="min-h-32 resize-none border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
             />
           </Field>
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" className="bg-zinc-100 text-zinc-900 hover:bg-zinc-300">
+            <Button type="submit" className="bg-emerald-600 text-white hover:bg-emerald-500 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200">
               <Send className="mr-2 size-4" />
               Gửi khiếu nại email admin
             </Button>
-            <p className="text-xs text-zinc-500">Email đích: admin@techmaster.vn</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-500">Email đích: admin@techmaster.vn</p>
           </div>
           {statusMessage ? (
-            <p className="rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-300">
+            <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-300">
               {statusMessage}
             </p>
           ) : null}

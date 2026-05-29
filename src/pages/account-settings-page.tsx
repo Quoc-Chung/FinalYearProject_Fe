@@ -1,6 +1,6 @@
 
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
-import { useAccountSettings, SettingsHeader, PersonalInfoSection, NotificationSection, DangerZoneSection } from "@/components/client/profile/account-setting"
+import { useAccountSettings, SettingsHeader, PersonalInfoSection, NotificationSection, DangerZoneSection, ThemeSection } from "@/components/client/profile/account-setting"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function AccountSettingsPage() {
@@ -68,6 +68,7 @@ export function AccountSettingsPage() {
            
           </div>
           <aside className="space-y-4">
+          <ThemeSection />
           <NotificationSection
               notify={notify}
               setNotify={setNotify}

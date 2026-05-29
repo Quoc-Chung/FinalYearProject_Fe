@@ -44,7 +44,7 @@ function statusClasses(status: User["status"]) {
     return "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30";
   if (status === "BANNED")
     return "bg-rose-500/15 text-rose-300 ring-rose-500/30";
-  return "bg-zinc-500/15 text-zinc-300 ring-zinc-500/30";
+  return "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 ring-zinc-500/30";
 }
 
 
@@ -70,7 +70,7 @@ export function InfoUserEditHeader() {
 
   if (!user) {
     return (
-      <Card className="border border-zinc-800 bg-linear-to-br from-zinc-900 to-zinc-950 py-5 text-zinc-100 ring-0">
+      <Card className="border border-zinc-200 bg-linear-to-br from-white to-zinc-50 py-5 text-zinc-900 ring-0 dark:border-zinc-200 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-950 dark:text-zinc-900 dark:text-zinc-100">
         <CardContent className="flex items-center justify-center h-32">
           <p className="text-zinc-500">Đang tải...</p>
         </CardContent>
@@ -79,10 +79,10 @@ export function InfoUserEditHeader() {
   }
 
   return (
-    <Card className="border border-zinc-800 bg-linear-to-br from-zinc-900 to-zinc-950 py-5 text-zinc-100 ring-0">
+    <Card className="border border-zinc-200 bg-linear-to-br from-white to-zinc-50 py-5 text-zinc-900 ring-0 dark:border-zinc-200 dark:border-zinc-800 dark:from-zinc-900 dark:to-zinc-950 dark:text-zinc-900 dark:text-zinc-100">
     <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 items-start gap-4">
-        <Avatar className="size-16 border border-zinc-700">
+        <Avatar className="size-16 border border-zinc-300 dark:border-zinc-700">
           <AvatarImage src={user.avatarUrl || ""} alt={user.fullName} />
           <AvatarFallback>{user.fullName?.slice(0, 2).toUpperCase() || "U"}</AvatarFallback>
         </Avatar>
@@ -90,11 +90,11 @@ export function InfoUserEditHeader() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase tracking-[0.12em] text-zinc-500">Hồ sơ cá nhân</p>
-              <h1 className="truncate text-2xl font-semibold text-zinc-50">{user.fullName}</h1>
+              <h1 className="truncate text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{user.fullName}</h1>
             </div>
 
           </div>
-          <p className="mt-1 text-sm text-zinc-400">{user.bio || "Chưa có giới thiệu"}</p>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-600 dark:text-zinc-400">{user.bio || "Chưa có giới thiệu"}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1", statusClasses(user.status))}>
               <CheckCircle2 className="size-3.5" />
@@ -145,7 +145,7 @@ export function AvatarUpload({
         className="absolute -bottom-1 -right-1 size-8 rounded-full border border-zinc-600 bg-zinc-800 hover:bg-zinc-700"
         onClick={() => inputRef.current?.click()}
       >
-        <Camera className="size-4 text-zinc-300" />
+        <Camera className="size-4 text-zinc-700 dark:text-zinc-300" />
       </Button>
       <input
         ref={inputRef}
@@ -173,7 +173,7 @@ export function AddressCard({ address, selected, onSelect }: AddressCardProps) {
         "w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all",
         selected
           ? "border-emerald-700/60 bg-emerald-950/30"
-          : "border-zinc-800 hover:border-zinc-700",
+          : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-700",
       )}
     >
       <div
@@ -279,8 +279,8 @@ export function NewAddressForm({ onCancel, onAdd }: NewAddressFormProps) {
   };
 
   return (
-    <div className="p-3 border border-zinc-800 rounded-xl bg-zinc-900/50 space-y-3">
-      <p className="text-xs font-medium text-zinc-400">Địa chỉ mới</p>
+    <div className="p-3 border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900/50 space-y-3">
+      <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Địa chỉ mới</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5 w-full">
           <Label className="text-xs text-zinc-500">Tỉnh / Thành phố</Label>
@@ -289,7 +289,7 @@ export function NewAddressForm({ onCancel, onAdd }: NewAddressFormProps) {
             setProvinceCode(code);
             setProvinceName(p?.name ?? "");
           }}>
-            <SelectTrigger className="h-9 text-xs border-zinc-700 bg-zinc-950 w-full">
+            <SelectTrigger className="h-9 text-xs border-zinc-700 bg-zinc-50 dark:bg-zinc-950 w-full">
               <SelectValue placeholder={loadingProvinces ? "Đang tải..." : "Chọn tỉnh/thành phố"} />
             </SelectTrigger>
             <SelectContent>
@@ -308,7 +308,7 @@ export function NewAddressForm({ onCancel, onAdd }: NewAddressFormProps) {
             onValueChange={setWardName}
             disabled={!provinceCode || loadingWards}
           >
-            <SelectTrigger className="h-9 text-xs border-zinc-700 bg-zinc-950 w-full">
+            <SelectTrigger className="h-9 text-xs border-zinc-700 bg-zinc-50 dark:bg-zinc-950 w-full">
               <SelectValue placeholder={
                 !provinceCode ? "Chọn tỉnh trước" :
                 loadingWards ? "Đang tải..." : "Chọn phường/xã"
@@ -329,7 +329,7 @@ export function NewAddressForm({ onCancel, onAdd }: NewAddressFormProps) {
             value={detail}
             onChange={(e) => setDetail(e.target.value)}
             placeholder="Số nhà, tên đường..."
-            className="h-9 text-xs border-zinc-700 bg-zinc-950"
+            className="h-9 text-xs border-zinc-700 bg-zinc-50 dark:bg-zinc-950"
           />
         </div>
       </div>
@@ -355,7 +355,7 @@ export function PersonalInfoSection({
   onBioChange,
 }: PersonalInfoSectionProps) {
   return (
-    <Card className="border-zinc-800 bg-zinc-900/60">
+    <Card className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <UserIcon className="w-4 h-4 text-zinc-500" />
@@ -364,18 +364,18 @@ export function PersonalInfoSection({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
-          <Label className="text-xs font-medium text-zinc-400">Họ và tên</Label>
+          <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Họ và tên</Label>
           <Input
             value={fullName}
             onChange={(e) => onFullNameChange(e.target.value)}
             placeholder="Nhập họ và tên..."
-            className="h-10 border-zinc-700 bg-zinc-950"
+            className="h-10 border-zinc-700 bg-zinc-50 dark:bg-zinc-950"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-zinc-400">
+            <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Số điện thoại
             </Label>
             <Input
@@ -383,23 +383,23 @@ export function PersonalInfoSection({
               value={phone}
               onChange={(e) => onPhoneChange(e.target.value)}
               placeholder="Nhập số điện thoại..."
-              className="h-10 border-zinc-700 bg-zinc-950"
+              className="h-10 border-zinc-700 bg-zinc-50 dark:bg-zinc-950"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-zinc-400">Email</Label>
+            <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Email</Label>
             <Input
               type="email"
               value={email}
               disabled
-              className="h-10 border-zinc-800 bg-zinc-900 text-zinc-600"
+              className="h-10 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-medium text-zinc-400">
+            <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Giới thiệu bản thân
             </Label>
             <span className="text-[11px] text-zinc-600">{bio.length}/200</span>
@@ -410,7 +410,7 @@ export function PersonalInfoSection({
             maxLength={200}
             placeholder="Viết vài dòng giới thiệu về bạn..."
             rows={3}
-            className="resize-none border-zinc-700 bg-zinc-950 leading-relaxed"
+            className="resize-none border-zinc-700 bg-zinc-50 dark:bg-zinc-950 leading-relaxed"
           />
         </div>
       </CardContent>
@@ -433,7 +433,7 @@ export function ProfileFormSection({
   onFileChange,
 }: ProfileFormSectionProps) {
   return (
-    <Card className="border-zinc-800 bg-zinc-900/60 mt-4">
+    <Card className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 mt-4">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <UserIcon className="w-4 h-4 text-zinc-500" />
@@ -452,18 +452,18 @@ export function ProfileFormSection({
           </div>
           <div className="flex-1 space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-zinc-400">Họ và tên</Label>
+              <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Họ và tên</Label>
               <Input
                 value={fullName}
                 onChange={(e) => onFullNameChange(e.target.value)}
                 placeholder="Nhập họ và tên..."
-                className="h-10 border-zinc-700 bg-zinc-950"
+                className="h-10 border-zinc-700 bg-zinc-50 dark:bg-zinc-950"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-zinc-400">
+                <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   Số điện thoại
                 </Label>
                 <Input
@@ -471,23 +471,23 @@ export function ProfileFormSection({
                   value={phone}
                   onChange={(e) => onPhoneChange(e.target.value)}
                   placeholder="Nhập số điện thoại..."
-                  className="h-10 border-zinc-700 bg-zinc-950"
+                  className="h-10 border-zinc-700 bg-zinc-50 dark:bg-zinc-950"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-zinc-400">Email</Label>
+                <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Email</Label>
                 <Input
                   type="email"
                   value={email}
                   disabled
-                  className="h-10 border-zinc-800 bg-zinc-900 text-zinc-600"
+                  className="h-10 border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-medium text-zinc-400">
+                <Label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                   Giới thiệu bản thân
                 </Label>
                 <span className="text-[11px] text-zinc-600">{bio.length}/200</span>
@@ -498,7 +498,7 @@ export function ProfileFormSection({
                 maxLength={200}
                 placeholder="Viết vài dòng giới thiệu về bạn..."
                 rows={3}
-                className="resize-none border-zinc-700 bg-zinc-950 leading-relaxed"
+                className="resize-none border-zinc-700 bg-zinc-50 dark:bg-zinc-950 leading-relaxed"
               />
             </div>
           </div>
@@ -534,7 +534,7 @@ export function AddressSection({
   onCancelNewAddr,
 }: AddressSectionProps) {
   return (
-    <Card className="border-zinc-800 bg-zinc-900/60 mt-4 mb-4">
+    <Card className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 mt-4 mb-4">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <MapPin className="w-4 h-4 text-zinc-500" />
@@ -568,7 +568,7 @@ export function AddressSection({
           <Button
             type="button"
             variant="outline"
-            className="w-full justify-start border-dashed border-zinc-700 text-zinc-500 hover:text-zinc-400"
+            className="w-full justify-start border-dashed border-zinc-700 text-zinc-500 hover:text-zinc-600 dark:text-zinc-400"
             onClick={onToggleNewAddrForm}
           >
             <Plus className="w-3.5 h-3.5 mr-2" />
@@ -584,7 +584,7 @@ export function AddressSection({
 
 function AddressSkeleton() {
   return (
-    <div className="w-full text-left flex items-start gap-3 p-3 rounded-xl border border-zinc-800 bg-zinc-900/30">
+    <div className="w-full text-left flex items-start gap-3 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/30">
       <Skeleton className="w-4 h-4 rounded-full mt-0.5" />
       <div className="flex-1 min-w-0 space-y-2">
         <div className="flex items-center gap-2">

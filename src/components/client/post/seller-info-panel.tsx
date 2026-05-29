@@ -29,7 +29,7 @@ function SellerInfoSkeleton() {
     <aside className="hidden w-[340px] shrink-0 xl:block">
       <div className="no-scrollbar sticky top-[50px] max-h-[calc(100vh-100px)] space-y-3 overflow-y-auto">
         {/* Seller info skeleton */}
-        <section className="rounded-2xl bg-zinc-900/60 p-4">
+        <section className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 p-4">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
               <div className="size-11 animate-pulse rounded-full bg-zinc-800" />
@@ -65,7 +65,7 @@ function SellerInfoSkeleton() {
         </section>
 
         {/* Posts section skeleton */}
-        <section className="rounded-2xl bg-zinc-900/60 p-4">
+        <section className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 p-4">
           <div className="mb-2 flex items-center justify-between">
             <div className="h-3 w-32 animate-pulse rounded bg-zinc-800" />
             <div className="h-3 w-16 animate-pulse rounded bg-zinc-800" />
@@ -84,7 +84,7 @@ function SellerInfoSkeleton() {
         </section>
 
         {/* Categories & Rules skeleton */}
-        <section className="rounded-2xl bg-zinc-900/60 p-4">
+        <section className="rounded-2xl bg-zinc-100 dark:bg-zinc-900/60 p-4">
           <div className="mb-3 h-3 w-24 animate-pulse rounded bg-zinc-800" />
           <div className="mb-4 grid grid-cols-2 gap-2">
             {[1, 2, 3, 4].map((i) => (
@@ -237,7 +237,7 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
     <aside className="hidden w-[340px] shrink-0 xl:block">
       <div className="no-scrollbar sticky max-h-[calc(100vh-100px)]  overflow-y-auto">
 
-        <section className="rounded-2xl bg-zinc-900/60 p-4 mb-4">
+        <section className="rounded-2xl bg-white p-4 mb-4 dark:bg-zinc-900/60">
           <div className="space-y-3">
             <div className="flex items-start gap-3">
               <Avatar
@@ -248,9 +248,9 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 <AvatarFallback>{seller.name.slice(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <p className="truncate text-base font-semibold text-zinc-100">{seller.name}</p>
-                <p className="text-xs text-zinc-400">{seller.subtitle}</p>
-                <p className="text-xs text-zinc-500">Tham gia {formatDate(seller.memberSince)}</p>
+                <p className="truncate text-base font-semibold text-zinc-900 dark:text-zinc-100">{seller.name}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">{seller.subtitle}</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-500">Tham gia {formatDate(seller.memberSince)}</p>
               </div>
             </div>
 
@@ -258,15 +258,15 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
               {seller.stats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-md bg-zinc-900 px-2 py-2 text-center"
+                  className="rounded-md bg-zinc-100 px-2 py-2 text-center dark:bg-zinc-900"
                 >
-                  <p className="text-lg font-semibold text-zinc-100">{stat.value}</p>
-                  <p className="text-[10px] text-zinc-400">{stat.label}</p>
+                  <p className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{stat.value}</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">{stat.label}</p>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-1.5 text-xs text-zinc-400 mt-6">
+            <div className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400 mt-6">
               <p>
                 <MapPin className="mr-1 inline size-3.5" />
                 {seller.location}
@@ -279,7 +279,7 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
             {!isOwnPost && (
               <>
                 <Button
-                  className="h-9 w-full rounded-lg bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                  className="h-9 w-full rounded-lg bg-zinc-900 text-zinc-100 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                   onClick={handleMessageSeller}
                   disabled={messaging}
                 >
@@ -287,7 +287,7 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 </Button>
                 <Button
                   variant="outline"
-                  className={`h-9 w-full rounded-lg border-zinc-700 text-zinc-200 hover:bg-zinc-800 ${following ? "border-emerald-600/50 bg-emerald-600/10" : "bg-zinc-900"
+                  className={`h-9 w-full rounded-lg border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 ${following ? "border-emerald-600/50 bg-emerald-600/10" : "bg-zinc-100 dark:bg-zinc-900"
                     }`}
                   onClick={handleFollowClick}
                   disabled={followLoading}
@@ -306,10 +306,10 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
           </div>
         </section>
 
-        <section className="rounded-2xl bg-zinc-900/60 p-4">
+        <section className="rounded-2xl bg-white p-4 dark:bg-zinc-900/60">
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-xs font-semibold text-zinc-400 uppercase">Bài đăng của người bán</p>
-            <button className="text-xs text-emerald-300" type="button">
+            <p className="text-xs font-semibold text-zinc-500 uppercase dark:text-zinc-400">Bài đăng của người bán</p>
+            <button className="text-xs text-emerald-600 dark:text-emerald-300" type="button">
               Xem tất cả
             </button>
           </div>
@@ -318,14 +318,14 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
               seller.postSellerList.slice(0, 3).map((post, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-2 rounded-md bg-zinc-900 p-2"
+                  className="flex items-center gap-2 rounded-md bg-zinc-100 p-2 dark:bg-zinc-900"
                 >
-                  <div className="grid size-8 place-items-center rounded bg-zinc-800">
+                  <div className="grid size-8 place-items-center rounded bg-zinc-200 dark:bg-zinc-800">
                     📱
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-zinc-200">{post.title}</p>
-                    <p className="text-xs font-semibold text-emerald-400">{formatPrice(post.price)}</p>
+                    <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-200">{post.title}</p>
+                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{formatPrice(post.price)}</p>
                   </div>
                 </div>
               ))
@@ -333,14 +333,14 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
               posts.slice(0, 3).map((post) => (
                 <div
                   key={post.id}
-                  className="flex items-center gap-2 rounded-md bg-zinc-900 p-2"
+                  className="flex items-center gap-2 rounded-md bg-zinc-100 p-2 dark:bg-zinc-900"
                 >
-                  <div className="grid size-8 place-items-center rounded bg-zinc-800">
+                  <div className="grid size-8 place-items-center rounded bg-zinc-200 dark:bg-zinc-800">
                     📱
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-zinc-200">{post.title}</p>
-                    <p className="text-xs font-semibold text-emerald-400">{post.price}</p>
+                    <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-200">{post.title}</p>
+                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{post.price}</p>
                   </div>
                 </div>
               ))
@@ -353,12 +353,12 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
 
       {/* Follow Confirmation Dialog */}
       {showFollowConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="mx-4 w-full max-w-sm rounded-xl border border-zinc-700 bg-zinc-900 p-5 shadow-xl">
-            <h3 className="mb-2 text-lg font-semibold text-zinc-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 dark:bg-black/60">
+          <div className="mx-4 w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+            <h3 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
               {following ? "Hủy theo dõi" : "Theo dõi"} {seller?.name}?
             </h3>
-            <p className="mb-5 text-sm text-zinc-400">
+            <p className="mb-5 text-sm text-zinc-600 dark:text-zinc-400">
               {following
                 ? `Bạn có chắc muốn hủy theo dõi ${seller?.name}? Bạn sẽ không nhận được thông báo từ họ nữa.`
                 : `Bạn có chắc muốn theo dõi ${seller?.name}? Bạn sẽ nhận được thông báo khi họ đăng tin mới.`}
@@ -367,7 +367,7 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
               <button
                 type="button"
                 onClick={handleCancelFollow}
-                className="rounded-lg border border-zinc-600 px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800"
+                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 Hủy
               </button>

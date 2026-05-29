@@ -102,10 +102,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-zinc-900/60 p-4">
+    <div className="rounded-2xl bg-white/60 p-4 dark:bg-zinc-900/60">
       <div className="flex items-center gap-2 mb-4">
         {/* <Icon size={14} className="text-amber-400" /> */}
-        <h3 className="text-xs font-bold tracking-widest text-zinc-300 uppercase">
+        <h3 className="text-xs font-bold tracking-widest text-zinc-600 uppercase dark:text-zinc-300">
           {title}
         </h3>
       </div>
@@ -250,15 +250,15 @@ export function RightFooter() {
                       onClick={() => navigate(`/user/${seller.userId}`)}
                     >
                       <AvatarImage src={seller.avatarUrl} />
-                      <AvatarFallback className="bg-zinc-800 text-xs">
+                      <AvatarFallback className="bg-zinc-200 text-xs dark:bg-zinc-800">
                         {seller.fullName?.[0]?.toUpperCase() ?? "U"}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
-                      <p className="text-xs font-medium text-zinc-100">
+                      <p className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
                         {seller.fullName}
                       </p>
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
                         {seller.countPost} bài · {seller.countFlow} theo dõi
                       </p>
                     </div>
@@ -270,8 +270,8 @@ export function RightFooter() {
                     onClick={() => handleFollowToggle(seller)}
                     className={`text-xs ${
                       followingSellers.has(seller.userId)
-                        ? "border border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
-                        : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                        ? "border border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                        : "bg-zinc-900 text-zinc-100 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                     } disabled:opacity-50`}
                   >
                     {followLoading.has(seller.userId) ? (
@@ -303,9 +303,9 @@ export function RightFooter() {
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {activityItems.map((item, idx) => (
-                <div key={idx} className="rounded bg-zinc-800 p-3">
-                  <p className="text-xs text-zinc-400">{item.label}</p>
-                  <p className="text-lg font-bold text-zinc-100">
+                <div key={idx} className="rounded border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800 dark:p-3">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">{item.label}</p>
+                  <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
                     {item.value.toLocaleString("vi-VN")}
                   </p>
                 </div>
@@ -327,11 +327,11 @@ export function RightFooter() {
               {data?.posts.map((post) => (
                 <div
                   key={post.postId}
-                  className="flex gap-3 rounded-xl bg-zinc-800 p-3 cursor-pointer hover:bg-zinc-700/80 transition-colors"
+                  className="flex gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 cursor-pointer hover:bg-zinc-100 transition-colors dark:border-zinc-800 dark:bg-zinc-800 dark:hover:bg-zinc-700/80"
                   onClick={() => navigate(`/post/${post.postId}`)}
                 >
                   {/* Thumbnail */}
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-700">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-700">
                     {post.images?.[0]?.thumbnailUrl ?? post.images?.[0]?.publicUrl ? (
                       <img
                         src={post.images[0].thumbnailUrl ?? post.images[0].publicUrl}
@@ -339,7 +339,7 @@ export function RightFooter() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-zinc-500">
+                      <div className="flex h-full w-full items-center justify-center text-zinc-500 dark:text-zinc-400">
                         <ImageIcon size={20} />
                       </div>
                     )}
@@ -360,20 +360,20 @@ export function RightFooter() {
                             post.fullName?.[0]?.toUpperCase() ?? "U"
                           )}
                         </div>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <span className="truncate text-[11px] text-zinc-400">
-                              {post.fullName}
-                            </span>
-                          </TooltipTrigger>
-                          <TooltipContent side="left" className="max-w-[200px]">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="truncate text-[11px] text-zinc-600 dark:text-zinc-400">
                             {post.fullName}
-                          </TooltipContent>
-                        </Tooltip>
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent side="left" className="max-w-[200px]">
+                          {post.fullName}
+                        </TooltipContent>
+                      </Tooltip>
                         {post.address && (
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <span className="truncate text-[11px] text-zinc-500">
+                              <span className="truncate text-[11px] text-zinc-500 dark:text-zinc-500">
                                 · {post.address}
                               </span>
                             </TooltipTrigger>
@@ -385,7 +385,7 @@ export function RightFooter() {
                       </div>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <p className="line-clamp-2 text-xs font-medium leading-snug text-zinc-100" title={post.title}>
+                          <p className="line-clamp-2 text-xs font-medium leading-snug text-zinc-900 dark:text-zinc-100" title={post.title}>
                             {post.title}
                           </p>
                         </TooltipTrigger>
@@ -396,16 +396,16 @@ export function RightFooter() {
                     </div>
                     <div className="mt-1.5 flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <span className="flex items-center gap-1 text-[11px] text-zinc-400">
+                        <span className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                           <Heart size={11} /> {post.countReaction}
                         </span>
-                        <span className="flex items-center gap-1 text-[11px] text-zinc-400">
+                        <span className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                           <MessageSquare size={11} /> {post.countComment}
                         </span>
                       </div>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <p className="text-xs font-semibold text-amber-300 truncate max-w-[80px]">
+                          <p className="text-xs font-semibold text-amber-600 truncate max-w-[80px] dark:text-amber-300">
                             {post.price.toLocaleString("vi-VN")}₫
                           </p>
                         </TooltipTrigger>
@@ -432,7 +432,7 @@ export function RightFooter() {
               {data?.searches.map((item, idx) => (
                 <button
                   key={idx}
-                  className="rounded-xl border border-zinc-700 bg-zinc-800/50 px-3 py-1.5 text-xs text-zinc-300 transition-colors hover:bg-zinc-700 hover:text-zinc-100"
+                  className="rounded-xl border border-zinc-200 bg-zinc-100 px-3 py-1.5 text-xs text-zinc-700 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
                 >
                   {item.keyword}
                 </button>

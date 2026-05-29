@@ -208,7 +208,7 @@ useLayoutEffect(() => {
                 {!isMe && (
                   <Avatar className="size-7 shrink-0">
                     <AvatarImage src={message.senderAvatar} />
-                    <AvatarFallback className="bg-zinc-700 text-[10px] font-semibold text-zinc-200">
+                    <AvatarFallback className="bg-zinc-200 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -219,8 +219,8 @@ useLayoutEffect(() => {
                     <div className={[
                       "rounded-2xl px-4 py-2.5 text-sm leading-6",
                       isMe
-                        ? "rounded-br-md bg-zinc-100 text-zinc-900"
-                        : "rounded-bl-md border border-zinc-700 bg-zinc-800 text-zinc-100",
+                        ? "rounded-br-md border border-zinc-200 bg-zinc-100 text-zinc-900"
+                        : "rounded-bl-md border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
                     ].join(" ")}>
                       <p>{message.content}</p>
                     </div>
@@ -230,8 +230,8 @@ useLayoutEffect(() => {
                     <div className={[
                       "overflow-hidden rounded-2xl p-1",
                       isMe
-                        ? "rounded-br-md border border-zinc-300 bg-zinc-100"
-                        : "rounded-bl-md border border-zinc-700 bg-zinc-800",
+                        ? "rounded-br-md border border-zinc-200 bg-zinc-100"
+                        : "rounded-bl-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800",
                     ].join(" ")}>
                       <div className={[
                         "grid gap-0.5",
@@ -336,8 +336,8 @@ useLayoutEffect(() => {
                     <div className={[
                       "rounded-2xl px-4 py-2.5 text-sm italic leading-6 text-zinc-400",
                       isMe
-                        ? "rounded-br-md bg-zinc-100"
-                        : "rounded-bl-md border border-zinc-700 bg-zinc-800",
+                        ? "rounded-br-md border border-zinc-200 bg-zinc-100"
+                        : "rounded-bl-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800",
                     ].join(" ")}>
                       <p>Tin nhắn không hỗ trợ</p>
                     </div>

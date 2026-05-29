@@ -35,12 +35,12 @@ export function FollowSidebar({
       <div className="sticky top-[76px] space-y-4">
 
         {/* ── Selected User Info Card ── */}
-        <Card className="border border-zinc-800 bg-zinc-900/70 text-zinc-100 ring-0">
+        <Card className="border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100 text-zinc-900 ring-0">
           <CardHeader className="border-b border-zinc-800 pb-4">
             <CardTitle className="text-base text-zinc-50">
               Thông tin người dùng
             </CardTitle>
-            <CardDescription className="text-zinc-400">
+            <CardDescription className="text-zinc-600 dark:text-zinc-400">
               {selectedUser ? `@${selectedUser.username}` : "Chọn người dùng để xem"}
             </CardDescription>
           </CardHeader>
@@ -99,7 +99,7 @@ export function FollowSidebar({
                   disabled={followLoading}
                   className={`text-xs font-medium ${
                     isFollowing
-                      ? "border border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                      ? "border border-zinc-600 bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 hover:bg-zinc-700"
                       : "bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
                   }`}
                 >
@@ -191,7 +191,7 @@ export function FollowSidebar({
               <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-zinc-800/50">
                 <Users className="size-6 text-zinc-500" />
               </div>
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 Chọn một người dùng từ danh sách bên trái để xem thông tin chi tiết
               </p>
             </div>
@@ -199,7 +199,7 @@ export function FollowSidebar({
         </Card>
 
         {/* ── Following Summary Card ── */}
-        <Card className="border border-zinc-800 bg-zinc-900/50 text-zinc-300 ring-0">
+        <Card className="border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 text-zinc-300 ring-0">
           <CardHeader>
             <CardTitle className="text-sm text-zinc-100">
               Bạn đang theo dõi

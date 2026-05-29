@@ -60,10 +60,10 @@ export function FollowInfoPanel({
   if (!selectedUser) {
     return (
       <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-        <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-800/50">
+        <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-100 dark:bg-zinc-800/50">
           <Users className="size-8 text-zinc-500" />
         </div>
-        <h3 className="mb-2 text-lg font-semibold text-zinc-200">
+        <h3 className="mb-2 text-lg font-semibold text-zinc-700 dark:text-zinc-200">
           Chọn người dùng
         </h3>
         <p className="text-sm text-zinc-500">
@@ -76,9 +76,9 @@ export function FollowInfoPanel({
   return (
     <div className="flex flex-col">
       {/* Header Profile */}
-      <div className="border-b border-zinc-800 bg-linear-to-b from-zinc-900 to-zinc-950 px-5 py-6">
+      <div className="border-b border-zinc-200 dark:border-zinc-800 bg-linear-to-b from-zinc-50 dark:from-zinc-900 bg-zinc-50 dark:to-zinc-950 px-5 py-6">
         <div className="relative mx-auto mb-3 w-fit">
-          <Avatar className="size-20 border-2 border-zinc-700 bg-zinc-800 text-2xl font-semibold text-zinc-100">
+          <Avatar className="size-20 border-2 border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
             {selectedUser.avatar ? (
               <AvatarImage src={selectedUser.avatar} alt={selectedUser.username} />
             ) : null}
@@ -89,10 +89,10 @@ export function FollowInfoPanel({
           )}
         </div>
 
-        <p className="text-center text-base font-semibold text-zinc-100">
+        <p className="text-center text-base font-semibold text-zinc-900 dark:text-zinc-100">
           {selectedUser.fullName || selectedUser.username}
         </p>
-        <p className="mt-0.5 text-center text-xs text-zinc-400">
+        <p className="mt-0.5 text-center text-xs text-zinc-600 dark:text-zinc-400">
           @{selectedUser.username}
         </p>
 
@@ -104,7 +104,7 @@ export function FollowInfoPanel({
         )}
 
         {(selectedUser.trustScore || selectedUser.trustScore === 0) ? (
-          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-200">
+          <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-700 dark:text-zinc-200">
             <Star className="size-3.5 fill-amber-400 text-amber-400" />
             {selectedUser.trustScore || 0} điểm đánh giá
           </div>
@@ -115,7 +115,7 @@ export function FollowInfoPanel({
           <button
             type="button"
             onClick={() => onMessageClick?.(selectedUser.userId)}
-            className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-200 transition hover:bg-zinc-800"
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-200 transition hover:bg-zinc-100 dark:bg-zinc-800"
           >
             <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -128,7 +128,7 @@ export function FollowInfoPanel({
             disabled={isLoading}
             className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
               isFollowing
-                ? "border border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+                ? "border border-zinc-600 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-700"
                 : "bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
             } disabled:opacity-50`}
           >
@@ -160,28 +160,28 @@ export function FollowInfoPanel({
             Thống kê
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-white dark:bg-zinc-900/50 p-3 text-center">
               <div className="flex items-center justify-center gap-1 text-xl font-bold text-emerald-400">
                 <TrendingUp className="size-4" />
                 {selectedUser.stats.posts}
               </div>
               <p className="mt-0.5 text-[11px] text-zinc-500">Bài đăng</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-white dark:bg-zinc-900/50 p-3 text-center">
               <div className="flex items-center justify-center gap-1 text-xl font-bold text-blue-400">
                 <Users className="size-4" />
                 {selectedUser.stats.followers}
               </div>
               <p className="mt-0.5 text-[11px] text-zinc-500">Người theo dõi</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-white dark:bg-zinc-900/50 p-3 text-center">
               <div className="flex items-center justify-center gap-1 text-xl font-bold text-purple-400">
                 <UserCheck className="size-4" />
                 {selectedUser.stats.following}
               </div>
               <p className="mt-0.5 text-[11px] text-zinc-500">Đang theo dõi</p>
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-3 text-center">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-white dark:bg-zinc-900/50 p-3 text-center">
               <div className="flex items-center justify-center gap-1 text-xl font-bold text-amber-400">
                 <Star className="size-4 fill-amber-400" />
                 {selectedUser.stats.sold > 0 ? selectedUser.stats.sold.toFixed(1) : "0.0"}
@@ -197,9 +197,9 @@ export function FollowInfoPanel({
             <p className="mb-3 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
               Bài đăng gần đây
             </p>
-            <div className="group cursor-pointer overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50 transition-all hover:border-zinc-700">
+            <div className="group cursor-pointer overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-white dark:bg-zinc-900/50 transition-all hover:border-zinc-700">
               {selectedUser.recentPost.image && (
-                <div className="aspect-video w-full overflow-hidden bg-zinc-800">
+                <div className="aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                   <img
                     src={selectedUser.recentPost.image}
                     alt={selectedUser.recentPost.title}
@@ -208,7 +208,7 @@ export function FollowInfoPanel({
                 </div>
               )}
               <div className="p-3">
-                <p className="truncate text-sm font-medium text-zinc-100">
+                <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   {selectedUser.recentPost.title}
                 </p>
                 <p className="mt-1 text-base font-semibold text-emerald-400">
@@ -223,11 +223,11 @@ export function FollowInfoPanel({
       {/* Confirmation Dialog */}
       {showConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="mx-4 w-full max-w-sm rounded-2xl border border-zinc-700 bg-zinc-900 p-5 shadow-2xl">
-            <h3 className="mb-2 text-lg font-semibold text-zinc-100">
+          <div className="mx-4 w-full max-w-sm rounded-2xl border border-zinc-700 bg-zinc-50 dark:bg-white dark:bg-zinc-900 p-5 shadow-2xl">
+            <h3 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
               {isFollowing ? "Hủy theo dõi" : "Theo dõi"} {selectedUser.username}?
             </h3>
-            <p className="mb-5 text-sm text-zinc-400">
+            <p className="mb-5 text-sm text-zinc-600 dark:text-zinc-400">
               {isFollowing
                 ? `Bạn có chắc muốn hủy theo dõi ${selectedUser.username}? Bạn sẽ không nhận được thông báo từ họ nữa.`
                 : `Bạn có chắc muốn theo dõi ${selectedUser.username}? Bạn sẽ nhận được thông báo khi họ đăng tin mới.`}
@@ -236,7 +236,7 @@ export function FollowInfoPanel({
               <button
                 type="button"
                 onClick={handleCancelFollow}
-                className="rounded-lg border border-zinc-600 px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-800"
+                className="rounded-lg border border-zinc-600 px-4 py-2 text-sm text-zinc-300 transition hover:bg-zinc-100 dark:bg-zinc-800"
               >
                 Hủy
               </button>

@@ -86,7 +86,7 @@ export function ChatFooter({
   }, [focusTrigger])
 
   return (
-    <div className="relative border-zinc-800 bg-zinc-950 py-2.5">
+    <div className="relative border-zinc-200 bg-zinc-50 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
       {/* Image input */}
       <input
         ref={imageInputRef}
@@ -123,12 +123,12 @@ export function ChatFooter({
             {[0, 150, 300].map((delay) => (
               <span
                 key={delay}
-                className="size-1.5 animate-bounce rounded-full bg-zinc-500"
+                className="size-1.5 animate-bounce rounded-full bg-zinc-400 dark:bg-zinc-500"
                 style={{ animationDelay: `${delay}ms` }}
               />
             ))}
           </div>
-          <span className="text-[11px] text-zinc-500">
+          <span className="text-[11px] text-zinc-600 dark:text-zinc-500">
             {typingUsers?.length ? `${typingUsers[0]} đang nhập...` : "Đang nhập..."}
           </span>
         </div>
@@ -139,7 +139,7 @@ export function ChatFooter({
           {previewFiles.map((item, index) => (
             <div
               key={item.url}
-              className="relative flex w-24 shrink-0 flex-col rounded-lg bg-zinc-900 p-1"
+              className="relative flex w-24 shrink-0 flex-col rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900"
             >
               {/* IMAGE */}
               {item.type === "image" && (
@@ -178,14 +178,14 @@ export function ChatFooter({
       {/* Attach dropdown */}
       {showAttachMenu && (
         <div ref={attachRef} className="relative mb-2">
-          <div className="absolute left-4 -top-20 z-50 w-44 overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 shadow-xl shadow-black/50">
+          <div className="absolute left-4 -top-20 z-50 w-44 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
             <div className="py-1">
               {attachments.map((item, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={item.onClick}
-                  className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-zinc-800 ${item.color}`}
+                  className={`flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 ${item.color}`}
                 >
                   <item.icon className="size-4" />
                   <span className="font-medium">{item.label}</span>
@@ -218,8 +218,8 @@ export function ChatFooter({
           className={[
             "flex size-9 shrink-0 items-center justify-center rounded-full border transition-all",
             showAttachMenu
-              ? "border-blue-500/40 bg-blue-500/10 text-blue-400"
-              : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:border-zinc-600 hover:bg-zinc-800 hover:text-zinc-200",
+              ? "border-blue-500/40 bg-blue-500/10 text-blue-500 dark:text-blue-400"
+              : "border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
           ].join(" ")}
         >
           <Paperclip className="size-4" />
@@ -231,8 +231,8 @@ export function ChatFooter({
           className={[
             "flex size-9 shrink-0 items-center justify-center rounded-full border transition-all",
             showEmojiPicker
-              ? "border-yellow-500/40 bg-yellow-500/10 text-yellow-400"
-              : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:border-zinc-600 hover:bg-zinc-800 hover:text-yellow-400",
+              ? "border-yellow-500/40 bg-yellow-500/10 text-yellow-500 dark:text-yellow-400"
+              : "border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-yellow-400",
           ].join(" ")}
         >
           <Smile className="size-4" />
@@ -250,7 +250,7 @@ export function ChatFooter({
               }
             }}
             placeholder="Nhập tin nhắn..."
-            className="h-9 w-full rounded-full border border-zinc-700 bg-zinc-900 px-4 text-sm text-zinc-100 outline-none transition-all placeholder:text-zinc-500 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20"
+            className="h-9 w-full rounded-full border border-zinc-300 bg-white px-4 text-sm text-zinc-900 outline-none transition-all placeholder:text-zinc-400 focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
           />
         </div>
 
@@ -261,8 +261,8 @@ export function ChatFooter({
           className={[
             "flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-200",
             canSend && !isUploading
-              ? "bg-blue-600 text-white shadow-md shadow-blue-900/30 hover:bg-blue-500"
-              : "cursor-not-allowed bg-zinc-800 text-zinc-600",
+              ? "bg-blue-600 text-white shadow-md shadow-blue-900/30 hover:bg-blue-500 dark:shadow-blue-900/50"
+              : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600",
           ].join(" ")}
         >
           <SendHorizonal className="size-4" />

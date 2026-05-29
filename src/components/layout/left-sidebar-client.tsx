@@ -47,8 +47,8 @@ function SidebarLink({
       className={[
         "group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition-colors",
         active
-          ? "bg-zinc-800 text-zinc-100"
-          : "text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100",
+          ? "bg-zinc-800 text-zinc-100 dark:bg-zinc-800 dark:text-zinc-100"
+          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
       ].join(" ")}
       type="button"
       onClick={onClick}
@@ -186,15 +186,15 @@ export function LeftSidebar({
   };
 
   return (
-    <aside className={`no-scrollbar sticky top-4 ${height || "max-h-[calc(100vh-2rem)]"} w-[280px] shrink-0 overflow-y-auto rounded-2xl bg-black px-3 pt-0 pb-3`}>
-      <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
-        <Avatar className="size-9">
+    <aside className={`no-scrollbar sticky top-4 ${height || "max-h-[calc(100vh-2rem)]"} w-[280px] shrink-0 overflow-y-auto rounded-2xl bg-white px-3 pt-0 pb-3 dark:bg-black`}>
+      <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-900">
+        <Avatar className="size-9 dark:size-9">
           <AvatarImage src="https://i.pravatar.cc/80?img=68" alt="TechCũ" />
           <AvatarFallback>TC</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-zinc-100">TechCycle</p>
-          <p className="truncate text-[11px] text-amber-300">
+          <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">TechCycle</p>
+          <p className="truncate text-[11px] text-amber-600 dark:text-amber-300">
 
           </p>
         </div>
@@ -214,7 +214,7 @@ export function LeftSidebar({
         ))}
       </div>
 
-      <div className="my-3 h-px bg-zinc-800" />
+      <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />
       <SectionTitle title="Danh mục" />
       <div className="space-y-1 pb-3">
         {categories.map((cat) => (
@@ -230,12 +230,12 @@ export function LeftSidebar({
       <button
         type="button"
         onClick={() => navigate("/filter")}
-        className="mt-2 flex w-full items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm font-semibold text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800"
+        className="mt-2 flex w-full items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
       >
         Xem thêm
       </button>
 
-      <div className="my-3 h-px bg-zinc-800" />
+      <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />
       <SectionTitle title="Của tôi" />
       <div className="space-y-1 pb-3">
         {mineItems.map((item) => (
@@ -251,7 +251,7 @@ export function LeftSidebar({
       </div>
       
 
-      <div className="my-3 h-px bg-zinc-800" />
+      <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />
       <SectionTitle title="Hỗ trợ" />
       <div className="space-y-1">
         {helpItems.map((item) => (

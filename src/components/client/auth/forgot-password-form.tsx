@@ -39,26 +39,26 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-zinc-800 bg-zinc-900/80 p-6 backdrop-blur">
-      <p className="text-sm font-medium text-emerald-300">Quên mật khẩu</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-50">
+    <div className="w-full max-w-md rounded-3xl border border-zinc-200 bg-white p-6 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
+      <p className="text-sm font-medium text-emerald-600 dark:text-emerald-300">Quên mật khẩu</p>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
         Quên mật khẩu
       </h1>
-      <p className="mt-2 text-sm text-zinc-400">
+      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         Nhập email đã đăng ký để lấy lại mật khẩu
       </p>
 
       <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-zinc-300">Email</span>
+          <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">Email</span>
           <div className="relative">
-            <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500" />
+            <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             <Input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="Nhập email của bạn..."
-              className="h-11 border-zinc-700 bg-zinc-950 pl-9 text-zinc-100 placeholder:text-zinc-500"
+              className="h-11 border-zinc-300 bg-white pl-9 text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
               disabled={isLoading}
             />
           </div>
@@ -68,11 +68,11 @@ export function ForgotPasswordForm() {
           {isLoading ? "Đang gửi..." : "Gửi"}
         </Button>
 
-        <p className="text-center text-sm text-zinc-400">
+        <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
           Bạn đã nhớ mật khẩu?{" "}
           <Link
             to="/sign-in"
-            className="font-semibold text-emerald-400 hover:text-emerald-300"
+            className="font-semibold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300"
           >
             Đăng nhập
           </Link>
