@@ -1,6 +1,15 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Search, Phone, MoreVertical, SendHorizonal, Smile, X, Video as VideoIcon, Paperclip } from "lucide-react";
+import {
+  Search,
+  Phone,
+  MoreVertical,
+  SendHorizonal,
+  Smile,
+  X,
+  Video as VideoIcon,
+  Paperclip,
+} from "lucide-react";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
 import { toast } from "sonner";
@@ -27,6 +36,8 @@ type AdminChatMessage = {
   isUploading?: boolean;
   conversationId?: number;
 };
+
+type MediaItem = { url: string; type: "image" | "video" };
 
 type PreviewFile = {
   file: File;
@@ -56,8 +67,12 @@ type WsMessageResponse = {
 export function AdminResponseChat() {
   const currentUser = useAppSelector((state) => state.auth.user);
   const dispatch = useAppDispatch();
-  const [conversations, setConversations] = useState<ConversationResponse[]>([]);
-  const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
+  const [conversations, setConversations] = useState<ConversationResponse[]>(
+    [],
+  );
+  const [selectedConversation, setSelectedConversation] = useState<
+    number | null
+  >(null);
   const [messages, setMessages] = useState<AdminChatMessage[]>([]);
   const [loadingConversations, setLoadingConversations] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
@@ -75,6 +90,14 @@ export function AdminResponseChat() {
   const selectedConversationRef = useRef<number | null>(null);
   const currentUserRef = useRef(currentUser);
   const messagesRef = useRef<AdminChatMessage[]>([]);
+  const [lightbox, setLightbox] = useState<{
+    items: MediaItem[];
+    index: number;
+  } | null>(null);
+
+  const openLightbox = (items: MediaItem[], index: number) =>
+    setLightbox({ items, index });
+  const closeLightbox = () => setLightbox(null);
 
   // Keep refs updated
   useEffect(() => {
@@ -95,7 +118,7 @@ export function AdminResponseChat() {
       const response = await axios.post(
         `${API_BASE_URL}/auth/refresh-token`,
         {},
-        { withCredentials: true }
+        { withCredentials: true },
       );
       const newToken = response.data?.data?.[0]?.accessToken;
       const user = response.data?.data?.[0]?.user;
@@ -111,49 +134,61 @@ export function AdminResponseChat() {
     }
   }, [dispatch]);
 
-  // Handle incoming message - xử lý tin nhắn realtime
-  const handleIncomingMessage = useCallback((wsMessage: WsMessageResponse) => {
-    const userId = currentUserRef.current?.userId;
-    const selectedConvId = selectedConversationRef.current;
+  // Ref để lưu callback, tránh reconnection khi callback thay đổi
+  const handleIncomingMessageRef = useRef<
+    (wsMessage: WsMessageResponse) => void
+  >(() => {});
 
-    console.log("[Admin] WS Message received:", {
-      wsConversationId: wsMessage.conversationId,
-      selectedConvId,
-      selectedConversation,
-      userId,
-      senderId: wsMessage.senderId
-    });
+  // Cập nhật ref mỗi khi callback thay đổi
+  useEffect(() => {
+    handleIncomingMessageRef.current = (wsMessage: WsMessageResponse) => {
+      const userId = currentUserRef.current?.userId;
+      const selectedConvId = selectedConversationRef.current;
 
-    const newMessage: AdminChatMessage = {
-      id: wsMessage.messageId,
-      conversationId: wsMessage.conversationId,
-      sender: wsMessage.senderId === userId ? ("me" as const) : ("them" as const),
-      content: wsMessage.content || undefined,
-      images: wsMessage.attachments
-        ?.filter((a) => a.mimeType?.startsWith("image/"))
-        .map((a) => a.url) || undefined,
-      videos: wsMessage.attachments
-        ?.filter((a) => a.mimeType?.startsWith("video/"))
-        .map((a) => a.url) || undefined,
-      time: new Date(wsMessage.createdAt).toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      senderName: wsMessage.senderName,
-      senderAvatar: wsMessage.senderAvatar || undefined,
-      messageType: wsMessage.messageType || undefined,
+      console.log("[Admin] WS Message received:", {
+        wsConversationId: wsMessage.conversationId,
+        selectedConvId,
+        selectedConversation,
+        userId,
+        senderId: wsMessage.senderId,
+      });
+
+      const newMessage: AdminChatMessage = {
+        id: wsMessage.messageId,
+        conversationId: wsMessage.conversationId,
+        sender:
+          wsMessage.senderId === userId ? ("me" as const) : ("them" as const),
+        content: wsMessage.content || undefined,
+        images:
+          wsMessage.attachments
+            ?.filter((a) => a.mimeType?.startsWith("image/"))
+            .map((a) => a.url) || undefined,
+        videos:
+          wsMessage.attachments
+            ?.filter((a) => a.mimeType?.startsWith("video/"))
+            .map((a) => a.url) || undefined,
+        time: new Date(wsMessage.createdAt).toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        senderName: wsMessage.senderName,
+        senderAvatar: wsMessage.senderAvatar || undefined,
+        messageType: wsMessage.messageType || undefined,
+      };
+
+      // Cập nhật messages nếu đang xem conversation này
+      if (selectedConvId && wsMessage.conversationId === selectedConvId) {
+        console.log("[Admin] Adding message to current chat:", newMessage.id);
+        setMessages((prev) => [...prev, newMessage]);
+      } else {
+        console.log(
+          "[Admin] Message is for different conversation, not adding to view",
+        );
+      }
+
+      // Refresh conversations list để cập nhật last message
+      fetchConversations();
     };
-
-    // Cập nhật messages nếu đang xem conversation này
-    if (selectedConvId && wsMessage.conversationId === selectedConvId) {
-      console.log("[Admin] Adding message to current chat:", newMessage.id);
-      setMessages((prev) => [...prev, newMessage]);
-    } else {
-      console.log("[Admin] Message is for different conversation, not adding to view");
-    }
-
-    // Refresh conversations list để cập nhật last message
-    fetchConversations();
   }, [selectedConversation]);
 
   // Fetch conversations
@@ -220,7 +255,7 @@ export function AdminResponseChat() {
             try {
               const wsMessage: WsMessageResponse = JSON.parse(message.body);
               console.log("[Admin WS] Received admin message:", wsMessage);
-              handleIncomingMessage(wsMessage);
+              handleIncomingMessageRef.current(wsMessage);
             } catch (e) {
               console.error("[Admin WS] Parse error:", e);
             }
@@ -252,41 +287,53 @@ export function AdminResponseChat() {
         wsClientRef.current = null;
       }
     };
-  }, [refreshToken, handleIncomingMessage]);
+  }, [refreshToken]);
 
   // Fetch messages for selected conversation
-  const fetchMessages = useCallback(async (conversationId: number) => {
-    setLoadingMessages(true);
-    try {
-      const res = await adminConversationAPI.getMessages(conversationId, 0, 100);
-      if (res.status.code === "200" && res.data) {
-        const mapped: AdminChatMessage[] = res.data.map((msg) => ({
-          id: msg.messageId,
-          sender: msg.senderId === currentUser?.userId ? ("me" as const) : ("them" as const),
-          content: msg.content || undefined,
-          images: msg.attachments
-            ?.filter((a) => a.mimeType?.startsWith("image/"))
-            .map((a) => a.url) || undefined,
-          videos: msg.attachments
-            ?.filter((a) => a.mimeType?.startsWith("video/"))
-            .map((a) => a.url) || undefined,
-          time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          senderName: msg.senderName,
-          senderAvatar: msg.senderAvatar || undefined,
-          messageType: msg.messageType || undefined,
-        }));
-        setMessages(mapped);
+  const fetchMessages = useCallback(
+    async (conversationId: number) => {
+      setLoadingMessages(true);
+      try {
+        const res = await adminConversationAPI.getMessages(
+          conversationId,
+          0,
+          100,
+        );
+        if (res.status.code === "200" && res.data) {
+          const mapped: AdminChatMessage[] = res.data.map((msg) => ({
+            id: msg.messageId,
+            sender:
+              msg.senderId === currentUser?.userId
+                ? ("me" as const)
+                : ("them" as const),
+            content: msg.content || undefined,
+            images:
+              msg.attachments
+                ?.filter((a) => a.mimeType?.startsWith("image/"))
+                .map((a) => a.url) || undefined,
+            videos:
+              msg.attachments
+                ?.filter((a) => a.mimeType?.startsWith("video/"))
+                .map((a) => a.url) || undefined,
+            time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            senderName: msg.senderName,
+            senderAvatar: msg.senderAvatar || undefined,
+            messageType: msg.messageType || undefined,
+          }));
+          setMessages(mapped.reverse());
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải tin nhắn:", error);
+        toast.error("Không thể tải tin nhắn");
+      } finally {
+        setLoadingMessages(false);
       }
-    } catch (error) {
-      console.error("Lỗi khi tải tin nhắn:", error);
-      toast.error("Không thể tải tin nhắn");
-    } finally {
-      setLoadingMessages(false);
-    }
-  }, [currentUser?.userId]);
+    },
+    [currentUser?.userId],
+  );
 
   const handleSelectConversation = (conversationId: number) => {
     clearPreviewFiles();
@@ -307,7 +354,9 @@ export function AdminResponseChat() {
       const removedFile = newFiles[index];
       if (removedFile) {
         URL.revokeObjectURL(removedFile.url);
-        previewUrlsRef.current = previewUrlsRef.current.filter((url) => url !== removedFile.url);
+        previewUrlsRef.current = previewUrlsRef.current.filter(
+          (url) => url !== removedFile.url,
+        );
       }
       newFiles.splice(index, 1);
       return newFiles;
@@ -321,14 +370,17 @@ export function AdminResponseChat() {
   };
 
   // Send typing notification
-  const sendTyping = useCallback((isTyping: boolean) => {
-    if (!wsClientRef.current?.connected || !selectedConversation) return;
+  const sendTyping = useCallback(
+    (isTyping: boolean) => {
+      if (!wsClientRef.current?.connected || !selectedConversation) return;
 
-    wsClientRef.current.publish({
-      destination: `/app/admin.chat.typing/${selectedConversation}`,
-      body: JSON.stringify({ isTyping }),
-    });
-  }, [selectedConversation]);
+      wsClientRef.current.publish({
+        destination: `/app/admin.chat.typing/${selectedConversation}`,
+        body: JSON.stringify({ isTyping }),
+      });
+    },
+    [selectedConversation],
+  );
 
   // Handle typing input
   const handleDraftChange = (value: string) => {
@@ -345,23 +397,10 @@ export function AdminResponseChat() {
     }
   };
 
-  // Send text message via WebSocket
   const handleSendText = useCallback(() => {
     if (!draft.trim() || !selectedConversation) return;
 
-    const tempId = Date.now();
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: tempId,
-        sender: "me" as const,
-        content: draft.trim(),
-        time: new Date().toLocaleTimeString("vi-VN", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      },
-    ]);
+    const text = draft.trim();
     setDraft("");
 
     if (wsClientRef.current?.connected) {
@@ -370,20 +409,21 @@ export function AdminResponseChat() {
         body: JSON.stringify({
           conversationId: selectedConversation,
           messageType: "TEXT",
-          content: draft.trim(),
+          content: text,
           attachments: [],
         }),
       });
     } else {
       // Fallback to REST API
-      adminConversationAPI.sendMessage(selectedConversation, {
-        messageType: "TEXT",
-        content: draft.trim(),
-      }).catch((error) => {
-        console.error("Lỗi khi gửi tin nhắn:", error);
-        toast.error("Không thể gửi tin nhắn");
-        setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
-      });
+      adminConversationAPI
+        .sendMessage(selectedConversation, {
+          messageType: "TEXT",
+          content: text,
+        })
+        .catch((error) => {
+          console.error("Lỗi khi gửi tin nhắn:", error);
+          toast.error("Không thể gửi tin nhắn");
+        });
     }
   }, [draft, selectedConversation]);
 
@@ -395,8 +435,12 @@ export function AdminResponseChat() {
     const filesToUpload = [...previewFiles];
     const tempId = Date.now();
 
-    const imageUrls = filesToUpload.filter((img) => img.file.type.startsWith("image/")).map((img) => img.url);
-    const videoUrls = filesToUpload.filter((img) => img.file.type.startsWith("video/")).map((img) => img.url);
+    const imageUrls = filesToUpload
+      .filter((img) => img.file.type.startsWith("image/"))
+      .map((img) => img.url);
+    const videoUrls = filesToUpload
+      .filter((img) => img.file.type.startsWith("video/"))
+      .map((img) => img.url);
 
     setMessages((prev) => [
       ...prev,
@@ -417,7 +461,12 @@ export function AdminResponseChat() {
     setPreviewFiles([]);
 
     try {
-      const uploadedAttachments: Array<{ objectKey: string; fileName: string; mimeType: string; fileSize: number }> = [];
+      const uploadedAttachments: Array<{
+        objectKey: string;
+        fileName: string;
+        mimeType: string;
+        fileSize: number;
+      }> = [];
 
       for (const { file } of filesToUpload) {
         const mimeType = file.type;
@@ -431,13 +480,21 @@ export function AdminResponseChat() {
           type = "documents";
         }
 
-        const presignedRes = await adminMessageAPI.getPresignedUrl(file.name, mimeType, type);
+        const presignedRes = await adminMessageAPI.getPresignedUrl(
+          file.name,
+          mimeType,
+          type,
+        );
         const presignedData = presignedRes.data?.[0];
 
         if (!presignedData) continue;
 
         // Upload directly to MinIO via presigned URL
-        await adminMessageAPI.uploadToPresignedUrl(presignedData.presignedUrl, file, mimeType);
+        await adminMessageAPI.uploadToPresignedUrl(
+          presignedData.presignedUrl,
+          file,
+          mimeType,
+        );
 
         uploadedAttachments.push({
           objectKey: presignedData.objectKey,
@@ -447,13 +504,16 @@ export function AdminResponseChat() {
         });
       }
 
-      // Send via REST API for file attachments
       await adminConversationAPI.sendMessage(selectedConversation, {
         messageType: "FILE",
         attachments: uploadedAttachments,
       });
 
-      setMessages((prev) => prev.map((msg) => (msg.id === tempId ? { ...msg, isUploading: false } : msg)));
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === tempId ? { ...msg, isUploading: false } : msg,
+        ),
+      );
       toast.success("Đã gửi file");
     } catch (error) {
       console.error("Lỗi khi gửi file:", error);
@@ -493,7 +553,8 @@ export function AdminResponseChat() {
 
   useEffect(() => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
     }
   }, [messages]);
 
@@ -511,11 +572,17 @@ export function AdminResponseChat() {
 
   const filteredConversations = conversations.filter((conv) => {
     const participant = getOtherParticipant(conv);
-    return participant.fullName.toLowerCase().includes(searchText.toLowerCase());
+    return participant.fullName
+      .toLowerCase()
+      .includes(searchText.toLowerCase());
   });
 
-  const selectedConvData = conversations.find((c) => c.conversationId === selectedConversation);
-  const selectedParticipant = selectedConvData ? getOtherParticipant(selectedConvData) : null;
+  const selectedConvData = conversations.find(
+    (c) => c.conversationId === selectedConversation,
+  );
+  const selectedParticipant = selectedConvData
+    ? getOtherParticipant(selectedConvData)
+    : null;
 
   const canSend = draft.trim().length > 0 || previewFiles.length > 0;
 
@@ -545,7 +612,10 @@ export function AdminResponseChat() {
           {loadingConversations ? (
             <div className="flex gap-3">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="flex shrink-0 flex-col items-center gap-1.5 px-3 py-2">
+                <div
+                  key={i}
+                  className="flex shrink-0 flex-col items-center gap-1.5 px-3 py-2"
+                >
                   <div className="relative">
                     <div className="size-11 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
                     <div className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-white bg-zinc-400 dark:border-zinc-950 dark:bg-zinc-700" />
@@ -608,15 +678,21 @@ export function AdminResponseChat() {
             <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
               <div className="flex items-center gap-3">
                 <Avatar className="size-10 bg-zinc-100 dark:bg-zinc-800">
-                  <AvatarImage src={selectedParticipant.avatarUrl || undefined} />
+                  <AvatarImage
+                    src={selectedParticipant.avatarUrl || undefined}
+                  />
                   <AvatarFallback className="bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
                     {selectedParticipant.fullName.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="font-medium text-zinc-900 dark:text-zinc-100">{selectedParticipant.fullName}</h3>
+                  <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
+                    {selectedParticipant.fullName}
+                  </h3>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {selectedParticipant.isOnline ? "Đang hoạt động" : "Offline"}
+                    {selectedParticipant.isOnline
+                      ? "Đang hoạt động"
+                      : "Offline"}
                   </p>
                 </div>
               </div>
@@ -634,65 +710,197 @@ export function AdminResponseChat() {
             </div>
 
             {/* Messages */}
-            <div ref={chatContainerRef} className="no-scrollbar flex-1 overflow-y-auto p-4">
+            <div
+              ref={chatContainerRef}
+              className="no-scrollbar flex-1 overflow-y-auto p-4"
+            >
               {loadingMessages ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex h-full items-center justify-center">
-                  <p className="text-zinc-500 dark:text-zinc-400">Chưa có tin nhắn nào</p>
+                  <p className="text-zinc-500 dark:text-zinc-400">
+                    Chưa có tin nhắn nào
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {messages.map((message) => {
                     const isMe = message.sender === "me";
                     const initials = message.senderName
-                      ? message.senderName.split(" ").map((w) => w[0]).slice(-2).join("").toUpperCase()
+                      ? message.senderName
+                          .split(" ")
+                          .map((w) => w[0])
+                          .slice(-2)
+                          .join("")
+                          .toUpperCase()
                       : "?";
 
+                    const allMedia: MediaItem[] = [
+                      ...(message.images?.map((url) => ({
+                        url,
+                        type: "image" as const,
+                      })) || []),
+                      ...(message.videos?.map((url) => ({
+                        url,
+                        type: "video" as const,
+                      })) || []),
+                    ];
+                    const total = allMedia.length;
+                    const hasText = !!message.content;
+                    const hasMedia = total > 0;
+
                     return (
-                      <div key={message.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-                        <div className={`flex max-w-[70%] ${isMe ? "items-end" : "items-start"} gap-2`}>
+                      <div
+                        key={message.id}
+                        className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
+                      >
+                        <div
+                          className={`flex max-w-[78%] items-end gap-2 ${isMe ? "flex-row-reverse" : ""}`}
+                        >
                           {!isMe && (
-                            <Avatar className="size-8 bg-zinc-100 dark:bg-zinc-800">
+                            <Avatar className="size-7 shrink-0">
                               <AvatarImage src={message.senderAvatar} />
-                              <AvatarFallback className="bg-zinc-200 text-xs text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">{initials}</AvatarFallback>
+                              <AvatarFallback className="bg-zinc-200 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
+                                {initials}
+                              </AvatarFallback>
                             </Avatar>
                           )}
-                          <div className="flex flex-col gap-1">
-                            {message.content && (
+
+                          <div className="flex flex-col gap-2">
+                            {hasText && (
                               <div
-                                className={`rounded-2xl px-4 py-2.5 text-sm ${
+                                className={[
+                                  "rounded-2xl px-4 py-2.5 text-sm leading-6",
                                   isMe
                                     ? "rounded-br-md bg-orange-500 text-white"
-                                    : "rounded-bl-md border border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
-                                }`}
+                                    : "rounded-bl-md border border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
+                                ].join(" ")}
                               >
                                 <p>{message.content}</p>
                               </div>
                             )}
-                            {(message.images || message.videos) && (
-                              <div className={`grid gap-1 ${(message.images?.length || 0) + (message.videos?.length || 0) === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
-                                {message.images?.map((url, idx) => (
-                                  <img
-                                    key={idx}
-                                    src={url}
-                                    alt=""
-                                    className={`rounded-lg object-cover ${(message.images?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"}`}
-                                  />
-                                ))}
-                                {message.videos?.map((url, idx) => (
-                                  <video
-                                    key={idx}
-                                    src={url}
-                                    controls
-                                    className={`rounded-lg object-cover ${(message.videos?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"}`}
-                                  />
-                                ))}
+
+                            {hasMedia && (
+                              <div
+                                className={[
+                                  "overflow-hidden rounded-2xl p-1",
+                                  isMe
+                                    ? "rounded-br-md bg-orange-500"
+                                    : "rounded-bl-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800",
+                                ].join(" ")}
+                              >
+                                <div
+                                  className={[
+                                    "grid gap-0.5",
+                                    total === 1 ? "grid-cols-1" : "grid-cols-2",
+                                  ].join(" ")}
+                                >
+                                  {allMedia.map((media, index) => {
+                                    const isFullWidth =
+                                      total === 1 ||
+                                      (total === 3 && index === 0) ||
+                                      (total === 5 && index === 0);
+                                    const sizeClass = [
+                                      isFullWidth ? "col-span-2" : "",
+                                      total === 1 ? "h-48 w-64 max-w-full" : "",
+                                      total === 2 ? "h-44 w-full" : "",
+                                      total === 3 && index === 0
+                                        ? "h-48 w-full"
+                                        : "",
+                                      total === 3 && index !== 0
+                                        ? "h-40 w-full"
+                                        : "",
+                                      total === 4 ? "h-36 w-full" : "",
+                                      total >= 5 ? "h-32 w-full" : "",
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" ");
+
+                                    if (message.isUploading) {
+                                      return (
+                                        <div
+                                          key={index}
+                                          className={`relative overflow-hidden rounded-md ${sizeClass}`}
+                                        >
+                                          {media.type === "image" ? (
+                                            <img
+                                              src={media.url}
+                                              alt=""
+                                              className="size-full object-cover"
+                                            />
+                                          ) : (
+                                            <video
+                                              src={media.url}
+                                              className="size-full object-cover"
+                                              autoPlay
+                                              muted
+                                              loop
+                                              playsInline
+                                            />
+                                          )}
+                                          <div className="absolute inset-0 bg-black/30" />
+                                          <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.2s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+                                          {media.type === "video" && (
+                                            <div className="absolute inset-0 flex items-center justify-center">
+                                              <div className="flex size-10 items-center justify-center rounded-full bg-black/50 backdrop-blur-sm">
+                                                <svg
+                                                  className="size-5 fill-white"
+                                                  viewBox="0 0 24 24"
+                                                >
+                                                  <path d="M8 5v14l11-7z" />
+                                                </svg>
+                                              </div>
+                                            </div>
+                                          )}
+                                        </div>
+                                      );
+                                    }
+
+                                    return media.type === "image" ? (
+                                      <img
+                                        key={index}
+                                        src={media.url}
+                                        alt=""
+                                        className={`rounded-md object-cover cursor-pointer hover:opacity-90 transition-opacity ${sizeClass}`}
+                                        onClick={() =>
+                                          openLightbox(allMedia, index)
+                                        }
+                                      />
+                                    ) : (
+                                      <div
+                                        key={index}
+                                        className={`relative cursor-pointer rounded-md overflow-hidden ${sizeClass}`}
+                                        onClick={() =>
+                                          openLightbox(allMedia, index)
+                                        }
+                                      >
+                                        <video
+                                          src={media.url}
+                                          preload="metadata"
+                                          className="size-full object-cover pointer-events-none"
+                                        />
+                                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 hover:bg-black/20 transition">
+                                          <div className="flex size-10 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm">
+                                            <svg
+                                              className="size-5 fill-white"
+                                              viewBox="0 0 24 24"
+                                            >
+                                              <path d="M8 5v14l11-7z" />
+                                            </svg>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               </div>
                             )}
-                            <p className={`text-xs text-zinc-500 dark:text-zinc-400 ${isMe ? "text-right" : ""}`}>
+
+                            <p
+                              className={`text-xs text-zinc-500 dark:text-zinc-400 ${isMe ? "text-right" : ""}`}
+                            >
                               {message.time}
                             </p>
                           </div>
@@ -710,12 +918,22 @@ export function AdminResponseChat() {
               {previewFiles.length > 0 && (
                 <div className="mb-2 flex gap-2 overflow-x-auto">
                   {previewFiles.map((item, index) => (
-                    <div key={item.url} className="relative w-20 shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+                    <div
+                      key={item.url}
+                      className="relative w-20 shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800"
+                    >
                       {item.type === "image" && (
-                        <img src={item.url} alt="" className="h-16 w-full rounded object-cover" />
+                        <img
+                          src={item.url}
+                          alt=""
+                          className="h-16 w-full rounded object-cover"
+                        />
                       )}
                       {item.type === "video" && (
-                        <video src={item.url} className="h-16 w-full rounded object-cover" />
+                        <video
+                          src={item.url}
+                          className="h-16 w-full rounded object-cover"
+                        />
                       )}
                       <button
                         onClick={() => handleRemovePreviewFile(index)}
@@ -730,8 +948,15 @@ export function AdminResponseChat() {
 
               {/* Emoji picker */}
               {showEmoji && (
-                <div ref={emojiRef} className="absolute bottom-20 left-4 z-50">
-                  <Picker data={data} onEmojiSelect={handleEmojiSelect} theme="auto" locale="vi" previewPosition="none" skinTonePosition="none" />
+                <div ref={emojiRef} className="absolute bottom-20 left-145 z-50 top-105">
+                  <Picker
+                    data={data}
+                    onEmojiSelect={handleEmojiSelect}
+                    theme="auto"
+                    locale="vi"
+                    previewPosition="none"
+                    skinTonePosition="none"
+                  />
                 </div>
               )}
 
@@ -755,7 +980,9 @@ export function AdminResponseChat() {
                       if (e.target.files) {
                         const files = Array.from(e.target.files);
                         files.forEach((file) => {
-                          const type = file.type.startsWith("image/") ? "image" : "video";
+                          const type = file.type.startsWith("image/")
+                            ? "image"
+                            : "video";
                           const dataTransfer = new DataTransfer();
                           dataTransfer.items.add(file);
                           handleAddFiles(dataTransfer.files, type);
@@ -798,15 +1025,107 @@ export function AdminResponseChat() {
         ) : (
           <div className="flex h-full flex-col items-center justify-center">
             <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
-              <svg className="size-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              <svg
+                className="size-8 text-zinc-400 dark:text-zinc-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                />
               </svg>
             </div>
-            <h3 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">Chọn cuộc trò chuyện</h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">Chọn một cuộc trò chuyện từ danh sách bên trên</p>
+            <h3 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              Chọn cuộc trò chuyện
+            </h3>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              Chọn một cuộc trò chuyện từ danh sách bên trên
+            </p>
           </div>
         )}
       </div>
+      {/* Lightbox */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+          onClick={closeLightbox}
+        >
+          <button
+            onClick={closeLightbox}
+            className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+          >
+            <X className="size-4" />
+          </button>
+
+          {lightbox.items.length > 1 && (
+            <>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightbox(
+                    (prev) =>
+                      prev && {
+                        ...prev,
+                        index:
+                          (prev.index - 1 + prev.items.length) %
+                          prev.items.length,
+                      },
+                  );
+                }}
+                className="absolute left-4 flex size-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 text-lg"
+              >
+                ‹
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightbox(
+                    (prev) =>
+                      prev && {
+                        ...prev,
+                        index: (prev.index + 1) % prev.items.length,
+                      },
+                  );
+                }}
+                className="absolute right-4 flex size-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 text-lg"
+              >
+                ›
+              </button>
+            </>
+          )}
+
+          {/* Container giới hạn kích thước */}
+          <div
+            className="relative w-[480px] max-w-[80vw] max-h-[60vh] rounded-2xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {lightbox.items[lightbox.index].type === "image" ? (
+              <img
+                src={lightbox.items[lightbox.index].url}
+                alt=""
+                className="w-full h-full object-contain max-h-[60vh]"
+              />
+            ) : (
+              <video
+                src={lightbox.items[lightbox.index].url}
+                controls
+                autoPlay
+                className="w-full max-h-[60vh]"
+              />
+            )}
+          </div>
+
+          {lightbox.items.length > 1 && (
+            <div className="absolute bottom-4 text-xs text-white/60">
+              {lightbox.index + 1} / {lightbox.items.length}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

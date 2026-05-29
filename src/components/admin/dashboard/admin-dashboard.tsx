@@ -376,8 +376,31 @@ export function AdminDashboard() {
             </div>
           </div>
           {loadingCategories ? (
-            <div className="flex h-[340px] items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+            <div className="space-y-3">
+              {/* Pie chart skeleton */}
+              <div className="relative mx-auto h-[200px] w-[200px] animate-pulse rounded-full bg-gradient-to-br from-zinc-200 to-zinc-300 dark:from-zinc-800 dark:to-zinc-700">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="h-16 w-16 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+                </div>
+              </div>
+              {/* Legend skeleton */}
+              <div className="flex flex-wrap justify-center gap-3">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <div className="h-3 w-3 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                    <div className="h-3 w-20 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                  </div>
+                ))}
+              </div>
+              {/* Stats skeleton */}
+              <div className="space-y-2 pt-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex items-center justify-between rounded-lg bg-zinc-100 p-3 dark:bg-zinc-800/50">
+                    <div className="h-4 w-24 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                    <div className="h-4 w-12 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                  </div>
+                ))}
+              </div>
             </div>
           ) : pieChartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={340}>
