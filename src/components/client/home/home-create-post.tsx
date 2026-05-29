@@ -367,9 +367,9 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
 
   return (
     <section className="w-full max-w-[820px] space-y-4">
-      <div className="rounded-2xl border border-zinc-700/50 bg-zinc-900 p-5">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700/50 dark:bg-zinc-900">
         {/* Header */}
-        <div className="mb-4 flex items-center gap-2 text-rose-300">
+        <div className="mb-4 flex items-center gap-2 text-rose-500 dark:text-rose-300">
           <p className="text-xs font-semibold uppercase tracking-widest">
             {isEditMode ? "Sửa bài viết" : "Tạo bài viết"}
           </p>
@@ -377,25 +377,25 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
 
         {/* Tiêu đề */}
         <div className="mb-3">
-          <label className="mb-1.5 block text-xs font-medium text-zinc-400">
-            Tiêu đề <span className="text-rose-400">*</span>
+          <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            Tiêu đề <span className="text-rose-500 dark:text-rose-400">*</span>
           </label>
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ví dụ: iPhone 14 Pro Max 256GB Deep Purple..."
-            className="border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-600"
+            className="border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-600"
           />
         </div>
 
         {/* Danh mục + Thương hiệu */}
         <div className="mb-3 grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
-              Danh mục <span className="text-rose-400">*</span>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              Danh mục <span className="text-rose-500 dark:text-rose-400">*</span>
             </label>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="border-zinc-700 bg-zinc-950 text-zinc-100">
+              <SelectTrigger className="border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100">
                 <SelectValue placeholder="Chọn danh mục" />
               </SelectTrigger>
               <SelectContent>
@@ -422,11 +422,11 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
             </Select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Thương hiệu
             </label>
             <Select value={selectedBrand} onValueChange={setSelectedBrand}>
-              <SelectTrigger className="border-zinc-700 bg-zinc-950 text-zinc-100">
+              <SelectTrigger className="border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100">
                 <SelectValue placeholder="Chọn thương hiệu" />
               </SelectTrigger>
               <SelectContent>
@@ -443,8 +443,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         {/* Giá */}
         <div className="mb-3 grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
-              Giá bán <span className="text-rose-400">*</span>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+              Giá bán <span className="text-rose-500 dark:text-rose-400">*</span>
             </label>
             <div className="relative">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
@@ -454,13 +454,13 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 type="number"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="border-zinc-700 bg-zinc-950 pl-7 text-zinc-100"
+                className="border-zinc-300 bg-white pl-7 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
                 placeholder="0"
               />
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Giá gốc
             </label>
             <div className="relative">
@@ -471,7 +471,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 type="number"
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
-                className="border-zinc-700 bg-zinc-950 pl-7 text-zinc-100"
+                className="border-zinc-300 bg-white pl-7 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
                 placeholder="0"
               />
             </div>
@@ -480,8 +480,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
 
         {/* Tình trạng */}
         <div className="mb-3">
-          <label className="mb-1.5 block text-xs font-medium text-zinc-400">
-            Tình trạng <span className="text-rose-400">*</span>
+          <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            Tình trạng <span className="text-rose-500 dark:text-rose-400">*</span>
           </label>
           <div className="grid grid-cols-5 gap-2">
             {CONDITIONS.map((c) => (
@@ -493,15 +493,15 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                   "rounded-lg border px-2 py-2 text-center transition-all",
                   condition === c.value
                     ? "border-emerald-500/60 bg-emerald-500/10"
-                    : "border-zinc-700 bg-zinc-950 hover:border-zinc-500",
+                    : "border-zinc-300 bg-white hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-zinc-500",
                 )}
               >
                 <span
                   className={cn(
                     "block text-xs font-medium",
                     condition === c.value
-                      ? "text-emerald-300"
-                      : "text-zinc-300",
+                      ? "text-emerald-600 dark:text-emerald-300"
+                      : "text-zinc-700 dark:text-zinc-300",
                   )}
                 >
                   {c.label}
@@ -514,25 +514,25 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
 
         {/* Mô tả */}
         <div className="mb-3">
-          <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+          <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Mô tả
           </label>
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Mô tả chi tiết tình trạng, phụ kiện đi kèm, lý do bán..."
-            className="border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-600"
+            className="border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-600"
             rows={3}
           />
         </div>
 
         {/* Địa chỉ */}
         <div className="mb-3">
-          <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+          <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Địa chỉ
           </label>
           <Select value={address} onValueChange={setAddress}>
-            <SelectTrigger className="border-zinc-700 bg-zinc-950 text-zinc-100">
+            <SelectTrigger className="border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100">
               <SelectValue placeholder="Chọn địa chỉ" />
             </SelectTrigger>
             <SelectContent>
@@ -547,18 +547,18 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
 
         {/* Tags */}
         <div className="mb-4">
-          <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+          <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Tags
           </label>
           <div
-            className="flex min-h-[40px] cursor-text flex-wrap gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5"
+            className="flex min-h-[40px] cursor-text flex-wrap gap-1.5 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 dark:border-zinc-700 dark:bg-zinc-950"
             onClick={() => document.getElementById("tagInput")?.focus()}
           >
             {tags.map((tag) => (
               <Badge
                 key={tag}
                 variant="secondary"
-                className="gap-1 bg-indigo-900/40 text-indigo-300 hover:bg-indigo-900/60"
+                className="gap-1 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
               >
                 {tag}
                 <button
@@ -576,7 +576,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleTagKey}
               placeholder={tags.length === 0 ? "Nhập tag rồi Enter..." : ""}
-              className="min-w-[80px] bg-transparent text-sm text-zinc-100 outline-none placeholder:text-zinc-600"
+              className="min-w-[80px] bg-transparent text-sm text-zinc-900 outline-none placeholder:text-zinc-500 dark:text-zinc-100 dark:placeholder:text-zinc-600"
             />
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -585,7 +585,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 key={s}
                 type="button"
                 onClick={() => setTags((prev) => [...prev, s])}
-                className="flex items-center gap-1 rounded-full border border-zinc-700 px-2.5 py-0.5 text-xs text-zinc-400 hover:border-indigo-500 hover:text-indigo-300"
+                className="flex items-center gap-1 rounded-full border border-zinc-300 px-2.5 py-0.5 text-xs text-zinc-600 hover:border-indigo-400 hover:text-indigo-600 dark:border-zinc-700 dark:text-zinc-400 dark:hover:border-indigo-500 dark:hover:text-indigo-300"
               >
                 <Plus className="size-2.5" /> {s}
               </button>
@@ -594,8 +594,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         </div>
 
         {/* Thông tin bổ sung */}
-        <div className="mb-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
-          <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+        <div className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
+          <h3 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
             <span className="size-1.5 rounded-full bg-indigo-500" />
             Thông tin bổ sung
           </h3>
@@ -606,13 +606,13 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                   value={spec.key}
                   onChange={(e) => updateSpec(index, "key", e.target.value)}
                   placeholder="Thuộc tính (VD: Trọng lượng)"
-                  className="flex-1 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600"
+                  className="flex-1 border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600"
                 />
                 <Input
                   value={spec.value}
                   onChange={(e) => updateSpec(index, "value", e.target.value)}
                   placeholder="Giá trị (VD: 200g)"
-                  className="flex-1 border-zinc-700 bg-zinc-900 text-zinc-100 placeholder:text-zinc-600"
+                  className="flex-1 border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-600"
                 />
                 <Button
                   type="button"
@@ -639,7 +639,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-zinc-800 pt-3">
+        <div className="flex items-center justify-between border-t border-zinc-200 pt-3 dark:border-zinc-800">
           {/* Đính kèm */}
           <div className="flex items-center gap-2">
             <Button
@@ -707,7 +707,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                   </div>
                 ))}
                 {mediaItems.length > 3 && (
-                  <div className="flex size-10 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-800 text-xs text-zinc-400">
+                  <div className="flex size-10 items-center justify-center rounded-lg border border-zinc-700 text-xs text-zinc-400">
                     +{mediaItems.length - 3}
                   </div>
                 )}
@@ -732,10 +732,10 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                   Xem trước
                 </Button>
               </DialogTrigger>
-              <DialogContent className="!w-[756px] !max-w-[calc(100%-2rem)] border-zinc-800 bg-zinc-950 p-0">
-                <DialogHeader className="border-b border-zinc-800 px-4 py-3">
-                  <DialogTitle className="flex items-center gap-2 text-sm text-zinc-200">
-                    <Eye className="size-4 text-indigo-400" />
+              <DialogContent className="!w-[756px] !max-w-[calc(100%-2rem)] border-zinc-200 bg-white p-0 dark:border-zinc-800 dark:bg-zinc-950">
+                <DialogHeader className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+                  <DialogTitle className="flex items-center gap-2 text-sm text-zinc-900 dark:text-zinc-200">
+                    <Eye className="size-4 text-indigo-500 dark:text-indigo-400" />
                     Xem trước bài đăng
                   </DialogTitle>
                   <DialogDescription className="sr-only">
@@ -744,15 +744,15 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 </DialogHeader>
 
                 <div className="max-h-[80vh] overflow-y-auto p-4">
-                  <div className="mb-4 flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-500/10 px-3 py-2 text-xs text-indigo-300">
+                  <div className="mb-4 flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-50 px-3 py-2 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
                     <Eye className="size-3.5 shrink-0" />
                     Đây là bản xem trước — bài chưa được đăng
                   </div>
 
-                  <article className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
+                  <article className="w-full rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
                     <header className="mb-3 flex items-center gap-3">
-                      <Avatar className="size-8 border border-zinc-700/80">
-                        <AvatarFallback className="bg-indigo-900 text-xs text-indigo-200">
+                      <Avatar className="size-8 border border-zinc-300 dark:border-zinc-700/80">
+                        <AvatarFallback className="bg-indigo-100 text-xs text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">
                           {user?.fullName
                             ?.split(" ")
                             .map((n: string) => n[0])
@@ -762,10 +762,10 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-zinc-100">
+                        <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                           {user?.fullName || "Người dùng"}
                         </p>
-                        <p className="flex items-center gap-1 text-[10px] text-zinc-400">
+                        <p className="flex items-center gap-1 text-[10px] text-zinc-500 dark:text-zinc-400">
                           <MapPin className="size-3" />
                           {(() => {
                             const selectedAddr = addresses.find(
@@ -779,26 +779,26 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                       </div>
                       <div className="flex items-center gap-2">
                         {condLabel && (
-                          <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300">
+                          <span className="rounded-full border border-indigo-500/30 bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
                             {condLabel}
                           </span>
                         )}
                         <Badge
                           variant="outline"
-                          className="rounded-full border-emerald-500/40 text-xs text-emerald-300"
+                          className="rounded-full border-emerald-500/40 text-xs text-emerald-600 dark:text-emerald-300"
                         >
                           Đang bán
                         </Badge>
                       </div>
                     </header>
 
-                    <h2 className="mb-3 text-[22px] font-semibold leading-[1.35] text-zinc-50">
+                    <h2 className="mb-3 text-[22px] font-semibold leading-[1.35] text-zinc-900 dark:text-zinc-50">
                       {title || "Tiêu đề bài đăng"}
                     </h2>
 
                     {/* Media preview grid — bỏ h-[360px] cố định, dùng aspect-ratio */}
                     {mediaItems.length > 0 ? (
-                      <div className="mb-4 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+                      <div className="mb-4 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950">
                         {mediaItems.length === 1 ? (
                           // 1 ảnh: để ảnh tự quyết định chiều cao, không crop
                           <div className="relative w-full">
@@ -861,25 +861,25 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                       </div>
                     ) : (
                       // Placeholder — cũng dùng aspect thay vì h-[360px]
-                      <div className="mb-4 grid aspect-[16/9] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-2">
-                        <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-                          <div className="rounded-xl bg-zinc-800 p-4">
-                            <ImageIcon className="size-7 text-indigo-300" />
+                      <div className="mb-4 grid aspect-[16/9] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 p-2 dark:border-zinc-800 dark:bg-zinc-950">
+                        <div className="flex items-center justify-center rounded-lg bg-zinc-200 dark:bg-zinc-900">
+                          <div className="rounded-xl bg-zinc-300 p-4 dark:bg-zinc-800">
+                            <ImageIcon className="size-7 text-indigo-500 dark:text-indigo-300" />
                           </div>
                         </div>
                         <div className="grid grid-rows-2 gap-2">
-                          <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-                            <ImageIcon className="size-5 text-emerald-300" />
+                          <div className="flex items-center justify-center rounded-lg bg-zinc-200 dark:bg-zinc-900">
+                            <ImageIcon className="size-5 text-emerald-500 dark:text-emerald-300" />
                           </div>
-                          <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-                            <ImageIcon className="size-5 text-amber-300" />
+                          <div className="flex items-center justify-center rounded-lg bg-zinc-200 dark:bg-zinc-900">
+                            <ImageIcon className="size-5 text-amber-500 dark:text-amber-300" />
                           </div>
                         </div>
                       </div>
                     )}
 
                     <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-2xl font-semibold text-emerald-400">
+                      <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
                         {fmtPrice(price)}
                       </span>
                       {originalPrice && (
@@ -896,12 +896,12 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                           .map((spec, idx) => (
                             <div
                               key={idx}
-                              className="flex flex-col gap-0.5 rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2.5"
+                              className="flex flex-col gap-0.5 rounded-xl border border-zinc-200 px-3 py-2.5 dark:border-zinc-800/60"
                             >
                               <span className="text-[10px] uppercase tracking-wider text-zinc-500">
                                 {spec.key}
                               </span>
-                              <span className="text-sm font-medium text-zinc-100">
+                              <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                                 {spec.value}
                               </span>
                             </div>
@@ -910,7 +910,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                     )}
 
                     {description && (
-                      <p className="mb-3 text-sm leading-relaxed text-zinc-200">
+                      <p className="mb-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">
                         {description}
                       </p>
                     )}
@@ -920,7 +920,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                         {tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200"
+                            className="rounded-full border border-zinc-300 px-2.5 py-1 text-xs text-zinc-700 dark:border-zinc-700 dark:text-zinc-200"
                           >
                             #{tag}
                           </span>
@@ -928,7 +928,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                       </div>
                     )}
 
-                    <footer className="flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-3">
+                    <footer className="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
                       {[
                         { icon: "👍", label: "0 cảm xúc" },
                         { icon: "💬", label: "0 bình luận" },
@@ -937,7 +937,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                       ].map(({ icon, label }) => (
                         <span
                           key={label}
-                          className="flex h-10 cursor-not-allowed items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-950 px-4 text-sm text-zinc-500 opacity-50"
+                          className="flex h-10 cursor-not-allowed items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm text-zinc-500 opacity-50 dark:border-zinc-700 dark:bg-zinc-950"
                         >
                           {icon} {label}
                         </span>
@@ -968,9 +968,9 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         {/* Dialog xác nhận đăng bài (create mode) */}
         {!isEditMode && (
           <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-            <DialogContent className="max-w-[400px] border-zinc-800 bg-zinc-950">
+            <DialogContent className="max-w-[400px] border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
               <DialogHeader>
-                <DialogTitle className="text-left text-lg font-semibold text-zinc-100">
+                <DialogTitle className="text-left text-lg font-semibold text-zinc-900 dark:text-zinc-100">
                   Xác nhận đăng bài
                 </DialogTitle>
                 <DialogDescription className="sr-only">
@@ -978,7 +978,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 </DialogDescription>
               </DialogHeader>
               <div className="py-4 text-center">
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">
                   Bạn có chắc chắn muốn đăng bài viết này không?
                 </p>
               </div>
@@ -986,7 +986,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 <Button
                   variant="outline"
                   onClick={() => setConfirmOpen(false)}
-                  className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                  className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   Hủy
                 </Button>
@@ -1004,7 +1004,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         {/* Dialog xác nhận chỉnh sửa (edit mode) */}
         {isEditMode && (
           <Dialog open={moderationConfirmOpen} onOpenChange={setModerationConfirmOpen}>
-            <DialogContent className="max-w-[400px] border-zinc-800 bg-zinc-950">
+            <DialogContent className="max-w-[400px] border-zinc-800 dark:bg-zinc-950">
               <DialogHeader>
                 <DialogTitle className="text-left text-lg font-semibold text-zinc-100 flex items-center gap-2">
                   <AlertTriangle className="size-5 text-amber-400" />
@@ -1040,7 +1040,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
 
         {/* Dialog slide xem ảnh/video */}
         <Dialog open={slideOpen} onOpenChange={setSlideOpen}>
-          <DialogContent className="flex max-w-[90vw] items-center justify-center border-zinc-800 bg-zinc-950 p-0">
+          <DialogContent className="flex max-w-[90vw] items-center justify-center border-zinc-800 dark:bg-zinc-950 p-0">
             <DialogHeader className="sr-only">
               <DialogTitle>Xem ảnh</DialogTitle>
               <DialogDescription>Xem ảnh hoặc video trong bài đăng</DialogDescription>

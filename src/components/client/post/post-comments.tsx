@@ -1388,7 +1388,7 @@ export function PostComments({
           className={[
             "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
             activeTab === "reactions"
-              ? "border-orange-500/40 bg-orange-500/10 text-orange-600 shadow-sm shadow-orange-900/20 dark:text-orange-300 dark:shadow-orange-900/20"
+              ? "border-orange-500/40 text-pink-500/10 text-orange-600 shadow-sm shadow-orange-900/20 dark:text-orange-300 dark:shadow-orange-900/20"
               : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/60 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
           ].join(" ")}
         >
@@ -1791,7 +1791,7 @@ export function PostComments({
                   className={[
                     "inline-flex items-center justify-between gap-1 rounded-full border px-2 py-1.5 text-xs font-medium shadow-sm transition-all duration-150",
                     selectedReaction === reaction
-                      ? "border-orange-500/60 bg-orange-500/15 text-orange-600 shadow-orange-900/20 dark:text-orange-300 dark:shadow-orange-900/20"
+                      ? "border-orange-500/60 text-pink-500/15 text-orange-600 shadow-orange-900/20 dark:text-orange-300 dark:shadow-orange-900/20"
                       : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/60 dark:bg-zinc-800/60 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200",
                   ].join(" ")}
                 >
@@ -1803,7 +1803,7 @@ export function PostComments({
                     className={[
                       "rounded-full px-1.5 py-0.5 text-[10px] tabular-nums",
                       selectedReaction === reaction
-                        ? "bg-orange-500/20 text-orange-600 dark:text-orange-300"
+                        ? "text-pink-500/20 text-orange-600 dark:text-orange-300"
                         : "bg-zinc-200 text-zinc-500 dark:bg-zinc-700/60 dark:text-zinc-500",
                     ].join(" ")}
                   >

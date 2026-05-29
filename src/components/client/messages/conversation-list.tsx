@@ -30,14 +30,14 @@ function ConversationSkeleton({length = 5}: {length?: number}) {
         >
           {/* Avatar skeleton */}
           <div className="relative">
-            <div className="size-11 animate-pulse rounded-full bg-zinc-800" />
+            <div className="size-11 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-800" />
 
             {/* online dot */}
-            <div className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-zinc-950 bg-zinc-700" />
+            <div className="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-white bg-zinc-400 dark:border-zinc-950 dark:bg-zinc-700" />
           </div>
 
           {/* username skeleton */}
-          <div className="h-2.5 w-12 animate-pulse rounded bg-zinc-800" />
+          <div className="h-2.5 w-12 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
         </div>
       ))}
     </>
@@ -81,7 +81,7 @@ export function ConversationList({
               key={conv.id}
               onClick={() => onSelect(conv.id)}
               className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${selectedId === conv.id
-                ? "bg-orange-500/20"
+                ? "text-pink-500/20"
                 : "hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
                 }`}
             >
@@ -99,7 +99,7 @@ export function ConversationList({
                 )}
 
                 {conv.unread > 0 && (
-                  <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-black">
+                  <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-pink-500 text-[10px] font-bold text-black">
                     {conv.unread > 9 ? "9+" : conv.unread}
                   </span>
                 )}

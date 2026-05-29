@@ -540,7 +540,7 @@ export function AdminResponseChat() {
                               <div
                                 className={`rounded-2xl px-4 py-2.5 text-sm ${
                                   isMe
-                                    ? "rounded-br-md bg-orange-500 text-white"
+                                    ? "rounded-br-md text-pink-500 text-white"
                                     : "rounded-bl-md border border-zinc-700 bg-zinc-800 text-zinc-100"
                                 }`}
                               >
@@ -639,7 +639,7 @@ export function AdminResponseChat() {
                   disabled={!canSend || uploadingImages}
                   className={`flex size-10 items-center justify-center rounded-full transition-colors ${
                     canSend && !uploadingImages
-                      ? "bg-orange-500 text-white hover:bg-orange-400"
+                      ? "text-pink-500 text-white hover:text-pink-400"
                       : "cursor-not-allowed bg-zinc-800 text-zinc-600"
                   }`}
                 >

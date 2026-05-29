@@ -15,44 +15,44 @@ import { useNavigate } from "react-router-dom"
 
 function UserCardSkeleton() {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-zinc-800 p-3">
-      <Skeleton className="size-14 rounded-full" />
-      <Skeleton className="h-3 w-16" />
-      <Skeleton className="h-2 w-10" />
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <Skeleton className="size-14 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+      <Skeleton className="h-3 w-16 bg-zinc-200 dark:bg-zinc-700" />
+      <Skeleton className="h-2 w-10 bg-zinc-200 dark:bg-zinc-700" />
     </div>
   )
 }
 
 function PostCardSkeleton() {
   return (
-    <div className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
+    <div className="w-full rounded-2xl border border-zinc-200 bg-white/90 p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
       <div className="mb-3 flex items-center gap-3">
-        <Skeleton className="size-8 rounded-full" />
+        <Skeleton className="size-8 rounded-full bg-zinc-200 dark:bg-zinc-700" />
         <div className="flex-1">
-          <Skeleton className="mb-1 h-4 w-24" />
-          <Skeleton className="h-3 w-16" />
+          <Skeleton className="mb-1 h-4 w-24 bg-zinc-200 dark:bg-zinc-700" />
+          <Skeleton className="h-3 w-16 bg-zinc-200 dark:bg-zinc-700" />
         </div>
-        <Skeleton className="h-6 w-16 rounded-full" />
+        <Skeleton className="h-6 w-16 rounded-full bg-zinc-200 dark:bg-zinc-700" />
       </div>
-      <Skeleton className="mb-3 h-6 w-3/4" />
-      <Skeleton className="mb-3 h-[360px] w-full rounded-xl" />
+      <Skeleton className="mb-3 h-6 w-3/4 bg-zinc-200 dark:bg-zinc-700" />
+      <Skeleton className="mb-3 h-[360px] w-full rounded-xl bg-zinc-200 dark:bg-zinc-700" />
       <div className="mb-3 flex items-center gap-2">
-        <Skeleton className="h-8 w-32" />
-        <Skeleton className="h-5 w-20" />
+        <Skeleton className="h-8 w-32 bg-zinc-200 dark:bg-zinc-700" />
+        <Skeleton className="h-5 w-20 bg-zinc-200 dark:bg-zinc-700" />
       </div>
-      <Skeleton className="mb-2 h-4 w-full" />
-      <Skeleton className="mb-4 h-4 w-2/3" />
+      <Skeleton className="mb-2 h-4 w-full bg-zinc-200 dark:bg-zinc-700" />
+      <Skeleton className="mb-4 h-4 w-2/3 bg-zinc-200 dark:bg-zinc-700" />
       <div className="mb-4 flex gap-2">
-        <Skeleton className="h-6 w-16 rounded-full" />
-        <Skeleton className="h-6 w-20 rounded-full" />
-        <Skeleton className="h-6 w-14 rounded-full" />
+        <Skeleton className="h-6 w-16 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+        <Skeleton className="h-6 w-20 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+        <Skeleton className="h-6 w-14 rounded-full bg-zinc-200 dark:bg-zinc-700" />
       </div>
       <div className="flex gap-2">
-        <Skeleton className="h-9 w-24 rounded-full" />
-        <Skeleton className="h-9 w-28 rounded-full" />
-        <Skeleton className="h-9 w-20 rounded-full" />
-        <Skeleton className="h-9 w-32 rounded-full" />
-        <Skeleton className="h-9 w-28 rounded-full" />
+        <Skeleton className="h-9 w-24 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+        <Skeleton className="h-9 w-28 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+        <Skeleton className="h-9 w-20 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+        <Skeleton className="h-9 w-32 rounded-full bg-zinc-200 dark:bg-zinc-700" />
+        <Skeleton className="h-9 w-28 rounded-full bg-zinc-200 dark:bg-zinc-700" />
       </div>
     </div>
   )
@@ -282,13 +282,13 @@ export function FollowPage() {
       {/* Main Content */}
       <div className="min-w-0 flex-1 space-y-4">
         {/* User Horizontal Selection List */}
-        <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="mb-3 flex items-center gap-2">
-            <Users className="size-5 text-zinc-400" />
-            <h2 className="text-sm font-semibold text-zinc-200">
+            <Users className="size-5 text-zinc-500 dark:text-zinc-400" />
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-200">
               Người bạn đang theo dõi
             </h2>
-            <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
+            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
               {isLoading ? "..." : followingUsers.length}
             </span>
           </div>
@@ -302,7 +302,7 @@ export function FollowPage() {
               </>
             ) : followingUsers.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 w-full">
-                <Users className="size-10 text-zinc-600 mb-2" />
+                <Users className="size-10 text-zinc-400 mb-2" />
                 <p className="text-sm text-zinc-500">Bạn chưa theo dõi ai</p>
               </div>
             ) : (
@@ -314,19 +314,19 @@ export function FollowPage() {
                   className={`group flex flex-col items-center gap-2 shrink-0 rounded-xl border p-3 transition-all duration-200 ${
                     selectedUser?.userId === user.userId
                       ? "border-blue-500/50 bg-blue-500/10 shadow-lg shadow-blue-500/10"
-                      : "border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 hover:bg-zinc-900"
+                      : "border-zinc-200 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
                   }`}
                 >
                   <div className="relative">
                     <Avatar className={`size-14 border-2 transition-colors ${
                       selectedUser?.userId === user.userId
                         ? "border-blue-500"
-                        : "border-zinc-700 group-hover:border-zinc-600"
+                        : "border-zinc-300 group-hover:border-zinc-400 dark:border-zinc-700 dark:group-hover:border-zinc-600"
                     }`}>
                       {user.avatar ? (
                         <AvatarImage src={user.avatar} alt={user.username} />
                       ) : null}
-                      <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                      <AvatarFallback className="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                         {user.username.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -334,12 +334,12 @@ export function FollowPage() {
                   <div className="text-center">
                     <p className={`truncate max-w-[80px] text-xs font-medium transition-colors ${
                       selectedUser?.userId === user.userId
-                        ? "text-blue-400"
-                        : "text-zinc-200 group-hover:text-zinc-100"
+                        ? "text-blue-600 dark:text-blue-400"
+                        : "text-zinc-700 group-hover:text-zinc-900 dark:text-zinc-200 dark:group-hover:text-zinc-100"
                     }`}>
                       {user.username}
                     </p>
-                    <p className="text-[10px] text-zinc-500">
+                    <p className="text-[10px] text-zinc-500 dark:text-zinc-500">
                       {user.stats.posts} bài
                     </p>
                   </div>
@@ -358,21 +358,21 @@ export function FollowPage() {
               ))}
             </div>
           ) : selectedUser ? (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+            <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
               <div className="mb-4 flex items-center gap-3">
-                <Avatar className="size-10 border border-zinc-700">
+                <Avatar className="size-10 border border-zinc-200 dark:border-zinc-700">
                   {selectedUser.avatar ? (
                     <AvatarImage src={selectedUser.avatar} alt={selectedUser.username} />
                   ) : null}
-                  <AvatarFallback className="bg-zinc-800 text-zinc-200">
+                  <AvatarFallback className="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                     {selectedUser.username.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100">
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     Bài đăng của {selectedUser.fullName || selectedUser.username}
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-500">
                     {displayPosts.length} bài đăng
                   </p>
                 </div>
@@ -386,13 +386,13 @@ export function FollowPage() {
                   ))
                 ) : (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-zinc-800/50">
-                      <Users className="size-7 text-zinc-500" />
+                    <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800/50">
+                      <Users className="size-7 text-zinc-400" />
                     </div>
-                    <p className="text-sm font-medium text-zinc-300">
+                    <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                       Chưa có bài đăng nào
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-500">
                       {selectedUser.username} chưa đăng tin nào gần đây
                     </p>
                   </div>
@@ -400,24 +400,24 @@ export function FollowPage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-4">
+            <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
               <div className="mb-4 flex items-center gap-3">
-                <h2 className="text-sm font-semibold text-zinc-200">
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-200">
                   Bài đăng từ người bạn theo dõi
                 </h2>
-                <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">
+                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                   {followingUsers.length}
                 </span>
               </div>
 
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-zinc-800/50">
-                  <Users className="size-7 text-zinc-500" />
+                <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800/50">
+                  <Users className="size-7 text-zinc-400" />
                 </div>
-                <p className="text-sm font-medium text-zinc-300">
+                <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                   Chọn một người dùng để xem bài đăng
                 </p>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-500">
                   Click vào avatar phía trên để xem bài đăng của họ
                 </p>
               </div>
@@ -440,15 +440,15 @@ export function FollowPage() {
       <div className="lg:hidden">
         {selectedUser && showMobilePanel && (
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center">
-            <div className="w-full max-w-md rounded-t-2xl border-t border-zinc-800 bg-zinc-950 sm:rounded-2xl sm:border">
-              <div className="flex items-center justify-between border-b border-zinc-800 p-4">
-                <h3 className="text-sm font-semibold text-zinc-100">
+            <div className="w-full max-w-md rounded-t-2xl border-t border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 sm:rounded-2xl sm:border">
+              <div className="flex items-center justify-between border-b border-zinc-200 p-4 dark:border-zinc-800">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Thông tin {selectedUser.username}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowMobilePanel(false)}
-                  className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
+                  className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                 >
                   <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

@@ -86,7 +86,7 @@ export function ChatFooter({
   }, [focusTrigger])
 
   return (
-    <div className="relative border-zinc-200 bg-zinc-50 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
+    <div className="relative border-zinc-200 bg-zinc-50 py-2.5 dark:border-zinc-800 dark:bg-zinc-100">
       {/* Image input */}
       <input
         ref={imageInputRef}

@@ -145,24 +145,24 @@ export function UserPage() {
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
         <LeftSidebar />
         <section className="min-w-0 flex-1 space-y-4">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/80">
             <div className="flex gap-4">
-              <Skeleton className="size-16 rounded-full bg-zinc-800" />
+              <Skeleton className="size-16 rounded-full bg-zinc-200 dark:bg-zinc-800" />
               <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-32 bg-zinc-800" />
-                <Skeleton className="h-8 w-48 bg-zinc-800" />
-                <Skeleton className="h-4 w-64 bg-zinc-800" />
+                <Skeleton className="h-4 w-32 bg-zinc-200 dark:bg-zinc-800" />
+                <Skeleton className="h-8 w-48 bg-zinc-200 dark:bg-zinc-800" />
+                <Skeleton className="h-4 w-64 bg-zinc-200 dark:bg-zinc-800" />
               </div>
             </div>
           </div>
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_350px]">
             <div className="space-y-4">
-              <Skeleton className="h-40 w-full rounded-xl bg-zinc-900" />
-              <Skeleton className="h-60 w-full rounded-xl bg-zinc-900" />
+              <Skeleton className="h-40 w-full rounded-xl bg-zinc-200 dark:bg-zinc-900" />
+              <Skeleton className="h-60 w-full rounded-xl bg-zinc-200 dark:bg-zinc-900" />
             </div>
             <div className="space-y-4">
-              <Skeleton className="h-32 w-full rounded-xl bg-zinc-900" />
-              <Skeleton className="h-48 w-full rounded-xl bg-zinc-900" />
+              <Skeleton className="h-32 w-full rounded-xl bg-zinc-200 dark:bg-zinc-900" />
+              <Skeleton className="h-48 w-full rounded-xl bg-zinc-200 dark:bg-zinc-900" />
             </div>
           </div>
         </section>
@@ -175,8 +175,8 @@ export function UserPage() {
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
         <LeftSidebar />
         <section className="min-w-0 flex-1 space-y-4">
-          <div className="flex items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/80 py-20">
-            <p className="text-zinc-400">Không tìm thấy người dùng</p>
+          <div className="flex items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 py-20 dark:border-zinc-800 dark:bg-zinc-900/80">
+            <p className="text-zinc-500 dark:text-zinc-400">Không tìm thấy người dùng</p>
           </div>
         </section>
       </main>

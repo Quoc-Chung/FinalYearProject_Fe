@@ -30,7 +30,7 @@ function SkeletonBlock({
   return (
     <div
       style={style}
-      className={`animate-pulse rounded bg-zinc-700/50 ${className}`}
+      className={`animate-pulse rounded bg-zinc-200 dark:bg-zinc-700 ${className}`}
     />
   );
 }
@@ -52,7 +52,7 @@ function SellerSkeleton() {
 
 function ActivitySkeleton() {
   return (
-    <div className="rounded bg-zinc-800 p-3 space-y-2">
+    <div className="rounded border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800 space-y-2">
       <SkeletonBlock className="h-2.5 w-14" />
       <SkeletonBlock className="h-5 w-10" />
     </div>
@@ -61,7 +61,7 @@ function ActivitySkeleton() {
 
 function PostSkeleton() {
   return (
-    <div className="flex gap-3 rounded-xl bg-zinc-800 p-3">
+    <div className="flex gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800">
       <SkeletonBlock className="h-16 w-16 shrink-0 rounded-lg" />
       <div className="flex flex-1 flex-col justify-between">
         <div className="space-y-1.5">
@@ -84,7 +84,7 @@ function SearchSkeleton() {
       {[80, 96, 64, 112, 72, 88].map((w, i) => (
         <SkeletonBlock
           key={i}
-          className="h-7 rounded-xl"
+          className="h-7 rounded-xl bg-zinc-100 dark:bg-zinc-800"
           style={{ width: `${w}px` }}
         />
       ))}

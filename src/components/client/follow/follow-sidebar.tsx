@@ -35,9 +35,9 @@ export function FollowSidebar({
       <div className="sticky top-[76px] space-y-4">
 
         {/* ── Selected User Info Card ── */}
-        <Card className="border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100 text-zinc-900 ring-0">
-          <CardHeader className="border-b border-zinc-800 pb-4">
-            <CardTitle className="text-base text-zinc-50">
+        <Card className="border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/70">
+          <CardHeader className="border-b border-zinc-200 pb-4 dark:border-zinc-800">
+            <CardTitle className="text-base text-zinc-900 dark:text-zinc-50">
               Thông tin người dùng
             </CardTitle>
             <CardDescription className="text-zinc-600 dark:text-zinc-400">
@@ -51,7 +51,7 @@ export function FollowSidebar({
               <div className="flex flex-col items-center text-center">
                 <div className="relative mb-3">
                   <Avatar
-                    className="size-16 border-2 border-zinc-700 bg-zinc-800 text-xl font-semibold text-zinc-100 cursor-pointer hover:border-zinc-500 transition-colors"
+                    className="size-16 cursor-pointer border-2 border-zinc-300 bg-zinc-100 text-xl font-semibold text-zinc-900 transition-colors hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                     onClick={handleAvatarClick}
                   >
                     {selectedUser.avatar ? (
@@ -60,20 +60,20 @@ export function FollowSidebar({
                     <AvatarFallback>{selectedUser.username.slice(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
                   {selectedUser.isOnline && (
-                    <span className="absolute bottom-1 right-1 size-4 rounded-full border-2 border-zinc-900 bg-emerald-500" />
+                    <span className="absolute bottom-1 right-1 size-4 rounded-full border-2 border-white bg-emerald-500 dark:border-zinc-900" />
                   )}
                 </div>
-                <p className="text-sm font-semibold text-zinc-100">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   {selectedUser.fullName || selectedUser.username}
                 </p>
                 {selectedUser.location && (
-                  <div className="mt-1 flex items-center justify-center gap-1 text-xs text-zinc-500">
+                  <div className="mt-1 flex items-center justify-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
                     <MapPin className="size-3" />
                     {selectedUser.location}
                   </div>
                 )}
                 {selectedUser.trustScore && (
-                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-semibold text-zinc-200">
+                  <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                     <Star className="size-3 fill-amber-400 text-amber-400" />
                     {selectedUser.trustScore} điểm đánh giá
                   </div>
@@ -85,7 +85,7 @@ export function FollowSidebar({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border border-zinc-700 bg-zinc-800 text-xs text-zinc-200 hover:bg-zinc-700"
+                  className="border border-zinc-300 bg-white text-xs text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                   onClick={() => selectedUser && onMessageClick?.(selectedUser.userId)}
                 >
                   <svg className="mr-1.5 size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,8 +99,8 @@ export function FollowSidebar({
                   disabled={followLoading}
                   className={`text-xs font-medium ${
                     isFollowing
-                      ? "border border-zinc-600 bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 hover:bg-zinc-700"
-                      : "bg-zinc-100 text-zinc-900 hover:bg-zinc-300"
+                      ? "border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                      : "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                   }`}
                 >
                   {isFollowing ? (
@@ -120,7 +120,7 @@ export function FollowSidebar({
               {/* Mobile: View Profile Button */}
               <Button
                 variant="outline"
-                className="w-full border border-zinc-700 bg-zinc-800 text-xs text-zinc-200 hover:bg-zinc-700 lg:hidden"
+                className="w-full border border-zinc-300 bg-white text-xs text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 lg:hidden"
                 onClick={() => {
                   if (typeof window !== "undefined") {
                     window.dispatchEvent(new CustomEvent("open-follow-user-panel"))
@@ -133,41 +133,41 @@ export function FollowSidebar({
 
               {/* Stats Grid */}
               <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-center">
-                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-emerald-400">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-center dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
                     <TrendingUp className="size-3.5" />
                     {selectedUser.stats.posts}
                   </div>
-                  <p className="text-[10px] text-zinc-500">Bài đăng</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">Bài đăng</p>
                 </div>
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-center">
-                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-blue-400">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-center dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-blue-600 dark:text-blue-400">
                     <Users className="size-3.5" />
                     {selectedUser.stats.followers}
                   </div>
-                  <p className="text-[10px] text-zinc-500">Người theo dõi</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">Người theo dõi</p>
                 </div>
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-center">
-                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-purple-400">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-center dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-purple-600 dark:text-purple-400">
                     <UserCheck className="size-3.5" />
                     {selectedUser.stats.following}
                   </div>
-                  <p className="text-[10px] text-zinc-500">Đang theo dõi</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">Đang theo dõi</p>
                 </div>
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-center">
-                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-amber-400">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 text-center dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="flex items-center justify-center gap-1 text-lg font-bold text-amber-600 dark:text-amber-400">
                     <Star className="size-3.5 fill-amber-400" />
-                    {selectedUser.stats.sold > 0 ? selectedUser.stats.sold.toFixed(1) : ""}
+                    {selectedUser.stats.sold > 0 ? selectedUser.stats.sold.toFixed(1) : "0.0"}
                   </div>
-                  <p className="text-[10px] text-zinc-500">Đánh giá</p>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">Đánh giá</p>
                 </div>
               </div>
 
               {/* Recent Post Preview */}
               {selectedUser.recentPost && (
-                <div className="group cursor-pointer overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40 transition-all hover:border-zinc-700">
+                <div className="group cursor-pointer overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 transition-all hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900">
                   {selectedUser.recentPost.image && (
-                    <div className="aspect-video w-full overflow-hidden bg-zinc-800">
+                    <div className="aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                       <img
                         src={selectedUser.recentPost.image}
                         alt={selectedUser.recentPost.title}
@@ -176,10 +176,10 @@ export function FollowSidebar({
                     </div>
                   )}
                   <div className="p-2.5">
-                    <p className="truncate text-xs font-medium text-zinc-100">
+                    <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-100">
                       {selectedUser.recentPost.title}
                     </p>
-                    <p className="mt-0.5 text-sm font-semibold text-emerald-400">
+                    <p className="mt-0.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                       {selectedUser.recentPost.price}
                     </p>
                   </div>
@@ -188,7 +188,7 @@ export function FollowSidebar({
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center p-6 text-center">
-              <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-zinc-800/50">
+              <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800/50">
                 <Users className="size-6 text-zinc-500" />
               </div>
               <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -199,18 +199,18 @@ export function FollowSidebar({
         </Card>
 
         {/* ── Following Summary Card ── */}
-        <Card className="border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 text-zinc-300 ring-0">
+        <Card className="border border-zinc-200 bg-zinc-50/50 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-300">
           <CardHeader>
-            <CardTitle className="text-sm text-zinc-100">
+            <CardTitle className="text-sm text-zinc-900 dark:text-zinc-100">
               Bạn đang theo dõi
             </CardTitle>
-            <CardDescription className="text-zinc-500">
+            <CardDescription className="text-zinc-600 dark:text-zinc-400">
               {followingUsers.length} người dùng
             </CardDescription>
           </CardHeader>
           <div className="space-y-2 px-4 pb-4">
             {followingUsers.slice(0, 4).map((user) => (
-              <div key={user.userId} className="flex items-center gap-2 rounded-lg bg-zinc-950/60 p-2">
+              <div key={user.userId} className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white p-2 dark:border-zinc-800 dark:bg-zinc-900/60">
                 <Avatar
                   className="size-7 cursor-pointer hover:opacity-80 transition-opacity"
                   onClick={() => navigate(`/user/${user.userId}`)}
@@ -218,22 +218,22 @@ export function FollowSidebar({
                   {user.avatar ? (
                     <AvatarImage src={user.avatar} alt={user.username} />
                   ) : null}
-                  <AvatarFallback className="bg-zinc-800 text-[10px] text-zinc-200">
+                  <AvatarFallback className="bg-zinc-100 text-[10px] text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                     {user.username.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium text-zinc-200">
+                  <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-200">
                     {user.username}
                   </p>
-                  <p className="text-[10px] text-zinc-500">
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
                     {user.stats.posts} bài · {user.stats.followers} theo dõi
                   </p>
                 </div>
               </div>
             ))}
             {followingUsers.length > 4 && (
-              <p className="pt-1 text-center text-xs text-zinc-500">
+              <p className="pt-1 text-center text-xs text-zinc-500 dark:text-zinc-400">
                 +{followingUsers.length - 4} người khác
               </p>
             )}

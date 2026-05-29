@@ -586,7 +586,7 @@ export function MessagesPage() {
 
       <section className="grid h-[85vh] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
         {/* Chat container */}
-        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
           <ConversationList
             conversations={conversations}
             selectedId={selectedConversation}
@@ -597,7 +597,7 @@ export function MessagesPage() {
           {selectedConversation ? (
             <div
               ref={chatContainerRef}
-              className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-900 px-4"
+              className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-50 px-4 dark:bg-zinc-900"
             >
               <ChatMessages
                 messages={currentMessages}
@@ -607,11 +607,11 @@ export function MessagesPage() {
               />
             </div>
           ) : (
-            <div className="flex min-h-0 max-h-[69vh] flex-1 flex-col items-center justify-center bg-zinc-900 p-8">
+            <div className="flex min-h-0 max-h-[69vh] flex-1 flex-col items-center justify-center bg-zinc-50 p-8 dark:bg-zinc-900">
               <div className="text-center">
-                <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-800">
+                <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
                   <svg
-                    className="size-8 text-zinc-500"
+                    className="size-8 text-zinc-400 dark:text-zinc-500"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -624,7 +624,7 @@ export function MessagesPage() {
                     />
                   </svg>
                 </div>
-                <h3 className="mb-2 text-lg font-semibold text-zinc-200">
+                <h3 className="mb-2 text-lg font-semibold text-zinc-800 dark:text-zinc-200">
                   Chọn một cuộc trò chuyện
                 </h3>
                 <p className="text-sm text-zinc-500">
@@ -634,7 +634,7 @@ export function MessagesPage() {
             </div>
           )}
 
-          <footer className="border-t border-zinc-800 bg-zinc-950 px-4 py-2">
+          <footer className="border-t border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-950">
             <ChatFooter
               draft={draft}
               onDraftChange={handleDraftChange}
@@ -653,7 +653,7 @@ export function MessagesPage() {
 
         {/* Seller Info Panel */}
         <div className="hidden xl:block">
-          <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
+          <div className="sticky top-4 h-fit overflow-hidden rounded-2xl bg-zinc-50 dark:bg-zinc-950">
             {displaySellerInfo ? (
               <SellerInfoPanel
                 username={

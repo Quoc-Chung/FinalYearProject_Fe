@@ -94,7 +94,7 @@ export function SellerInfoPanel({
 
   return (
     <>
-      <aside className="no-scrollbar flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#0a0a0b]">
+      <aside className="no-scrollbar flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl  bg-white dark:border-zinc-800 dark:bg-[#0a0a0b]">
         {/* Header */}
         <div className="relative overflow-visible border-b border-zinc-200 px-5 py-6 dark:border-zinc-800">
           <div className="absolute inset-0 from-orange-500/10 via-transparent to-transparent" />
@@ -122,47 +122,11 @@ export function SellerInfoPanel({
               {joinDate}
             </p>
 
-            <div className="mt-3 inline-flex items-center gap-1 rounded-full border border-orange-500/20 bg-orange-500/10 px-3 py-1 text-[11px] font-medium text-orange-600 dark:text-orange-300">
+            <div className="mt-3 inline-flex items-center gap-1 rounded-full border border-orange-500/20 text-pink-500/10 px-3 py-1 text-[11px] font-medium text-orange-600 dark:text-orange-300">
               <Sparkles className="size-3.5" />
               {trustScore}
             </div>
 
-            {/* <div className="mt-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                className="flex items-center justify-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-200 transition hover:bg-zinc-800"
-              >
-                <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                Đánh giá người dùng 
-              </button>
-
-              <button
-                type="button"
-                onClick={handleFollowClick}
-                disabled={isLoading}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
-                  isFollowing
-                    ? "border border-zinc-600 bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
-                    : "bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
-                } disabled:opacity-50`}
-              >
-                {isLoading ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : isFollowing ? (
-                  <>
-                    <UserCheck className="size-3.5" />
-                    Đã theo dõi
-                  </>
-                ) : (
-                  <>
-                    <UserPlus className="size-3.5" />
-                    Theo dõi
-                  </>
-                )}
-              </button>
-            </div> */}
           </div>
         </div>
 
@@ -215,7 +179,7 @@ export function SellerInfoPanel({
               Bài đăng gần đây
             </p>
 
-            <div className="space-y-2">
+            <div className="space-y-2 max-h-[190px] overflow-y-auto no-scrollbar">
               {listings.length > 0 ? (
               listings.map((item, index) => (
                 <button
@@ -330,15 +294,15 @@ function SellerInfoPanelSkeleton() {
   return (
     <aside className="no-scrollbar flex h-[90vh] min-h-0 flex-col overflow-y-auto rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#0a0a0b]">
       {/* Header Skeleton */}
-      <div className="border-b border-zinc-800 px-5 py-6">
+      <div className="border-b border-zinc-200 px-5 py-6 dark:border-zinc-800">
         <div className="text-center">
-          <Skeleton className="mx-auto mb-3 size-20 rounded-full" />
-          <Skeleton className="mx-auto mb-2 h-5 w-32" />
-          <Skeleton className="mx-auto h-4 w-24" />
-          <Skeleton className="mx-auto mt-3 h-7 w-40 rounded-full" />
+          <Skeleton className="mx-auto mb-3 size-20 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+          <Skeleton className="mx-auto mb-2 h-5 w-32 rounded bg-zinc-200 dark:bg-zinc-800" />
+          <Skeleton className="mx-auto h-4 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
+          <Skeleton className="mx-auto mt-3 h-7 w-40 rounded-full bg-zinc-200 dark:bg-zinc-800" />
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <Skeleton className="h-9 rounded-lg" />
-            <Skeleton className="h-9 rounded-lg" />
+            <Skeleton className="h-9 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+            <Skeleton className="h-9 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
           </div>
         </div>
       </div>
@@ -347,25 +311,25 @@ function SellerInfoPanelSkeleton() {
       <div className="space-y-6 px-4 py-5">
         {/* Stats Skeleton */}
         <section>
-          <Skeleton className="mb-3 h-3 w-20" />
+          <Skeleton className="mb-3 h-3 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
           <div className="grid grid-cols-2 gap-2">
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-16 rounded-xl" />
+              <Skeleton key={i} className="h-16 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
             ))}
           </div>
         </section>
 
         {/* Listings Skeleton */}
         <section>
-          <Skeleton className="mb-3 h-3 w-28" />
+          <Skeleton className="mb-3 h-3 w-28 rounded bg-zinc-200 dark:bg-zinc-800" />
           <div className="space-y-2">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="flex gap-3 rounded-xl border border-zinc-800 bg-zinc-900/70 p-2">
-                <Skeleton className="size-14 rounded-lg shrink-0" />
+              <div key={i} className="flex gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-2 dark:border-zinc-800 dark:bg-zinc-900/70">
+                <Skeleton className="size-14 shrink-0 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
                 <div className="flex-1">
-                  <Skeleton className="mb-2 h-3 w-full" />
-                  <Skeleton className="mb-1 h-4 w-24" />
-                  <Skeleton className="h-2 w-16" />
+                  <Skeleton className="mb-2 h-3 w-full rounded bg-zinc-200 dark:bg-zinc-800" />
+                  <Skeleton className="mb-1 h-4 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
+                  <Skeleton className="h-2 w-16 rounded bg-zinc-200 dark:bg-zinc-800" />
                 </div>
               </div>
             ))}
@@ -374,31 +338,31 @@ function SellerInfoPanelSkeleton() {
 
         {/* Meet Location Skeleton */}
         <section>
-          <Skeleton className="mb-3 h-3 w-28" />
-          <Skeleton className="h-16 rounded-xl" />
+          <Skeleton className="mb-3 h-3 w-28 rounded bg-zinc-200 dark:bg-zinc-800" />
+          <Skeleton className="h-16 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
         </section>
 
         {/* Shared Images Skeleton */}
         <section>
           <div className="mb-3 flex items-center gap-2">
-            <Skeleton className="size-3.5" />
-            <Skeleton className="h-3 w-20" />
+            <Skeleton className="size-3.5 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+            <Skeleton className="h-3 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Skeleton key={i} className="aspect-square rounded-xl" />
+              <Skeleton key={i} className="aspect-square rounded-xl bg-zinc-200 dark:bg-zinc-800" />
             ))}
           </div>
         </section>
 
         {/* Notes Skeleton */}
         <section>
-          <Skeleton className="mb-3 h-3 w-24" />
+          <Skeleton className="mb-3 h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
           <div className="space-y-2">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 p-2">
-                <Skeleton className="mt-1.5 size-1.5 rounded-full" />
-                <Skeleton className="h-3 w-full" />
+              <div key={i} className="flex items-start gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-2 dark:border-zinc-800 dark:bg-zinc-900/60">
+                <Skeleton className="mt-1.5 size-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                <Skeleton className="h-3 w-full rounded bg-zinc-200 dark:bg-zinc-800" />
               </div>
             ))}
           </div>

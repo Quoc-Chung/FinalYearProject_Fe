@@ -29,7 +29,7 @@ const tabs: { id: ListTab; label: string; color: string; activeColor: string }[]
   { id: "REJECTED",  label: "Từ chối",     color: "text-red-400",    activeColor: "bg-red-400/10 text-red-300 border-red-500/40" },
   { id: "SOLD",      label: "Đã bán",      color: "text-blue-400",   activeColor: "bg-blue-400/10 text-blue-300 border-blue-500/40" },
   { id: "HIDDEN",    label: "Đã ẩn",       color: "text-zinc-400",   activeColor: "bg-zinc-400/10 text-zinc-300 border-zinc-500/40" },
-  { id: "VIOLATION", label: "Vi phạm",     color: "text-orange-400", activeColor: "bg-orange-400/10 text-orange-300 border-orange-500/40" },
+  { id: "VIOLATION", label: "Vi phạm",     color: "text-orange-400", activeColor: "text-pink-400/10 text-orange-300 border-orange-500/40" },
 ]
 
 const timeFilters: { id: TimeFilter; label: string }[] = [
@@ -81,7 +81,7 @@ export function FilterBar({
   return (
     <div className="space-y-3">
       {/* Tab strip */}
-      <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/60 p-1.5 scrollbar-hide">
+      <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white p-1.5 scrollbar-hide dark:border-zinc-800 dark:bg-zinc-900/60">
         <div className="grid grid-cols-6 gap-1.5 min-w-[600px]">
           {tabs.map((t) => {
             const count = getCount(t.id, counts)
@@ -95,7 +95,7 @@ export function FilterBar({
                   "flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-all whitespace-nowrap",
                   isActive
                     ? t.activeColor
-                    : "border-transparent text-zinc-500 hover:bg-zinc-800/60 hover:text-zinc-300",
+                    : "border-transparent text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-300",
                 )}
               >
                 {t.label}
@@ -103,7 +103,7 @@ export function FilterBar({
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular-nums",
-                      isActive ? "bg-white/15" : "bg-zinc-800 text-zinc-400",
+                      isActive ? "bg-white/15 text-white" : "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
                     )}
                   >
                     {count}
@@ -123,7 +123,7 @@ export function FilterBar({
             value={searchKeyword}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Tìm theo tiêu đề bài đăng..."
-            className="h-10 border-zinc-800 bg-zinc-900/60 pl-9 text-zinc-100 placeholder:text-zinc-500 focus-visible:border-zinc-600 focus-visible:ring-0"
+            className="h-10 border-zinc-300 bg-white pl-9 text-zinc-900 placeholder:text-zinc-500 focus-visible:border-zinc-500 focus-visible:ring-0 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:placeholder:text-zinc-500"
           />
         </div>
 
@@ -135,8 +135,8 @@ export function FilterBar({
             className={cn(
               "flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-sm transition-colors",
               timeFilter !== "all"
-                ? "border-zinc-600 bg-zinc-800 text-zinc-100"
-                : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
+                ? "border-zinc-400 bg-zinc-100 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+                : "border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200",
             )}
           >
             <Clock className="size-3.5" />
@@ -150,7 +150,7 @@ export function FilterBar({
           </button>
 
           {timeDropdownOpen && (
-            <div className="absolute right-0 top-[calc(100%+6px)] z-20 min-w-[160px] overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 shadow-xl">
+            <div className="absolute right-0 top-[calc(100%+6px)] z-20 min-w-[160px] overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
               {timeFilters.map((f) => (
                 <button
                   key={f.id}
@@ -159,12 +159,12 @@ export function FilterBar({
                   className={cn(
                     "flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-sm transition-colors",
                     timeFilter === f.id
-                      ? "bg-zinc-800 text-zinc-100"
-                      : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200",
+                      ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
+                      : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-200",
                   )}
                 >
                   {timeFilter === f.id && (
-                    <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
+                    <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
                   )}
                   {timeFilter !== f.id && <span className="size-1.5 shrink-0" />}
                   {f.label}

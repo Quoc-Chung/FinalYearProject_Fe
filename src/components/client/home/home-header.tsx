@@ -320,7 +320,7 @@ export function HomeHeader() {
             <MessageCircle className="size-5" />
           </Button>
           <Button
-            className="h-9 rounded-full bg-zinc-900 px-4 text-zinc-100 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="h-9 rounded-full bg-white px-4 text-zinc-900 hover:bg-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
             onClick={goToCreatePost}
           >
             <Plus className="size-4" />
