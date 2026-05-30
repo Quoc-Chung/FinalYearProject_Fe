@@ -1403,8 +1403,8 @@ export function PostComments({
 
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="border border-zinc-700 bg-zinc-900 text-zinc-100 sm:max-w-md">
-          <DialogTitle className="text-center text-zinc-50">
+        <DialogContent className="border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+          <DialogTitle className="text-center text-zinc-900 dark:text-zinc-50">
             {title}
           </DialogTitle>
           <DialogDescription className="sr-only">
@@ -1412,7 +1412,7 @@ export function PostComments({
           </DialogDescription>
 
           {/* App icons row */}
-          <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700">
+          <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700 [&::-webkit-scrollbar-track]:bg-transparent">
             {shareApps.map((app) => (
               <button
                 key={app.name}
@@ -1427,16 +1427,16 @@ export function PostComments({
                 >
                   {app.icon}
                 </div>
-                <span className="text-[11px] text-zinc-400">{app.name}</span>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{app.name}</span>
               </button>
             ))}
           </div>
 
-          <div className="my-1 h-px bg-zinc-800" />
+          <div className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
 
           {/* Copy link row */}
-          <div className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/70 p-3">
-            <p className="min-w-0 flex-1 truncate text-sm text-zinc-300">
+          <div className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-950/70">
+            <p className="min-w-0 flex-1 truncate text-sm text-zinc-600 dark:text-zinc-300">
               {shareUrl}
             </p>
             <button
@@ -1445,8 +1445,8 @@ export function PostComments({
               className={[
                 "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
                 copied
-                  ? "bg-emerald-600 text-white"
-                  : "bg-zinc-700 text-zinc-200 hover:bg-zinc-600",
+                  ? "bg-emerald-500 text-white hover:bg-emerald-600"
+                  : "bg-zinc-200 text-zinc-700 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-600",
               ].join(" ")}
             >
               {copied ? "Đã sao chép!" : "Sao chép"}

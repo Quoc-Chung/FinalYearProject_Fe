@@ -413,7 +413,7 @@ const ApproveDialog = ({
   loading,
 }: ApproveDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="border-zinc-200 bg-white text-zinc-900 max-w-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+    <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
           <CheckCircle2 className="h-5 w-5" />
@@ -436,7 +436,7 @@ const ApproveDialog = ({
         <Button
           onClick={onConfirm}
           disabled={loading}
-          className="bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+          className="bg-emerald-500 hover:bg-emerald-600 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500"
         >
           {loading ? (
             <>
@@ -483,7 +483,7 @@ const RejectDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-zinc-200 bg-white text-zinc-900 max-w-md dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+      <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
             <XCircle className="h-5 w-5" />

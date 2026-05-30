@@ -31,6 +31,7 @@ import {
   X,
   Play,
   RefreshCw,
+  AlertTriangle,
 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import TableAdmin from "../common/table-admin";
@@ -375,10 +376,10 @@ const ApproveDialog = ({
   loading,
 }: ApproveDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="border-zinc-200 bg-white text-zinc-900 max-w-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+    <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-          <CheckCircle2 className="h-5 w-5" />
+        <DialogTitle className="text-left text-lg font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+          <CheckCircle2 className="size-5 text-emerald-500 dark:text-emerald-400" />
           Xác nhận duyệt bài
         </DialogTitle>
       </DialogHeader>
@@ -398,7 +399,7 @@ const ApproveDialog = ({
         <Button
           onClick={onConfirm}
           disabled={loading}
-          className="bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+          className="bg-emerald-500 hover:bg-emerald-600 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500"
         >
           {loading ? (
             <>
@@ -413,7 +414,6 @@ const ApproveDialog = ({
     </DialogContent>
   </Dialog>
 );
-
 
 interface RejectDialogProps {
   open: boolean;
@@ -445,14 +445,13 @@ const RejectDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-zinc-200 bg-white text-zinc-900 max-w-md dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+      <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
-            <XCircle className="h-5 w-5" />
+            <XCircle className="size-5" />
             Từ chối bài đăng
           </DialogTitle>
         </DialogHeader>
-
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Bạn sắp từ chối bài đăng{" "}
           <span className="font-medium text-zinc-800 dark:text-zinc-200">"{post?.title}"</span>.
@@ -493,7 +492,7 @@ const RejectDialog = ({
             <Button
               type="submit"
               disabled={loading}
-              className="bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-500"
+              className="bg-red-500 hover:bg-red-600 text-white dark:bg-red-600 dark:hover:bg-red-500"
             >
               {loading ? (
                 <>

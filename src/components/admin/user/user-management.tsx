@@ -90,7 +90,7 @@ const BanDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-md dark:bg-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
+      <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-md dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
             <Ban className="h-5 w-5" />

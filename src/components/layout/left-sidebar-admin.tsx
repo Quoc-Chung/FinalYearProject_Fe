@@ -219,7 +219,7 @@ export function LeftSidebarAdmin() {
 
       {/* Logout Dialog */}
       <Dialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
-        <DialogContent className="max-w-sm border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+        <DialogContent className="max-w-sm border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
           <DialogHeader>
             <DialogTitle className="text-zinc-900 dark:text-zinc-100">
               Xác nhận đăng xuất

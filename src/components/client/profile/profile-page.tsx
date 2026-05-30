@@ -77,7 +77,7 @@ function postStatusClasses(status: PostStatus) {
 function getStatusLabel(status: PostStatus): string {
   switch (status) {
     case "APPROVED": return "Đã duyệt"
-    case "PENDING": return "Đang chờ"
+    case "PENDING": return "Chờ duyệt"
     case "SOLD": return "Đã bán"
     case "REJECTED": return "Từ chối"
     case "HIDDEN": return "Đã ẩn"
@@ -351,20 +351,20 @@ function PostsListSection({ posts, postsLoading, onPostsChange }: { posts: Profi
     </Card>
 
     <Dialog open={soldDialogOpen} onOpenChange={setSoldDialogOpen}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <AlertTriangle className="size-5 text-amber-500" />
+          <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+            <AlertTriangle className="size-5" />
             Xác nhận đánh dấu đã bán
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-zinc-600 dark:text-zinc-400">
             Bạn có chắc chắn muốn đánh dấu bài đăng này là đã bán? Hành động này không thể hoàn tác.
           </DialogDescription>
         </DialogHeader>
         {selectedPostForSold && (
-          <div className="rounded-lg border border-zinc-700 bg-zinc-900/50 p-3">
-            <p className="font-medium text-zinc-100">{selectedPostForSold.title}</p>
-            <p className="mt-1 text-sm text-zinc-400">
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
+            <p className="font-medium text-zinc-900 dark:text-zinc-100">{selectedPostForSold.title}</p>
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
               {formatCurrency(selectedPostForSold.price)}
             </p>
           </div>
@@ -374,13 +374,14 @@ function PostsListSection({ posts, postsLoading, onPostsChange }: { posts: Profi
             variant="outline"
             onClick={() => setSoldDialogOpen(false)}
             disabled={isMarkingSold}
+            className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             Hủy
           </Button>
           <Button
             onClick={handleMarkAsSold}
             disabled={isMarkingSold}
-            className="bg-emerald-600 hover:bg-emerald-700"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white"
           >
             {isMarkingSold ? "Đang xử lý..." : "Xác nhận đã bán"}
           </Button>
@@ -605,20 +606,20 @@ function UserPostsListSection({
 
     {showActions && (
       <Dialog open={soldDialogOpen} onOpenChange={setSoldDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="size-5 text-amber-500" />
+            <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+              <AlertTriangle className="size-5" />
               Xác nhận đánh dấu đã bán
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Bạn có chắc chắn muốn đánh dấu bài đăng này là đã bán? Hành động này không thể hoàn tác.
             </DialogDescription>
           </DialogHeader>
           {selectedPostForSold && (
-            <div className="rounded-lg border border-zinc-700 bg-zinc-900/50 p-3">
-              <p className="font-medium text-zinc-100">{selectedPostForSold.title}</p>
-              <p className="mt-1 text-sm text-zinc-400">
+            <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
+              <p className="font-medium text-zinc-900 dark:text-zinc-100">{selectedPostForSold.title}</p>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                 {formatCurrency(selectedPostForSold.price)}
               </p>
             </div>
@@ -628,13 +629,14 @@ function UserPostsListSection({
               variant="outline"
               onClick={() => setSoldDialogOpen(false)}
               disabled={isMarkingSold}
+              className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Hủy
             </Button>
             <Button
               onClick={handleMarkAsSold}
               disabled={isMarkingSold}
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {isMarkingSold ? "Đang xử lý..." : "Xác nhận đã bán"}
             </Button>

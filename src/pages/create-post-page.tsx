@@ -51,7 +51,7 @@ export function CreatePostPage() {
   }, [editPostId, navigate]);
 
   const handleEditSuccess = () => {
-    toast.success("Chỉnh sửa thành công!");
+    toast.success("Cập nhật thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài");
     navigate("/my-posts");
   };
 

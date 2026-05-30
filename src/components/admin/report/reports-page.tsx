@@ -119,7 +119,7 @@ const PostDetailDialog = ({
   loading,
 }: PostDetailDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
           <FileText className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
@@ -277,7 +277,7 @@ const ExportStatsDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-lg dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+      <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-lg dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
             <BarChart3 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />

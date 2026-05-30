@@ -47,7 +47,7 @@ function App() {
     <TokenRefreshGate>
       <BrowserRouter>
         <TooltipProvider>
-          <div className={`min-h-screen ${resolvedTheme === 'dark' ? 'dark bg-[#0a0a0b]' : 'light bg-zinc-50'} text-zinc-100 dark:text-zinc-100`}>
+          <div className={`min-h-screen ${resolvedTheme === 'dark' ? 'dark bg-[#0a0a0b]' : 'bg-zinc-50'}`}>
             <Routes>
               {/* Protected */}
               <Route element={<ProtectedRoute />}>
