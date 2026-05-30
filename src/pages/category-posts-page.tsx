@@ -19,9 +19,10 @@ function toPostUI(apiPost: ApiPostResponse): PostUI & { authorInfo: AuthorInfo }
       ? `${apiPost.originalPrice.toLocaleString("vi-VN")} đ`
       : "",
     location: apiPost.address.fullAddress || `${apiPost.address.district}, ${apiPost.address.city}`,
-    likes: 0,
-    likesCount: 0,
-    topReaction: apiPost.currentUserReaction ?? undefined,
+    likes: apiPost.reactionCount ?? 0,
+    likesCount: apiPost.reactionCount ?? 0,
+    reactionCount: apiPost.reactionCount,
+    topReaction: apiPost.topReaction ?? apiPost.currentUserReaction ?? undefined,
     comments: apiPost.commentCount ?? 0,
     commentCount: apiPost.commentCount,
     shares: 0,
