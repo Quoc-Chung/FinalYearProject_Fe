@@ -221,3 +221,34 @@ export const getSellerInfo = async (
   );
   return response.data;
 };
+
+// ── Top Sellers ─────────────────────────────────────────────────────────────────
+export interface TopSeller {
+  userId: number;
+  fullName: string;
+  countPost: number;
+  countFollower: number;
+  avatarUrl: string | null;
+}
+
+export interface TopSellerApiResponse {
+  status: {
+    code: string;
+    message: string;
+    label: string;
+  };
+  data: TopSeller[];
+  page: unknown | null;
+  extraData: Record<string, unknown>;
+}
+
+/**
+ * Lấy top người bán theo số lượng bài đăng.
+ * GET /api/user/top-sellers?limit=5
+ */
+export const getTopSellers = async (limit = 5): Promise<TopSellerApiResponse> => {
+  const response = await axiosInstance.get<TopSellerApiResponse>(
+    `/user/top-sellers?limit=${limit}`
+  );
+  return response.data;
+};

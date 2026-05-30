@@ -66,8 +66,15 @@ function mapApiSellerToProfile(sellerInfo: PostSellerInfo): SellerProfile {
     trustScore: sellerInfo.trustScore,
     countFollow: sellerInfo.countFlow,
     postSellerList: sellerInfo.postSellerList?.map((p) => ({
+      postId: p.postId,
       title: p.title,
       price: p.price,
+      formattedPrice: p.formattedPrice,
+      thumbnailUrl: p.thumbnailUrl,
+      mediaType: p.mediaType,
+      countReaction: p.countReaction,
+      countComment: p.countComment,
+      postedAt: p.postedAt,
     })),
   }
 }

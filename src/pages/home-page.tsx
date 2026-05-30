@@ -10,9 +10,6 @@ import { HomeNewestFeed } from "@/components/client/home/home-newest-feed"
 import { HomeNewestSidebar } from "@/components/client/home/home-newest-sidebar"
 import { HomeCreatePost } from "@/components/client/home/home-create-post"
 import { HomeCreateSidebar } from "@/components/client/home/home-create-sidebar"
-import {
-  discoverItems,
-} from "@/components/client/home/mock-data"
 import { RightFooter } from "@/components/layout/right-sidebar-client"
 import type { Post } from "@/components/client/post/types"
 
@@ -61,32 +58,19 @@ export function HomePage() {
     ward: "",
   })
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null)
+  const [selectedCategoryId] = useState<number | null>(null)
 
   // Shared post state — populated by feed components via onPostsLoaded
   const [hotPosts, setHotPosts] = useState<Post[]>([])
   const [newestPosts, setNewestPosts] = useState<Post[]>([])
-  const [hotLoading, setHotLoading] = useState(false)
-  const [newestLoading, setNewestLoading] = useState(false)
 
-  const handleHotPostsLoaded = useCallback((posts: Post[], loading: boolean) => {
+  const handleHotPostsLoaded = useCallback((posts: Post[]) => {
     setHotPosts(posts)
-    setHotLoading(loading)
   }, [])
 
-  const handleNewestPostsLoaded = useCallback((posts: Post[], loading: boolean) => {
+  const handleNewestPostsLoaded = useCallback((posts: Post[]) => {
     setNewestPosts(posts)
-    setNewestLoading(loading)
   }, [])
-
-  const discoverItemsForView = discoverItems.map((item) => ({
-    ...item,
-    active:
-      (item.label === "Trang chủ" && discoverView === "home") ||
-      (item.label === "Bài đăng hot" && discoverView === "hot") ||
-      (item.label === "Mới nhất" && discoverView === "newest") ||
-      (item.label === "Tìm kiếm" && discoverView === "search"),
-  }))
 
   const renderCenterContent = () => {
     if (discoverView === "search") {
@@ -112,8 +96,8 @@ export function HomePage() {
     if (discoverView === "search") {
       return <HomeFilterSidebar filterState={filterState} setFilterState={setFilterState} />
     }
-    if (discoverView === "hot") return <HomeHotSidebar posts={hotPosts} isLoading={hotLoading} />
-    if (discoverView === "newest") return <HomeNewestSidebar posts={newestPosts} isLoading={newestLoading} />
+    if (discoverView === "hot") return <HomeHotSidebar todayCount={hotPosts.length} />
+    if (discoverView === "newest") return <HomeNewestSidebar todayCount={newestPosts.length} />
     if (discoverView === "create") return <HomeCreateSidebar />
     return <RightFooter />
   }

@@ -2,19 +2,19 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, ImageIcon, MessageSquare, TrendingUp, Search, Activity, Users, UserPlus, UserCheck } from "lucide-react";
+import { Heart, ImageIcon, MessageSquare, UserPlus, UserCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
-    getPostsFollowing,
-    getPopularSearches,
-    getSuggestedSellers,
-    getTodayActivity,
-    type FollowingPost,
-    type PopularSearch,
-    type SuggestedSeller,
-    type TodayActivity,
-  } from "@/api/tab-home/tabHomeAPI";
+  getPostsFollowing,
+  getPopularSearches,
+  getSuggestedSellers,
+  getTodayActivity,
+  type FollowingPost,
+  type PopularSearch,
+  type SuggestedSeller,
+  type TodayActivity,
+} from "@/api/tab-home/tabHomeAPI";
 import { followUser, unfollowUser } from "@/api/follow/followAPI";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { store } from "@/store/store";
@@ -94,11 +94,9 @@ function SearchSkeleton() {
 
 function Section({
   title,
-  icon: Icon,
   children,
 }: {
   title: string;
-  icon: React.ElementType;
   children: React.ReactNode;
 }) {
   return (
@@ -223,8 +221,8 @@ export function RightFooter() {
     ? [
         { label: "Bài đăng mới", value: data.activity.countPort },
         { label: "Người dùng mới", value: data.activity.newUser },
-        { label: "Lượt thích", value: data.activity.countReaction },
-        { label: "Lượt xem", value: data.activity.numberOfVisits },
+        { label: "Bài được duyệt", value: data.activity.countApproved },
+        { label: "Bài bị từ chối", value: data.activity.countRejected },
       ]
     : [];
 
@@ -233,7 +231,7 @@ export function RightFooter() {
       <div className="max-w-[350px] space-y-4">
 
         {/* ── Suggested Sellers ── */}
-        <Section title="Người bán được đề xuất" icon={Users}>
+        <Section title="Người bán được đề xuất">
           {loading ? (
             <div className="space-y-3 max-h-[150px] overflow-y-auto no-scrollbar">
               {[1, 2, 3].map((i) => <SellerSkeleton key={i} />)}
@@ -295,7 +293,7 @@ export function RightFooter() {
         </Section>
 
         {/* ── Today Activity ── */}
-        <Section title="Hoạt động hôm nay" icon={Activity}>
+        <Section title="Hoạt động hôm nay">
           {loading ? (
             <div className="grid grid-cols-2 gap-3">
               {[1, 2, 3, 4].map((i) => <ActivitySkeleton key={i} />)}
@@ -315,7 +313,7 @@ export function RightFooter() {
         </Section>
 
         {/* ── Following Posts ── */}
-        <Section title="Bài viết người bạn theo dõi" icon={TrendingUp}>
+        <Section title="Bài viết người bạn theo dõi">
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => <PostSkeleton key={i} />)}
@@ -349,7 +347,7 @@ export function RightFooter() {
                   <div className="flex min-w-0 flex-1 flex-col justify-between">
                     <div>
                       <div className="mb-1 flex items-center gap-1.5">
-                        <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-[10px] font-semibold text-white">
+                        <div className="flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-amber-500 to-orange-600 text-[10px] font-semibold text-white">
                           {post.avatarUrl ? (
                             <img
                               src={post.avatarUrl}
@@ -422,7 +420,7 @@ export function RightFooter() {
         </Section>
 
         {/* ── Popular Searches ── */}
-        <Section title="Tìm kiếm phổ biến" icon={Search}>
+        <Section title="Tìm kiếm phổ biến">
           {loading ? (
             <SearchSkeleton />
           ) : data?.searches.length === 0 ? (

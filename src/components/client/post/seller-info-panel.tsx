@@ -1,23 +1,23 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import {
-  Camera,
-  Gamepad2,
-  Laptop2,
+  Heart,
   Loader2,
   MapPin,
-  ShieldCheck,
+  MessageSquare,
   Smartphone,
   UserCheck,
   UserPlus,
 } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { posts } from "@/components/client/post/mock-data"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { SellerProfile } from "@/components/client/post/types"
 import { useNavigate } from "react-router-dom"
 import conversationAPI from "@/api/conversation/conversationAPI"
 import { followUser, unfollowUser } from "@/api/user/userAPI"
+import { checkIsFollowing } from "@/api/follow/followAPI"
 import { toast } from "sonner"
+import { store } from "@/store/store"
 
 type SellerInfoPanelProps = {
   seller: SellerProfile | null
@@ -122,6 +122,33 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
   const [followLoading, setFollowLoading] = useState(false)
   const [showFollowConfirm, setShowFollowConfirm] = useState(false)
 
+  // Check isFollowing khi load
+  useEffect(() => {
+    if (!seller?.sellerUserId) return
+
+    const isAuthenticated = store.getState().auth.isAuthenticated
+    if (!isAuthenticated) {
+      setFollowing(false)
+      return
+    }
+
+    const currentUserId = store.getState().auth.user?.userId
+    if (!currentUserId) {
+      setFollowing(false)
+      return
+    }
+
+    // Nếu là chính mình thì ẩn luôn (không hiển thị nút theo dõi)
+    if (currentUserId === seller.sellerUserId) {
+      setFollowing(false)
+      return
+    }
+
+    checkIsFollowing(seller.sellerUserId)
+      .then((isFollow) => setFollowing(isFollow))
+      .catch(() => setFollowing(false))
+  }, [seller?.sellerUserId])
+
   const handleMessageSeller = async () => {
     console.log("DEBUG seller:", seller);
     console.log("DEBUG seller.sellerUserId:", seller?.sellerUserId);
@@ -224,15 +251,6 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
     return date.toLocaleDateString("vi-VN", { month: "short", year: "numeric" })
   }
 
-  const formatPrice = (price: string | number) => {
-    const num = typeof price === "string" ? parseFloat(price) : price
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(num)
-  }
-
   return (
     <aside className="hidden w-[340px] shrink-0 xl:block">
       <div className="no-scrollbar sticky max-h-[calc(100vh-100px)]  overflow-y-auto">
@@ -287,10 +305,10 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
                 </Button>
                 <Button
                   variant="outline"
-                  className={`h-9 w-full rounded-lg border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 ${following ? "border-emerald-600/50 bg-emerald-600/10" : "bg-zinc-100 dark:bg-zinc-900"
+                  className={`h-9 w-full rounded-lg border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800 ${following ? "border-emerald-600/50 bg-emerald-600/10 cursor-not-allowed opacity-70" : "bg-zinc-100 dark:bg-zinc-900"
                     }`}
-                  onClick={handleFollowClick}
-                  disabled={followLoading}
+                  disabled={following || followLoading}
+                  onClick={following ? undefined : handleFollowClick}
                 >
                   {followLoading ? (
                     <Loader2 className="size-4 mr-2 animate-spin" />
@@ -307,43 +325,75 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
         </section>
 
         <section className="rounded-2xl bg-white p-4 dark:bg-zinc-900/60">
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-3 flex items-center justify-between">
             <p className="text-xs font-semibold text-zinc-500 uppercase dark:text-zinc-400">Bài đăng của người bán</p>
-            <button className="text-xs text-emerald-600 dark:text-emerald-300" type="button">
-              Xem tất cả
-            </button>
+            {seller.postSellerList && seller.postSellerList.length > 3 && (
+              <button className="text-xs text-emerald-600 dark:text-emerald-300" type="button">
+                Xem tất cả
+              </button>
+            )}
           </div>
-          <div className="space-y-2">
+          <div className="space-y-3 no-scrollbar max-h-[280px] overflow-y-auto">
             {seller.postSellerList && seller.postSellerList.length > 0 ? (
-              seller.postSellerList.slice(0, 3).map((post, index) => (
+              seller.postSellerList.slice(0, 5).map((post, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-2 rounded-md bg-zinc-100 p-2 dark:bg-zinc-900"
+                  onClick={() => navigate(`/post/${post.postId}`)}
+                  className="flex cursor-pointer items-start gap-3 rounded-xl bg-zinc-50 p-3 transition-all hover:bg-zinc-100 dark:bg-zinc-800/70 dark:hover:bg-zinc-800"
                 >
-                  <div className="grid size-8 place-items-center rounded bg-zinc-200 dark:bg-zinc-800">
-                    📱
+                  {/* Thumbnail */}
+                  <div className="relative shrink-0">
+                    {post.thumbnailUrl ? (
+                      <img
+                        src={post.thumbnailUrl}
+                        alt={post.title}
+                        className="size-14 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="size-14 rounded-lg bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center">
+                        <Smartphone size={18} className="text-zinc-500" />
+                      </div>
+                    )}
+                    {post.mediaType === "VIDEO" && (
+                      <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/30">
+                        <div className="size-5 rounded-full bg-white/80 flex items-center justify-center">
+                          <div className="size-0 border-4 border-transparent border-l-6 border-l-zinc-800 ml-0.5" />
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-200">{post.title}</p>
-                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{formatPrice(post.price)}</p>
+
+                  {/* Content */}
+                  <div className="min-w-0 flex-1">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <p className="truncate text-xs font-medium leading-snug text-zinc-900 dark:text-zinc-100">
+                          {post.title}
+                        </p>
+                      </TooltipTrigger>
+                      <TooltipContent side="left" className="max-w-[180px]">
+                        {post.title}
+                      </TooltipContent>
+                    </Tooltip>
+                    <p className="mt-0.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                      {post.formattedPrice}
+                    </p>
+                    <div className="mt-1 flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="flex items-center gap-1">
+                        <Heart size={11} /> {post.countReaction}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MessageSquare size={11} /> {post.countComment}
+                      </span>
+                      <span>{post.postedAt}</span>
+                    </div>
                   </div>
                 </div>
               ))
             ) : (
-              posts.slice(0, 3).map((post) => (
-                <div
-                  key={post.id}
-                  className="flex items-center gap-2 rounded-md bg-zinc-100 p-2 dark:bg-zinc-900"
-                >
-                  <div className="grid size-8 place-items-center rounded bg-zinc-200 dark:bg-zinc-800">
-                    📱
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-zinc-900 dark:text-zinc-200">{post.title}</p>
-                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{post.price}</p>
-                  </div>
-                </div>
-              ))
+              <p className="py-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                Chưa có bài đăng nào.
+              </p>
             )}
           </div>
         </section>

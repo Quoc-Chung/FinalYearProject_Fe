@@ -16,7 +16,7 @@ import {
   chat,
   application,
   videoLesson,
-  
+  follow,
 } from "@/assets/left-sidebar";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { fetchCategories } from "@/store/slices/categorySlice";
@@ -136,7 +136,7 @@ export function LeftSidebar({
     { label: "Trang chủ", path: "/", iconSrc: home },
     { label: "Bài đăng hot", path: "/hot", iconSrc: trend },
     { label: "Mới nhất", path: "/newest", iconSrc: trending },
-    { label: "Bài theo dõi", path: "/post-following", iconSrc: trend},
+    { label: "Bài theo dõi", path: "/post-following", iconSrc: follow},
   ];
 
   const defaultMineItems: SidebarItem[] = [

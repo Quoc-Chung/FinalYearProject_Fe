@@ -24,11 +24,12 @@ import trend from "./trend.png"
 import trendingTopic from "./trending-topic.png"
 import trending from "./trending.png"
 import videoLesson from "./video-lesson.png"
+import follow from "./follow.png"
 
 export {
   application, bookmark, camera, chat, chip, clipboard,
   console, cyberSecurity, feedback, game, home, house1, house2,
   laptop, magnifier, megaphone, monitor, projectManagement,
   search, smartwatch, speechBubble, timeline, trend,
-  trendingTopic, trending, videoLesson,
+  trendingTopic, trending, videoLesson, follow,
 }

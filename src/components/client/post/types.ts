@@ -144,7 +144,14 @@ export type SellerProfile = {
   trustScore?: number;
   countFollow?: number;
   postSellerList?: Array<{
+    postId: number;
     title: string;
     price: string;
+    formattedPrice: string;
+    thumbnailUrl: string | null;
+    mediaType: string | null;
+    countReaction: number;
+    countComment: number;
+    postedAt: string;
   }>;
 };
