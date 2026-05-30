@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -165,6 +164,7 @@ const mockReactionUsers: ReactionUser[] = [
 
 const quickEmojis = ["😀", "😂", "😍", "👍", "🔥", "❤️", "🙏", "🎉"];
 
+
 const MAX_COMMENT_IMAGES = 4;
 
 function formatTimeAgo(dateStr: string | null | undefined): string {
@@ -214,9 +214,7 @@ function apiCommentToPostComment(api: CommentResponse): PostComment {
   };
 }
 
-async function generateVideoThumbnail(
-  file: File,
-): Promise<string> {
+async function generateVideoThumbnail(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const video = document.createElement("video");
     video.preload = "metadata";
@@ -473,10 +471,27 @@ function CommentTreeItem({
 }) {
   const hasReplies = (comment.replies?.length ?? 0) > 0;
   const selectedReaction = reactionByCommentId[comment.id];
+  
+const pickerCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+const clearPickerTimer = () => {
+  if (pickerCloseTimer.current) {
+    clearTimeout(pickerCloseTimer.current);
+    pickerCloseTimer.current = null;
+  }
+};
+
+const [localVotes, setLocalVotes] = useState(comment.votes);
+
+useEffect(() => {
+  setLocalVotes(comment.votes);
+}, [comment.votes]);
+
 
   return (
     <div className="relative">
-      <article className={`rounded-xl py-1 pr-2 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/40 `}>
+      <article
+        className={`rounded-xl py-1 pr-2 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900/40 `}
+      >
         <div className="flex gap-3">
           {/* Avatar */}
           <div className="w-8 shrink-0">
@@ -547,54 +562,120 @@ function CommentTreeItem({
             ) : null}
 
             <footer className="flex flex-wrap items-center gap-4 text-xs text-zinc-600 dark:text-zinc-400">
-              <div className="relative">
+              <div
+                className="relative"
+                onMouseEnter={() => {
+                  clearPickerTimer();
+                  if (openReactionPickerFor !== comment.id) {
+                    onToggleReactionPicker(comment.id);
+                  }
+                }}
+                onMouseLeave={() => {
+                  clearPickerTimer();
+                  pickerCloseTimer.current = setTimeout(() => {
+                    if (openReactionPickerFor === comment.id) {
+                      onToggleReactionPicker(comment.id);
+                    }
+                  }, 300);
+                }}
+              >
                 <button
-                  className={`inline-flex items-center gap-1 transition-all ${
-                    selectedReaction
-                      ? "text-orange-500 font-medium dark:text-orange-400"
-                      : "text-zinc-600 hover:text-zinc-900 dark:hover:text-zinc-200"
-                  }`}
                   type="button"
                   onClick={() => {
                     if (selectedReaction) {
+                      setLocalVotes((v) => v - 1); 
                       onRemoveReaction(comment.id);
                     } else {
                       onToggleReactionPicker(comment.id);
                     }
-                  }}
+                  }}  
+                  className={[
+                    "inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full border text-xs font-medium transition-all select-none",
+                    selectedReaction
+                      ? "border-orange-400/60 bg-orange-50 text-orange-600 dark:border-orange-500/40 dark:bg-orange-500/10 dark:text-orange-300"
+                      : "border-zinc-200 bg-zinc-50 text-zinc-500 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-400 dark:hover:bg-zinc-800",
+                  ].join(" ")}
                 >
-                  <span className={`text-base transition-transform ${
-                    selectedReaction ? "scale-110" : ""
-                  }`}>
+                  <span
+                    className="text-sm leading-none transition-transform duration-150"
+                    style={{
+                      transform: selectedReaction ? "scale(1.2)" : "scale(1)",
+                    }}
+                  >
                     {selectedReaction
                       ? reactionMeta[selectedReaction].emoji
                       : "👍"}
                   </span>
-                  <span>{comment.votes}</span>
-                  <span>
-                    {selectedReaction
-                      ? reactionMeta[selectedReaction].label
-                      : "Cảm xúc"}
-                  </span>
+
+                  {/* Hiển thị số lượng cảm xúc của comment  */}
+                  <span className="tabular-nums">{localVotes || 0 }</span>
+
+
+
+
+                  {selectedReaction ? (
+                    <span className="text-[11px]">
+                      {reactionMeta[selectedReaction].label}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                      Cảm xúc
+                    </span>
+                  )}
                 </button>
+
                 {openReactionPickerFor === comment.id && (
-                  <div className="absolute bottom-[calc(100%+8px)] left-0 z-30 flex items-center gap-1 rounded-full border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+                  <div
+                    className="absolute bottom-[calc(100%+8px)] left-0 z-30 flex items-center gap-0.5 rounded-full border border-zinc-200 bg-white px-2 py-1.5 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+                    onMouseEnter={() => {
+                      clearPickerTimer();
+                    }}
+                    onMouseLeave={() => {
+                      clearPickerTimer();
+                      pickerCloseTimer.current = setTimeout(() => {
+                        onToggleReactionPicker(comment.id);
+                      }, 200);
+                    }}
+                    style={{ animation: "reactionPopIn 0.12s ease-out" }}
+                  >
                     {(Object.keys(reactionMeta) as LocalReactionType[]).map(
                       (reaction) => (
                         <button
                           key={reaction}
                           type="button"
+                          onClick={() => {
+                            if (!selectedReaction) setLocalVotes((v) => v + 1); // ← thêm dòng này, chỉ tăng nếu chưa react
+                            onSelectReaction(comment.id, reaction);
+                          }}
                           title={reactionMeta[reaction].label}
-                          onClick={() => onSelectReaction(comment.id, reaction)}
-                          className="grid size-8 place-items-center rounded-full text-lg transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                          className={[
+                            "relative flex size-9 items-center justify-center rounded-full text-xl transition-all duration-100 hover:bg-zinc-100 dark:hover:bg-zinc-800",
+                            selectedReaction === reaction
+                              ? "bg-orange-50 dark:bg-orange-500/10"
+                              : "",
+                          ].join(" ")}
+                          onMouseEnter={(e) => {
+                            (
+                              e.currentTarget as HTMLButtonElement
+                            ).style.transform = "scale(1.4) translateY(-4px)";
+                          }}
+                          onMouseLeave={(e) => {
+                            (
+                              e.currentTarget as HTMLButtonElement
+                            ).style.transform = "scale(1)";
+                          }}
                         >
                           {reactionMeta[reaction].emoji}
+                          {selectedReaction === reaction && (
+                            <span className="absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-orange-400" />
+                          )}
                         </button>
                       ),
                     )}
                   </div>
                 )}
               </div>
+
               <button
                 className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
                 type="button"
@@ -879,8 +960,6 @@ export function PostComments({
     }));
   }, [selectedReaction, reactionReport]);
 
-
-
   const topReactionEmoji = useMemo(() => {
     const report = reactionReport;
     if (!report?.reactionCounts) return null;
@@ -896,9 +975,6 @@ export function PostComments({
     const localReaction = apiToLocalReaction[top.type];
     return reactionMeta[localReaction]?.emoji ?? null;
   }, [reactionReport]);
-
-
-
 
   const fetchComments = useCallback(async () => {
     setLoadingComments(true);
@@ -954,9 +1030,6 @@ export function PostComments({
     );
     return () => window.clearTimeout(timer);
   }, [focusCommentInput]);
-
-
-
 
   const handleSubmitComment = async () => {
     const content = commentInput.trim();
@@ -1055,9 +1128,6 @@ export function PostComments({
       setIsSubmittingComment(false);
     }
   };
-
-
-
 
   // reply vào bình luận đã có sẵn
   const handleSubmitReply = async (targetCommentId: number) => {
@@ -1158,8 +1228,6 @@ export function PostComments({
     }
   };
 
-
-
   const handleToggleReactionPicker = (commentId: number) => {
     setOpenReactionPickerFor((prev) => (prev === commentId ? null : commentId));
   };
@@ -1214,7 +1282,6 @@ export function PostComments({
     }
   };
 
-  
   function ShareDialog({
     open,
     onOpenChange,
@@ -1325,8 +1392,6 @@ export function PostComments({
           ),
       },
     ];
-
-    
 
     const handleCopy = async () => {
       try {
@@ -1457,7 +1522,9 @@ export function PostComments({
           <span
             className={[
               "hidden text-[11px] sm:inline",
-              activeTab === "comments" ? "text-blue-500/70 dark:text-blue-400/70" : "text-zinc-500 dark:text-zinc-600",
+              activeTab === "comments"
+                ? "text-blue-500/70 dark:text-blue-400/70"
+                : "text-zinc-500 dark:text-zinc-600",
             ].join(" ")}
           >
             Bình luận
@@ -1573,14 +1640,14 @@ export function PostComments({
                   </div>
                 ) : null}
               </div>
-                  <button
-                    type="button"
-                    onClick={handleSubmitComment}
-                    disabled={isSubmittingComment}
-                    className="h-10 rounded-full border border-zinc-300 bg-white px-4 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-                  >
-                    Gửi
-                  </button>
+              <button
+                type="button"
+                onClick={handleSubmitComment}
+                disabled={isSubmittingComment}
+                className="h-10 rounded-full border border-zinc-300 bg-white px-4 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                Gửi
+              </button>
             </div>
             {mainCommentImageUrls.length ? (
               <div className="mt-2 flex flex-wrap gap-2">
@@ -1666,7 +1733,10 @@ export function PostComments({
               className="inline-flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-300"
               type="button"
             >
-              Sort by: <span className="font-medium text-zinc-900 dark:text-zinc-100">Best</span>
+              Sort by:{" "}
+              <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                Best
+              </span>
               <ChevronDown className="size-4 text-zinc-500 dark:text-zinc-400" />
             </button>
             <div className="relative">
