@@ -1159,25 +1159,31 @@ export function PostCard({
         </h2>
 
         {/* Dynamic media grid */}
-        <MediaGrid items={mediaItems} onClickItem={handleClickMediaItem} />
+        {mediaItems.length > 0 && (
+          <MediaGrid items={mediaItems} onClickItem={handleClickMediaItem} />
+        )}
 
         {/* Price */}
-        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-2xl font-semibold text-emerald-400">
-            {post.price}
-          </span>
-          <span className="text-sm text-zinc-600 dark:text-zinc-500 line-through">
-            {post.oldPrice}
-          </span>
-          {post.conditionBadges.map((badge) => (
-            <span
-              key={badge}
-              className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
-            >
-              {badge}
+        {post.price && (
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-2xl font-semibold text-emerald-400">
+              {post.price}
             </span>
-          ))}
-        </div>
+            {post.oldPrice && (
+              <span className="text-sm text-zinc-600 dark:text-zinc-500 line-through">
+                {post.oldPrice}
+              </span>
+            )}
+            {post.conditionBadges.map((badge) => (
+              <span
+                key={badge}
+                className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
+              >
+                {badge}
+              </span>
+            ))}
+          </div>
+        )}
 
         <p className="mb-2 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
           {post.description}

@@ -952,7 +952,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 <div className="max-h-[80vh] overflow-y-auto p-4">
                   <div className="mb-4 flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-50 px-3 py-2 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
                     <Eye className="size-3.5 shrink-0" />
-                    Đây là bản xem trước — bài chưa được đăng
+                    Đây là bản xem trước (bài chưa được đăng)
                   </div>
 
                   <article className="w-full rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
@@ -1001,12 +1001,6 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                     <h2 className="mb-3 text-[22px] font-semibold leading-[1.35] text-zinc-900 dark:text-zinc-50">
                       {title || "Tiêu đề bài đăng"}
                     </h2>
-
-
-
-
-
-
 
 
                     {/* Media preview grid — bỏ h-[360px] cố định, dùng aspect-ratio */}
@@ -1073,41 +1067,22 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                         )}
                       </div>
 
-
-
-
-
-
-
                     ) : (
-                      // Placeholder — cũng dùng aspect thay vì h-[360px]
-                      <div className="mb-4 grid aspect-[16/9] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 p-2 dark:border-zinc-800 dark:bg-zinc-950">
-                        <div className="flex items-center justify-center rounded-lg bg-zinc-200 dark:bg-zinc-900">
-                          <div className="rounded-xl bg-zinc-300 p-4 dark:bg-zinc-800">
-                            <ImageIcon className="size-7 text-indigo-500 dark:text-indigo-300" />
-                          </div>
-                        </div>
-                        <div className="grid grid-rows-2 gap-2">
-                          <div className="flex items-center justify-center rounded-lg bg-zinc-200 dark:bg-zinc-900">
-                            <ImageIcon className="size-5 text-emerald-500 dark:text-emerald-300" />
-                          </div>
-                          <div className="flex items-center justify-center rounded-lg bg-zinc-200 dark:bg-zinc-900">
-                            <ImageIcon className="size-5 text-amber-500 dark:text-amber-300" />
-                          </div>
-                        </div>
-                      </div>
+                      null
                     )}
 
-                    <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
-                        {fmtPrice(price)}
-                      </span>
-                      {originalPrice && (
-                        <span className="text-sm text-zinc-500 line-through">
-                          {fmtPrice(originalPrice)}
+                    {price && parseInt(price) > 0 && (
+                      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
+                          {fmtPrice(price)}
                         </span>
-                      )}
-                    </div>
+                        {originalPrice && (
+                          <span className="text-sm text-zinc-500 line-through">
+                            {fmtPrice(originalPrice)}
+                          </span>
+                        )}
+                      </div>
+                    )}
 
                     {specs.filter((s) => s.key && s.value).length > 0 && (
                       <div className="mb-3 grid grid-cols-2 gap-2">
