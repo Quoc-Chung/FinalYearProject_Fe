@@ -210,7 +210,7 @@ export function HomeHotFeed({ posts: propPosts, onPostsLoaded }: HomeHotFeedProp
           <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
               <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
-                HOT POSTS
+               BÀI ĐĂNG NỔI BẬT
               </h2>
 
               <p className="mt-3 max-w-lg text-sm leading-6 text-zinc-600 dark:text-zinc-400">
@@ -219,20 +219,7 @@ export function HomeHotFeed({ posts: propPosts, onPostsLoaded }: HomeHotFeedProp
               </p>
             </div>
 
-            {/* score box */}
-            <div className="rounded-2xl border border-zinc-200 bg-zinc-50 px-5 py-4 dark:border-zinc-700 dark:bg-zinc-800">
-              <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-500">
-                Peak Score
-              </p>
-
-              <div className="mt-2 flex items-center gap-2">
-                <TrendingUp className="size-4 text-zinc-500 dark:text-zinc-300" />
-
-                <span className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
-                  {topScore}
-                </span>
-              </div>
-            </div>
+        
           </div>
 
           {/* tags */}

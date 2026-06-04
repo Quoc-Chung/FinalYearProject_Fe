@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { getNewestPostsSidebar, type NewestPostSidebar } from "@/api/tab-home/tabHomeAPI"
 import { toast } from "sonner"
 import { useNavigate } from "react-router-dom"
+import { useAppSelector } from "@/store/index"
 
 type HomeNewestSidebarProps = {
   todayCount?: number
@@ -37,6 +38,12 @@ export function HomeNewestSidebar({ todayCount = 0 }: HomeNewestSidebarProps) {
   const [posts, setPosts] = useState<NewestPostSidebar[]>([])
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
+
+  // Return null if not authenticated - sidebar only shows for logged in users
+  if (!isAuthenticated) {
+    return null
+  }
 
   useEffect(() => {
     const fetchNewestPosts = async () => {
@@ -45,7 +52,6 @@ export function HomeNewestSidebar({ todayCount = 0 }: HomeNewestSidebarProps) {
         setPosts(res.data)
       } catch (err) {
         console.error("[HomeNewestSidebar] Failed to fetch newest posts:", err)
-        toast.error("Không thể tải bài đăng mới")
       } finally {
         setLoading(false)
       }
@@ -58,15 +64,6 @@ export function HomeNewestSidebar({ todayCount = 0 }: HomeNewestSidebarProps) {
     return (
       <aside className="hidden w-[350px] shrink-0 xl:block">
         <div className="sticky top-[76px] space-y-3">
-          {/* Realtime feed skeleton */}
-          <section className="rounded-2xl border border-zinc-200 bg-white/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/80">
-            <div className="mb-2 flex items-center gap-2 text-sky-500 dark:text-sky-300">
-              <Sparkles className="size-4" />
-              <p className="text-xs font-semibold tracking-[0.08em] uppercase">Realtime feed</p>
-            </div>
-            <Skeleton className="h-8 w-16 bg-zinc-200 dark:bg-zinc-700" />
-            <Skeleton className="mt-1 h-3 w-40 bg-zinc-200 dark:bg-zinc-700" />
-          </section>
 
           {/* Newest posts skeleton */}
           <section className="rounded-2xl border border-zinc-200 bg-white/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/80">
@@ -104,15 +101,6 @@ export function HomeNewestSidebar({ todayCount = 0 }: HomeNewestSidebarProps) {
   return (
     <aside className="hidden w-[350px] shrink-0 xl:block">
       <div className="sticky top-[76px] space-y-3">
-        {/* Realtime feed header */}
-        <section className="rounded-2xl border border-zinc-200 bg-white/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/80">
-          <div className="mb-2 flex items-center gap-2 text-sky-500 dark:text-sky-300">
-            <Sparkles className="size-4" />
-            <p className="text-xs font-semibold tracking-[0.08em] uppercase">Realtime feed</p>
-          </div>
-          <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{todayCount}</p>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400">Bài đăng mới trong ngày hôm nay</p>
-        </section>
 
         {/* Newest posts list */}
         <section className="rounded-2xl border border-zinc-200 bg-white/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/80">

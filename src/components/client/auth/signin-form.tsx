@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "@/store/index";
 import { login, clearError } from "@/store/slices/authSlice";
 import { getSocialLoginUrl } from "@/api/auth/authAPI";
 import { isAdminUser } from "@/utils/auth/auth";
+import { getAuthRedirect, clearAuthRedirect } from "@/utils/auth/auth-redirect";
 
 export function SigninForm() {
   const dispatch = useAppDispatch();
@@ -39,10 +40,22 @@ export function SigninForm() {
       const result = await dispatch(login({ email, password })).unwrap();
       toast.success("Đăng nhập thành công!", { position: "top-right" });
 
+      // Check for saved redirect
+      const redirectAction = getAuthRedirect();
+      clearAuthRedirect();
+
+      // Determine redirect path
+      let redirectPath = "/";
+      if (redirectAction?.type === "navigate" && redirectAction.path) {
+        redirectPath = redirectAction.path;
+      }
+
+      console.log("[SigninForm] Redirect path:", redirectPath);
+
       if (isAdminUser(result.user)) {
-        navigate("/admin/dashboard", { replace: true })
+        navigate("/admin/dashboard", { replace: true });
       } else {
-        navigate("/", { replace: true })
+        navigate(redirectPath, { replace: true });
       }
     } catch (err) {
       const errorMessage = err as string;

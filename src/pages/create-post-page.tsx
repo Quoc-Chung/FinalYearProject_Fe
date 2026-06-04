@@ -58,7 +58,6 @@ export function CreatePostPage() {
   if (loading) {
     return (
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-        <LeftSidebar />
         <div className="flex flex-1 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
@@ -72,7 +71,6 @@ export function CreatePostPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar />
       <HomeCreatePost 
         editPost={editPost || undefined}
         onEditSuccess={handleEditSuccess}

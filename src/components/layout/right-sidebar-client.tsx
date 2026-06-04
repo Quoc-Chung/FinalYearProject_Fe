@@ -17,7 +17,9 @@ import {
 } from "@/api/tab-home/tabHomeAPI";
 import { followUser, unfollowUser } from "@/api/follow/followAPI";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { store } from "@/store/store";
+import { useAppSelector } from "@/store/index";
+import { toast } from "sonner";
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
 
 
 function SkeletonBlock({
@@ -125,8 +127,10 @@ export function RightFooter() {
   const [loading, setLoading] = useState(true);
   const [followingSellers, setFollowingSellers] = useState<Set<number>>(new Set());
   const [followLoading, setFollowLoading] = useState<Set<number>>(new Set());
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
 
   const fetchAll = async () => {
+    if (!isAuthenticated) return;
     setLoading(true);
     setData(null);
     try {
@@ -164,9 +168,10 @@ export function RightFooter() {
   };
 
   const handleFollowToggle = useCallback(async (seller: SuggestedSeller) => {
-    const isAuthenticated = store.getState().auth.isAuthenticated;
     if (!isAuthenticated) {
-      navigate("/login");
+      toast.error("Vui lòng đăng nhập để theo dõi người bán");
+      saveAuthRedirect({ type: "navigate", path: window.location.pathname });
+      navigate("/sign-in");
       return;
     }
 
@@ -211,11 +216,16 @@ export function RightFooter() {
         return next;
       });
     }
-  }, [followingSellers, navigate]);
+  }, [followingSellers, navigate, isAuthenticated]);
 
   useEffect(() => {
     fetchAll();
-  }, []);
+  }, [isAuthenticated]);
+
+  // Return null if not authenticated - sidebar only shows for logged in users
+  if (!isAuthenticated) {
+    return null;
+  }
 
   const activityItems = data?.activity
     ? [

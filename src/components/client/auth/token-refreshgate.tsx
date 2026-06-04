@@ -11,7 +11,7 @@ interface Props {
 export function TokenRefreshGate({ children }: Props) {
   const dispatch = useAppDispatch();
 
-  const { isAuthenticated, accessToken } = useAppSelector(
+  const { isAuthenticated, accessToken, user } = useAppSelector(
     (state) => state.auth
   );
 
@@ -23,8 +23,10 @@ export function TokenRefreshGate({ children }: Props) {
       if (hasTried.current) return;
       hasTried.current = true;
 
-      // Chỉ refresh khi đã đăng nhập nhưng không có token
-      if (!isAuthenticated) {
+      // Chỉ refresh khi đã đăng nhập và có user từ persist
+      const hasPersistedAuth = isAuthenticated && user;
+      
+      if (!hasPersistedAuth) {
         setIsReady(true);
         return;
       }
@@ -51,7 +53,7 @@ export function TokenRefreshGate({ children }: Props) {
     };
 
     tryRefresh();
-  }, []);
+  }, [isAuthenticated, accessToken, user, dispatch]);
 
   if (!isReady) {
     return (

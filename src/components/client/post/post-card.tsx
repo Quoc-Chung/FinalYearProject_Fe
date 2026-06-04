@@ -41,6 +41,7 @@ import {
 } from "@/api/reaction/reactionAPI";
 import { toast } from "sonner";
 import { useAppSelector } from "@/store/index";
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
 import {
   getMyCollections,
   addPostCollection,
@@ -748,6 +749,8 @@ export function PostCard({
   const handleSubmitReview = async () => {
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để đánh giá");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
       return;
     }
     if (selectedRating === 0) {
@@ -778,6 +781,12 @@ export function PostCard({
   };
 
   const handleOpenComments = (e: MouseEvent) => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để bình luận");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}#comments` });
+      navigate("/sign-in");
+      return;
+    }
     stopBubbling(e);
     navigate(`/post/${post.id}#comments`, {
       state: { focusCommentInput: true },
@@ -807,6 +816,8 @@ export function PostCard({
 
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để thả cảm xúc");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
       return;
     }
 
@@ -1228,6 +1239,12 @@ export function PostCard({
             type="button"
             onClick={(e) => {
               stopBubbling(e);
+              if (!isAuthenticated) {
+                toast.error("Vui lòng đăng nhập để thả cảm xúc");
+                saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+                navigate("/sign-in");
+                return;
+              }
               setShowReactionPicker((p) => !p);
             }}
             className={[

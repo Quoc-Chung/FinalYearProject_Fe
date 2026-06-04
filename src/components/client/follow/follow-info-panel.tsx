@@ -1,6 +1,10 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Check, Loader2, UserCheck, UserPlus, Users, TrendingUp, Star, MapPin } from "lucide-react"
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "sonner"
+import { useAppSelector } from "@/store/index"
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect"
 
 export interface FollowedUser {
   userId: number
@@ -43,8 +47,16 @@ export function FollowInfoPanel({
   onMessageClick,
 }: FollowInfoPanelProps) {
   const [showConfirm, setShowConfirm] = useState(false);
+  const navigate = useNavigate();
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
 
   const handleFollowClick = () => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để theo dõi người dùng");
+      saveAuthRedirect({ type: "navigate", path: window.location.pathname });
+      navigate("/sign-in");
+      return;
+    }
     setShowConfirm(true);
   };
 
@@ -106,7 +118,7 @@ export function FollowInfoPanel({
         {(selectedUser.trustScore || selectedUser.trustScore === 0) ? (
           <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
             <Star className="size-3.5 fill-amber-400 text-amber-400" />
-            {selectedUser.trustScore || 0} điểm đánh giá
+            {selectedUser.trustScore } điểm đánh giá
           </div>
         ) : null}
 

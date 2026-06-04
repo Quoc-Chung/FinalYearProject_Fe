@@ -20,6 +20,8 @@ import {
 } from "@/assets/left-sidebar";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { fetchCategories } from "@/store/slices/categorySlice";
+import { toast } from "sonner";
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
 
 type SidebarItem = {
   label: string;
@@ -125,6 +127,7 @@ export function LeftSidebar({
   const currentPath = location.pathname;
   const dispatch = useAppDispatch();
   const categories = useAppSelector((state) => state.category.categories);
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
 
   // Extract categoryId from URL path like /category/123
   const selectedCategoryId = (() => {
@@ -143,8 +146,12 @@ export function LeftSidebar({
     { label: "Trang chủ", path: "/", iconSrc: home },
     { label: "Bài đăng hot", path: "/hot", iconSrc: trend },
     { label: "Mới nhất", path: "/newest", iconSrc: trending },
-    { label: "Bài theo dõi", path: "/post-following", iconSrc: follow},
   ];
+
+  // Bài theo dõi is only shown when authenticated
+  const discoverItemsWithFollow = isAuthenticated 
+    ? [...defaultDiscoverItems, { label: "Bài theo dõi", path: "/post-following", iconSrc: follow }]
+    : defaultDiscoverItems;
 
   const defaultMineItems: SidebarItem[] = [
     {
@@ -166,7 +173,7 @@ export function LeftSidebar({
     },
   ];
 
-  const discoverItems = discoverItemsProp || defaultDiscoverItems;
+  const discoverItems = discoverItemsProp || discoverItemsWithFollow;
   const mineItems = mineItemsProp || defaultMineItems;
   const helpItems = helpItemsProp || defaultHelpItems;
 
@@ -180,6 +187,16 @@ export function LeftSidebar({
   };
 
   const handleItemClick = (item: SidebarItem) => {
+    // Private items that require authentication
+    const privateItems = ["/my-posts", "/messages", "/admin-support", "/post-following"];
+    
+    if (privateItems.includes(item.path) && !isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để thực hiện tác vụ này");
+      saveAuthRedirect({ type: "navigate", path: item.path });
+      navigate("/sign-in");
+      return;
+    }
+
     if (item.label === "Trang chủ") {
       onDiscoverSelect?.(item.label);
       onNavigateHome?.();
@@ -243,19 +260,23 @@ export function LeftSidebar({
       </button>
 
       <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />
-      <SectionTitle title="Của tôi" />
-      <div className="space-y-1 pb-3">
-        {mineItems.map((item) => (
-          <SidebarLink
-            key={item.label}
-            iconSrc={item.iconSrc}
-            label={item.label}
-            active={isActive(item)}
-            badge={item.badge}
-            onClick={() => handleItemClick(item)}
-          />
-        ))}
-      </div>
+      {isAuthenticated && (
+        <>
+          <SectionTitle title="Của tôi" />
+          <div className="space-y-1 pb-3">
+            {mineItems.map((item) => (
+              <SidebarLink
+                key={item.label}
+                iconSrc={item.iconSrc}
+                label={item.label}
+                active={isActive(item)}
+                badge={item.badge}
+                onClick={() => handleItemClick(item)}
+              />
+            ))}
+          </div>
+        </>
+      )}
       
 
       <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />

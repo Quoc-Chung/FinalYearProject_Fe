@@ -136,7 +136,6 @@ export function PostDetailPage() {
 
 return (
   <main className="mx-auto flex h-[calc(100vh-60px)] w-full max-w-[1500px] gap-1 overflow-hidden px-4 py-4">
-    <LeftSidebar />
     <div className="no-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto pr-1">
       {loading ? (
         <section className="w-full max-w-[820px] space-y-4 pb-4">

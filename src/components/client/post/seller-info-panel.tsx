@@ -17,7 +17,8 @@ import conversationAPI from "@/api/conversation/conversationAPI"
 import { followUser, unfollowUser } from "@/api/user/userAPI"
 import { checkIsFollowing } from "@/api/follow/followAPI"
 import { toast } from "sonner"
-import { store } from "@/store/store"
+import { useAppSelector } from "@/store/index"
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect"
 
 type SellerInfoPanelProps = {
   seller: SellerProfile | null
@@ -121,18 +122,18 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
   const [following, setFollowing] = useState(false)
   const [followLoading, setFollowLoading] = useState(false)
   const [showFollowConfirm, setShowFollowConfirm] = useState(false)
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
+  const currentUserId = useAppSelector((state) => state.auth.user?.userId)
 
   // Check isFollowing khi load
   useEffect(() => {
     if (!seller?.sellerUserId) return
 
-    const isAuthenticated = store.getState().auth.isAuthenticated
     if (!isAuthenticated) {
       setFollowing(false)
       return
     }
 
-    const currentUserId = store.getState().auth.user?.userId
     if (!currentUserId) {
       setFollowing(false)
       return
@@ -147,9 +148,16 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
     checkIsFollowing(seller.sellerUserId)
       .then((isFollow) => setFollowing(isFollow))
       .catch(() => setFollowing(false))
-  }, [seller?.sellerUserId])
+  }, [seller?.sellerUserId, isAuthenticated, currentUserId])
 
   const handleMessageSeller = async () => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để nhắn tin");
+      saveAuthRedirect({ type: "navigate", path: window.location.pathname });
+      navigate("/sign-in");
+      return;
+    }
+
     console.log("DEBUG seller:", seller);
     console.log("DEBUG seller.sellerUserId:", seller?.sellerUserId);
 
@@ -211,6 +219,12 @@ export function SellerInfoPanel({ seller, isLoading, isOwnPost }: SellerInfoPane
   }
 
   const handleFollowClick = () => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để theo dõi người bán");
+      saveAuthRedirect({ type: "navigate", path: window.location.pathname });
+      navigate("/sign-in");
+      return;
+    }
     setShowFollowConfirm(true)
   }
 

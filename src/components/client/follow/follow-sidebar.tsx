@@ -69,10 +69,10 @@ export function FollowSidebar({
                     {selectedUser.location}
                   </div>
                 )}
-                {selectedUser.trustScore && (
+                {selectedUser.trustScore!=0 && (
                   <div className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                     <Star className="size-3 fill-amber-400 text-amber-400" />
-                    {selectedUser.trustScore} điểm đánh giá
+                    {selectedUser.trustScore!=0 ? selectedUser.trustScore : ''} điểm đánh giá
                   </div>
                 )}
               </div>

@@ -181,7 +181,7 @@ export function HomeNewestFeed({ posts: _propPosts, onPostsLoaded }: HomeNewestF
           <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
               <h2 className="text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
-                NEW POSTS
+                BÀI ĐĂNG MỚI NHẤT
               </h2>
 
               <p className="mt-3 max-w-lg text-sm leading-6 text-zinc-600 dark:text-zinc-400">

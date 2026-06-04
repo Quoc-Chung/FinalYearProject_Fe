@@ -41,6 +41,8 @@ import { getUserMetadata, type UserMetadataResponse } from "@/api/user/userAPI";
 import { useSearchParams } from "react-router-dom";
 import searchHistoryAPI from "@/api/search-history/searchHistoryAPI";
 import { Clock, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
 
 function getNotificationIcon(type: Notification["type"]) {
   switch (type) {
@@ -204,6 +206,12 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
   };
 
   const goToCreatePost = () => {
+    if (!user) {
+      toast.error("Vui lòng đăng nhập để tạo bài đăng");
+      saveAuthRedirect({ type: "navigate", path: "/create-post" });
+      navigate("/sign-in");
+      return;
+    }
     navigate("/create-post");
   };
 
@@ -389,23 +397,25 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
         </div>
 
         <div className="flex w-[280px] items-center justify-end gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="relative rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                title="Thông báo"
-              >
-                <Bell className="size-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
+          {user && (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="relative rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                    title="Thông báo"
+                  >
+                    <Bell className="size-5" />
+                    {unreadCount > 0 && (
+                      <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
               align="end"
               sideOffset={10}
               className="no-scrollbar w-[min(calc(100vw-2rem),380px)] max-w-[380px] rounded-xl border-zinc-200 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
@@ -478,6 +488,8 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
                   })
                 )}
               </div>
+
+
               <DropdownMenuSeparator className="m-0 bg-zinc-200 dark:bg-zinc-800" />
               <DropdownMenuItem
                 className="cursor-pointer justify-center rounded-none py-3 text-sm text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-300 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
@@ -487,48 +499,55 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-            onClick={goToMessages}
-          >
-            <MessageCircle className="size-5" />
-          </Button>
-          <Button
-            className="h-9 rounded-full bg-white px-4 text-zinc-900 hover:bg-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-            onClick={goToCreatePost}
-          >
-            <Plus className="size-4" />
-            Create
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+          </>
+          )}
+          {user && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                onClick={goToMessages}
               >
-                <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700/80">
-                  <Avatar className="size-9 border border-zinc-200 dark:border-zinc-700">
-                    <AvatarImage
-                      src={
-                        user?.avatarUrl ||
-                        `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`
-                      }
-                      alt={user?.fullName || "User"}
-                    />
-                    <AvatarFallback>
-                      {user?.fullName?.slice(0, 2).toUpperCase() || "TC"}
-                    </AvatarFallback>
+                <MessageCircle className="size-5" />
+              </Button>
+              <Button
+                className="h-9 rounded-full bg-white px-4 text-zinc-900 hover:bg-zinc-100 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                onClick={goToCreatePost}
+              >
+                <Plus className="size-4" />
+                Create
+              </Button>
+            </>
+          )}
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+                >
+                  <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700/80">
+                    <Avatar className="size-9 border border-zinc-200 dark:border-zinc-700">
+                      <AvatarImage
+                        src={
+                          user?.avatarUrl ||
+                          `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`
+                        }
+                        alt={user?.fullName || "User"}
+                      />
+                      <AvatarFallback>
+                        {user?.fullName?.slice(0, 2).toUpperCase() || "TC"}
+                      </AvatarFallback>
+                    </Avatar>
                   </Avatar>
-                </Avatar>
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              sideOffset={10}
-              className="no-scrollbar w-80 min-w-80 rounded-xl border-zinc-200 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-            >
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                sideOffset={10}
+                className="no-scrollbar w-80 min-w-80 rounded-xl border-zinc-200 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+              >
               <div className="p-3">
                 <div className="mb-3 flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-700 dark:bg-zinc-800/60">
                   <Avatar className="size-9 border border-zinc-200 dark:border-zinc-700">
@@ -640,6 +659,23 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                className="rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                onClick={() => navigate("/sign-in")}
+              >
+                Đăng nhập
+              </Button>
+              <Button
+                className="h-9 rounded-full bg-zinc-900 px-4 font-semibold text-zinc-100 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                onClick={() => navigate("/sign-up")}
+              >
+                Đăng ký
+              </Button>
+            </div>
+          )}
         </div>
       </div>
     </header>

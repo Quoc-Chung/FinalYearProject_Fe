@@ -37,8 +37,7 @@ export function EditProfilePage() {
   return (
     <>
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar
-      />
+
 
       <section className="min-w-0 flex-1">
       <InfoUserEditHeader />
