@@ -5,7 +5,6 @@ import { HomeFilterSidebar } from "@/components/client/home/home-filter-sidebar"
 import { HomeFeed } from "@/components/client/home/home-feed"
 import { HomeHotFeed } from "@/components/client/home/home-hot-feed"
 import { HomeHotSidebar } from "@/components/client/home/home-hot-sidebar"
-import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import { HomeNewestFeed } from "@/components/client/home/home-newest-feed"
 import { HomeNewestSidebar } from "@/components/client/home/home-newest-sidebar"
 import { HomeCreatePost } from "@/components/client/home/home-create-post"
@@ -106,13 +105,10 @@ export function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-    
-      <LeftSidebar />
-
+    <>
       {renderCenterContent()}
 
       {renderRightContent()}
-    </main>
+    </>
   )
 }

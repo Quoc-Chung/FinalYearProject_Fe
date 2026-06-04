@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { LeftSidebar } from "@/components/layout/left-sidebar-client";
-import { SendHorizonal, Smile, Paperclip, X, HelpCircle, MessageSquare, Shield, Clock, Phone, Mail } from "lucide-react";
+import { SendHorizonal, Smile, Paperclip, X, MessageSquare, Phone, Mail } from "lucide-react";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
 import { toast } from "sonner";
@@ -519,256 +518,252 @@ export function ChatWithAdminPage() {
   const canSend = draft.trim().length > 0 || previewFiles.length > 0;
 
   return (
-    <main className="mx-auto flex w-full max-w-375 gap-1 px-4 py-4">
-      <LeftSidebar height="max-h-[calc(100vh-6rem)]" />
-
-      <section className="grid h-[85vh] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
-        {/* Chat container */}
-        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-          {/* Header */}
-          <div className="flex items-center gap-3 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
-            <Avatar className="size-10 bg-zinc-200 dark:bg-zinc-800">
-              <AvatarFallback className="bg-zinc-800 text-white font-semibold dark:bg-zinc-700">Admin</AvatarFallback>
-            </Avatar>
-            <div>
-              <h3 className="font-medium text-zinc-900 dark:text-zinc-100">Hỗ trợ Admin</h3>
-              <p className="text-xs text-green-600 dark:text-green-500">Đang hoạt động</p>
-            </div>
-          </div>
-
-          {/* Messages */}
-          <div ref={chatContainerRef} className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-50 px-4 dark:bg-zinc-900">
-            {loading ? (
-              <div className="flex h-full items-center justify-center">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent dark:border-orange-500 dark:border-t-transparent" />
-              </div>
-            ) : messages.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center text-center">
-                <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
-                  <svg className="size-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </svg>
-                </div>
-                <h3 className="mb-2 text-lg font-semibold text-zinc-800 dark:text-zinc-200">Bắt đầu cuộc trò chuyện</h3>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                  Gửi tin nhắn cho đội ngũ hỗ trợ của chúng tôi
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4 py-4">
-                {messages.map((message) => {
-                  const isMe = message.sender === "me";
-
-                  return (
-                    <div key={message.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-                      <div className={`flex max-w-[70%] ${isMe ? "items-end" : "items-start"} gap-2`}>
-                        {!isMe && (
-                          <Avatar className="size-8">
-                            <AvatarFallback className="bg-zinc-800 text-white text-xs dark:bg-zinc-700">Admin</AvatarFallback>
-                          </Avatar>
-                        )}
-                        <div className="flex flex-col gap-1">
-                          {message.content && (
-                            <div
-                              className={`rounded-2xl px-4 py-2.5 text-sm ${
-                                isMe
-                                  ? "rounded-br-md border border-zinc-200 bg-zinc-800 text-zinc-100 dark:bg-zinc-700 dark:border-zinc-600"
-                                  : "rounded-bl-md border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
-                              }`}
-                            >
-                              <p>{message.content}</p>
-                            </div>
-                          )}
-                          {(message.images || message.videos) && (
-                            <div
-                              className={`grid gap-1 ${
-                                ((message.images?.length || 0) + (message.videos?.length || 0)) === 1
-                                  ? "grid-cols-1"
-                                  : "grid-cols-2"
-                              }`}
-                            >
-                              {message.images?.map((url, idx) => (
-                                <img
-                                  key={idx}
-                                  src={url}
-                                  alt=""
-                                  className={`rounded-lg object-cover ${
-                                    (message.images?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"
-                                  }`}
-                                />
-                              ))}
-                              {message.videos?.map((url, idx) => (
-                                <video
-                                  key={idx}
-                                  src={url}
-                                  controls
-                                  className={`rounded-lg object-cover ${
-                                    (message.videos?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                          )}
-                          <p className={`text-xs text-zinc-500 ${isMe ? "text-right" : ""}`}>
-                            {message.time}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Footer */}
-          <div className="border-t border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-100">
-            {/* Preview files */}
-            {previewFiles.length > 0 && (
-              <div className="mb-2 flex gap-2 overflow-x-auto">
-                {previewFiles.map((item, index) => (
-                  <div key={item.url} className="relative w-20 shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
-                    {item.type === "image" && (
-                      <img src={item.url} alt="" className="h-16 w-full rounded object-cover" />
-                    )}
-                    {item.type === "video" && (
-                      <video src={item.url} className="h-16 w-full rounded object-cover" />
-                    )}
-                    <button
-                      onClick={() => handleRemovePreviewFile(index)}
-                      className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-500"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Emoji picker */}
-            {showEmoji && (
-              <div ref={emojiRef} className="absolute bottom-20 left-4 z-50">
-                <Picker
-                  data={data}
-                  onEmojiSelect={handleEmojiSelect}
-                  theme="light"
-                  locale="vi"
-                  previewPosition="none"
-                  skinTonePosition="none"
-                />
-              </div>
-            )}
-
-            {/* Input row */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowEmoji(!showEmoji)}
-                className="flex size-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-              >
-                <Smile className="size-5" />
-              </button>
-
-              <div className="relative flex-1">
-                <input
-                  value={draft}
-                  onChange={(e) => handleDraftChange(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSend();
-                    }
-                  }}
-                  placeholder="Nhập tin nhắn..."
-                  className="w-full rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                />
-              </div>
-
-              <label className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
-                <Paperclip className="size-5" />
-                <input
-                  type="file"
-                  accept="image/*,video/*"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => {
-                    if (e.target.files) {
-                      const files = Array.from(e.target.files);
-                      files.forEach((file) => {
-                        const type = file.type.startsWith("image/") ? "image" : "video";
-                        const dataTransfer = new DataTransfer();
-                        dataTransfer.items.add(file);
-                        handleAddFiles(dataTransfer.files, type);
-                      });
-                      e.target.value = "";
-                    }
-                  }}
-                />
-              </label>
-
-              <button
-                onClick={handleSend}
-                disabled={!canSend || uploadingImages}
-                className={`flex size-10 items-center justify-center rounded-full transition-colors ${
-                  canSend && !uploadingImages
-                    ? "bg-orange-500 text-white hover:bg-orange-600"
-                    : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
-                }`}
-              >
-                <SendHorizonal className="size-5" />
-              </button>
-            </div>
+    <section className="grid h-[85vh] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
+      {/* Chat container */}
+      <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        {/* Header */}
+        <div className="flex items-center gap-3 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
+          <Avatar className="size-10 bg-zinc-200 dark:bg-zinc-800">
+            <AvatarFallback className="bg-zinc-800 text-white font-semibold dark:bg-zinc-700">Admin</AvatarFallback>
+          </Avatar>
+          <div>
+            <h3 className="font-medium text-zinc-900 dark:text-zinc-100">Hỗ trợ Admin</h3>
+            <p className="text-xs text-green-600 dark:text-green-500">Đang hoạt động</p>
           </div>
         </div>
 
-        {/* Info Panel */}
-        <div className="hidden xl:block">
-          <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-            {/* Header */}
-            <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
-              <div className="flex items-center gap-3">
-                <div className="flex size-12 items-center justify-center rounded-full text-pink-500/20 dark:text-pink-500/20">
-                  <MessageSquare className="size-6 text-orange-500" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Hỗ trợ Admin</h3>
-                  <p className="text-xs text-green-600 dark:text-green-500">Trực tuyến 24/7</p>
-                </div>
-              </div>
+        {/* Messages */}
+        <div ref={chatContainerRef} className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-50 px-4 dark:bg-zinc-900">
+          {loading ? (
+            <div className="flex h-full items-center justify-center">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent dark:border-orange-500 dark:border-t-transparent" />
             </div>
-
-            {/* Quick Actions */}
-            <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
-              <h4 className="mb-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">Liên hệ nhanh</h4>
-              <div className="space-y-2">
-                <a
-                  href="mailto:support@techcycle.com"
-                  className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-                >
-                  <Mail className="size-4 text-orange-500" />
-                  <span className="text-sm text-zinc-700 dark:text-zinc-300">support@techcycle.com</span>
-                </a>
-                <a
-                  href="tel:19001234"
-                  className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-                >
-                  <Phone className="size-4 text-orange-500" />
-                  <span className="text-sm text-zinc-700 dark:text-zinc-300">1900 1234</span>
-                </a>
+          ) : messages.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <svg className="size-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
               </div>
-            </div>
-
-            {/* Working Hours */}
-            <div className="p-4">
-              <div className="space-y-2 text-sm">
-
-              </div>
-              <p className="mt-3 rounded-lg bg-pink-100 p-2 text-xs text-orange-700 dark:bg-pink-500/10 dark:text-orange-400">
-                Hỗ trợ trực tuyến 24/7 qua chat
+              <h3 className="mb-2 text-lg font-semibold text-zinc-800 dark:text-zinc-200">Bắt đầu cuộc trò chuyện</h3>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Gửi tin nhắn cho đội ngũ hỗ trợ của chúng tôi
               </p>
             </div>
+          ) : (
+            <div className="space-y-4 py-4">
+              {messages.map((message) => {
+                const isMe = message.sender === "me";
+
+                return (
+                  <div key={message.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
+                    <div className={`flex max-w-[70%] ${isMe ? "items-end" : "items-start"} gap-2`}>
+                      {!isMe && (
+                        <Avatar className="size-8">
+                          <AvatarFallback className="bg-zinc-800 text-white text-xs dark:bg-zinc-700">Admin</AvatarFallback>
+                        </Avatar>
+                      )}
+                      <div className="flex flex-col gap-1">
+                        {message.content && (
+                          <div
+                            className={`rounded-2xl px-4 py-2.5 text-sm ${
+                              isMe
+                                ? "rounded-br-md border border-zinc-200 bg-zinc-800 text-zinc-100 dark:bg-zinc-700 dark:border-zinc-600"
+                                : "rounded-bl-md border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                            }`}
+                          >
+                            <p>{message.content}</p>
+                          </div>
+                        )}
+                        {(message.images || message.videos) && (
+                          <div
+                            className={`grid gap-1 ${
+                              ((message.images?.length || 0) + (message.videos?.length || 0)) === 1
+                                ? "grid-cols-1"
+                                : "grid-cols-2"
+                            }`}
+                          >
+                            {message.images?.map((url, idx) => (
+                              <img
+                                key={idx}
+                                src={url}
+                                alt=""
+                                className={`rounded-lg object-cover ${
+                                  (message.images?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"
+                                }`}
+                              />
+                            ))}
+                            {message.videos?.map((url, idx) => (
+                              <video
+                                key={idx}
+                                src={url}
+                                controls
+                                className={`rounded-lg object-cover ${
+                                  (message.videos?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        )}
+                        <p className={`text-xs text-zinc-500 ${isMe ? "text-right" : ""}`}>
+                          {message.time}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="border-t border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-100">
+          {/* Preview files */}
+          {previewFiles.length > 0 && (
+            <div className="mb-2 flex gap-2 overflow-x-auto">
+              {previewFiles.map((item, index) => (
+                <div key={item.url} className="relative w-20 shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
+                  {item.type === "image" && (
+                    <img src={item.url} alt="" className="h-16 w-full rounded object-cover" />
+                  )}
+                  {item.type === "video" && (
+                    <video src={item.url} className="h-16 w-full rounded object-cover" />
+                  )}
+                  <button
+                    onClick={() => handleRemovePreviewFile(index)}
+                    className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-red-600 text-white hover:bg-red-500"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Emoji picker */}
+          {showEmoji && (
+            <div ref={emojiRef} className="absolute bottom-20 left-4 z-50">
+              <Picker
+                data={data}
+                onEmojiSelect={handleEmojiSelect}
+                theme="light"
+                locale="vi"
+                previewPosition="none"
+                skinTonePosition="none"
+              />
+            </div>
+          )}
+
+          {/* Input row */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowEmoji(!showEmoji)}
+              className="flex size-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            >
+              <Smile className="size-5" />
+            </button>
+
+            <div className="relative flex-1">
+              <input
+                value={draft}
+                onChange={(e) => handleDraftChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                  }
+                }}
+                placeholder="Nhập tin nhắn..."
+                className="w-full rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+              />
+            </div>
+
+            <label className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200">
+              <Paperclip className="size-5" />
+              <input
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  if (e.target.files) {
+                    const files = Array.from(e.target.files);
+                    files.forEach((file) => {
+                      const type = file.type.startsWith("image/") ? "image" : "video";
+                      const dataTransfer = new DataTransfer();
+                      dataTransfer.items.add(file);
+                      handleAddFiles(dataTransfer.files, type);
+                    });
+                    e.target.value = "";
+                  }
+                }}
+              />
+            </label>
+
+            <button
+              onClick={handleSend}
+              disabled={!canSend || uploadingImages}
+              className={`flex size-10 items-center justify-center rounded-full transition-colors ${
+                canSend && !uploadingImages
+                  ? "bg-orange-500 text-white hover:bg-orange-600"
+                  : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
+              }`}
+            >
+              <SendHorizonal className="size-5" />
+            </button>
           </div>
         </div>
-      </section>
-    </main>
+      </div>
+
+      {/* Info Panel */}
+      <div className="hidden xl:block">
+        <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+          {/* Header */}
+          <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
+            <div className="flex items-center gap-3">
+              <div className="flex size-12 items-center justify-center rounded-full text-pink-500/20 dark:text-pink-500/20">
+                <MessageSquare className="size-6 text-orange-500" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Hỗ trợ Admin</h3>
+                <p className="text-xs text-green-600 dark:text-green-500">Trực tuyến 24/7</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
+            <h4 className="mb-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">Liên hệ nhanh</h4>
+            <div className="space-y-2">
+              <a
+                href="mailto:support@techcycle.com"
+                className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+              >
+                <Mail className="size-4 text-orange-500" />
+                <span className="text-sm text-zinc-700 dark:text-zinc-300">support@techcycle.com</span>
+              </a>
+              <a
+                href="tel:19001234"
+                className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+              >
+                <Phone className="size-4 text-orange-500" />
+                <span className="text-sm text-zinc-700 dark:text-zinc-300">1900 1234</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Working Hours */}
+          <div className="p-4">
+            <div className="space-y-2 text-sm">
+
+            </div>
+            <p className="mt-3 rounded-lg bg-pink-100 p-2 text-xs text-orange-700 dark:bg-pink-500/10 dark:text-orange-400">
+              Hỗ trợ trực tuyến 24/7 qua chat
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

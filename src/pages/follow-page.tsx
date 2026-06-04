@@ -276,9 +276,6 @@ export function FollowPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      {/* Left Sidebar */}
-      <LeftSidebar />
-
       {/* Main Content */}
       <div className="min-w-0 flex-1 space-y-4">
         {/* User Horizontal Selection List */}

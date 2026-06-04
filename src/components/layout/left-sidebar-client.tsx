@@ -114,7 +114,7 @@ export function LeftSidebar({
   onNavigateHome,
   onDiscoverSelect,
   onCategorySelect,
-  selectedCategoryId,
+  selectedCategoryId: selectedCategoryIdProp,
   discoverItems: discoverItemsProp,
   mineItems: mineItemsProp,
   helpItems: helpItemsProp,
@@ -125,6 +125,13 @@ export function LeftSidebar({
   const currentPath = location.pathname;
   const dispatch = useAppDispatch();
   const categories = useAppSelector((state) => state.category.categories);
+
+  // Extract categoryId from URL path like /category/123
+  const selectedCategoryId = (() => {
+    if (selectedCategoryIdProp !== undefined) return selectedCategoryIdProp;
+    const match = currentPath.match(/^\/category\/(\d+)$/);
+    return match ? Number(match[1]) : null;
+  })();
 
   useEffect(() => {
     if (categories.length === 0) {

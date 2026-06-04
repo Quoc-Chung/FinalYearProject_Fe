@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { LeftSidebar } from "@/components/layout/left-sidebar-client"
 import {
   categoryItems,
   discoverItems,
@@ -214,9 +213,6 @@ export function MyPostsPage() {
   }, [location.hash, location.pathname])
 
   return (
-    <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar />
-
       <div className="min-w-0 flex-1 space-y-4">
   
         <FilterBar
@@ -250,10 +246,5 @@ export function MyPostsPage() {
 
         )}
       </div>
-
-      <aside className="hidden w-[300px] shrink-0 lg:block">
-        <MyPostsSidebar counts={counts} />
-      </aside>
-    </main>
   )
 }

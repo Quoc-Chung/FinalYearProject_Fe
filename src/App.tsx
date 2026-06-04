@@ -35,6 +35,7 @@ import UserManagement from "@/components/admin/user/user-management";
 
 import "./App.css";
 import { TokenRefreshGate } from "./components/client/auth/token-refreshgate";
+import { ClientLayout } from "@/components/layout/client-layout";
 import { ProtectedRoute } from "./components/client/auth/route-guard";
 import { HomeHeaderWrapper } from "./components/client/auth/home-header-wrapper";
 import { PublicOnlyRoute } from "./components/client/auth/route-guard";
@@ -52,35 +53,37 @@ function App() {
               {/* Protected */}
               <Route element={<ProtectedRoute />}>
                 <Route element={<HomeHeaderWrapper />}>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/hot" element={<HomePage />} />
-                  <Route path="/newest" element={<HomePage />} />
-                  <Route path="/post-following" element={<FollowPage />} />      
-                  <Route
-                    path="/category/:categoryId"
-                    element={<CategoryPostsPage />}
-                  />
-                  <Route path="/my-posts" element={<MyPostsPage />} />
-                  
-                  <Route path="/post/:postId" element={<PostDetailPage />} />
-                  <Route path="/messages" element={<MessagesPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/user/:userId" element={<UserPage />} />
-                  <Route
-                    path="/settings/account"
-                    element={<AccountSettingsPage />}
-                  />
-                  <Route path="/edit-profile" element={<EditProfilePage />} />
-                  <Route path="/notifications" element={<NotificationsPage />} />
-                  <Route path="/create-post" element={<CreatePostPage />} />
-                  <Route path="/edit-post/:postId" element={<CreatePostPage />} />
-                  <Route path="/filter" element={<HomePage />} />
-                  <Route path="/admin-support" element={<ChatWithAdminPage />} />
-                  {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
-                  <Route
-                    path="/help"
-                    element={<HelpGuidePage />}
-                  />
+                  <Route element={<ClientLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/hot" element={<HomePage />} />
+                    <Route path="/newest" element={<HomePage />} />
+                    <Route path="/post-following" element={<FollowPage />} />
+                    <Route
+                      path="/category/:categoryId"
+                      element={<CategoryPostsPage />}
+                    />
+                    <Route path="/my-posts" element={<MyPostsPage />} />
+
+                    <Route path="/post/:postId" element={<PostDetailPage />} />
+                    <Route path="/messages" element={<MessagesPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/user/:userId" element={<UserPage />} />
+                    <Route
+                      path="/settings/account"
+                      element={<AccountSettingsPage />}
+                    />
+                    <Route path="/edit-profile" element={<EditProfilePage />} />
+                    <Route path="/notifications" element={<NotificationsPage />} />
+                    <Route path="/create-post" element={<CreatePostPage />} />
+                    <Route path="/edit-post/:postId" element={<CreatePostPage />} />
+                    <Route path="/filter" element={<HomePage />} />
+                    <Route path="/admin-support" element={<ChatWithAdminPage />} />
+                    {/* <Route path="/saved-posts" element={<SavedPostsPage />} /> */}
+                    <Route
+                      path="/help"
+                      element={<HelpGuidePage />}
+                    />
+                  </Route>
                 </Route>
               </Route>
               {/* Admin only */}
