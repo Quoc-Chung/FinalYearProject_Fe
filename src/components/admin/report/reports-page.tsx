@@ -68,7 +68,7 @@ const getStatusBadge = (status: string) => {
   switch (status) {
     case "APPROVED":
       return (
-        <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-600/20 dark:text-emerald-400 dark:border-emerald-600/30">
+        <Badge className="bg-black text-white dark:bg-white dark:text-black">
           <CheckCircle2 className="h-3 w-3 mr-1" />
           Đã duyệt
         </Badge>
@@ -122,9 +122,9 @@ const PostDetailDialog = ({
     <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-          <FileText className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <FileText className="h-5 w-5 text-black dark:text-white" />
           Danh sách bài đăng của{" "}
-          <span className="text-emerald-600 dark:text-emerald-400">{user?.fullName}</span>
+          <span className="text-black dark:text-white">{user?.fullName}</span>
         </DialogTitle>
         {user && (
           <div className="flex items-center gap-4 text-sm text-zinc-600 dark:text-zinc-400">
@@ -143,7 +143,7 @@ const PostDetailDialog = ({
       <div className="flex-1 overflow-y-auto">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-600 dark:text-emerald-400" />
+            <Loader2 className="h-8 w-8 animate-spin text-black dark:text-white" />
           </div>
         ) : posts.length === 0 ? (
           <div className="text-center py-12 text-zinc-500 dark:text-zinc-400">
@@ -186,7 +186,7 @@ const PostDetailDialog = ({
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="text-sm font-semibold text-black dark:text-white">
                         {formatPrice(post.price)}
                       </span>
                       {getStatusBadge(post.status)}
@@ -280,7 +280,7 @@ const ExportStatsDialog = ({
       <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-lg dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-            <BarChart3 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            <BarChart3 className="h-5 w-5 text-black dark:text-white" />
             Xuất báo cáo thống kê
           </DialogTitle>
         </DialogHeader>
@@ -340,7 +340,7 @@ const ExportStatsDialog = ({
           </Button>
           <Button
             onClick={exportFullReport}
-            className="bg-emerald-500 hover:bg-emerald-600 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
           >
             <Download className="h-4 w-4 mr-2" />
             Xuất toàn bộ
@@ -546,11 +546,11 @@ const ReportsPage = () => {
     },
     {
       accessorKey: "approvedPosts",
-      header: "Đã duyệt",
-      cell: ({ row }: any) => (
-        <span className="text-sm text-emerald-600 font-medium dark:text-emerald-400">
-          {formatNumber(row.original.approvedPosts)}
-        </span>
+        header: "Đã duyệt",
+        cell: ({ row }: any) => (
+          <span className="text-sm text-black font-medium dark:text-white">
+            {formatNumber(row.original.approvedPosts)}
+          </span>
       ),
     },
     {
@@ -582,10 +582,10 @@ const ReportsPage = () => {
             Thống kê người dùng, bài đăng và xuất báo cáo
           </p>
         </div>
-        <Button
-          onClick={() => setExportDialogOpen(true)}
-          className="bg-emerald-500 hover:bg-emerald-600 text-white gap-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
-        >
+          <Button
+            onClick={() => setExportDialogOpen(true)}
+            className="bg-black hover:bg-zinc-800 text-white gap-2 dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+          >
           <BarChart3 className="h-4 w-4" />
           Xuất báo cáo thống kê
         </Button>
@@ -604,7 +604,7 @@ const ReportsPage = () => {
           </div>
           <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
             <div className="flex items-center gap-2 mb-2">
-              <FileText className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
+              <FileText className="h-4 w-4 text-black dark:text-white" />
               <span className="text-xs text-zinc-600 font-medium dark:text-zinc-500">Bài đăng</span>
             </div>
             <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -613,7 +613,7 @@ const ReportsPage = () => {
           </div>
           <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
+              <CheckCircle className="h-4 w-4 text-black dark:text-white" />
               <span className="text-xs text-zinc-600 font-medium dark:text-zinc-500">Đã duyệt</span>
             </div>
             <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">

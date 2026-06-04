@@ -13,9 +13,9 @@ type AdminStatCardProps = {
 
 const colorStyles = {
   emerald: {
-    bg: "bg-emerald-500/10",
-    text: "text-emerald-400",
-    icon: "bg-emerald-500/20",
+    bg: "bg-black/5 dark:bg-white/10",
+    text: "text-black dark:text-white",
+    icon: "bg-black/10 dark:bg-white/10",
   },
   blue: {
     bg: "bg-blue-500/10",
@@ -44,7 +44,7 @@ export function AdminStatCard({ title, value, icon: Icon, trend, color }: AdminS
           <p className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{title}</p>
           <p className="mt-2 text-3xl font-bold text-zinc-900 dark:text-zinc-100">{value}</p>
           {trend && (
-            <p className={`mt-1 text-xs font-medium ${trend.positive ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"}`}>
+            <p className={`mt-1 text-xs font-medium ${trend.positive ? "text-black dark:text-white" : "text-red-600 dark:text-red-400"}`}>
               {trend.positive ? "+" : "-"}{trend.value}
             </p>
           )}

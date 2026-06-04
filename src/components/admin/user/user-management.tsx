@@ -36,7 +36,6 @@ import {
 } from "@/api/user/userAPI";
 import type { User } from "@/types/auth";
 
-// ============== INTERFACES ==============
 interface BanDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -50,7 +49,6 @@ interface FilterUserProps {
   onSearchChange: (value: string) => void;
 }
 
-// ============== FILTER USER ==============
 const FilterUser = ({ searchText, onSearchChange }: FilterUserProps) => {
   return (
     <div className="mb-6">
@@ -67,7 +65,6 @@ const FilterUser = ({ searchText, onSearchChange }: FilterUserProps) => {
   );
 };
 
-// ============== BAN DIALOG ==============
 const BanDialog = ({
   open,
   onOpenChange,
@@ -270,7 +267,7 @@ const UserManagement = () => {
     switch (status) {
       case "ACTIVE":
         return (
-          <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-600/20 dark:text-emerald-400 dark:border-emerald-600/30">
+          <Badge className="bg-black text-white dark:bg-white dark:text-black">
             <CheckCircle2 className="h-3 w-3 mr-1" />
             Hoạt động
           </Badge>
@@ -394,7 +391,7 @@ const UserManagement = () => {
               onCheckedChange={() => handleStatusToggle(row.original)}
               className={
                 row.original.status === "ACTIVE"
-                  ? "data-[state=checked]:bg-emerald-500"
+                  ? "data-[state=checked]:bg-black dark:data-[state=checked]:bg-white"
                   : "data-[state=checked]:bg-red-500"
               }
             />

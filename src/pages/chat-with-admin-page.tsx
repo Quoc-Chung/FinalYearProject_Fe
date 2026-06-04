@@ -14,6 +14,8 @@ import SockJS from "sockjs-client";
 import axios from "axios";
 import { API_BASE_URL } from "@/constants";
 
+
+
 type ChatMessage = {
   id: number;
   sender: "me" | "them";
@@ -27,6 +29,7 @@ type ChatMessage = {
   isUploading?: boolean;
   conversationId?: number;
 };
+
 
 type PreviewFile = {
   file: File;

@@ -90,7 +90,7 @@ const FilterCategory = ({
       </div>
       <Button
         onClick={onAddClick}
-        className="bg-emerald-500 hover:bg-emerald-600 text-white gap-2 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+        className="bg-black hover:bg-zinc-800 text-white gap-2 dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
       >
         <Plus className="h-4 w-4" />
         Thêm danh mục
@@ -197,7 +197,7 @@ const CategoryDialog = ({
                     setValue("logo", file);
                   }
                 }}
-                className="bg-white border-zinc-300 text-zinc-800 cursor-pointer file:cursor-pointer file:bg-emerald-500 file:border-0 file:text-white file:px-3 file:py-1 file:rounded file:mr-2 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
+                className="bg-white border-zinc-300 text-zinc-800 cursor-pointer file:cursor-pointer file:bg-black file:border-0 file:text-white file:px-3 file:py-1 file:rounded file:mr-2 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200"
               />
             </div>
           )}
@@ -284,7 +284,7 @@ const CategoryDialog = ({
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
               >
                 {loading ? (
                   <>
@@ -544,7 +544,7 @@ const CategoryManagement = () => {
             variant={row.original.isActive ? "default" : "destructive"}
             className={
               row.original.isActive
-                ? "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-600/20 dark:text-emerald-400 dark:border-emerald-600/30"
+                ? "bg-black text-white dark:bg-white dark:text-black"
                 : "bg-red-100 text-red-700 border-red-200 dark:bg-red-600/20 dark:text-red-400 dark:border-red-600/30"
             }
           >

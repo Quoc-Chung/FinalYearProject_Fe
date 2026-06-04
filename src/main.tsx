@@ -21,7 +21,7 @@ function AppWrapper() {
   }
 
   return (
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
       <PersistGate loading={null} persistor={persistor}>
         <Toaster />
         <App />

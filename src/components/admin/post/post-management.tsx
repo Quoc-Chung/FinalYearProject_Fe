@@ -74,7 +74,7 @@ const STATUS_MAP: Record<
   },
   APPROVED: {
     label: "Đã duyệt",
-    color: "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-600/20 dark:text-emerald-400 dark:border-emerald-600/30",
+    color: "bg-black text-white dark:bg-white dark:text-black",
     icon: <CheckCircle2 className="h-3 w-3 mr-1" />,
   },
   REJECTED: {
@@ -236,7 +236,7 @@ const ViewPostDialog = ({
               {post.title}
             </h2>
             <div className="mt-1 flex items-baseline gap-3">
-              <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="text-2xl font-bold text-black dark:text-white">
                 {fmtPrice(post.price)}
               </span>
               {post.originalPrice > post.price && (
@@ -357,7 +357,7 @@ const ViewPostDialog = ({
 
           {/* Approved info */}
           {post.status === "APPROVED" && post.approvedAt && (
-            <div className="flex gap-2 rounded-lg border border-emerald-500/30 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <div className="flex gap-2 rounded-lg border border-zinc-500/30 bg-zinc-100 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-700/30 dark:bg-zinc-800/50 dark:text-zinc-300">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <p>Duyệt lúc {fmtDate(post.approvedAt)}</p>
             </div>
@@ -379,7 +379,7 @@ const ViewPostDialog = ({
             <Button
               onClick={() => onApprove(post)}
               disabled={actionLoading}
-              className="gap-1.5 bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+              className="gap-1.5 bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
             >
               {actionLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -415,7 +415,7 @@ const ApproveDialog = ({
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+        <DialogTitle className="flex items-center gap-2 text-black dark:text-white">
           <CheckCircle2 className="h-5 w-5" />
           Xác nhận duyệt bài
         </DialogTitle>
@@ -434,10 +434,10 @@ const ApproveDialog = ({
           Hủy
         </Button>
         <Button
-          onClick={onConfirm}
-          disabled={loading}
-          className="bg-emerald-500 hover:bg-emerald-600 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500"
-        >
+            onClick={onConfirm}
+            disabled={loading}
+            className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+          >
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -792,7 +792,7 @@ export const PostManagement = () => {
         accessorKey: "price",
         header: "Giá",
         cell: ({ row }) => (
-          <span className="font-medium text-emerald-600 dark:text-emerald-400 text-sm">
+          <span className="font-medium text-black dark:text-white text-sm">
             {fmtPrice(row.original.price)}
           </span>
         ),

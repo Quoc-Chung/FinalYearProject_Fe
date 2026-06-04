@@ -312,7 +312,7 @@ export function TableAdmin<TData>({
                     className={cn(
                       "h-8 w-8 p-0 text-xs",
                       pagination.currentPage === page
-                        ? "bg-emerald-600 hover:bg-emerald-500 text-white"
+                        ? "bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
                         : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                     )}
                   >

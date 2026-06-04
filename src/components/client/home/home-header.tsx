@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Tag,
   User,
+  X,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { technologicalAdvancement } from "@/assets/logo";
@@ -37,6 +38,9 @@ import {
 import { useNotificationWebSocket } from "@/hooks/useNotificationWebSocket";
 import type { Notification } from "@/api/notification/notificationAPI";
 import { getUserMetadata, type UserMetadataResponse } from "@/api/user/userAPI";
+import { useSearchParams } from "react-router-dom";
+import searchHistoryAPI from "@/api/search-history/searchHistoryAPI";
+import { Clock, Trash2 } from "lucide-react";
 
 function getNotificationIcon(type: Notification["type"]) {
   switch (type) {
@@ -96,7 +100,11 @@ function formatTimeAgo(dateString: string): string {
   return date.toLocaleDateString("vi-VN");
 }
 
-export function HomeHeader() {
+interface HomeHeaderProps {
+  onSearch: (keyword: string) => void;
+}
+
+export function HomeHeader({onSearch}: HomeHeaderProps) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
@@ -104,13 +112,47 @@ export function HomeHeader() {
     (state) => state.notification,
   );
   const [userMeta, setUserMeta] = useState<UserMetadataResponse | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchParams] = useSearchParams();
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const fetchedUserIdRef = useRef<number | null>(null);
+  const searchTimeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   useNotificationWebSocket();
+
+
+  useEffect(() => {
+    const keyword = searchParams.get("keyword");
+    if (keyword !== null) {
+      setSearchQuery(keyword);
+    } else {
+      setSearchQuery("");
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!user) {
+      setRecentSearches([]);
+      return;
+    }
+    const fetchRecentSearches = async () => {
+      try {
+        // lấy ra 10 bản ghi gần nhất  
+        const keywords = await searchHistoryAPI.getRecentSearches(10);
+        setRecentSearches(keywords);
+      } catch (err) {
+        console.error("[HomeHeader] fetch recent searches error:", err);
+      }
+    };
+    fetchRecentSearches();
+  }, [user]);
 
   // Fetch user metadata once when userId changes (only if different user)
   useEffect(() => {
     if (!user?.userId) return;
-    if (fetchedUserIdRef.current === user.userId) return; // Already fetched for this user
+    if (fetchedUserIdRef.current === user.userId) return; 
 
     fetchedUserIdRef.current = user.userId;
     const fetchUserMeta = async () => {
@@ -178,6 +220,92 @@ export function HomeHeader() {
   };
 
   const handleLogout = useLogout();
+
+
+
+
+  const handleSearch = useCallback(
+    (value: string) => {
+      setSearchQuery(value);
+      setShowSearchDropdown(value.length > 0 || isFocused);
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+      searchTimeoutRef.current = setTimeout(async () => {
+        if (value.trim()) {
+          try {
+            await searchHistoryAPI.saveSearch({ keyword: value.trim() });
+            const updatedSearches = await searchHistoryAPI.getRecentSearches(10);
+            setRecentSearches(updatedSearches);
+          } catch (err) {
+            console.error("[HomeHeader] save search error:", err);
+          }
+          navigate(`/filter?keyword=${encodeURIComponent(value.trim())}`);
+        } else {
+          navigate("/");
+        }
+      }, 800);
+    },
+    [navigate, isFocused],
+  );
+  const handleSearchSubmit = useCallback(
+    async (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") {
+        if (searchTimeoutRef.current) {
+          clearTimeout(searchTimeoutRef.current);
+        }
+        const value = searchQuery.trim();
+        if (value) {
+          try {
+            await searchHistoryAPI.saveSearch({ keyword: value });
+            const updatedSearches = await searchHistoryAPI.getRecentSearches(10);
+            setRecentSearches(updatedSearches);
+          } catch (err) {
+            console.error("[HomeHeader] save search error:", err);
+          }
+          navigate(`/filter?keyword=${encodeURIComponent(value)}`);
+        } else {
+          navigate("/");
+        }
+        setShowSearchDropdown(false);
+      }
+    },
+    [navigate, searchQuery],
+  );
+
+  const handleSearchFromDropdown = async (keyword: string) => {
+    try {
+      await searchHistoryAPI.saveSearch({ keyword });
+      const updatedSearches = await searchHistoryAPI.getRecentSearches(10);
+      setRecentSearches(updatedSearches);
+    } catch (err) {
+      console.error("[HomeHeader] save search error:", err);
+    }
+    setSearchQuery(keyword);
+    setShowSearchDropdown(false);
+    navigate(`/filter?keyword=${encodeURIComponent(keyword)}`);
+  };
+
+  const handleClearSearchHistory = async () => {
+    try {
+      await searchHistoryAPI.clearSearchHistory();
+      setRecentSearches([]);
+    } catch (err) {
+      console.error("[HomeHeader] clear search history error:", err);
+    }
+  };
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    if (recentSearches.length > 0) {
+      setShowSearchDropdown(true);
+    }
+  };
+
+  const handleBlur = () => {
+    setIsFocused(false);
+    setTimeout(() => setShowSearchDropdown(false), 200);
+  };
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur dark:border-zinc-800/80 dark:bg-[#09090b]/90">
       <div className="mx-auto flex h-[60px] w-full max-w-[1500px] items-center gap-4 px-4">
@@ -206,9 +334,57 @@ export function HomeHeader() {
           <div className="relative w-full max-w-[580px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             <Input
+              ref={searchInputRef}
               placeholder="Find anything"
-              className="h-10 rounded-full border-zinc-200 bg-zinc-50 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+              value={searchQuery}
+              onChange={(e) => handleSearch(e.target.value)}
+              onKeyDown={handleSearchSubmit}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              className="h-10 rounded-full border-zinc-200 bg-zinc-50 pl-9 pr-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus-visible:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  navigate("/");
+                }}
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+              >
+                <X className="size-4" />
+              </button>
+            )}
+
+            {/* Recent searches dropdown */}
+            {showSearchDropdown && recentSearches.length > 0 && !searchQuery && user && (
+              <div className="absolute top-full left-0 right-0 mt-2 rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900 z-50">
+                <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-200 dark:border-zinc-800">
+                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Tìm kiếm gần đây</span>
+                  <button
+                    type="button"
+                    onClick={handleClearSearchHistory}
+                    className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 flex items-center gap-1"
+                  >
+                    <Trash2 className="size-3" />
+                    Xóa
+                  </button>
+                </div>
+                <div className="max-h-64 overflow-y-auto py-1">
+                  {recentSearches.map((keyword, index) => (
+                    <button
+                      key={`${keyword}-${index}`}
+                      type="button"
+                      onClick={() => handleSearchFromDropdown(keyword)}
+                      className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      <Clock className="size-4 text-zinc-400 dark:text-zinc-500" />
+                      <span className="truncate">{keyword}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

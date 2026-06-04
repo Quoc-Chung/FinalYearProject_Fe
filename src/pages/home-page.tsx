@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback } from "react"
-import { useLocation } from "react-router-dom"
+import { useLocation, useSearchParams } from "react-router-dom"
 import { HomeFilterFeed } from "@/components/client/home/home-filter-feed"
 import { HomeFilterSidebar } from "@/components/client/home/home-filter-sidebar"
 import { HomeFeed } from "@/components/client/home/home-feed"
@@ -43,6 +43,8 @@ function discoverViewFromLocation(
 
 export function HomePage() {
   const location = useLocation()
+  const [searchParams] = useSearchParams()
+  const keyword = searchParams.get("keyword") || ""
   const discoverView = useMemo(
     () => discoverViewFromLocation(location.pathname, location.state),
     [location.pathname, location.state],
@@ -76,6 +78,7 @@ export function HomePage() {
     if (discoverView === "search") {
       return (
         <HomeFilterFeed
+          initialKeyword={keyword}
           selectedCategoryId={filterState.categoryId}
           selectedBrandIds={filterState.brandIds}
           selectedConditions={filterState.conditions}

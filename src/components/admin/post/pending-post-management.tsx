@@ -250,7 +250,7 @@ const ViewPostDialog = ({
 
           {/* Price */}
           <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="text-2xl font-semibold text-black dark:text-white">
               {fmtPrice(post.price)}
             </span>
             {post.originalPrice > post.price && (
@@ -344,7 +344,7 @@ const ViewPostDialog = ({
           <Button
             onClick={() => onApprove(post)}
             disabled={actionLoading}
-            className="gap-1.5 bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            className="gap-1.5 bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
           >
             {actionLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -378,8 +378,8 @@ const ApproveDialog = ({
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <DialogHeader>
-        <DialogTitle className="text-left text-lg font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <CheckCircle2 className="size-5 text-emerald-500 dark:text-emerald-400" />
+        <DialogTitle className="text-left text-lg font-semibold text-black dark:text-white flex items-center gap-2">
+          <CheckCircle2 className="size-5 text-black dark:text-white" />
           Xác nhận duyệt bài
         </DialogTitle>
       </DialogHeader>
@@ -397,10 +397,10 @@ const ApproveDialog = ({
           Hủy
         </Button>
         <Button
-          onClick={onConfirm}
-          disabled={loading}
-          className="bg-emerald-500 hover:bg-emerald-600 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500"
-        >
+            onClick={onConfirm}
+            disabled={loading}
+            className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+          >
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -687,7 +687,7 @@ export const PendingPostManagement = () => {
         accessorKey: "price",
         header: "Giá",
         cell: ({ row }) => (
-          <span className="font-medium text-emerald-600 dark:text-emerald-400 text-sm">
+          <span className="font-medium text-black dark:text-white text-sm">
             {fmtPrice(row.original.price)}
           </span>
         ),

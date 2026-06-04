@@ -62,7 +62,7 @@ const getNotificationColor = (type: string) => {
     case "USER_REPORT":
       return "text-red-400";
     case "POST_PENDING":
-      return "text-emerald-400";
+      return "text-black dark:text-white";
     case "ABUSE_DETECTED":
     case "AI_DETECTION":
       return "text-amber-400";
@@ -269,7 +269,7 @@ export function AdminHeader() {
                 <button
                   type="button"
                   onClick={handleMarkAllAsRead}
-                  className="flex items-center gap-1 text-xs font-medium text-emerald-600 transition hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300"
+                  className="flex items-center gap-1 text-xs font-medium text-black transition hover:text-zinc-700 dark:text-white dark:hover:text-zinc-200"
                 >
                   <CheckCircle className="size-3" />
                   Đánh dấu đã đọc
@@ -357,7 +357,7 @@ export function AdminHeader() {
                   src={currentUser?.avatarUrl || "https://i.pravatar.cc/80?img=33"}
                   alt={currentUser?.fullName || "Admin"}
                 />
-                <AvatarFallback className="bg-emerald-600 text-white">
+                <AvatarFallback className="bg-black text-white dark:bg-white dark:text-black">
                   {currentUser?.fullName?.slice(0, 2).toUpperCase() || "AD"}
                 </AvatarFallback>
               </Avatar>
@@ -374,7 +374,7 @@ export function AdminHeader() {
                   src={currentUser?.avatarUrl || "https://i.pravatar.cc/80?img=33"}
                   alt={currentUser?.fullName || "Admin"}
                 />
-                <AvatarFallback className="bg-emerald-600 text-white dark:bg-emerald-600 dark:text-white">
+                <AvatarFallback className="bg-black text-white dark:bg-white dark:text-black">
                   {currentUser?.fullName?.slice(0, 2).toUpperCase() || "AD"}
                 </AvatarFallback>
               </Avatar>

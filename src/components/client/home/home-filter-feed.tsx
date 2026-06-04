@@ -16,6 +16,7 @@ import { getReactionsForPosts, getReactionReport, type ReactionCounts } from "@/
 type SortOption = "newest" | "price_asc" | "price_desc" | "likes"
 
 interface HomeFilterFeedProps {
+  initialKeyword?: string
   selectedCategoryId?: number | null
   selectedBrandIds?: number[]
   selectedConditions?: string[]
@@ -104,6 +105,7 @@ function convertApiPostToPost(
 }
 
 export function HomeFilterFeed({
+  initialKeyword = "",
   selectedCategoryId,
   selectedBrandIds = [],
   selectedConditions = [],
@@ -114,7 +116,7 @@ export function HomeFilterFeed({
 }: HomeFilterFeedProps) {
   const [posts, setPosts] = useState<ApiPost[]>([])
   const [loading, setLoading] = useState(true)
-  const [keyword, setKeyword] = useState("")
+  const [keyword, setKeyword] = useState(initialKeyword)
   const [sortBy, setSortBy] = useState<SortOption>("newest")
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [reactionCounts, setReactionCounts] = useState<Record<number, { totalReactions: number; topReaction: string | null }>>({})

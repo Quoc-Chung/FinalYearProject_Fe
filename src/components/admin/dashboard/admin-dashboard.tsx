@@ -50,14 +50,14 @@ interface StatCardProps {
 
 const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => {
   const colorClasses = {
-    emerald: "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 dark:from-emerald-500/20 dark:to-emerald-600/10 dark:border-emerald-500/30",
+    emerald: "from-black/10 to-zinc-900/10 border-black/20 dark:from-white/10 dark:to-zinc-900/10 dark:border-white/20",
     blue: "from-blue-500/20 to-blue-600/10 border-blue-500/30 dark:from-blue-500/20 dark:to-blue-600/10 dark:border-blue-500/30",
     violet: "from-violet-500/20 to-violet-600/10 border-violet-500/30 dark:from-violet-500/20 dark:to-violet-600/10 dark:border-violet-500/30",
     rose: "from-rose-500/20 to-rose-600/10 border-rose-500/30 dark:from-rose-500/20 dark:to-rose-600/10 dark:border-rose-500/30",
   };
 
   const iconColors = {
-    emerald: "text-emerald-500 dark:text-emerald-400",
+    emerald: "text-black dark:text-white",
     blue: "text-blue-500 dark:text-blue-400",
     violet: "text-violet-500 dark:text-violet-400",
     rose: "text-rose-500 dark:text-rose-400",
@@ -74,8 +74,8 @@ const StatCard = ({ title, value, icon: Icon, trend, color }: StatCardProps) => 
             <p className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">{value}</p>
             {trend && trend.value && (
               <div className="mt-2 flex items-center gap-1">
-                <TrendingUp className={`h-3 w-3 ${trend.isPositive ? "text-emerald-500 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"}`} />
-                <span className={`text-xs font-medium ${trend.isPositive ? "text-emerald-500 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"}`}>
+                <TrendingUp className={`h-3 w-3 ${trend.isPositive ? "text-black dark:text-white" : "text-rose-500 dark:text-rose-400"}`} />
+                <span className={`text-xs font-medium ${trend.isPositive ? "text-black dark:text-white" : "text-rose-500 dark:text-rose-400"}`}>
                   {trend.value}
                 </span>
               </div>
@@ -247,7 +247,7 @@ export function AdminDashboard() {
   // Get status color
   const getStatusColor = (status: string): string => {
     switch (status) {
-      case "APPROVED": return "text-emerald-400";
+      case "APPROVED": return "text-black dark:text-white";
       case "PENDING": return "text-amber-400";
       case "SOLD": return "text-sky-400";
       case "REJECTED": return "text-rose-400";
@@ -259,7 +259,7 @@ export function AdminDashboard() {
   // Get user status color
   const getUserStatusColor = (status: string): string => {
     switch (status) {
-      case "ACTIVE": return "bg-emerald-500";
+      case "ACTIVE": return "bg-black dark:bg-white";
       case "INACTIVE": return "bg-zinc-500";
       case "BANNED": return "bg-rose-500";
       default: return "bg-zinc-500";
@@ -321,7 +321,7 @@ export function AdminDashboard() {
       {/* Biểu đồ chính */}
       <div className="grid grid-cols-1 gap-1 lg:grid-cols-2">
         {/* Cột + Đường */}
-        <div className="group rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/30 dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
+        <div className="group rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm transition-all duration-300 hover:border-black/30 dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Bài viết & Người dùng mới</h2>
@@ -329,7 +329,7 @@ export function AdminDashboard() {
             </div>
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1">
-                <span className="inline-block h-2 w-4 rounded bg-emerald-500"></span>
+                <span className="inline-block h-2 w-4 rounded bg-black dark:bg-white"></span>
                 <span className="text-zinc-600 dark:text-zinc-400">Bài viết</span>
               </span>
               <span className="flex items-center gap-1">
@@ -368,7 +368,7 @@ export function AdminDashboard() {
         </div>
 
         {/* Biểu đồ tròn */}
-        <div className="group rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm transition-all duration-300 hover:border-emerald-500/30 dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
+        <div className="group rounded-2xl border border-zinc-200 bg-white p-5 backdrop-blur-sm transition-all duration-300 hover:border-black/30 dark:border-white/10 dark:bg-gradient-to-br dark:from-zinc-900/80 dark:to-zinc-950/80">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Bài đăng theo danh mục</h2>
@@ -476,7 +476,7 @@ export function AdminDashboard() {
               <h2 className="text-base font-semibold text-zinc-900 dark:text-white">Bài viết mới gần đây</h2>
               <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">Cập nhật gần nhất</p>
             </div>
-            <PenSquare className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
+            <PenSquare className="h-4 w-4 text-black dark:text-white" />
           </div>
           <div className="space-y-3">
             {loadingPosts ? (
@@ -512,7 +512,7 @@ export function AdminDashboard() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">{formatPrice(post.price)}</p>
+                    <p className="text-xs font-semibold text-black dark:text-white">{formatPrice(post.price)}</p>
                   </div>
                 </div>
               ))
@@ -574,13 +574,13 @@ export function AdminDashboard() {
       </div>
 
       {/* Dòng tóm tắt xu hướng */}
-      <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-center dark:border-white/5 dark:bg-gradient-to-r dark:from-emerald-500/5 dark:to-blue-500/5">
+      <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-center dark:border-white/5 dark:bg-gradient-to-r dark:from-black/5 dark:to-blue-500/5">
         <div className="flex items-center justify-center gap-3 text-sm flex-wrap">
           <span className="flex items-center gap-1 text-zinc-600 dark:text-zinc-300">
-            <TrendingUp className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
+            <TrendingUp className="h-4 w-4 text-black dark:text-white" />
             Tăng trưởng bài viết:
           </span>
-          <span className={`font-semibold ${(stats?.postsGrowth ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+          <span className={`font-semibold ${(stats?.postsGrowth ?? 0) >= 0 ? "text-black dark:text-white" : "text-rose-600 dark:text-rose-400"}`}>
             {stats ? formatPercentage(stats.postsGrowth) : "N/A"}
           </span>
           <span className="mx-2 text-zinc-400 dark:text-zinc-600">•</span>
@@ -588,7 +588,7 @@ export function AdminDashboard() {
             <Users className="h-4 w-4 text-blue-500 dark:text-blue-400" />
             Người dùng mới tăng:
           </span>
-          <span className={`font-semibold ${(stats?.usersGrowth ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+          <span className={`font-semibold ${(stats?.usersGrowth ?? 0) >= 0 ? "text-black dark:text-white" : "text-rose-600 dark:text-rose-400"}`}>
             {stats ? formatPercentage(stats.usersGrowth) : "N/A"}
           </span>
           <span className="mx-2 text-zinc-400 dark:text-zinc-600">•</span>
