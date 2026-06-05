@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
+import { useSelector } from "react-redux"
 import { PostCard } from "@/components/client/post/post-card"
 import postAPI, { type Post as ApiPost, type AuthorInfo } from "@/api/post/postAPI"
 import type { Post as CardPost } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
+import type { RootState } from "@/store/store"
 
 function formatPrice(price: number): string {
   return new Intl.NumberFormat("vi-VN", {
@@ -127,13 +129,16 @@ interface HomeFeedProps {
 export function HomeFeed({ selectedCategoryId, onPostsLoaded }: HomeFeedProps) {
   const [posts, setPosts] = useState<CardPost[]>([])
   const [loading, setLoading] = useState(true)
+  const keyword = useSelector((state: RootState) => state.search.keyword)
 
   useEffect(() => {
     const fetchPosts = async () => {
       try {
         setLoading(true)
         let response
-        if (selectedCategoryId) {
+        if (keyword) {
+          response = await postAPI.getAllApprovedPosts({ keyword })
+        } else if (selectedCategoryId) {
           response = await postAPI.searchPostsByCategory(selectedCategoryId)
         } else {
           response = await postAPI.getAllApprovedPosts()
@@ -149,7 +154,7 @@ export function HomeFeed({ selectedCategoryId, onPostsLoaded }: HomeFeedProps) {
     }
 
     fetchPosts()
-  }, [selectedCategoryId])
+  }, [selectedCategoryId, keyword])
 
   if (loading) {
     return (

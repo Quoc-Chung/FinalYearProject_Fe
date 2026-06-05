@@ -1,9 +1,11 @@
-import { Clock3, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { Clock3, Sparkles } from "lucide-react";
 import { PostCard } from "@/components/client/post/post-card";
 import postAPI, { type Post as ApiPost, type AuthorInfo } from "@/api/post/postAPI";
 import type { Post as CardPost } from "@/components/client/post/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { RootState } from "@/store/store";
 
 type HomeNewestFeedProps = {
   posts: CardPost[];
@@ -132,12 +134,13 @@ function NewestCardSkeleton() {
 export function HomeNewestFeed({ posts: _propPosts, onPostsLoaded }: HomeNewestFeedProps) {
   const [posts, setPosts] = useState<CardPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const keyword = useSelector((state: RootState) => state.search.keyword);
 
   useEffect(() => {
     const fetchLatestPosts = async () => {
       try {
         setLoading(true);
-        const response = await postAPI.getLatestPosts();
+        const response = await postAPI.getLatestPosts(keyword || undefined);
         const postsArray = Array.isArray(response.data) ? response.data : [];
         const mapped = postsArray.map(mapApiPostToCardPost);
         setPosts(mapped);
@@ -149,7 +152,7 @@ export function HomeNewestFeed({ posts: _propPosts, onPostsLoaded }: HomeNewestF
       }
     };
     fetchLatestPosts();
-  }, []);
+  }, [keyword]);
 
   const newestPosts = [...posts].sort(
     (a, b) => parseHoursAgo(a.time) - parseHoursAgo(b.time),

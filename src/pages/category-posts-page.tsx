@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Navigate, useParams } from "react-router-dom"
+import { Navigate, useParams, useSearchParams } from "react-router-dom"
 import { CategoryPostsContent } from "@/components/client/category-posts"
 import categoryAPI from "@/api/category/categoryAPI"
 import postAPI, { type Post as ApiPostResponse, type AuthorInfo } from "@/api/post/postAPI"
@@ -54,6 +54,8 @@ function toPostUI(apiPost: ApiPostResponse): PostUI & { authorInfo: AuthorInfo }
 
 export function CategoryPostsPage() {
   const { categoryId } = useParams<{ categoryId: string }>()
+  const [searchParams] = useSearchParams()
+  const keyword = searchParams.get("keyword") || ""
   const [category, setCategory] = useState<Category | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -75,7 +77,7 @@ export function CategoryPostsPage() {
       try {
         const [categoryRes, postsRes] = await Promise.all([
           categoryAPI.getRootCategories(),
-          postAPI.searchPostsByCategory(id),
+          postAPI.searchPostsByCategory(id, keyword || undefined),
         ])
 
         if (categoryRes.status.code !== "200" || !categoryRes.data) {
@@ -102,7 +104,7 @@ export function CategoryPostsPage() {
     }
 
     fetchData()
-  }, [categoryId])
+  }, [categoryId, keyword])
 
   if (loading) {
     return (

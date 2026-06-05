@@ -11,6 +11,7 @@ import {
 } from "redux-persist"
 import createWebStorage from "redux-persist/es/storage/createWebStorage"
 import authReducer from "@/store/slices/authSlice"
+import searchReducer from "@/store/slices/searchSlice"
 import addressReducer from "@/store/slices/addressSlice"
 import categoryReducer from "@/store/slices/categorySlice"
 import notificationReducer from "@/store/slices/notificationSlice"
@@ -44,6 +45,7 @@ const authPersistConfig = {
 
 const rootReducer = combineReducers({
   auth: persistReducer(authPersistConfig, authReducer),
+  search: searchReducer,
   address: addressReducer,
   category: categoryReducer,
   notification: notificationReducer,
@@ -51,6 +53,9 @@ const rootReducer = combineReducers({
 
 export type PersistedRootState = {
   auth: AuthState;
+  search: {
+    keyword: string;
+  };
   address: {
     addresses: Address[];
     defaultAddress: Address | null;

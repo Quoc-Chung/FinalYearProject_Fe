@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { Flame, TrendingUp } from "lucide-react";
 import { PostCard } from "@/components/client/post/post-card";
 import type { Post as ApiPost, AuthorInfo } from "@/api/post/postAPI";
 import type { Post as CardPost } from "@/components/client/post/types";
 import postAPI from "@/api/post/postAPI";
+import type { RootState } from "@/store/store";
 
 type HomeHotFeedProps = {
   posts?: CardPost[];
@@ -150,13 +152,14 @@ function HotFeedSkeleton() {
 export function HomeHotFeed({ posts: propPosts, onPostsLoaded }: HomeHotFeedProps) {
   const [hotPosts, setHotPosts] = useState<CardPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const keyword = useSelector((state: RootState) => state.search.keyword);
   const topScore = hotPosts[0] ? getHotScore(hotPosts[0]) : 0;
 
   useEffect(() => {
     const fetchHotPosts = async () => {
       try {
         setLoading(true);
-        const data = await postAPI.getHotPosts();
+        const data = await postAPI.getHotPosts(keyword || undefined);
         const mappedPosts = data.map(mapApiPostToCardPost);
         setHotPosts(mappedPosts);
         onPostsLoaded?.(mappedPosts, false);
@@ -172,7 +175,7 @@ export function HomeHotFeed({ posts: propPosts, onPostsLoaded }: HomeHotFeedProp
     };
 
     fetchHotPosts();
-  }, []);
+  }, [keyword]);
 
   const displayPosts = hotPosts.length > 0
     ? [...hotPosts].sort((a, b) => getHotScore(b) - getHotScore(a))

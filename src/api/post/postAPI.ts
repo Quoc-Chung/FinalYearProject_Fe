@@ -248,18 +248,23 @@ const postAPI = {
     );
     return response.data;
   },
-  getLatestPosts: async (): Promise<ApiResponse<Post[]>> => {
+  getLatestPosts: async (keyword?: string): Promise<ApiResponse<Post[]>> => {
+    const params = keyword ? { keyword } : {};
     const response = await axiosInstance.get<ApiResponse<Post[]>>(
-      "/post/get-latest-posts"
+      "/post/get-latest-posts",
+      { params }
     );
     return response.data;
   },
   searchPostsByCategory: async (
-    categoryId: number
+    categoryId: number,
+    keyword?: string
   ): Promise<Post[]> => {
+    const params: Record<string, number | string> = { categoryId };
+    if (keyword) params.keyword = keyword;
     const response = await axiosInstance.get<
       { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
-    >("/post/search-category", { params: { categoryId } });
+    >("/post/search-category", { params });
     const data = response.data.data;
     if (Array.isArray(data)) return data;
     if (data && typeof data === "object" && "postId" in data) return [data as unknown as Post];
@@ -273,10 +278,11 @@ const postAPI = {
     return response.data;
   },
 
-  getHotPosts: async (): Promise<Post[]> => {
+  getHotPosts: async (keyword?: string): Promise<Post[]> => {
+    const params = keyword ? { keyword } : {};
     const response = await axiosInstance.get<
       { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
-    >("/post/hot-post");
+    >("/post/hot-post", { params });
     return response.data.data || [];
   },
 
@@ -292,9 +298,12 @@ const postAPI = {
   },
 
   getMyPostsByStatus: async (
-    status?: string
+    status?: string,
+    keyword?: string
   ): Promise<ApiResponse<Post[]>> => {
-    const params = status ? { status } : {};
+    const params: Record<string, string> = {};
+    if (status) params.status = status;
+    if (keyword) params.keyword = keyword;
     const response = await axiosInstance.get<ApiResponse<Post[]>>(
       "/post/my-posts-by-status",
       { params }

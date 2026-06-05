@@ -1,22 +1,14 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import {
-  categoryItems,
-  discoverItems,
-  helpItems,
-  mineItems,
-} from "@/components/client/home/mock-data"
-import {
-  MyPostsHeader,
   FilterBar,
-  MyPostsSidebar,
   PostList,
 } from "@/components/client/my-posts"
 import postAPI, { type Post as ApiPost, type AuthorInfo } from "@/api/post/postAPI"
 import type { Post as CardPost } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Post } from "@/components/client/post/types"
-
+import { useDebounce } from "@/hooks/useDebounce"
 type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" 
 type TimeFilter = "all" | "1d" | "7d" | "30d"
 
@@ -157,24 +149,13 @@ export function MyPostsPage() {
   const [myPosts, setMyPosts] = useState<CardPost[]>([])
   const [loading, setLoading] = useState(true)
 
-  const discoverItemsFlat = useMemo(
-    () => discoverItems.map((item) => ({ ...item, active: false })),
-    [],
-  )
-  const mineItemsActive = useMemo(
-    () =>
-      mineItems.map((item) => ({
-        ...item,
-        active: item.label === "Bài đăng của tôi",
-      })),
-    [],
-  )
+  const debouncedSearch = useDebounce(searchKeyword, 300)
 
   useEffect(() => {
     const fetchMyPosts = async () => {
       try {
         setLoading(true)
-        const response = await postAPI.getMyPostsByStatus()
+        const response = await postAPI.getMyPostsByStatus(undefined, debouncedSearch)
 
         console.log("Response:", response)
         const posts = response.data || []
@@ -187,7 +168,7 @@ export function MyPostsPage() {
       }
     }
     fetchMyPosts()
-  }, [])
+  }, [debouncedSearch])
 
   const tabFilteredPosts = useMemo(() => {
     return myPosts.filter((p) => p.apiStatus === tab)

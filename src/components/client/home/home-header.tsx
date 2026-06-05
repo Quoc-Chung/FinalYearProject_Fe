@@ -43,6 +43,7 @@ import searchHistoryAPI from "@/api/search-history/searchHistoryAPI";
 import { Clock, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
+import { setKeyword, clearKeyword } from "@/store/slices/searchSlice";
 
 function getNotificationIcon(type: Notification["type"]) {
   switch (type) {
@@ -248,9 +249,9 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
           } catch (err) {
             console.error("[HomeHeader] save search error:", err);
           }
-          navigate(`/filter?keyword=${encodeURIComponent(value.trim())}`);
+          dispatch(setKeyword(value.trim()));
         } else {
-          navigate("/");
+          dispatch(clearKeyword());
         }
       }, 800);
     },
@@ -271,9 +272,9 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
           } catch (err) {
             console.error("[HomeHeader] save search error:", err);
           }
-          navigate(`/filter?keyword=${encodeURIComponent(value)}`);
+          dispatch(setKeyword(value));
         } else {
-          navigate("/");
+          dispatch(clearKeyword());
         }
         setShowSearchDropdown(false);
       }
@@ -291,7 +292,7 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
     }
     setSearchQuery(keyword);
     setShowSearchDropdown(false);
-    navigate(`/filter?keyword=${encodeURIComponent(keyword)}`);
+    dispatch(setKeyword(keyword));
   };
 
   const handleClearSearchHistory = async () => {
@@ -331,10 +332,10 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
 
           <div className="flex flex-col">
             <p className="text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-              Techcycle
+              TECHCYCLE
             </p>
 
-            <span className="text-xs text-zinc-500 dark:text-zinc-400">Future Technology</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400"></span>
           </div>
         </div>
 
@@ -356,7 +357,7 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
                 type="button"
                 onClick={() => {
                   setSearchQuery("");
-                  navigate("/");
+                  dispatch(clearKeyword());
                 }}
                 className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
               >
