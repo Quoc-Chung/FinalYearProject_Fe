@@ -108,13 +108,13 @@ export function CategoryPostsPage() {
     return (
       <section className="min-w-0 flex-1 space-y-4">
         {/* Category header skeleton */}
-        <div className="max-w-[1000px] rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/95">
+        <div className="max-w-[820px] ml-2 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/95">
           <Skeleton className="mb-2 h-5 w-24 rounded-full bg-zinc-200 dark:bg-zinc-700" />
           <Skeleton className="mb-2 h-8 w-64 rounded bg-zinc-200 dark:bg-zinc-700" />
           <Skeleton className="h-4 w-80 rounded bg-zinc-200 dark:bg-zinc-700" />
         </div>
         {/* Posts skeleton */}
-        <div className="max-w-[1000px] rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
+        <div className="max-w-[820px] ml-2 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
           <Skeleton className="mb-4 h-5 w-40 rounded bg-zinc-200 dark:bg-zinc-700" />
           <div className="space-y-4">
             <PostCardSkeleton />

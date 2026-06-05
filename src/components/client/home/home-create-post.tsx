@@ -349,7 +349,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         setInitialItems(existingItems);
       }
     }
-  }, [editPost]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [editPost]); 
 
   useEffect(() => {
     const fetchData = async () => {
@@ -949,9 +949,9 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                   </DialogDescription>
                 </DialogHeader>
 
-                <div className="max-h-[80vh] overflow-y-auto p-4">
+                <div className="max-h-[80vh] overflow-y-auto no-scrollbar p-4">
                   <div className="mb-4 flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-50 px-3 py-2 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-                    <Eye className="size-3.5 shrink-0" />
+                  
                     Đây là bản xem trước (bài chưa được đăng)
                   </div>
 
@@ -1105,8 +1105,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                     )}
 
                     {description && (
-                      <p className="mb-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">
-                        {description}
+                      <p className="mb-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap">
+                        {description.replace(/\\n/g, '\n')}
                       </p>
                     )}
 

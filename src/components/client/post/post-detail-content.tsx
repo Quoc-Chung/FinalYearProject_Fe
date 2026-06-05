@@ -300,7 +300,7 @@ export function PostDetailContent({
           ))}
         </div>
 
-        <p className="mb-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">{post.description}</p>
+        <p className="mb-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap">{post.description?.replace(/\\n/g, '\n')}</p>
         <p className="mb-4 text-xs text-zinc-500 dark:text-zinc-400">Địa điểm: {post.location}</p>
 
         <div className=" flex flex-wrap gap-2">

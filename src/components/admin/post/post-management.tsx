@@ -324,8 +324,8 @@ const ViewPostDialog = ({
               <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Mô tả
               </p>
-              <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
-                {post.description}
+              <p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap">
+                {post.description?.replace(/\\n/g, '\n')}
               </p>
             </div>
           )}

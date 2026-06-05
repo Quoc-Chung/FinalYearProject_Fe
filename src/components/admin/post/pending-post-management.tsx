@@ -265,8 +265,8 @@ const ViewPostDialog = ({
 
           {/* Description */}
           {post.description && (
-            <p className="mb-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200">
-              {post.description}
+            <p className="mb-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap">
+              {post.description.replace(/\\n/g, '\n')}
             </p>
           )}
 

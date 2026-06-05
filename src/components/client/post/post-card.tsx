@@ -73,7 +73,6 @@ type MediaItem = {
   duration: number | null;
 };
 
-
 const reactionOptions: ReactionOption[] = [
   { id: "LIKE", emoji: "👍", label: "Thích" },
   { id: "LOVE", emoji: "❤️", label: "Yêu thích" },
@@ -247,7 +246,6 @@ function LightboxDialog({
   );
 }
 
-
 function SavePostDialog({
   open,
   onOpenChange,
@@ -346,7 +344,9 @@ function SavePostDialog({
       >
         {step === "confirm" ? (
           <>
-            <DialogTitle className="text-zinc-900 dark:text-zinc-50">Lưu bài viết?</DialogTitle>
+            <DialogTitle className="text-zinc-900 dark:text-zinc-50">
+              Lưu bài viết?
+            </DialogTitle>
             <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Bạn có muốn lưu bài viết này vào bộ sưu tập của mình không?
             </DialogDescription>
@@ -511,20 +511,17 @@ function MediaGrid({
     const thumb = getThumb(item);
     return (
       <div
-        className={[
-          "relative overflow-hidden rounded-xl cursor-pointer group",
-          className,
-        ].join(" ")}
+        className={["relative overflow-hidden cursor-pointer group", className].join(" ")}
         onClick={(e) => onClickItem(index, e)}
       >
         {thumb ? (
           <img
             src={thumb}
             alt=""
-            className="size-full object-cover transition duration-200 group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-cover transition duration-200 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-white dark:bg-zinc-900">
+          <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-zinc-900">
             <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
               <Smartphone className="size-7 text-indigo-300" />
             </div>
@@ -544,8 +541,8 @@ function MediaGrid({
 
   if (count === 0) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-        <div className="flex items-center justify-center bg-white dark:bg-zinc-900">
+      <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <div className="flex items-center justify-center bg-white dark:bg-zinc-900 rounded-l-xl">
           <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
             <Smartphone className="size-7 text-indigo-300" />
           </div>
@@ -564,32 +561,28 @@ function MediaGrid({
 
   if (count === 1) {
     return (
-      <div className="mb-4 h-[360px] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-        <Cell item={items[0]} index={0} className="h-full w-full" />
+      <div className="mb-4 w-full aspect-[21/9] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="absolute inset-0 rounded-xl" />
       </div>
     );
   }
 
   if (count === 2) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-2">
-        <Cell item={items[0]} index={0} className="h-full" />
-        <Cell item={items[1]} index={1} className="h-full" />
+      <div className="mb-4 grid aspect-[21/9] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
+        <Cell item={items[1]} index={1} className="relative rounded-r-xl" />
       </div>
     );
   }
 
   if (count === 3) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-        <Cell
-          item={items[0]}
-          index={0}
-          className="h-full rounded-none rounded-l-xl"
-        />
+      <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
         <div className="grid grid-rows-2 gap-2 p-2">
-          <Cell item={items[1]} index={1} className="h-full" />
-          <Cell item={items[2]} index={2} className="h-full" />
+          <Cell item={items[1]} index={1} className="relative rounded-xl" />
+          <Cell item={items[2]} index={2} className="relative rounded-xl" />
         </div>
       </div>
     );
@@ -597,21 +590,17 @@ function MediaGrid({
 
   const remaining = count - 3;
   return (
-    <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-      <Cell
-        item={items[0]}
-        index={0}
-        className="h-full rounded-none rounded-l-xl"
-      />
+    <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+      <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
       <div className="grid grid-rows-2 gap-2 p-2">
-        <Cell item={items[1]} index={1} className="h-full" />
+        <Cell item={items[1]} index={1} className="relative rounded-xl" />
         <Cell
           item={items[2]}
           index={2}
-          className="h-full"
+          className="relative rounded-xl"
           extra={
             remaining > 0 ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-xl font-bold text-white">
+              <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-xl font-bold text-white rounded-xl">
                 +{remaining}
               </div>
             ) : null
@@ -638,9 +627,11 @@ export function PostCard({
 
   // Check if current user is the author of this post (to hide review button if own post)
   const currentUserId = user?.userId;
-  const postAuthorId = (post as any).authorInfo?.userId ?? (post as any).author?.userId;
+  const postAuthorId =
+    (post as any).authorInfo?.userId ?? (post as any).author?.userId;
   // Only show review button if NOT own post AND we have author info
-  const canShowReviewButton = postAuthorId && currentUserId && currentUserId !== postAuthorId;
+  const canShowReviewButton =
+    postAuthorId && currentUserId && currentUserId !== postAuthorId;
 
   // Review dialog
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
@@ -667,7 +658,9 @@ export function PostCard({
   );
   const [reactionCount, setReactionCount] = useState(post.likes ?? 0);
   const [topReactionEmoji, setTopReactionEmoji] = useState<string | null>(
-    post.topReaction ? reactionOptions.find(r => r.id === post.topReaction)?.emoji ?? null : null,
+    post.topReaction
+      ? (reactionOptions.find((r) => r.id === post.topReaction)?.emoji ?? null)
+      : null,
   );
   const [isReacting, setIsReacting] = useState(false);
 
@@ -685,7 +678,9 @@ export function PostCard({
     }
     // Set top reaction emoji from props
     if (post.topReaction) {
-      const emoji = reactionOptions.find(r => r.id === post.topReaction)?.emoji;
+      const emoji = reactionOptions.find(
+        (r) => r.id === post.topReaction,
+      )?.emoji;
       setTopReactionEmoji(emoji ?? null);
     }
   }, [post.currentUserReaction, post.topReaction]);
@@ -833,24 +828,28 @@ export function PostCard({
         if (res.success) {
           const newReaction = reactionType;
           setUserReaction(newReaction);
-          setReactionCount(res.data?.totalReactions ?? (reactionCount + 1));
+          setReactionCount(res.data?.totalReactions ?? reactionCount + 1);
           // Update top reaction emoji
-          setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
+          setTopReactionEmoji(
+            reactionOptions.find((r) => r.id === newReaction)?.emoji ?? null,
+          );
           onReactionChange?.(post.id, newReaction);
         }
       } else if (userReaction === reactionType) {
-        // Remove reaction (toggle off)
         console.log("[PostCard] Removing reaction");
         const res = await deleteReaction(post.id);
         console.log("[PostCard] Remove reaction response:", res);
         if (res.success) {
           setUserReaction(null);
           setReactionCount((prev) => Math.max(0, prev - 1));
-          // Fetch updated top reaction
           const reportRes = await getPostReaction(post.id);
           if (reportRes.success && reportRes.data) {
             if (reportRes.data.userReactionType) {
-              setTopReactionEmoji(reactionOptions.find(r => r.id === reportRes.data.userReactionType)?.emoji ?? null);
+              setTopReactionEmoji(
+                reactionOptions.find(
+                  (r) => r.id === reportRes.data.userReactionType,
+                )?.emoji ?? null,
+              );
             } else {
               setTopReactionEmoji(null);
             }
@@ -859,14 +858,21 @@ export function PostCard({
         }
       } else {
         // Update to different reaction
-        console.log("[PostCard] Updating reaction from", userReaction, "to", reactionType);
+        console.log(
+          "[PostCard] Updating reaction from",
+          userReaction,
+          "to",
+          reactionType,
+        );
         const res = await updateReaction(post.id, reactionType);
         console.log("[PostCard] Update reaction response:", res);
         if (res.success) {
           const newReaction = reactionType;
           setUserReaction(newReaction);
           setReactionCount(res.data?.totalReactions ?? reactionCount);
-          setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
+          setTopReactionEmoji(
+            reactionOptions.find((r) => r.id === newReaction)?.emoji ?? null,
+          );
           onReactionChange?.(post.id, newReaction);
         }
       }
@@ -896,181 +902,182 @@ export function PostCard({
         ? "border-amber-700/60 bg-amber-950/40 text-amber-200"
         : "border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800";
 
-        function ShareDialog({
-          open,
-          onOpenChange,
-          shareUrl,
-          title = "Chia sẻ bài viết",
-        }: {
-          open: boolean;
-          onOpenChange: (open: boolean) => void;
-          shareUrl: string;
-          title?: string;
-        }) {
-          const [copied, setCopied] = useState(false);
-      
-          const shareApps = [
-            {
-              name: "Nhúng",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M8.7 15.9L4.8 12l3.9-3.9c.39-.39.39-1.01 0-1.4-.39-.39-1.01-.39-1.4 0l-4.59 4.59c-.39.39-.39 1.02 0 1.41l4.59 4.6c.39.39 1.01.39 1.4 0 .39-.39.39-1.01 0-1.41zm6.6 0l3.9-3.9-3.9-3.9c-.39-.39-.39-1.01 0-1.4.39-.39 1.01-.39 1.4 0l4.59 4.59c.39.39.39 1.02 0 1.41l-4.59 4.6c-.39.39-1.01.39-1.4 0-.39-.39-.39-1.01 0-1.41z" />
-                </svg>
-              ),
-              bg: "bg-zinc-200 dark:bg-zinc-700",
-              action: () => {
-                navigator.clipboard.writeText(
-                  `<iframe src="${shareUrl}" width="560" height="315" frameborder="0" allowfullscreen></iframe>`,
-                );
-                toast.success("Đã sao chép mã nhúng");
-              },
-            },
-            {
-              name: "Facebook",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-              ),
-              bg: "bg-[#1877F2]",
-              action: () =>
-                window.open(
-                  `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "Tin nhắn",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
-                </svg>
-              ),
-              bg: "bg-gradient-to-br from-purple-500 to-blue-500",
-              action: () =>
-                window.open(`sms:?body=${encodeURIComponent(shareUrl)}`, "_blank"),
-            },
-            {
-              name: "WhatsApp",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
-              ),
-              bg: "bg-[#25D366]",
-              action: () =>
-                window.open(
-                  `https://wa.me/?text=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "X",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.264 5.633zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              ),
-              bg: "bg-black",
-              action: () =>
-                window.open(
-                  `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "Telegram",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-                </svg>
-              ),
-              bg: "bg-[#26A5E4]",
-              action: () =>
-                window.open(
-                  `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "Email",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-                </svg>
-              ),
-              bg: "bg-zinc-600",
-              action: () =>
-                window.open(
-                  `mailto:?subject=Chia sẻ bài viết&body=${encodeURIComponent(shareUrl)}`,
-                ),
-            },
-          ];
-      
-          const handleCopy = async () => {
-            try {
-              await navigator.clipboard.writeText(shareUrl);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            } catch {}
-          };
-      
-          return (
-            <Dialog open={open} onOpenChange={onOpenChange}>
-              <DialogContent className="border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-md">
-                <DialogTitle className="text-center text-zinc-900 dark:text-zinc-50">
-                  {title}
-                </DialogTitle>
-                <DialogDescription className="sr-only">
-                  Chọn cách chia sẻ
-                </DialogDescription>
-      
-                {/* App icons row */}
-                <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-300 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700">
-                  {shareApps.map((app) => (
-                    <button
-                      key={app.name}
-                      type="button"
-                      onClick={() => {
-                        app.action();
-                      }}
-                      className="flex shrink-0 flex-col items-center gap-2"
-                    >
-                      <div
-                        className={`grid size-12 place-items-center rounded-full text-white transition hover:opacity-80 ${app.bg}`}
-                      >
-                        {app.icon}
-                      </div>
-                      <span className="text-[11px] text-zinc-600 dark:text-zinc-400">{app.name}</span>
-                    </button>
-                  ))}
-                </div>
-      
-                <div className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
-      
-                {/* Copy link row */}
-                <div className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3">
-                  <p className="min-w-0 flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
-                    {shareUrl}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className={[
-                      "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
-                      copied
-                        ? "bg-emerald-600 text-white"
-                        : "bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-600",
-                    ].join(" ")}
-                  >
-                    {copied ? "Đã sao chép!" : "Sao chép"}
-                  </button>
-                </div>
-              </DialogContent>
-            </Dialog>
+  function ShareDialog({
+    open,
+    onOpenChange,
+    shareUrl,
+    title = "Chia sẻ bài viết",
+  }: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    shareUrl: string;
+    title?: string;
+  }) {
+    const [copied, setCopied] = useState(false);
+
+    const shareApps = [
+      {
+        name: "Nhúng",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M8.7 15.9L4.8 12l3.9-3.9c.39-.39.39-1.01 0-1.4-.39-.39-1.01-.39-1.4 0l-4.59 4.59c-.39.39-.39 1.02 0 1.41l4.59 4.6c.39.39 1.01.39 1.4 0 .39-.39.39-1.01 0-1.41zm6.6 0l3.9-3.9-3.9-3.9c-.39-.39-.39-1.01 0-1.4.39-.39 1.01-.39 1.4 0l4.59 4.59c.39.39.39 1.02 0 1.41l-4.59 4.6c-.39.39-1.01.39-1.4 0-.39-.39-.39-1.01 0-1.41z" />
+          </svg>
+        ),
+        bg: "bg-zinc-200 dark:bg-zinc-700",
+        action: () => {
+          navigator.clipboard.writeText(
+            `<iframe src="${shareUrl}" width="560" height="315" frameborder="0" allowfullscreen></iframe>`,
           );
-        }
-      
+          toast.success("Đã sao chép mã nhúng");
+        },
+      },
+      {
+        name: "Facebook",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+          </svg>
+        ),
+        bg: "bg-[#1877F2]",
+        action: () =>
+          window.open(
+            `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "Tin nhắn",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+          </svg>
+        ),
+        bg: "bg-gradient-to-br from-purple-500 to-blue-500",
+        action: () =>
+          window.open(`sms:?body=${encodeURIComponent(shareUrl)}`, "_blank"),
+      },
+      {
+        name: "WhatsApp",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+        ),
+        bg: "bg-[#25D366]",
+        action: () =>
+          window.open(
+            `https://wa.me/?text=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "X",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.264 5.633zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        ),
+        bg: "bg-black",
+        action: () =>
+          window.open(
+            `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "Telegram",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+          </svg>
+        ),
+        bg: "bg-[#26A5E4]",
+        action: () =>
+          window.open(
+            `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "Email",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+          </svg>
+        ),
+        bg: "bg-zinc-600",
+        action: () =>
+          window.open(
+            `mailto:?subject=Chia sẻ bài viết&body=${encodeURIComponent(shareUrl)}`,
+          ),
+      },
+    ];
+
+    const handleCopy = async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {}
+    };
+
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-md">
+          <DialogTitle className="text-center text-zinc-900 dark:text-zinc-50">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Chọn cách chia sẻ
+          </DialogDescription>
+
+          {/* App icons row */}
+          <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-300 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700">
+            {shareApps.map((app) => (
+              <button
+                key={app.name}
+                type="button"
+                onClick={() => {
+                  app.action();
+                }}
+                className="flex shrink-0 flex-col items-center gap-2"
+              >
+                <div
+                  className={`grid size-12 place-items-center rounded-full text-white transition hover:opacity-80 ${app.bg}`}
+                >
+                  {app.icon}
+                </div>
+                <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                  {app.name}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
+
+          {/* Copy link row */}
+          <div className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3">
+            <p className="min-w-0 flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
+              {shareUrl}
+            </p>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={[
+                "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                copied
+                  ? "bg-emerald-600 text-white"
+                  : "bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-600",
+              ].join(" ")}
+            >
+              {copied ? "Đã sao chép!" : "Sao chép"}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <>
@@ -1080,7 +1087,15 @@ export function PostCard({
       >
         {/* Header */}
         <header className="mb-3 flex items-center gap-3">
-          <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700 shrink-0">
+          <Avatar
+            className="size-8 border border-zinc-200 dark:border-zinc-700 shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (post.authorInfo?.userId) {
+                navigate(`/user/${post.authorInfo.userId}`);
+              }
+            }}
+          >
             {post.avatarSrc ? (
               <AvatarImage src={post.avatarSrc} alt={post.author} />
             ) : null}
@@ -1090,7 +1105,9 @@ export function PostCard({
             <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {post.community}
             </p>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Hà Nội • {post.time}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              Hà Nội • {post.time}
+            </p>
           </div>
 
           {/* Right actions group */}
@@ -1136,10 +1153,9 @@ export function PostCard({
 
             <Button
               variant="outline"
-              className={[
-                "rounded-full px-4 text-xs",
-                listingButtonClass,
-              ].join(" ")}
+              className={["rounded-full px-4 text-xs", listingButtonClass].join(
+                " ",
+              )}
               onClick={stopBubbling}
             >
               {listingLabel}
@@ -1196,10 +1212,12 @@ export function PostCard({
           </div>
         )}
 
-        <p className="mb-2 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
-          {post.description}
+        <p className="mb-2 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
+          {post.description.replace(/\\n/g, "\n")}
         </p>
-        <p className="mb-4 text-xs text-zinc-600 dark:text-zinc-400">Địa điểm: {post.location}</p>
+        <p className="mb-4 text-xs text-zinc-600 dark:text-zinc-400">
+          Địa điểm: {post.location}
+        </p>
 
         {/* Tags */}
         <div className="mb-4 flex flex-wrap gap-2">
@@ -1241,7 +1259,10 @@ export function PostCard({
               stopBubbling(e);
               if (!isAuthenticated) {
                 toast.error("Vui lòng đăng nhập để thả cảm xúc");
-                saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+                saveAuthRedirect({
+                  type: "navigate",
+                  path: `/post/${post.id}`,
+                });
                 navigate("/sign-in");
                 return;
               }
@@ -1263,7 +1284,9 @@ export function PostCard({
             ) : (
               <ThumbsUp className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
             )}
-            <span className="tabular-nums text-[11px]">{reactionCount} cảm xúc</span>
+            <span className="tabular-nums text-[11px]">
+              {reactionCount} cảm xúc
+            </span>
           </button>
 
           {/* Comment button */}
@@ -1297,10 +1320,11 @@ export function PostCard({
               className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
             >
               <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
-              <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
+              <span className=" text-[11px] hidden sm:inline">
+                Đánh giá & uy tín
+              </span>
             </button>
           )}
-
         </footer>
 
         {/* ── Review Dialog ─────────────────────────────────────────────── */}
@@ -1320,11 +1344,16 @@ export function PostCard({
               <div className="flex items-center gap-3">
                 <Avatar className="size-10 border border-zinc-300 dark:border-zinc-700">
                   <AvatarImage
-                    src={(post as any).authorInfo?.avatarUrl || "https://i.pravatar.cc/100?img=15"}
+                    src={
+                      (post as any).authorInfo?.avatarUrl ||
+                      "https://i.pravatar.cc/100?img=15"
+                    }
                     alt={(post as any).authorInfo?.fullName || "User"}
                   />
                   <AvatarFallback>
-                    {((post as any).authorInfo?.fullName || "UN").slice(0, 2).toUpperCase()}
+                    {((post as any).authorInfo?.fullName || "UN")
+                      .slice(0, 2)
+                      .toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div>
@@ -1452,11 +1481,15 @@ export function PostCard({
                       <div className="mb-2 flex items-start gap-2.5">
                         <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700">
                           <AvatarImage
-                            src={review.user?.avatarUrl || "https://i.pravatar.cc/80"}
+                            src={
+                              review.user?.avatarUrl ||
+                              "https://i.pravatar.cc/80"
+                            }
                             alt={review.user?.fullName}
                           />
                           <AvatarFallback>
-                            {review.user?.fullName?.slice(0, 2).toUpperCase() || "UN"}
+                            {review.user?.fullName?.slice(0, 2).toUpperCase() ||
+                              "UN"}
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
@@ -1464,11 +1497,14 @@ export function PostCard({
                             {review.user?.fullName || "Người dùng"}
                           </p>
                           <p className="text-xs text-zinc-600 dark:text-zinc-500">
-                            {new Date(review.createdAt).toLocaleDateString("vi-VN", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                            })}
+                            {new Date(review.createdAt).toLocaleDateString(
+                              "vi-VN",
+                              {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                              },
+                            )}
                           </p>
                         </div>
                       </div>
@@ -1496,7 +1532,6 @@ export function PostCard({
           </DialogContent>
         </Dialog>
 
-
         <ShareDialog
           open={isShareDialogOpen}
           onOpenChange={setIsShareDialogOpen}
@@ -1510,7 +1545,6 @@ export function PostCard({
           postId={post.id}
         />
       </article>
-
 
       <LightboxDialog
         open={lightboxOpen}

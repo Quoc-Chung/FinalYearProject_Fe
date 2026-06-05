@@ -11,18 +11,18 @@ interface CategoryPostsContentProps {
 export function CategoryPostsContent({ categoryLabel, posts }: CategoryPostsContentProps) {
   return (
     <>
-      <div className="max-w-[1000px] rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-linear-to-br dark:from-zinc-900/95 dark:to-zinc-950">
+      <div className=" max-w-[820px] ml-2 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-linear-to-br dark:from-zinc-900/95 dark:to-zinc-950">
         <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-zinc-100 px-3 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
           <Filter className="size-3.5" />
           Danh mục
         </div>
-        <h1 className="max-w-[1000px] text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{categoryLabel}</h1>
+        <h1 className=" max-w-[820px] ml-2 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{categoryLabel}</h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           Hiển thị các bài đăng liên quan tới danh mục {categoryLabel.toLowerCase()}.
         </p>
       </div>
 
-      <Card className="max-w-[1000px] border border-zinc-200 bg-white py-4 dark:border-zinc-800 dark:bg-zinc-900/60">
+      <Card className=" max-w-[820px] ml-2 border border-zinc-200 bg-white py-4 dark:border-zinc-800 dark:bg-zinc-900/60">
         <CardHeader>
           <CardTitle className="text-base text-zinc-900 dark:text-zinc-100">Kết quả theo danh mục</CardTitle>
           <CardDescription className="text-zinc-500 dark:text-zinc-400">

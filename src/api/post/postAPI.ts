@@ -291,6 +291,17 @@ const postAPI = {
     return response.data;
   },
 
+  getMyPostsByStatus: async (
+    status?: string
+  ): Promise<ApiResponse<Post[]>> => {
+    const params = status ? { status } : {};
+    const response = await axiosInstance.get<ApiResponse<Post[]>>(
+      "/post/my-posts-by-status",
+      { params }
+    );
+    return response.data;
+  },
+
   hidePost: async (postId: number): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.put<ApiResponse<Post[]>>(
       `/post/hide/${postId}`

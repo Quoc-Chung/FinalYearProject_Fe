@@ -17,13 +17,13 @@ import type { Post as CardPost } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Post } from "@/components/client/post/types"
 
-type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
+type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" 
 type TimeFilter = "all" | "1d" | "7d" | "30d"
 
 
 function PostCardSkeleton() {
   return (
-    <div className="w-full rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
+    <div className="w-[820px] ml-2 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
       {/* Header */}
       <div className="mb-3 flex items-center gap-3">
         <Skeleton className="size-8 rounded-full bg-zinc-200 dark:bg-zinc-800" />
@@ -115,7 +115,16 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: Author
     description: apiPost.description,
     avatarSrc: apiPost.author.avatarUrl || undefined,
     avatarFallback: apiPost.author.fullName.slice(0, 2).toUpperCase(),
-    images: apiPost.images || [],
+    images: (apiPost.images || []).map((img: any, index: number) => ({
+      imageId: img.imageId || index + 1,
+      mediaType: img.mediaType || "IMAGE",
+      publicUrl: img.publicUrl || img.url || "",
+      thumbnailUrl: img.thumbnailUrl || null,
+      sortOrder: img.sortOrder ?? index,
+      width: img.width || 0,
+      height: img.height || 0,
+      duration: img.duration || null,
+    })),
     rejectedReason: apiPost.rejectedReason || undefined,
     apiStatus: apiPost.status,
     listingStatus:
@@ -165,10 +174,11 @@ export function MyPostsPage() {
     const fetchMyPosts = async () => {
       try {
         setLoading(true)
-        const response = await postAPI.getMyPosts()
+        const response = await postAPI.getMyPostsByStatus()
 
         console.log("Response:", response)
-        const mapped = (response.data || []).map(mapApiPostToCardPost)
+        const posts = response.data || []
+        const mapped = posts.map(mapApiPostToCardPost)
         setMyPosts(mapped)
       } catch (error) {
         console.error("Failed to fetch my posts:", error)
@@ -196,14 +206,11 @@ export function MyPostsPage() {
   }, [tabFilteredPosts, searchKeyword, timeFilter])
 
   const counts = useMemo(() => {
-    const total = myPosts.length
     const pending = myPosts.filter((p) => p.apiStatus === "PENDING").length
     const active = myPosts.filter((p) => p.apiStatus === "APPROVED").length
     const rejected = myPosts.filter((p) => p.apiStatus === "REJECTED").length
     const sold = myPosts.filter((p) => p.apiStatus === "SOLD").length
-    const hidden = myPosts.filter((p) => p.apiStatus === "HIDDEN").length
-    const violation = myPosts.filter((p) => p.apiStatus === "VIOLATION").length
-    return { total, pending, active, rejected, sold, hidden, violation }
+    return { pending, active, rejected, sold }
   }, [myPosts])
 
   useEffect(() => {

@@ -143,7 +143,6 @@ export function UserPage() {
   if (userLoading) {
     return (
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-        <LeftSidebar />
         <section className="min-w-0 flex-1 space-y-4">
           <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/80">
             <div className="flex gap-4">
@@ -173,7 +172,6 @@ export function UserPage() {
   if (!userProfile) {
     return (
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-        <LeftSidebar />
         <section className="min-w-0 flex-1 space-y-4">
           <div className="flex items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 py-20 dark:border-zinc-800 dark:bg-zinc-900/80">
             <p className="text-zinc-500 dark:text-zinc-400">Không tìm thấy người dùng</p>
@@ -190,8 +188,6 @@ export function UserPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar />
-
       <section className="min-w-0 flex-1 space-y-4">
         <UserProfileOverviewSection
           currentUser={userProfile}

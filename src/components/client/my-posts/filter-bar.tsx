@@ -3,8 +3,8 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { useState, useRef, useEffect } from "react"
 
-type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
-type TimeFilter = "all" | "1d" | "7d" | "30d"
+export type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN"
+export type TimeFilter = "all" | "1d" | "7d" | "30d"
 
 interface FilterBarProps {
   tab: ListTab
@@ -14,12 +14,11 @@ interface FilterBarProps {
   timeFilter: TimeFilter
   onTimeFilterChange: (filter: TimeFilter) => void
   counts: {
-    total: number
+    pending: number
     active: number
     sold: number
-    hidden: number
     rejected?: number
-    violation?: number
+    hidden?: number
   }
 }
 
@@ -28,8 +27,7 @@ const tabs: { id: ListTab; label: string; color: string; activeColor: string }[]
   { id: "APPROVED",  label: "Đã duyệt",    color: "text-emerald-400", activeColor: "bg-emerald-400/10 text-emerald-300 border-emerald-500/40" },
   { id: "REJECTED",  label: "Từ chối",     color: "text-red-400",    activeColor: "bg-red-400/10 text-red-300 border-red-500/40" },
   { id: "SOLD",      label: "Đã bán",      color: "text-blue-400",   activeColor: "bg-blue-400/10 text-blue-300 border-blue-500/40" },
-  { id: "HIDDEN",    label: "Đã ẩn",       color: "text-zinc-400",   activeColor: "bg-zinc-400/10 text-zinc-300 border-zinc-500/40" },
-  { id: "VIOLATION", label: "Vi phạm",     color: "text-orange-400", activeColor: "text-pink-400/10 text-orange-300 border-orange-500/40" },
+  { id: "HIDDEN",    label: "Đã ẩn",      color: "text-gray-400",   activeColor: "bg-gray-400/10 text-gray-300 border-gray-500/40" },
 ]
 
 const timeFilters: { id: TimeFilter; label: string }[] = [
@@ -44,12 +42,11 @@ function getCount(
   counts: FilterBarProps["counts"]
 ): number {
   switch (id) {
-    case "PENDING":   return counts.total
+    case "PENDING":   return counts.pending
     case "APPROVED":  return counts.active
     case "REJECTED":  return counts.rejected ?? 0
     case "SOLD":      return counts.sold
-    case "HIDDEN":    return counts.hidden
-    case "VIOLATION": return counts.violation ?? 0
+    case "HIDDEN":    return counts.hidden ?? 0
     default:          return 0
   }
 }
@@ -79,10 +76,10 @@ export function FilterBar({
   const activeTimeLabel = timeFilters.find((f) => f.id === timeFilter)?.label ?? "Mọi thời gian"
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 w-[820px] ml-2">
       {/* Tab strip */}
       <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white p-1.5 scrollbar-hide dark:border-zinc-800 dark:bg-zinc-900/60">
-        <div className="grid grid-cols-6 gap-1.5 min-w-[600px]">
+        <div className="flex gap-1.5 w-full justify-between">
           {tabs.map((t) => {
             const count = getCount(t.id, counts)
             const isActive = tab === t.id
