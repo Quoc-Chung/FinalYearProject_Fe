@@ -97,7 +97,7 @@ export function TableAdmin<TData>({
                   </TableHead>
                 ))}
                 {actions && actions.length > 0 && (
-                  <TableHead className="text-zinc-600 font-semibold text-xs uppercase tracking-wider h-10 px-4 text-right w-20 dark:text-zinc-300">
+                  <TableHead className="text-zinc-600 font-semibold text-xs uppercase tracking-wider h-10 px-3 text-center w-32 dark:text-zinc-300">
                     Thao tác
                   </TableHead>
                 )}
@@ -183,8 +183,8 @@ export function TableAdmin<TData>({
                     );
                   })}
                   {actions && actions.length > 0 && (
-                    <TableCell className="px-4 py-3 text-right">
-                      <Skeleton className="h-8 w-8 rounded ml-auto" />
+                    <TableCell className="px-3 py-3 text-center">
+                      <Skeleton className="h-8 w-8 rounded ml-auto mr-auto" />
                     </TableCell>
                   )}
                 </TableRow>
@@ -201,7 +201,7 @@ export function TableAdmin<TData>({
                     </TableCell>
                   ))}
                   {actions && actions.length > 0 && (
-                    <TableCell className="px-4 py-3 text-right">
+                    <TableCell className="px-3 py-3 text-center">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button

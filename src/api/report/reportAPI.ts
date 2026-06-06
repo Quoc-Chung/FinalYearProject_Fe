@@ -8,6 +8,8 @@ export type ReportReason =
   | "PROHIBITED"
   | "OTHER";
 
+export type ReportStatus = "PENDING" | "APPROVED" | "REJECTED";
+
 export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
   { value: "SPAM", label: "Spam hoặc quảng cáo" },
   { value: "FAKE", label: "Hàng giả hoặc lừa đảo" },
@@ -15,6 +17,21 @@ export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
   { value: "PROHIBITED", label: "Hàng cấm hoặc bị hạn chế" },
   { value: "OTHER", label: "Khác" },
 ];
+
+export interface ReportItem {
+  reportId: number;
+  postId: number;
+  postTitle: string;
+  reason: string;
+  description: string | null;
+  status: ReportStatus;
+  createdAt: string;
+  reporter: {
+    userId: number;
+    fullName: string;
+    avatarUrl: string | null;
+  };
+}
 
 export interface UserReportStats {
   userId: number;
@@ -82,8 +99,39 @@ export const getUserReportStats = async (
   );
   return {
     data: response.data.data as unknown as UserReportStats[],
-    page: response.data.page
+    page: response.data.page,
   };
+};
+
+export const getAdminReports = async (
+  status?: ReportStatus,
+  page: number = 1,
+  size: number = 10
+): Promise<PaginatedResponse<ReportItem>> => {
+  const params = new URLSearchParams();
+  if (status) params.append("status", status);
+  params.append("page", String(page));
+  params.append("size", String(size));
+
+  const response = await axiosInstance.get<ApiResponse<ReportItem[]>>(
+    `/reports/admin?${params.toString()}`
+  );
+
+  return {
+    data: (response.data.data ?? []) as unknown as ReportItem[],
+    page: response.data.page,
+  };
+};
+
+export const resolvePostReports = async (postId: number, isViolation: boolean) => {
+  const response = await axiosInstance.put<ApiResponse<null>>(
+    `/reports/posts/${postId}/resolve`,
+    null,
+    {
+      params: { isViolation },
+    }
+  );
+  return response.data;
 };
 
 export const getFullReport = async (): Promise<ApiResponse<FullReport>> => {
@@ -109,7 +157,11 @@ export const getUserStats = async (
   return response.data;
 };
 
-export const createReport = async (postId: number, reason: ReportReason, description?: string) => {
+export const createReport = async (
+  postId: number,
+  reason: ReportReason,
+  description?: string
+) => {
   const response = await axiosInstance.post(`/reports/post/${postId}`, {
     reason,
     description,

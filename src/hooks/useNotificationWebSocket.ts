@@ -4,9 +4,10 @@ import SockJS from "sockjs-client";
 import { toast } from "sonner";
 import { store } from "@/store/store";
 import { clearAuth, setTokens } from "@/store/slices/authSlice";
-import { addNotification } from "@/store/slices/notificationSlice";
+import { addNotification, addAdminNotification } from "@/store/slices/notificationSlice";
 import axios from "axios";
 import type { Notification } from "@/api/notification/notificationAPI";
+import { isAdminUser } from "@/utils/auth/auth";
 
 export function useNotificationWebSocket() {
   const clientRef = useRef<Client | null>(null);
@@ -111,8 +112,9 @@ export function useNotificationWebSocket() {
               try {
                 const notification: Notification = JSON.parse(message.body);
                 store.dispatch(addNotification(notification));
-
-        
+                toast(notification.title, {
+                  description: notification.content,
+                });
               } catch (e) {
                 console.error("[WS-NOTI] Parse error:", e);
               }
@@ -120,6 +122,28 @@ export function useNotificationWebSocket() {
           );
 
           console.log(`[WS-NOTI] Subscribed to /topic/user.${currentUserId}.notifications`);
+
+          // Subscribe to admin notifications topic if user is admin
+          const currentUser = store.getState().auth.user;
+          if (isAdminUser(currentUser)) {
+            client.subscribe(
+              "/topic/admin/notifications",
+              (message: Message) => {
+                try {
+                  const notification: Notification = JSON.parse(message.body);
+                  store.dispatch(addAdminNotification(notification));
+                  toast(notification.title, {
+                    description: notification.content,
+                    duration: 5000,
+                  });
+                  console.log("[WS-NOTI] Admin notification received:", notification);
+                } catch (e) {
+                  console.error("[WS-NOTI] Admin parse error:", e);
+                }
+              },
+            );
+            console.log("[WS-NOTI] Subscribed to /topic/admin/notifications");
+          }
         },
 
         onDisconnect: () => {

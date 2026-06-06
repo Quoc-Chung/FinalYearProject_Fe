@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Check, ArrowRight, Smartphone, Tag, Star, Users } from "lucide-react";
@@ -175,7 +174,7 @@ export function WelcomeDialog({
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">
-          Thiết lập tài khoản TechSell
+          Thiết lập tài khoản TechCycle
         </DialogTitle>
         <DialogDescription className="sr-only">
           Hoàn thành các bước để cá nhân hoá trải nghiệm của bạn
@@ -368,52 +367,9 @@ export function WelcomeDialog({
             </div>
           )}
 
-          {/* Step 3 - Notifications */}
-          {step === 3 && (
-            <div
-              className="animate-in fade-in slide-in-from-bottom-2 duration-300"
-              key="s3"
-            >
-              <div className="flex items-center gap-2 py-3">
-                <Badge
-                  variant="outline"
-                  className="border-zinc-300 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
-                >
-                  3
-                </Badge>
-                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                  Thiết lập thông báo
-                </span>
-                <span className="ml-auto text-xs text-zinc-500">
-                  Tuỳ chỉnh bất kỳ lúc nào
-                </span>
-              </div>
-              <div className="flex flex-col gap-2 pb-4">
-                {notifs.map((n) => (
-                  <div
-                    key={n.key}
-                    className="flex items-center justify-between rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        {n.title}
-                      </p>
-                      <p className="text-xs text-zinc-500">{n.sub}</p>
-                    </div>
-                    <Switch
-                      checked={notifState[n.key]}
-                      onCheckedChange={(checked) =>
-                        setNotifState((prev) => ({ ...prev, [n.key]: checked }))
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
+        
           {/* Step 4 - Done */}
-          {step === 4 && (
+          {step ===  3 && (
             <div
               className="animate-in fade-in slide-in-from-bottom-2 duration-300 py-4 text-center"
               key="s4"

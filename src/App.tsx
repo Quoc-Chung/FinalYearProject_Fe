@@ -40,6 +40,7 @@ import { ClientLayoutPublic } from "@/components/layout/client-layout-public";
 import { ProtectedRoute, PublicRoute, PublicOnlyRoute, AdminRoute } from "./components/client/auth/route-guard";
 import { HomeHeaderWrapper } from "./components/client/auth/home-header-wrapper";
 import { FollowPage } from "./pages/follow-page";
+import AdminResolveReportsPage from "./pages/admin-resolve-report-page";
 
 function AppContent() {
   const { resolvedTheme } = useTheme();
@@ -91,6 +92,7 @@ function AppContent() {
             <Route path="/admin/settings" element={<AdminSettingsPage />} />
             <Route path="/admin/pending" element={<AdminPendingPostPage />} />
             <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />
+            <Route path="/admin/resolve-reports" element={<AdminResolveReportsPage />} />
           </Route>
         </Route>
 

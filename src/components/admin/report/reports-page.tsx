@@ -277,7 +277,7 @@ const ExportStatsDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-lg dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+      <DialogContent className= "bg-white border-zinc-200 sm:max-w-lg max-w-2xl text-zinc-900  dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
             <BarChart3 className="h-5 w-5 text-black dark:text-white" />

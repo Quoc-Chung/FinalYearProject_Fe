@@ -55,6 +55,7 @@ import {
   type PostReviewResponse,
   type PostReviewStats,
 } from "@/api/post-review/postReviewAPI";
+import { createReport, REPORT_REASONS, type ReportReason } from "@/api/report/reportAPI";
 
 type ReactionOption = {
   id: ReactionType;
@@ -645,6 +646,11 @@ export function PostCard({
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
+  const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+  const [selectedReportReason, setSelectedReportReason] = useState<ReportReason>("SPAM");
+  const [reportDescription, setReportDescription] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+
   // Share dialog
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
 
@@ -717,6 +723,25 @@ export function PostCard({
     setIsReviewDialogOpen(true);
   };
 
+  const handleOpenReportDialog = (e: MouseEvent) => {
+    stopBubbling(e);
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để báo cáo bài viết");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
+      return;
+    }
+
+    if (!canShowReviewButton || post.apiStatus !== "APPROVED") {
+      toast.error("Bạn không thể báo cáo bài viết này");
+      return;
+    }
+
+    setSelectedReportReason("SPAM");
+    setReportDescription("");
+    setIsReportDialogOpen(true);
+  };
+
   // Fetch reviews when dialog opens
   useEffect(() => {
     if (!isReviewDialogOpen) return;
@@ -772,6 +797,28 @@ export function PostCard({
       toast.error(error?.message || "Gửi đánh giá thất bại");
     } finally {
       setReviewSubmitting(false);
+    }
+  };
+
+  const handleSubmitReport = async () => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để báo cáo bài viết");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
+      return;
+    }
+
+    setReportSubmitting(true);
+    try {
+      await createReport(post.id, selectedReportReason, reportDescription.trim() || undefined);
+      toast.success("Đã gửi báo cáo. Quản trị viên sẽ xem xét sớm nhất có thể.");
+      setIsReportDialogOpen(false);
+      setReportDescription("");
+      setSelectedReportReason("SPAM");
+    } catch (error: any) {
+      toast.error(error?.message || "Gửi báo cáo thất bại");
+    } finally {
+      setReportSubmitting(false);
     }
   };
 
@@ -1312,20 +1359,102 @@ export function PostCard({
             <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
           </button>
 
-          {/* Trust review button - only show if not own post */}
-          {canShowReviewButton && (
+          {/* Report button - only show if not own post */}
+          {canShowReviewButton && post.apiStatus === "APPROVED" && (
             <button
               type="button"
-              onClick={handleOpenReviewDialog}
-              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
+              onClick={handleOpenReportDialog}
+              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-red-400 hover:bg-red-50 hover:text-red-700 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300"
             >
-              <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
-              <span className=" text-[11px] hidden sm:inline">
-                Đánh giá & uy tín
+              <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-red-700 dark:group-hover:text-red-300" />
+              <span className="text-[11px] hidden sm:inline">
+                Báo cáo bài viết
               </span>
             </button>
           )}
         </footer>
+
+        <Dialog
+          open={isReportDialogOpen}
+          onOpenChange={setIsReportDialogOpen}
+        >
+          <DialogContent
+            className="sm:max-w-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <DialogTitle className="text-zinc-900 dark:text-zinc-100">
+              Báo cáo bài viết
+            </DialogTitle>
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
+              Chỉ báo cáo khi bài viết có dấu hiệu vi phạm. Báo cáo sẽ được chuyển tới quản trị viên để xem xét.
+            </DialogDescription>
+
+            <div className="space-y-3 pt-2">
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  Chọn lý do báo cáo
+                </p>
+                <div className="grid gap-2">
+                  {REPORT_REASONS.map((reason) => {
+                    const isActive = selectedReportReason === reason.value;
+                    return (
+                      <button
+                        key={reason.value}
+                        type="button"
+                        onClick={() => setSelectedReportReason(reason.value)}
+                        className={[
+                          "rounded-xl border px-3 py-2 text-left text-sm transition",
+                          isActive
+                            ? "border-red-300 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
+                            : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800",
+                        ].join(" ")}
+                      >
+                        {reason.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  Mô tả thêm
+                </p>
+                <Textarea
+                  placeholder="Mô tả ngắn gọn lý do bạn cho rằng bài viết này vi phạm..."
+                  className="min-h-28 resize-none border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-500"
+                  value={reportDescription}
+                  onChange={(e) => setReportDescription(e.target.value)}
+                  maxLength={1000}
+                />
+                <p className="mt-1 text-right text-[11px] text-zinc-600 dark:text-zinc-500">
+                  {reportDescription.length}/1000
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                Mỗi người chỉ có thể báo cáo một lần cho mỗi bài viết. Khi đủ 3 báo cáo từ 3 người khác nhau, bài viết sẽ bị ẩn tạm thời để chờ admin xử lý.
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                variant="outline"
+                className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                onClick={() => setIsReportDialogOpen(false)}
+              >
+                Huỷ
+              </Button>
+              <Button
+                className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600"
+                onClick={handleSubmitReport}
+                disabled={reportSubmitting}
+              >
+                {reportSubmitting ? "Đang gửi..." : "Gửi báo cáo"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* ── Review Dialog ─────────────────────────────────────────────── */}
         <Dialog

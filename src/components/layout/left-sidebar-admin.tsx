@@ -53,9 +53,17 @@ const menuGroups: MenuGroup[] = [
         iconSrc: shield,
         label: "Duyệt bài đăng",
         path: "/admin/pending",
-        badge: 12,
+        badge: 5,
         badgeType: "red",
       },
+      {
+        iconSrc: shield,
+        label: "Xử lý báo cáo",
+        path: "/admin/resolve-reports",
+        badge: 12,
+        badgeType: "red",
+
+      }, 
       {
         iconSrc: autoReply,
         label: "Phản hồi tin nhắn",

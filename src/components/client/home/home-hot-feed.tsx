@@ -220,9 +220,7 @@ export function HomeHotFeed({ posts: propPosts, onPostsLoaded }: HomeHotFeedProp
                 Những bài đăng có lượng tương tác nổi bật nhất hôm nay,
                 được sắp xếp dựa trên lượt thích, bình luận và chia sẻ.
               </p>
-            </div>
-
-        
+            </div>       
           </div>
 
           {/* tags */}
