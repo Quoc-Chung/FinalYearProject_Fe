@@ -129,8 +129,6 @@ axiosInstance.interceptors.response.use(
       return axiosInstance(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError, null);
-      store.dispatch(clearAuth());
-      window.dispatchEvent(new CustomEvent("auth:logout"));
 
       return Promise.reject(refreshError);
     } finally {

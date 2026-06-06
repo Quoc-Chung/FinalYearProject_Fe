@@ -41,6 +41,7 @@ import {
 } from "@/api/reaction/reactionAPI";
 import { toast } from "sonner";
 import { useAppSelector } from "@/store/index";
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
 import {
   getMyCollections,
   addPostCollection,
@@ -54,6 +55,7 @@ import {
   type PostReviewResponse,
   type PostReviewStats,
 } from "@/api/post-review/postReviewAPI";
+import { createReport, REPORT_REASONS, type ReportReason } from "@/api/report/reportAPI";
 
 type ReactionOption = {
   id: ReactionType;
@@ -71,7 +73,6 @@ type MediaItem = {
   height: number;
   duration: number | null;
 };
-
 
 const reactionOptions: ReactionOption[] = [
   { id: "LIKE", emoji: "👍", label: "Thích" },
@@ -136,13 +137,13 @@ function LightboxDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-none w-[min(800px,calc(100vw-4rem))] gap-0 overflow-hidden border border-zinc-800 bg-zinc-950 p-0"
+        className="sm:max-w-none w-[min(800px,calc(100vw-4rem))] gap-0 overflow-hidden border border-zinc-200 bg-white p-0 dark:border-zinc-800 dark:bg-zinc-950"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex">
           {/* ── Media chính ── */}
           <div
-            className="relative flex flex-1 items-center justify-center bg-zinc-950"
+            className="relative flex flex-1 items-center justify-center bg-zinc-100 dark:bg-zinc-950"
             style={{ minHeight: 360, maxHeight: "75vh" }}
           >
             {isVideo ? (
@@ -165,14 +166,14 @@ function LightboxDialog({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="absolute right-2.5 top-2.5 rounded-md border border-zinc-700 bg-zinc-900/80 p-1.5 text-zinc-400 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+              className="absolute right-2.5 top-2.5 rounded-md border border-zinc-300 bg-white/80 p-1.5 text-zinc-600 backdrop-blur-sm transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <X className="size-3.5" />
             </button>
 
             {/* Counter — overlay dưới giữa */}
             {items.length > 1 && (
-              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-zinc-700 bg-black/60 px-3 py-0.5 text-xs text-zinc-500 backdrop-blur-sm">
+              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-zinc-300 bg-white/80 px-3 py-0.5 text-xs text-zinc-600 backdrop-blur-sm dark:border-zinc-700 dark:bg-black/60 dark:text-zinc-500">
                 {current + 1} / {items.length}
               </span>
             )}
@@ -183,14 +184,14 @@ function LightboxDialog({
                 <button
                   type="button"
                   onClick={prev}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-300 bg-white/80 p-2 text-zinc-700 backdrop-blur-sm transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-700 bg-zinc-900/80 p-2 text-zinc-300 backdrop-blur-sm transition hover:bg-zinc-800 hover:text-zinc-100"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-300 bg-white/80 p-2 text-zinc-700 backdrop-blur-sm transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 >
                   <ChevronRight className="size-5" />
                 </button>
@@ -200,7 +201,7 @@ function LightboxDialog({
 
           {/* ── Thumbnail dọc bên phải ── */}
           {items.length > 1 && (
-            <div className="flex w-[76px] shrink-0 flex-col gap-1.5 overflow-y-auto border-l border-zinc-800 bg-zinc-950 p-2">
+            <div className="flex w-[76px] shrink-0 flex-col gap-1.5 overflow-y-auto border-l border-zinc-200 bg-zinc-50 p-2 dark:border-zinc-800 dark:bg-zinc-950">
               {items.map((it, idx) => {
                 const thumb =
                   it.mediaType === "VIDEO" ? it.thumbnailUrl : it.publicUrl;
@@ -215,8 +216,8 @@ function LightboxDialog({
                     className={[
                       "relative aspect-square w-full shrink-0 overflow-hidden rounded-md border-2 transition",
                       idx === current
-                        ? "border-zinc-100"
-                        : "border-zinc-800 opacity-50 hover:opacity-90",
+                        ? "border-zinc-400 dark:border-zinc-100"
+                        : "border-zinc-300 opacity-50 hover:opacity-90 dark:border-zinc-800",
                     ].join(" ")}
                   >
                     {thumb ? (
@@ -226,8 +227,8 @@ function LightboxDialog({
                         className="size-full object-cover"
                       />
                     ) : (
-                      <div className="flex size-full items-center justify-center bg-zinc-800">
-                        <ImageIcon className="size-3.5 text-zinc-500" />
+                      <div className="flex size-full items-center justify-center bg-zinc-200 dark:bg-zinc-800">
+                        <ImageIcon className="size-3.5 text-zinc-500 dark:text-zinc-500" />
                       </div>
                     )}
                     {it.mediaType === "VIDEO" && (
@@ -245,7 +246,6 @@ function LightboxDialog({
     </Dialog>
   );
 }
-
 
 function SavePostDialog({
   open,
@@ -339,20 +339,22 @@ function SavePostDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="border border-zinc-700 bg-zinc-900 text-zinc-100 sm:max-w-sm"
+        className="border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-sm"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => e.stopPropagation()}
       >
         {step === "confirm" ? (
           <>
-            <DialogTitle className="text-zinc-50">Lưu bài viết?</DialogTitle>
-            <DialogDescription className="text-zinc-400">
+            <DialogTitle className="text-zinc-900 dark:text-zinc-50">
+              Lưu bài viết?
+            </DialogTitle>
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Bạn có muốn lưu bài viết này vào bộ sưu tập của mình không?
             </DialogDescription>
             <div className="mt-2 flex justify-end gap-2">
               <Button
                 variant="outline"
-                className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                className="border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:bg-zinc-800"
                 onClick={() => onOpenChange(false)}
               >
                 Huỷ
@@ -367,21 +369,21 @@ function SavePostDialog({
           </>
         ) : (
           <>
-            <DialogTitle className="text-zinc-50">
+            <DialogTitle className="text-zinc-900 dark:text-zinc-50">
               Chọn bộ sưu tập
             </DialogTitle>
-            <DialogDescription className="text-zinc-400">
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Chọn hoặc tạo mới bộ sưu tập để lưu bài viết vào.
             </DialogDescription>
 
             {/* Dropdown / list bộ sưu tập */}
             <div className="mt-1 max-h-56 space-y-1.5 overflow-y-auto pr-1">
               {loadingCollections ? (
-                <div className="flex items-center justify-center py-8 text-sm text-zinc-500">
+                <div className="flex items-center justify-center py-8 text-sm text-zinc-600 dark:text-zinc-500">
                   Đang tải...
                 </div>
               ) : collections.length === 0 ? (
-                <p className="py-4 text-center text-sm text-zinc-500">
+                <p className="py-4 text-center text-sm text-zinc-600 dark:text-zinc-500">
                   Chưa có bộ sưu tập nào.
                 </p>
               ) : (
@@ -393,15 +395,15 @@ function SavePostDialog({
                     className={[
                       "flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left text-sm transition",
                       selectedId === col.collectionId
-                        ? "border-zinc-100 bg-zinc-800 text-zinc-50"
-                        : "border-zinc-700 bg-zinc-950/60 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-800/60",
+                        ? "border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50"
+                        : "border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                     ].join(" ")}
                   >
                     <span className="flex-1 truncate font-medium">
                       {col.name}
                     </span>
                     {col.isDefault && (
-                      <span className="shrink-0 rounded-full border border-zinc-700 px-2 py-0.5 text-[10px] text-zinc-500">
+                      <span className="shrink-0 rounded-full border border-zinc-300 dark:border-zinc-700 px-2 py-0.5 text-[10px] text-zinc-600 dark:text-zinc-500">
                         Mặc định
                       </span>
                     )}
@@ -427,7 +429,7 @@ function SavePostDialog({
                     if (e.key === "Escape") setShowAddNew(false);
                   }}
                   placeholder="Tên bộ sưu tập..."
-                  className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
+                  className="flex-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
                 />
                 <Button
                   size="sm"
@@ -440,7 +442,7 @@ function SavePostDialog({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                  className="border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:bg-zinc-800"
                   onClick={() => {
                     setShowAddNew(false);
                     setNewName("");
@@ -453,17 +455,17 @@ function SavePostDialog({
               <button
                 type="button"
                 onClick={() => setShowAddNew(true)}
-                className="mt-1 flex w-full items-center gap-2 rounded-xl border border-dashed border-zinc-700 px-3 py-2.5 text-sm text-zinc-400 transition hover:border-zinc-500 hover:text-zinc-200"
+                className="mt-1 flex w-full items-center gap-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 px-3 py-2.5 text-sm text-zinc-600 dark:text-zinc-400 transition hover:border-zinc-400 dark:hover:border-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
               >
                 <span className="text-lg leading-none">+</span>
                 Tạo bộ sưu tập mới
               </button>
             )}
 
-            <div className="mt-2 flex justify-end gap-2 border-t border-zinc-800 pt-3">
+            <div className="mt-2 flex justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800 pt-3">
               <Button
                 variant="outline"
-                className="border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
+                className="border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:bg-zinc-800"
                 onClick={() => setStep("confirm")}
               >
                 Quay lại
@@ -510,21 +512,18 @@ function MediaGrid({
     const thumb = getThumb(item);
     return (
       <div
-        className={[
-          "relative overflow-hidden rounded-xl cursor-pointer group",
-          className,
-        ].join(" ")}
+        className={["relative overflow-hidden cursor-pointer group", className].join(" ")}
         onClick={(e) => onClickItem(index, e)}
       >
         {thumb ? (
           <img
             src={thumb}
             alt=""
-            className="size-full object-cover transition duration-200 group-hover:scale-[1.03]"
+            className="absolute inset-0 w-full h-full object-cover transition duration-200 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-zinc-900">
-            <div className="rounded-xl bg-zinc-800 p-4">
+          <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-zinc-900">
+            <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
               <Smartphone className="size-7 text-indigo-300" />
             </div>
           </div>
@@ -543,17 +542,17 @@ function MediaGrid({
 
   if (count === 0) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-        <div className="flex items-center justify-center bg-zinc-900">
-          <div className="rounded-xl bg-zinc-800 p-4">
+      <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <div className="flex items-center justify-center bg-white dark:bg-zinc-900 rounded-l-xl">
+          <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
             <Smartphone className="size-7 text-indigo-300" />
           </div>
         </div>
         <div className="grid grid-rows-2 gap-2 p-2">
-          <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+          <div className="flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900">
             <ImageIcon className="size-5 text-emerald-300" />
           </div>
-          <div className="flex items-center justify-center rounded-lg bg-zinc-900">
+          <div className="flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900">
             <ThumbsUp className="size-5 text-amber-300" />
           </div>
         </div>
@@ -563,32 +562,28 @@ function MediaGrid({
 
   if (count === 1) {
     return (
-      <div className="mb-4 h-[360px] overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-        <Cell item={items[0]} index={0} className="h-full w-full" />
+      <div className="mb-4 w-full aspect-[21/9] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="absolute inset-0 rounded-xl" />
       </div>
     );
   }
 
   if (count === 2) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 p-2">
-        <Cell item={items[0]} index={0} className="h-full" />
-        <Cell item={items[1]} index={1} className="h-full" />
+      <div className="mb-4 grid aspect-[21/9] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
+        <Cell item={items[1]} index={1} className="relative rounded-r-xl" />
       </div>
     );
   }
 
   if (count === 3) {
     return (
-      <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-        <Cell
-          item={items[0]}
-          index={0}
-          className="h-full rounded-none rounded-l-xl"
-        />
+      <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
         <div className="grid grid-rows-2 gap-2 p-2">
-          <Cell item={items[1]} index={1} className="h-full" />
-          <Cell item={items[2]} index={2} className="h-full" />
+          <Cell item={items[1]} index={1} className="relative rounded-xl" />
+          <Cell item={items[2]} index={2} className="relative rounded-xl" />
         </div>
       </div>
     );
@@ -596,21 +591,17 @@ function MediaGrid({
 
   const remaining = count - 3;
   return (
-    <div className="mb-4 grid h-[360px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-      <Cell
-        item={items[0]}
-        index={0}
-        className="h-full rounded-none rounded-l-xl"
-      />
+    <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+      <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
       <div className="grid grid-rows-2 gap-2 p-2">
-        <Cell item={items[1]} index={1} className="h-full" />
+        <Cell item={items[1]} index={1} className="relative rounded-xl" />
         <Cell
           item={items[2]}
           index={2}
-          className="h-full"
+          className="relative rounded-xl"
           extra={
             remaining > 0 ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-xl font-bold text-white">
+              <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-xl font-bold text-white rounded-xl">
                 +{remaining}
               </div>
             ) : null
@@ -637,9 +628,11 @@ export function PostCard({
 
   // Check if current user is the author of this post (to hide review button if own post)
   const currentUserId = user?.userId;
-  const postAuthorId = (post as any).authorInfo?.userId ?? (post as any).author?.userId;
+  const postAuthorId =
+    (post as any).authorInfo?.userId ?? (post as any).author?.userId;
   // Only show review button if NOT own post AND we have author info
-  const canShowReviewButton = postAuthorId && currentUserId && currentUserId !== postAuthorId;
+  const canShowReviewButton =
+    postAuthorId && currentUserId && currentUserId !== postAuthorId;
 
   // Review dialog
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
@@ -652,6 +645,11 @@ export function PostCard({
   const [reviewStats, setReviewStats] = useState<PostReviewStats | null>(null);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
+
+  const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
+  const [selectedReportReason, setSelectedReportReason] = useState<ReportReason>("SPAM");
+  const [reportDescription, setReportDescription] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
 
   // Share dialog
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
@@ -666,7 +664,9 @@ export function PostCard({
   );
   const [reactionCount, setReactionCount] = useState(post.likes ?? 0);
   const [topReactionEmoji, setTopReactionEmoji] = useState<string | null>(
-    post.topReaction ? reactionOptions.find(r => r.id === post.topReaction)?.emoji ?? null : null,
+    post.topReaction
+      ? (reactionOptions.find((r) => r.id === post.topReaction)?.emoji ?? null)
+      : null,
   );
   const [isReacting, setIsReacting] = useState(false);
 
@@ -684,7 +684,9 @@ export function PostCard({
     }
     // Set top reaction emoji from props
     if (post.topReaction) {
-      const emoji = reactionOptions.find(r => r.id === post.topReaction)?.emoji;
+      const emoji = reactionOptions.find(
+        (r) => r.id === post.topReaction,
+      )?.emoji;
       setTopReactionEmoji(emoji ?? null);
     }
   }, [post.currentUserReaction, post.topReaction]);
@@ -721,6 +723,25 @@ export function PostCard({
     setIsReviewDialogOpen(true);
   };
 
+  const handleOpenReportDialog = (e: MouseEvent) => {
+    stopBubbling(e);
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để báo cáo bài viết");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
+      return;
+    }
+
+    if (!canShowReviewButton || post.apiStatus !== "APPROVED") {
+      toast.error("Bạn không thể báo cáo bài viết này");
+      return;
+    }
+
+    setSelectedReportReason("SPAM");
+    setReportDescription("");
+    setIsReportDialogOpen(true);
+  };
+
   // Fetch reviews when dialog opens
   useEffect(() => {
     if (!isReviewDialogOpen) return;
@@ -748,6 +769,8 @@ export function PostCard({
   const handleSubmitReview = async () => {
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để đánh giá");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
       return;
     }
     if (selectedRating === 0) {
@@ -777,7 +800,35 @@ export function PostCard({
     }
   };
 
+  const handleSubmitReport = async () => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để báo cáo bài viết");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
+      return;
+    }
+
+    setReportSubmitting(true);
+    try {
+      await createReport(post.id, selectedReportReason, reportDescription.trim() || undefined);
+      toast.success("Đã gửi báo cáo. Quản trị viên sẽ xem xét sớm nhất có thể.");
+      setIsReportDialogOpen(false);
+      setReportDescription("");
+      setSelectedReportReason("SPAM");
+    } catch (error: any) {
+      toast.error(error?.message || "Gửi báo cáo thất bại");
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
   const handleOpenComments = (e: MouseEvent) => {
+    if (!isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để bình luận");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}#comments` });
+      navigate("/sign-in");
+      return;
+    }
     stopBubbling(e);
     navigate(`/post/${post.id}#comments`, {
       state: { focusCommentInput: true },
@@ -807,6 +858,8 @@ export function PostCard({
 
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để thả cảm xúc");
+      saveAuthRedirect({ type: "navigate", path: `/post/${post.id}` });
+      navigate("/sign-in");
       return;
     }
 
@@ -822,24 +875,28 @@ export function PostCard({
         if (res.success) {
           const newReaction = reactionType;
           setUserReaction(newReaction);
-          setReactionCount(res.data?.totalReactions ?? (reactionCount + 1));
+          setReactionCount(res.data?.totalReactions ?? reactionCount + 1);
           // Update top reaction emoji
-          setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
+          setTopReactionEmoji(
+            reactionOptions.find((r) => r.id === newReaction)?.emoji ?? null,
+          );
           onReactionChange?.(post.id, newReaction);
         }
       } else if (userReaction === reactionType) {
-        // Remove reaction (toggle off)
         console.log("[PostCard] Removing reaction");
         const res = await deleteReaction(post.id);
         console.log("[PostCard] Remove reaction response:", res);
         if (res.success) {
           setUserReaction(null);
           setReactionCount((prev) => Math.max(0, prev - 1));
-          // Fetch updated top reaction
           const reportRes = await getPostReaction(post.id);
           if (reportRes.success && reportRes.data) {
             if (reportRes.data.userReactionType) {
-              setTopReactionEmoji(reactionOptions.find(r => r.id === reportRes.data.userReactionType)?.emoji ?? null);
+              setTopReactionEmoji(
+                reactionOptions.find(
+                  (r) => r.id === reportRes.data.userReactionType,
+                )?.emoji ?? null,
+              );
             } else {
               setTopReactionEmoji(null);
             }
@@ -848,14 +905,21 @@ export function PostCard({
         }
       } else {
         // Update to different reaction
-        console.log("[PostCard] Updating reaction from", userReaction, "to", reactionType);
+        console.log(
+          "[PostCard] Updating reaction from",
+          userReaction,
+          "to",
+          reactionType,
+        );
         const res = await updateReaction(post.id, reactionType);
         console.log("[PostCard] Update reaction response:", res);
         if (res.success) {
           const newReaction = reactionType;
           setUserReaction(newReaction);
           setReactionCount(res.data?.totalReactions ?? reactionCount);
-          setTopReactionEmoji(reactionOptions.find(r => r.id === newReaction)?.emoji ?? null);
+          setTopReactionEmoji(
+            reactionOptions.find((r) => r.id === newReaction)?.emoji ?? null,
+          );
           onReactionChange?.(post.id, newReaction);
         }
       }
@@ -880,206 +944,217 @@ export function PostCard({
         : "Đang bán";
   const listingButtonClass =
     listingStatus === "sold"
-      ? "border-zinc-600 bg-zinc-800/80 text-zinc-300"
+      ? "border-zinc-300 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
       : listingStatus === "hidden"
         ? "border-amber-700/60 bg-amber-950/40 text-amber-200"
-        : "border-zinc-700 bg-zinc-950 text-zinc-100 hover:bg-zinc-800";
+        : "border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800";
 
-        function ShareDialog({
-          open,
-          onOpenChange,
-          shareUrl,
-          title = "Chia sẻ bài viết",
-        }: {
-          open: boolean;
-          onOpenChange: (open: boolean) => void;
-          shareUrl: string;
-          title?: string;
-        }) {
-          const [copied, setCopied] = useState(false);
-      
-          const shareApps = [
-            {
-              name: "Nhúng",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M8.7 15.9L4.8 12l3.9-3.9c.39-.39.39-1.01 0-1.4-.39-.39-1.01-.39-1.4 0l-4.59 4.59c-.39.39-.39 1.02 0 1.41l4.59 4.6c.39.39 1.01.39 1.4 0 .39-.39.39-1.01 0-1.41zm6.6 0l3.9-3.9-3.9-3.9c-.39-.39-.39-1.01 0-1.4.39-.39 1.01-.39 1.4 0l4.59 4.59c.39.39.39 1.02 0 1.41l-4.59 4.6c-.39.39-1.01.39-1.4 0-.39-.39-.39-1.01 0-1.41z" />
-                </svg>
-              ),
-              bg: "bg-zinc-700",
-              action: () => {
-                navigator.clipboard.writeText(
-                  `<iframe src="${shareUrl}" width="560" height="315" frameborder="0" allowfullscreen></iframe>`,
-                );
-                toast.success("Đã sao chép mã nhúng");
-              },
-            },
-            {
-              name: "Facebook",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-              ),
-              bg: "bg-[#1877F2]",
-              action: () =>
-                window.open(
-                  `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "Tin nhắn",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
-                </svg>
-              ),
-              bg: "bg-gradient-to-br from-purple-500 to-blue-500",
-              action: () =>
-                window.open(`sms:?body=${encodeURIComponent(shareUrl)}`, "_blank"),
-            },
-            {
-              name: "WhatsApp",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
-              ),
-              bg: "bg-[#25D366]",
-              action: () =>
-                window.open(
-                  `https://wa.me/?text=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "X",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.264 5.633zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              ),
-              bg: "bg-black",
-              action: () =>
-                window.open(
-                  `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "Telegram",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
-                </svg>
-              ),
-              bg: "bg-[#26A5E4]",
-              action: () =>
-                window.open(
-                  `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}`,
-                  "_blank",
-                ),
-            },
-            {
-              name: "Email",
-              icon: (
-                <svg viewBox="0 0 24 24" className="size-6 fill-current">
-                  <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-                </svg>
-              ),
-              bg: "bg-zinc-600",
-              action: () =>
-                window.open(
-                  `mailto:?subject=Chia sẻ bài viết&body=${encodeURIComponent(shareUrl)}`,
-                ),
-            },
-          ];
-      
-          const handleCopy = async () => {
-            try {
-              await navigator.clipboard.writeText(shareUrl);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            } catch {}
-          };
-      
-          return (
-            <Dialog open={open} onOpenChange={onOpenChange}>
-              <DialogContent className="border border-zinc-700 bg-zinc-900 text-zinc-100 sm:max-w-md">
-                <DialogTitle className="text-center text-zinc-50">
-                  {title}
-                </DialogTitle>
-                <DialogDescription className="sr-only">
-                  Chọn cách chia sẻ
-                </DialogDescription>
-      
-                {/* App icons row */}
-                <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700">
-                  {shareApps.map((app) => (
-                    <button
-                      key={app.name}
-                      type="button"
-                      onClick={() => {
-                        app.action();
-                      }}
-                      className="flex shrink-0 flex-col items-center gap-2"
-                    >
-                      <div
-                        className={`grid size-12 place-items-center rounded-full text-white transition hover:opacity-80 ${app.bg}`}
-                      >
-                        {app.icon}
-                      </div>
-                      <span className="text-[11px] text-zinc-400">{app.name}</span>
-                    </button>
-                  ))}
-                </div>
-      
-                <div className="my-1 h-px bg-zinc-800" />
-      
-                {/* Copy link row */}
-                <div className="flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-950/70 p-3">
-                  <p className="min-w-0 flex-1 truncate text-sm text-zinc-300">
-                    {shareUrl}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className={[
-                      "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
-                      copied
-                        ? "bg-emerald-600 text-white"
-                        : "bg-zinc-700 text-zinc-200 hover:bg-zinc-600",
-                    ].join(" ")}
-                  >
-                    {copied ? "Đã sao chép!" : "Sao chép"}
-                  </button>
-                </div>
-              </DialogContent>
-            </Dialog>
+  function ShareDialog({
+    open,
+    onOpenChange,
+    shareUrl,
+    title = "Chia sẻ bài viết",
+  }: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    shareUrl: string;
+    title?: string;
+  }) {
+    const [copied, setCopied] = useState(false);
+
+    const shareApps = [
+      {
+        name: "Nhúng",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M8.7 15.9L4.8 12l3.9-3.9c.39-.39.39-1.01 0-1.4-.39-.39-1.01-.39-1.4 0l-4.59 4.59c-.39.39-.39 1.02 0 1.41l4.59 4.6c.39.39 1.01.39 1.4 0 .39-.39.39-1.01 0-1.41zm6.6 0l3.9-3.9-3.9-3.9c-.39-.39-.39-1.01 0-1.4.39-.39 1.01-.39 1.4 0l4.59 4.59c.39.39.39 1.02 0 1.41l-4.59 4.6c-.39.39-1.01.39-1.4 0-.39-.39-.39-1.01 0-1.41z" />
+          </svg>
+        ),
+        bg: "bg-zinc-200 dark:bg-zinc-700",
+        action: () => {
+          navigator.clipboard.writeText(
+            `<iframe src="${shareUrl}" width="560" height="315" frameborder="0" allowfullscreen></iframe>`,
           );
-        }
-      
+          toast.success("Đã sao chép mã nhúng");
+        },
+      },
+      {
+        name: "Facebook",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+          </svg>
+        ),
+        bg: "bg-[#1877F2]",
+        action: () =>
+          window.open(
+            `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "Tin nhắn",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+          </svg>
+        ),
+        bg: "bg-gradient-to-br from-purple-500 to-blue-500",
+        action: () =>
+          window.open(`sms:?body=${encodeURIComponent(shareUrl)}`, "_blank"),
+      },
+      {
+        name: "WhatsApp",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg>
+        ),
+        bg: "bg-[#25D366]",
+        action: () =>
+          window.open(
+            `https://wa.me/?text=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "X",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.264 5.633zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        ),
+        bg: "bg-black",
+        action: () =>
+          window.open(
+            `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "Telegram",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+          </svg>
+        ),
+        bg: "bg-[#26A5E4]",
+        action: () =>
+          window.open(
+            `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}`,
+            "_blank",
+          ),
+      },
+      {
+        name: "Email",
+        icon: (
+          <svg viewBox="0 0 24 24" className="size-6 fill-current">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+          </svg>
+        ),
+        bg: "bg-zinc-600",
+        action: () =>
+          window.open(
+            `mailto:?subject=Chia sẻ bài viết&body=${encodeURIComponent(shareUrl)}`,
+          ),
+      },
+    ];
+
+    const handleCopy = async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {}
+    };
+
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-md">
+          <DialogTitle className="text-center text-zinc-900 dark:text-zinc-50">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Chọn cách chia sẻ
+          </DialogDescription>
+
+          {/* App icons row */}
+          <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-300 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700">
+            {shareApps.map((app) => (
+              <button
+                key={app.name}
+                type="button"
+                onClick={() => {
+                  app.action();
+                }}
+                className="flex shrink-0 flex-col items-center gap-2"
+              >
+                <div
+                  className={`grid size-12 place-items-center rounded-full text-white transition hover:opacity-80 ${app.bg}`}
+                >
+                  {app.icon}
+                </div>
+                <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                  {app.name}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
+
+          {/* Copy link row */}
+          <div className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3">
+            <p className="min-w-0 flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
+              {shareUrl}
+            </p>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={[
+                "shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+                copied
+                  ? "bg-emerald-600 text-white"
+                  : "bg-zinc-200 dark:bg-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-600",
+              ].join(" ")}
+            >
+              {copied ? "Đã sao chép!" : "Sao chép"}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <>
       <article
-        className="w-full rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,0.8)] transition-colors hover:border-zinc-700"
+        className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-[0_12px_30px_-22px_rgba(0,0,0,0.8)] transition-colors hover:border-zinc-300 dark:hover:border-zinc-700"
         role="article"
       >
         {/* Header */}
         <header className="mb-3 flex items-center gap-3">
-          <Avatar className="size-8 border border-zinc-700/80 shrink-0">
+          <Avatar
+            className="size-8 border border-zinc-200 dark:border-zinc-700 shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (post.authorInfo?.userId) {
+                navigate(`/user/${post.authorInfo.userId}`);
+              }
+            }}
+          >
             {post.avatarSrc ? (
               <AvatarImage src={post.avatarSrc} alt={post.author} />
             ) : null}
             <AvatarFallback>{post.avatarFallback}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-zinc-100">
+            <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {post.community}
             </p>
-            <p className="text-xs text-zinc-400">Hà Nội • {post.time}</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              Hà Nội • {post.time}
+            </p>
           </div>
 
           {/* Right actions group */}
@@ -1108,7 +1183,7 @@ export function PostCard({
                       e.stopPropagation();
                       navigate(`/post/${post.id}`);
                     }}
-                    className="rounded-full border border-zinc-700 bg-zinc-950 p-2 text-zinc-400 transition hover:border-zinc-500 hover:bg-zinc-800 hover:text-zinc-100"
+                    className="rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-zinc-600 dark:text-zinc-400 transition hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
                     aria-label="Xem chi tiết bài đăng"
                   >
                     <Eye className="size-4" />
@@ -1116,7 +1191,7 @@ export function PostCard({
                 </TooltipTrigger>
                 <TooltipContent
                   side="bottom"
-                  className="border-zinc-700 bg-zinc-800 text-zinc-100"
+                  className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
                 >
                   <span>Xem chi tiết bài đăng</span>
                 </TooltipContent>
@@ -1125,10 +1200,9 @@ export function PostCard({
 
             <Button
               variant="outline"
-              className={[
-                "rounded-full px-4 text-xs",
-                listingButtonClass,
-              ].join(" ")}
+              className={["rounded-full px-4 text-xs", listingButtonClass].join(
+                " ",
+              )}
               onClick={stopBubbling}
             >
               {listingLabel}
@@ -1145,7 +1219,7 @@ export function PostCard({
                 <p className="text-xs font-semibold uppercase tracking-wide text-red-400">
                   Lý do bị từ chối
                 </p>
-                <p className="mt-1 text-sm text-zinc-300">
+                <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
                   {post.rejectedReason}
                 </p>
               </div>
@@ -1154,42 +1228,50 @@ export function PostCard({
         )}
 
         {/* Title */}
-        <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-50">
+        <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-900 dark:text-zinc-50">
           {post.title}
         </h2>
 
         {/* Dynamic media grid */}
-        <MediaGrid items={mediaItems} onClickItem={handleClickMediaItem} />
+        {mediaItems.length > 0 && (
+          <MediaGrid items={mediaItems} onClickItem={handleClickMediaItem} />
+        )}
 
         {/* Price */}
-        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-2xl font-semibold text-emerald-400">
-            {post.price}
-          </span>
-          <span className="text-sm text-zinc-500 line-through">
-            {post.oldPrice}
-          </span>
-          {post.conditionBadges.map((badge) => (
-            <span
-              key={badge}
-              className="rounded-full bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-300"
-            >
-              {badge}
+        {post.price && (
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-2xl font-semibold text-emerald-400">
+              {post.price}
             </span>
-          ))}
-        </div>
+            {post.oldPrice && (
+              <span className="text-sm text-zinc-600 dark:text-zinc-500 line-through">
+                {post.oldPrice}
+              </span>
+            )}
+            {post.conditionBadges.map((badge) => (
+              <span
+                key={badge}
+                className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
+              >
+                {badge}
+              </span>
+            ))}
+          </div>
+        )}
 
-        <p className="mb-2 text-sm leading-relaxed text-zinc-200">
-          {post.description}
+        <p className="mb-2 text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap">
+          {post.description.replace(/\\n/g, "\n")}
         </p>
-        <p className="mb-4 text-xs text-zinc-400">Địa điểm: {post.location}</p>
+        <p className="mb-4 text-xs text-zinc-600 dark:text-zinc-400">
+          Địa điểm: {post.location}
+        </p>
 
         {/* Tags */}
         <div className="mb-4 flex flex-wrap gap-2">
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200"
+              className="rounded-full border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs text-zinc-800 dark:text-zinc-200"
             >
               {tag}
             </span>
@@ -1201,14 +1283,14 @@ export function PostCard({
           {/* Reaction picker */}
           <div className="relative">
             {showReactionPicker && (
-              <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 p-1.5 shadow-xl">
+              <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1.5 shadow-xl">
                 {reactionOptions.map((reaction) => (
                   <button
                     key={reaction.id}
                     type="button"
                     title={reaction.label}
                     onClick={(e) => handleSelectReaction(e, reaction.id)}
-                    className="grid size-8 place-items-center rounded-full text-lg transition hover:bg-zinc-800"
+                    className="grid size-8 place-items-center rounded-full text-lg transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
                   >
                     {reaction.emoji}
                   </button>
@@ -1222,13 +1304,22 @@ export function PostCard({
             type="button"
             onClick={(e) => {
               stopBubbling(e);
+              if (!isAuthenticated) {
+                toast.error("Vui lòng đăng nhập để thả cảm xúc");
+                saveAuthRedirect({
+                  type: "navigate",
+                  path: `/post/${post.id}`,
+                });
+                navigate("/sign-in");
+                return;
+              }
               setShowReactionPicker((p) => !p);
             }}
             className={[
-              "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-all duration-150",
+              "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-150",
               userReaction
-                ? "border-blue-500/40 bg-blue-500/10 text-blue-300 shadow-sm shadow-blue-900/30"
-                : "border-zinc-700/60 bg-zinc-900 text-zinc-400 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300",
+                ? "border-blue-500/40 bg-blue-500/10 font-semibold text-zinc-900 shadow-sm shadow-blue-900/30 dark:border-blue-500/40 dark:bg-blue-500/10 dark:font-semibold dark:text-blue-300 dark:shadow-blue-900/30"
+                : "border-zinc-300 bg-white font-normal text-zinc-900 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100",
             ].join(" ")}
           >
             {userReaction ? (
@@ -1238,20 +1329,22 @@ export function PostCard({
             ) : topReactionEmoji ? (
               <span className="text-sm leading-none">{topReactionEmoji}</span>
             ) : (
-              <ThumbsUp className="size-3.5 text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+              <ThumbsUp className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
             )}
-            <span className="tabular-nums text-[11px]">{reactionCount} cảm xúc</span>
+            <span className="tabular-nums text-[11px]">
+              {reactionCount} cảm xúc
+            </span>
           </button>
 
           {/* Comment button */}
           <button
             type="button"
             onClick={handleOpenComments}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
           >
-            <MessageCircle className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <MessageCircle className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
             <span className="tabular-nums">{post.commentCount ?? 0}</span>
-            <span className="hidden text-[11px] text-zinc-600 group-hover:text-blue-400/60 sm:inline">
+            <span className="hidden text-[11px] text-zinc-600 group-hover:text-zinc-900 sm:inline">
               bình luận
             </span>
           </button>
@@ -1260,25 +1353,108 @@ export function PostCard({
           <button
             type="button"
             onClick={handleOpenShareDialog}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
           >
-            <Share2 className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
+            <Share2 className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
             <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
           </button>
 
-          {/* Trust review button - only show if not own post */}
-          {canShowReviewButton && (
+          {/* Report button - only show if not own post */}
+          {canShowReviewButton && post.apiStatus === "APPROVED" && (
             <button
               type="button"
-              onClick={handleOpenReviewDialog}
-              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900 px-4 text-sm font-medium text-zinc-400 transition-all duration-150 hover:border-blue-600/40 hover:bg-blue-500/10 hover:text-blue-300"
+              onClick={handleOpenReportDialog}
+              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-red-400 hover:bg-red-50 hover:text-red-700 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300"
             >
-              <ShieldCheck className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-blue-400" />
-              <span className=" text-[11px] hidden sm:inline">Đánh giá & uy tín</span>
+              <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-red-700 dark:group-hover:text-red-300" />
+              <span className="text-[11px] hidden sm:inline">
+                Báo cáo bài viết
+              </span>
             </button>
           )}
-
         </footer>
+
+        <Dialog
+          open={isReportDialogOpen}
+          onOpenChange={setIsReportDialogOpen}
+        >
+          <DialogContent
+            className="sm:max-w-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <DialogTitle className="text-zinc-900 dark:text-zinc-100">
+              Báo cáo bài viết
+            </DialogTitle>
+            <DialogDescription className="text-zinc-600 dark:text-zinc-400">
+              Chỉ báo cáo khi bài viết có dấu hiệu vi phạm. Báo cáo sẽ được chuyển tới quản trị viên để xem xét.
+            </DialogDescription>
+
+            <div className="space-y-3 pt-2">
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  Chọn lý do báo cáo
+                </p>
+                <div className="grid gap-2">
+                  {REPORT_REASONS.map((reason) => {
+                    const isActive = selectedReportReason === reason.value;
+                    return (
+                      <button
+                        key={reason.value}
+                        type="button"
+                        onClick={() => setSelectedReportReason(reason.value)}
+                        className={[
+                          "rounded-xl border px-3 py-2 text-left text-sm transition",
+                          isActive
+                            ? "border-red-300 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300"
+                            : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800",
+                        ].join(" ")}
+                      >
+                        {reason.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                  Mô tả thêm
+                </p>
+                <Textarea
+                  placeholder="Mô tả ngắn gọn lý do bạn cho rằng bài viết này vi phạm..."
+                  className="min-h-28 resize-none border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-500"
+                  value={reportDescription}
+                  onChange={(e) => setReportDescription(e.target.value)}
+                  maxLength={1000}
+                />
+                <p className="mt-1 text-right text-[11px] text-zinc-600 dark:text-zinc-500">
+                  {reportDescription.length}/1000
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                Mỗi người chỉ có thể báo cáo một lần cho mỗi bài viết. Khi đủ 3 báo cáo từ 3 người khác nhau, bài viết sẽ bị ẩn tạm thời để chờ admin xử lý.
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <Button
+                variant="outline"
+                className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                onClick={() => setIsReportDialogOpen(false)}
+              >
+                Huỷ
+              </Button>
+              <Button
+                className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600"
+                onClick={handleSubmitReport}
+                disabled={reportSubmitting}
+              >
+                {reportSubmitting ? "Đang gửi..." : "Gửi báo cáo"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* ── Review Dialog ─────────────────────────────────────────────── */}
         <Dialog
@@ -1290,32 +1466,37 @@ export function PostCard({
         >
           <DialogContent
             showCloseButton={false}
-            className="max-w-[820px] gap-0 overflow-hidden border border-zinc-700 bg-zinc-900 p-0 text-zinc-100 sm:max-w-[820px]"
+            className="max-w-[820px] gap-0 overflow-hidden border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0 text-zinc-900 dark:text-zinc-100 sm:max-w-[820px]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="border-b border-zinc-800 p-4">
+            <div className="border-b border-zinc-200 dark:border-zinc-800 p-4">
               <div className="flex items-center gap-3">
-                <Avatar className="size-10 border border-zinc-700">
+                <Avatar className="size-10 border border-zinc-300 dark:border-zinc-700">
                   <AvatarImage
-                    src={(post as any).authorInfo?.avatarUrl || "https://i.pravatar.cc/100?img=15"}
+                    src={
+                      (post as any).authorInfo?.avatarUrl ||
+                      "https://i.pravatar.cc/100?img=15"
+                    }
                     alt={(post as any).authorInfo?.fullName || "User"}
                   />
                   <AvatarFallback>
-                    {((post as any).authorInfo?.fullName || "UN").slice(0, 2).toUpperCase()}
+                    {((post as any).authorInfo?.fullName || "UN")
+                      .slice(0, 2)
+                      .toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-100">
+                  <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                     {(post as any).authorInfo?.fullName || "Người dùng"}
                   </p>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-500 dark:text-zinc-400">
                     Đánh giá & uy tín người bán
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsReviewDialogOpen(false)}
-                  className="ml-auto rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
+                  className="ml-auto rounded-lg p-2 text-zinc-600 dark:text-zinc-400 transition hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-800 dark:hover:text-zinc-200"
                   aria-label="Đóng"
                 >
                   <X className="size-4" />
@@ -1329,8 +1510,8 @@ export function PostCard({
                   className={[
                     "rounded-lg border px-3 py-1.5 text-sm transition",
                     activeReviewTab === "write"
-                      ? "border-zinc-100 bg-zinc-100 text-zinc-900"
-                      : "border-zinc-700 text-zinc-300 hover:bg-zinc-800",
+                      ? "border-zinc-200 bg-zinc-100 text-zinc-900"
+                      : "border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                   ].join(" ")}
                 >
                   Viết đánh giá
@@ -1341,8 +1522,8 @@ export function PostCard({
                   className={[
                     "rounded-lg border px-3 py-1.5 text-sm transition",
                     activeReviewTab === "view"
-                      ? "border-zinc-100 bg-zinc-100 text-zinc-900"
-                      : "border-zinc-700 text-zinc-300 hover:bg-zinc-800",
+                      ? "border-zinc-200 bg-zinc-100 text-zinc-900"
+                      : "border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                   ].join(" ")}
                 >
                   Xem đánh giá ({reviewStats?.totalReviews ?? reviews.length})
@@ -1353,7 +1534,7 @@ export function PostCard({
             {activeReviewTab === "write" ? (
               <div className="space-y-4 p-4">
                 <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">
+                  <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     Bạn đánh giá bài viết này thế nào?
                   </p>
                   <div className="flex items-center gap-2">
@@ -1362,14 +1543,14 @@ export function PostCard({
                         key={value}
                         type="button"
                         onClick={() => setSelectedRating(value)}
-                        className="rounded-md border border-zinc-700 p-1.5 transition hover:bg-zinc-800"
+                        className="rounded-md border border-zinc-200 dark:border-zinc-700 p-1.5 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
                       >
                         <Star
                           className={[
                             "size-6",
                             selectedRating >= value
                               ? "fill-amber-300 text-amber-300"
-                              : "text-zinc-500",
+                              : "text-zinc-500 dark:text-zinc-500",
                           ].join(" ")}
                         />
                       </button>
@@ -1378,25 +1559,25 @@ export function PostCard({
                 </div>
 
                 <div>
-                  <p className="mb-2 text-sm font-medium text-zinc-100">
+                  <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     Nhận xét chi tiết
                   </p>
                   <Textarea
                     placeholder="Chia sẻ trải nghiệm của bạn với người bán này..."
-                    className="min-h-28 resize-none border-zinc-700 bg-zinc-950 text-zinc-100 placeholder:text-zinc-500"
+                    className="min-h-28 resize-none border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500 dark:placeholder:text-zinc-500"
                     value={reviewComment}
                     onChange={(e) => setReviewComment(e.target.value)}
                     maxLength={500}
                   />
-                  <p className="mt-1 text-right text-[11px] text-zinc-500">
+                  <p className="mt-1 text-right text-[11px] text-zinc-600 dark:text-zinc-500">
                     {reviewComment.length}/500
                   </p>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 border-t border-zinc-800 pt-4">
+                <div className="flex items-center justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800 pt-4">
                   <Button
                     variant="outline"
-                    className="border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
+                    className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                     onClick={() => setIsReviewDialogOpen(false)}
                   >
                     Huỷ
@@ -1413,39 +1594,46 @@ export function PostCard({
             ) : (
               <div className="max-h-[440px] space-y-3 overflow-y-auto p-4">
                 {reviewLoading ? (
-                  <div className="flex items-center justify-center py-8 text-sm text-zinc-500">
+                  <div className="flex items-center justify-center py-8 text-sm text-zinc-600 dark:text-zinc-500">
                     Đang tải đánh giá...
                   </div>
                 ) : reviews.length === 0 ? (
-                  <div className="py-8 text-center text-sm text-zinc-500">
+                  <div className="py-8 text-center text-sm text-zinc-600 dark:text-zinc-500">
                     Chưa có đánh giá nào cho bài viết này.
                   </div>
                 ) : (
                   reviews.map((review) => (
                     <article
                       key={review.reviewId}
-                      className="rounded-xl border border-zinc-800 bg-zinc-950/80 p-3"
+                      className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3"
                     >
                       <div className="mb-2 flex items-start gap-2.5">
-                        <Avatar className="size-8 border border-zinc-700">
+                        <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700">
                           <AvatarImage
-                            src={review.user?.avatarUrl || "https://i.pravatar.cc/80"}
+                            src={
+                              review.user?.avatarUrl ||
+                              "https://i.pravatar.cc/80"
+                            }
                             alt={review.user?.fullName}
                           />
                           <AvatarFallback>
-                            {review.user?.fullName?.slice(0, 2).toUpperCase() || "UN"}
+                            {review.user?.fullName?.slice(0, 2).toUpperCase() ||
+                              "UN"}
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-zinc-100">
+                          <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                             {review.user?.fullName || "Người dùng"}
                           </p>
-                          <p className="text-xs text-zinc-500">
-                            {new Date(review.createdAt).toLocaleDateString("vi-VN", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                            })}
+                          <p className="text-xs text-zinc-600 dark:text-zinc-500">
+                            {new Date(review.createdAt).toLocaleDateString(
+                              "vi-VN",
+                              {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                              },
+                            )}
                           </p>
                         </div>
                       </div>
@@ -1457,12 +1645,12 @@ export function PostCard({
                               "size-4",
                               review.rating >= value
                                 ? "fill-amber-300 text-amber-300"
-                                : "text-zinc-600",
+                                : "text-zinc-500",
                             ].join(" ")}
                           />
                         ))}
                       </div>
-                      <p className="text-sm leading-6 text-zinc-200">
+                      <p className="text-sm leading-6 text-zinc-800 dark:text-zinc-200">
                         {review.comment || "Không có nhận xét."}
                       </p>
                     </article>
@@ -1472,7 +1660,6 @@ export function PostCard({
             )}
           </DialogContent>
         </Dialog>
-
 
         <ShareDialog
           open={isShareDialogOpen}
@@ -1487,7 +1674,6 @@ export function PostCard({
           postId={post.id}
         />
       </article>
-
 
       <LightboxDialog
         open={lightboxOpen}

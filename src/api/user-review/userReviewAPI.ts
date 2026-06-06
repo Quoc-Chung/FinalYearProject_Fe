@@ -107,3 +107,55 @@ export async function getMyReviews(
     },
   };
 }
+
+/**
+ * Lấy danh sách đánh giá của một user
+ * GET /api/user-reviews/user/{userId}
+ */
+export async function getUserReviews(
+  userId: number,
+  page: number = 1,
+  size: number = 10,
+  config?: AxiosRequestConfig,
+): Promise<PaginatedReviews> {
+  const response = await axiosInstance.get<BackendApiResponse<ReviewResponse[]>>(
+    `/user-reviews/user/${userId}`,
+    { ...config, params: { page, size } },
+  );
+  const raw = response.data;
+  const pageInfo = raw.page as {
+    totalPages?: number;
+    has_next?: boolean;
+    has_previous?: boolean;
+    current_page?: number;
+    totalElements?: number;
+  } | null;
+  return {
+    data: unwrapList(raw),
+    page: {
+      totalPages: pageInfo?.totalPages ?? 1,
+      hasNext: pageInfo?.has_next ?? false,
+      hasPrevious: pageInfo?.has_previous ?? false,
+      currentPage: pageInfo?.current_page ?? page,
+      totalElements: pageInfo?.totalElements ?? 0,
+    },
+  };
+}
+
+/**
+ * Kiểm tra xem user hiện tại có transaction với user khác không
+ * GET /api/user-reviews/has-transaction/{userId}
+ */
+export async function hasTransactionWithUser(
+  userId: number,
+  config?: AxiosRequestConfig,
+): Promise<boolean> {
+  const response = await axiosInstance.get<BackendApiResponse<boolean[]>>(
+    `/user-reviews/has-transaction/${userId}`,
+    config,
+  );
+  const raw = response.data;
+  const first = raw.data[0];
+  if (Array.isArray(first)) return (first as boolean[])[0] ?? false;
+  return (first as boolean) ?? false;
+}

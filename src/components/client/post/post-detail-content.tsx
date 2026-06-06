@@ -185,36 +185,36 @@ export function PostDetailContent({
     <section className="w-full max-w-[820px] space-y-4 pb-4">
       <Button
         variant="ghost"
-        className="rounded-full text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+        className="rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         onClick={() => navigate("/")}
       >
         <ArrowLeft className="size-4" />
         Quay lại Home
       </Button>
 
-      <article className="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
+      <article className="rounded-2xl border border-zinc-200 bg-white/90 p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
         <header className="mb-3 flex items-center gap-3">
-          <Avatar className="size-8 border border-zinc-700/80">
+          <Avatar className="size-8 border border-zinc-200 dark:border-zinc-700/80">
             {post.avatarSrc ? <AvatarImage src={post.avatarSrc} alt={post.author} /> : null}
             <AvatarFallback>{post.avatarFallback}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-zinc-100">{post.community}</p>
-            <p className="text-xs text-zinc-400">Hà Nội • {post.time}</p>
+            <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{post.community}</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">Hà Nội • {post.time}</p>
           </div>
           <Button
             variant="outline"
-            className="ml-auto rounded-full border-zinc-700 bg-zinc-950 px-4 text-xs text-zinc-100 hover:bg-zinc-800"
+            className="ml-auto rounded-full border-zinc-300 bg-white px-4 text-xs text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
           >
             Đang bán
           </Button>
         </header>
 
-        <h1 className="mb-3 text-[24px] leading-[1.35] font-semibold text-zinc-50">
+        <h1 className="mb-3 text-[24px] leading-[1.35] font-semibold text-zinc-900 dark:text-zinc-50">
           {post.title}
         </h1>
 
-        <div className="mb-4 grid h-[420px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+        <div className="mb-4 grid h-[420px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
           {post.images && post.images.length > 0 ? (
             <>
               <div className="relative h-full overflow-hidden rounded-xl">
@@ -288,26 +288,26 @@ export function PostDetailContent({
         </div>
 
         <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-2xl font-semibold text-emerald-400">{post.price}</span>
-          <span className="text-sm text-zinc-500 line-through">{post.oldPrice}</span>
+          <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">{post.price}</span>
+          <span className="text-sm text-zinc-500 line-through dark:text-zinc-500">{post.oldPrice}</span>
           {post.conditionBadges.map((badge) => (
             <span
               key={badge}
-              className="rounded-full bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-300"
+              className="rounded-full border border-zinc-200 bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
             >
               {badge}
             </span>
           ))}
         </div>
 
-        <p className="mb-2 text-sm leading-relaxed text-zinc-200">{post.description}</p>
-        <p className="mb-4 text-xs text-zinc-400">Địa điểm: {post.location}</p>
+        <p className="mb-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap">{post.description?.replace(/\\n/g, '\n')}</p>
+        <p className="mb-4 text-xs text-zinc-500 dark:text-zinc-400">Địa điểm: {post.location}</p>
 
         <div className=" flex flex-wrap gap-2">
           {post.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200"
+              className="rounded-full border border-zinc-300 bg-zinc-100 px-2.5 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
             >
               {tag}
             </span>
@@ -315,18 +315,18 @@ export function PostDetailContent({
         </div>
 
         {/* Action buttons */}
-        <footer className="flex flex-wrap items-center gap-2 pt-4  border-zinc-800 mt-4">
+        <footer className="flex flex-wrap items-center gap-2 pt-4  border-zinc-200 mt-4 dark:border-zinc-800">
           {/* Reaction picker */}
           <div className="relative">
             {showReactionPicker && (
-              <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-700 bg-zinc-900 p-1.5 shadow-xl">
+              <div className="absolute bottom-[calc(100%+8px)] left-0 z-20 flex items-center gap-1 rounded-full border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                 {reactionOptions.map((reaction) => (
                   <button
                     key={reaction.id}
                     type="button"
                     title={reaction.label}
                     onClick={(e) => handleSelectReaction(e, reaction.id)}
-                    className="grid size-9 place-items-center rounded-full text-xl transition hover:bg-zinc-800"
+                    className="grid size-9 place-items-center rounded-full text-xl transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
                   >
                     {reaction.emoji}
                   </button>
@@ -340,10 +340,10 @@ export function PostDetailContent({
 
         {/* Reaction Panel */}
         {showReactionPanel && reactionReport && (
-          <div className="mt-4 rounded-xl border border-zinc-700 bg-zinc-900 p-4">
+          <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-medium text-zinc-200">Cảm xúc bài viết</h3>
-              <span className="text-xs text-zinc-400">{reactionCount} lượt</span>
+              <h3 className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Cảm xúc bài viết</h3>
+              <span className="text-xs text-zinc-500 dark:text-zinc-400">{reactionCount} lượt</span>
             </div>
 
             {/* Reaction breakdown */}
@@ -353,11 +353,11 @@ export function PostDetailContent({
                 return (
                   <div
                     key={reaction.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/50 px-3 py-1.5"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 dark:border-zinc-700 dark:bg-zinc-800/50"
                   >
                     <span className="text-sm">{reaction.emoji}</span>
-                    <span className="text-xs text-zinc-300">{reaction.label}</span>
-                    <span className="text-xs font-medium text-zinc-400">({count})</span>
+                    <span className="text-xs text-zinc-700 dark:text-zinc-300">{reaction.label}</span>
+                    <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">({count})</span>
                   </div>
                 )
               })}
@@ -382,13 +382,13 @@ export function PostDetailContent({
                   <div key={reaction.id}>
                     <div className="mb-2 flex items-center gap-2">
                       <span className="text-sm">{reaction.emoji}</span>
-                      <span className="text-xs text-zinc-400">{reaction.label}</span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">{reaction.label}</span>
                     </div>
                     <div className="grid gap-2">
                       {users.map((user) => (
                         <div
                           key={user.userId}
-                          className="flex items-center gap-3 rounded-lg bg-zinc-800/50 p-2"
+                          className="flex items-center gap-3 rounded-lg border border-zinc-100 bg-zinc-50 p-2 dark:border-zinc-700 dark:bg-zinc-800/50"
                         >
                           <Avatar className="size-8">
                             {user.avatarUrl ? (
@@ -399,10 +399,10 @@ export function PostDetailContent({
                             </AvatarFallback>
                           </Avatar>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-zinc-200 truncate">
+                            <p className="text-sm font-medium text-zinc-800 truncate dark:text-zinc-200">
                               {user.fullName}
                             </p>
-                            <div className="flex items-center gap-2 text-xs text-zinc-500">
+                            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-500">
                               {user.province && (
                                 <span className="flex items-center gap-1">
                                   <MapPin className="size-3" />
@@ -410,7 +410,7 @@ export function PostDetailContent({
                                 </span>
                               )}
                               {user.trustScore > 0 && (
-                                <span className="text-emerald-400">
+                                <span className="text-emerald-600 dark:text-emerald-400">
                                   Độ tin cậy: {user.trustScore}%
                                 </span>
                               )}

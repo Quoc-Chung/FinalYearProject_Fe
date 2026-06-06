@@ -88,6 +88,15 @@ const notificationSlice = createSlice({
         state.unreadCount += 1;
       }
     },
+    addAdminNotification: (state, action: PayloadAction<Notification>) => {
+      const exists = state.notifications.some(
+        (n) => n.notificationId === action.payload.notificationId,
+      );
+      if (!exists) {
+        state.notifications.unshift(action.payload);
+        state.unreadCount += 1;
+      }
+    },
     setUnreadCount: (state, action: PayloadAction<number>) => {
       state.unreadCount = action.payload;
     },
@@ -158,6 +167,6 @@ const notificationSlice = createSlice({
   },
 });
 
-export const { addNotification, setUnreadCount, clearNotifications } =
+export const { addNotification, addAdminNotification, setUnreadCount, clearNotifications } =
   notificationSlice.actions;
 export default notificationSlice.reducer;

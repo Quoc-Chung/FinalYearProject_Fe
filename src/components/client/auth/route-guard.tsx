@@ -1,12 +1,26 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAppSelector } from "@/store/index";
 import { isAdminUser } from "@/utils/auth/auth";
+import { toast } from "sonner";
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
+import { store } from "@/store/store";
 
 export function ProtectedRoute() {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
   const location = useLocation();
 
+  // Check auth state directly from store to avoid selector timing issues
+  const authState = store.getState().auth;
+  const isAuthenticated = authState.isAuthenticated && !!authState.accessToken;
+
   if (!isAuthenticated) {
+    // Save redirect before navigating
+    const redirectPath = location.pathname + location.search;
+    saveAuthRedirect({
+      type: "navigate",
+      path: redirectPath,
+    });
+    console.log("[ProtectedRoute] Saving redirect:", redirectPath);
+    toast.error("Vui lòng đăng nhập để xem chi tiết sản phẩm");
     return <Navigate to="/sign-in" state={{ from: location }} replace />;
   }
 
@@ -36,4 +50,9 @@ export function AdminRoute() {
   }
 
   return <Outlet />
+}
+
+// Public route - accessible without login (for home, hot, newest, category pages)
+export function PublicRoute() {
+  return <Outlet />;
 }

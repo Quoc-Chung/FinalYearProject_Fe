@@ -182,10 +182,10 @@ useLayoutEffect(() => {
 
   return (
     <div className="flex flex-col justify-start py-4">
-      <div className="mb-4 flex items-center gap-3 text-zinc-500">
-        <div className="h-px flex-1 bg-zinc-700" />
-        <span className="rounded-full bg-zinc-800 px-3 py-1 text-[11px] font-medium">Hôm nay</span>
-        <div className="h-px flex-1 bg-zinc-700" />
+      <div className="mb-4 flex items-center gap-3 text-zinc-500 dark:text-zinc-400">
+        <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+        <span className="rounded-full bg-zinc-100 px-3 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">Hôm nay</span>
+        <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
       </div>
 
       <div className="space-y-4">
@@ -208,7 +208,7 @@ useLayoutEffect(() => {
                 {!isMe && (
                   <Avatar className="size-7 shrink-0">
                     <AvatarImage src={message.senderAvatar} />
-                    <AvatarFallback className="bg-zinc-700 text-[10px] font-semibold text-zinc-200">
+                    <AvatarFallback className="bg-zinc-200 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -219,8 +219,8 @@ useLayoutEffect(() => {
                     <div className={[
                       "rounded-2xl px-4 py-2.5 text-sm leading-6",
                       isMe
-                        ? "rounded-br-md bg-zinc-100 text-zinc-900"
-                        : "rounded-bl-md border border-zinc-700 bg-zinc-800 text-zinc-100",
+                        ? "rounded-br-md border border-zinc-200 bg-zinc-800 text-zinc-100 dark:bg-zinc-700 dark:border-zinc-600"
+                        : "rounded-bl-md border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
                     ].join(" ")}>
                       <p>{message.content}</p>
                     </div>
@@ -230,8 +230,8 @@ useLayoutEffect(() => {
                     <div className={[
                       "overflow-hidden rounded-2xl p-1",
                       isMe
-                        ? "rounded-br-md border border-zinc-300 bg-zinc-100"
-                        : "rounded-bl-md border border-zinc-700 bg-zinc-800",
+                        ? "rounded-br-md border border-zinc-200 bg-zinc-800 dark:border-zinc-600 dark:bg-zinc-700"
+                        : "rounded-bl-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800",
                     ].join(" ")}>
                       <div className={[
                         "grid gap-0.5",
@@ -334,10 +334,10 @@ useLayoutEffect(() => {
 
                   {!hasText && !hasMedia && (
                     <div className={[
-                      "rounded-2xl px-4 py-2.5 text-sm italic leading-6 text-zinc-400",
+                      "rounded-2xl px-4 py-2.5 text-sm italic leading-6 text-zinc-400 dark:text-zinc-500",
                       isMe
-                        ? "rounded-br-md bg-zinc-100"
-                        : "rounded-bl-md border border-zinc-700 bg-zinc-800",
+                        ? "rounded-br-md border border-zinc-200 bg-zinc-800 dark:bg-zinc-700 dark:border-zinc-600"
+                        : "rounded-bl-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800",
                     ].join(" ")}>
                       <p>Tin nhắn không hỗ trợ</p>
                     </div>
@@ -345,7 +345,7 @@ useLayoutEffect(() => {
                 </div>
               </div>
 
-              <p className={`mt-1 text-[11px] text-zinc-500 ${isMe ? "pr-1" : "pl-9"}`}>
+              <p className={`mt-1 text-[11px] text-zinc-400 dark:text-zinc-500 ${isMe ? "pr-1" : "pl-9"}`}>
                 {message.time}
               </p>
             </div>
@@ -355,14 +355,14 @@ useLayoutEffect(() => {
         {typingUsers.length > 0 && (
           <div className="flex items-center gap-2">
             <Avatar className="size-7">
-              <AvatarFallback className="bg-zinc-700 text-[10px] text-zinc-200">...</AvatarFallback>
+              <AvatarFallback className="bg-zinc-200 text-[10px] text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200">...</AvatarFallback>
             </Avatar>
-            <div className="rounded-2xl rounded-bl-md border border-zinc-700 bg-zinc-800 px-4 py-2.5">
+            <div className="rounded-2xl rounded-bl-md border border-zinc-200 bg-white px-4 py-2.5 dark:border-zinc-700 dark:bg-zinc-800">
               <div className="flex items-center gap-1">
                 {[0, 150, 300].map((delay) => (
                   <span
                     key={delay}
-                    className="size-1.5 animate-bounce rounded-full bg-zinc-400"
+                    className="size-1.5 animate-bounce rounded-full bg-zinc-400 dark:bg-zinc-500"
                     style={{ animationDelay: `${delay}ms` }}
                   />
                 ))}

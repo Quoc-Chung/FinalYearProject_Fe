@@ -16,10 +16,12 @@ import {
   chat,
   application,
   videoLesson,
-  
+  follow,
 } from "@/assets/left-sidebar";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { fetchCategories } from "@/store/slices/categorySlice";
+import { toast } from "sonner";
+import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
 
 type SidebarItem = {
   label: string;
@@ -47,8 +49,8 @@ function SidebarLink({
       className={[
         "group flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition-colors",
         active
-          ? "bg-zinc-800 text-zinc-100"
-          : "text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100",
+          ? "bg-zinc-800 text-zinc-100 dark:bg-zinc-800 dark:text-zinc-100"
+          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
       ].join(" ")}
       type="button"
       onClick={onClick}
@@ -114,7 +116,7 @@ export function LeftSidebar({
   onNavigateHome,
   onDiscoverSelect,
   onCategorySelect,
-  selectedCategoryId,
+  selectedCategoryId: selectedCategoryIdProp,
   discoverItems: discoverItemsProp,
   mineItems: mineItemsProp,
   helpItems: helpItemsProp,
@@ -125,6 +127,14 @@ export function LeftSidebar({
   const currentPath = location.pathname;
   const dispatch = useAppDispatch();
   const categories = useAppSelector((state) => state.category.categories);
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+
+  // Extract categoryId from URL path like /category/123
+  const selectedCategoryId = (() => {
+    if (selectedCategoryIdProp !== undefined) return selectedCategoryIdProp;
+    const match = currentPath.match(/^\/category\/(\d+)$/);
+    return match ? Number(match[1]) : null;
+  })();
 
   useEffect(() => {
     if (categories.length === 0) {
@@ -136,8 +146,12 @@ export function LeftSidebar({
     { label: "Trang chủ", path: "/", iconSrc: home },
     { label: "Bài đăng hot", path: "/hot", iconSrc: trend },
     { label: "Mới nhất", path: "/newest", iconSrc: trending },
-    { label: "Bài theo dõi", path: "/post-following", iconSrc: trend},
   ];
+
+  // Bài theo dõi is only shown when authenticated
+  const discoverItemsWithFollow = isAuthenticated 
+    ? [...defaultDiscoverItems, { label: "Bài theo dõi", path: "/post-following", iconSrc: follow }]
+    : defaultDiscoverItems;
 
   const defaultMineItems: SidebarItem[] = [
     {
@@ -159,7 +173,7 @@ export function LeftSidebar({
     },
   ];
 
-  const discoverItems = discoverItemsProp || defaultDiscoverItems;
+  const discoverItems = discoverItemsProp || discoverItemsWithFollow;
   const mineItems = mineItemsProp || defaultMineItems;
   const helpItems = helpItemsProp || defaultHelpItems;
 
@@ -173,6 +187,16 @@ export function LeftSidebar({
   };
 
   const handleItemClick = (item: SidebarItem) => {
+    // Private items that require authentication
+    const privateItems = ["/my-posts", "/messages", "/admin-support", "/post-following"];
+    
+    if (privateItems.includes(item.path) && !isAuthenticated) {
+      toast.error("Vui lòng đăng nhập để thực hiện tác vụ này");
+      saveAuthRedirect({ type: "navigate", path: item.path });
+      navigate("/sign-in");
+      return;
+    }
+
     if (item.label === "Trang chủ") {
       onDiscoverSelect?.(item.label);
       onNavigateHome?.();
@@ -186,15 +210,15 @@ export function LeftSidebar({
   };
 
   return (
-    <aside className={`no-scrollbar sticky top-4 ${height || "max-h-[calc(100vh-2rem)]"} w-[280px] shrink-0 overflow-y-auto rounded-2xl bg-black px-3 pt-0 pb-3`}>
-      <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-900 p-3">
-        <Avatar className="size-9">
+    <aside className={`no-scrollbar sticky top-4 ${height || "max-h-[calc(100vh-2rem)]"} w-[280px] shrink-0 overflow-y-auto rounded-2xl bg-white px-3 pt-0 pb-3 dark:bg-black`}>
+      <div className="mb-4 flex items-center gap-3 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-900">
+        <Avatar className="size-9 dark:size-9">
           <AvatarImage src="https://i.pravatar.cc/80?img=68" alt="TechCũ" />
           <AvatarFallback>TC</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-zinc-100">TechCycle</p>
-          <p className="truncate text-[11px] text-amber-300">
+          <p className="truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">TechCycle</p>
+          <p className="truncate text-[11px] text-amber-600 dark:text-amber-300">
 
           </p>
         </div>
@@ -214,7 +238,7 @@ export function LeftSidebar({
         ))}
       </div>
 
-      <div className="my-3 h-px bg-zinc-800" />
+      <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />
       <SectionTitle title="Danh mục" />
       <div className="space-y-1 pb-3">
         {categories.map((cat) => (
@@ -230,28 +254,32 @@ export function LeftSidebar({
       <button
         type="button"
         onClick={() => navigate("/filter")}
-        className="mt-2 flex w-full items-center justify-center rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm font-semibold text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800"
+        className="mt-2 flex w-full items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
       >
         Xem thêm
       </button>
 
-      <div className="my-3 h-px bg-zinc-800" />
-      <SectionTitle title="Của tôi" />
-      <div className="space-y-1 pb-3">
-        {mineItems.map((item) => (
-          <SidebarLink
-            key={item.label}
-            iconSrc={item.iconSrc}
-            label={item.label}
-            active={isActive(item)}
-            badge={item.badge}
-            onClick={() => handleItemClick(item)}
-          />
-        ))}
-      </div>
+      <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />
+      {isAuthenticated && (
+        <>
+          <SectionTitle title="Của tôi" />
+          <div className="space-y-1 pb-3">
+            {mineItems.map((item) => (
+              <SidebarLink
+                key={item.label}
+                iconSrc={item.iconSrc}
+                label={item.label}
+                active={isActive(item)}
+                badge={item.badge}
+                onClick={() => handleItemClick(item)}
+              />
+            ))}
+          </div>
+        </>
+      )}
       
 
-      <div className="my-3 h-px bg-zinc-800" />
+      <div className="my-3 h-px bg-zinc-200 dark:bg-zinc-800" />
       <SectionTitle title="Hỗ trợ" />
       <div className="space-y-1">
         {helpItems.map((item) => (

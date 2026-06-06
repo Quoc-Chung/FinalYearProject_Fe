@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Save, Trash2, Bell, Mail, Shield, Smartphone, LogOut, User, AlertTriangle } from "lucide-react"
+import { Save, Trash2, Bell, Mail, Shield, Smartphone, LogOut, User, AlertTriangle, Moon, Sun, Monitor, Check as CheckIcon } from "lucide-react"
 import { toast } from "sonner"
 import { useAppSelector, useAppDispatch } from "@/store"
 import { updateUser } from "@/store/slices/authSlice"
@@ -26,6 +26,8 @@ import {
 } from "@/api/notification/notificationAPI"
 import { logoutApi } from "@/api/auth/authAPI"
 import { useLogout } from "@/hooks/useLogout"
+import { useTheme } from "next-themes"
+import { cn } from "@/lib/utils"
 
 interface NotificationData {
   newMessage: boolean
@@ -233,10 +235,10 @@ export function useAccountSettings() {
 
 export function SettingsHeader() {
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-linear-to-br from-zinc-900/95 to-zinc-950 p-5">
-      <p className="text-xs uppercase tracking-[0.12em] text-zinc-500">Thiết lập tài khoản</p>
-      <h1 className="mt-1 text-2xl font-semibold text-zinc-50">Cài đặt tài khoản</h1>
-      <p className="mt-1 text-sm text-zinc-400">
+    <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-linear-to-br dark:from-zinc-900/95 dark:to-zinc-950">
+      <p className="text-xs uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-500">Thiết lập tài khoản</p>
+      <h1 className="mt-1 text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Cài đặt tài khoản</h1>
+      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
         Quản lý thông tin cá nhân, bảo mật đăng nhập, thông báo và quyền riêng tư của bạn.
       </p>
     </div>
@@ -268,71 +270,71 @@ export function PersonalInfoSection({
 }) {
   return (
     <>
-    <Card className="border-zinc-800 bg-zinc-900/70 py-4 text-zinc-100 ring-0">
+    <Card className="border border-zinc-200 bg-white py-4 text-zinc-900 ring-0 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base text-zinc-100">
-          <User className="size-4 text-zinc-400" />
+        <CardTitle className="flex items-center gap-2 text-base text-zinc-900 dark:text-zinc-100">
+          <User className="size-4 text-zinc-500 dark:text-zinc-400" />
           Thông tin cá nhân
         </CardTitle>
-        <CardDescription className="text-zinc-500">
+        <CardDescription className="text-zinc-500 dark:text-zinc-500">
           Thông tin tài khoản của bạn.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className="md:col-span-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
-          <p className="mb-2 text-xs font-medium text-zinc-400">Ảnh đại diện</p>
+        <div className="md:col-span-2 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/70">
+          <p className="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Ảnh đại diện</p>
           <div className="flex items-center gap-3">
-            <Avatar className="size-9 border border-zinc-700">
+            <Avatar className="size-9 border border-zinc-200 dark:border-zinc-700">
               <AvatarImage
                 src={user?.avatarUrl || `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`}
                 alt={user?.fullName || "User"}
               />
-              <AvatarFallback>{user?.fullName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
+              <AvatarFallback className="bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-100">{user?.fullName?.slice(0, 2).toUpperCase() || "TC"}</AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-sm font-semibold text-zinc-100">{user?.fullName || "Người dùng"}</p>
-              <p className="text-xs text-zinc-500">{user?.email || "Chưa có email"}</p>
+              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{user?.fullName || "Người dùng"}</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{user?.email || "Chưa có email"}</p>
             </div>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-zinc-400">Tên hiển thị</p>
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Tên hiển thị</p>
           <Input
             value={profileForm.fullName}
             onChange={(e) => setProfileForm((prev) => ({ ...prev, fullName: e.target.value }))}
             placeholder="Nhập tên hiển thị"
-            className="border-zinc-700 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-500"
+            className="border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-100"
           />
         </div>
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-zinc-400">Email</p>
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5 text-sm text-zinc-400">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Email</p>
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
             {user?.email || "—"}
           </div>
         </div>
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-zinc-400">Số điện thoại</p>
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Số điện thoại</p>
           <Input
             value={profileForm.phone}
             onChange={(e) => setProfileForm((prev) => ({ ...prev, phone: e.target.value }))}
             placeholder="Nhập số điện thoại"
-            className="border-zinc-700 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-500"
+            className="border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-100"
           />
         </div>
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-zinc-400">Trạng thái</p>
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5 text-sm text-zinc-400">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Trạng thái</p>
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-400">
             {user?.status || "ACTIVE"}
           </div>
         </div>
         <div className="md:col-span-2 space-y-1.5">
-          <p className="text-xs font-medium text-zinc-400">Giới thiệu</p>
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Giới thiệu</p>
           <Textarea
             value={profileForm.bio}
             onChange={(e) => setProfileForm((prev) => ({ ...prev, bio: e.target.value }))}
             placeholder="Nhập giới thiệu về bạn"
-            className="min-h-20 border-zinc-700 bg-zinc-950/70 text-zinc-100 placeholder:text-zinc-500 resize-none"
+            className="min-h-20 border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-400 resize-none dark:border-zinc-700 dark:bg-zinc-950/70 dark:text-zinc-100"
           />
         </div>
 
@@ -343,7 +345,7 @@ export function PersonalInfoSection({
               variant="outline"
               onClick={handleCancelChanges}
               disabled={isSaving}
-              className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+              className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               Hủy
             </Button>
@@ -362,24 +364,24 @@ export function PersonalInfoSection({
     </Card>
 
     <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
             <AlertTriangle className="size-5 text-amber-500" />
             Xác nhận lưu thay đổi
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-zinc-600 dark:text-zinc-400">
             Bạn có chắc chắn muốn lưu các thay đổi thông tin cá nhân?
           </DialogDescription>
         </DialogHeader>
-        <div className="rounded-lg border border-zinc-700 bg-zinc-900/50 p-3 space-y-2">
+        <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 space-y-2 dark:border-zinc-800 dark:bg-zinc-950/50">
           <div className="flex justify-between">
-            <span className="text-xs text-zinc-400">Tên hiển thị:</span>
-            <span className="text-sm text-zinc-100">{profileForm.fullName || "—"}</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">Tên hiển thị:</span>
+            <span className="text-sm text-zinc-900 dark:text-zinc-100">{profileForm.fullName || "—"}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-xs text-zinc-400">Số điện thoại:</span>
-            <span className="text-sm text-zinc-100">{profileForm.phone || "—"}</span>
+            <span className="text-xs text-zinc-500 dark:text-zinc-400">Số điện thoại:</span>
+            <span className="text-sm text-zinc-900 dark:text-zinc-100">{profileForm.phone || "—"}</span>
           </div>
         </div>
         <DialogFooter>
@@ -387,6 +389,7 @@ export function PersonalInfoSection({
             variant="outline"
             onClick={() => setSaveDialogOpen(false)}
             disabled={isSaving}
+            className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             Hủy
           </Button>
@@ -471,10 +474,10 @@ export function NotificationSection({
   onSave?: () => void
 }) {
   return (
-    <Card className="border-zinc-800 bg-zinc-900/70 py-4 text-zinc-100 ring-0">
+    <Card className="border border-zinc-200 bg-white py-4 text-zinc-900 ring-0 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base text-zinc-100">
-          <Bell className="size-4 text-zinc-400" />
+        <CardTitle className="flex items-center gap-2 text-base text-zinc-900 dark:text-zinc-100">
+          <Bell className="size-4 text-zinc-500 dark:text-zinc-400" />
           Cài đặt thông báo
         </CardTitle>
       </CardHeader>
@@ -494,7 +497,7 @@ export function NotificationSection({
           type="button"
           onClick={onSave}
           disabled={isSaving}
-          className="mt-2 bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+          className="mt-2 bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           <Save className="mr-1 size-4" />
           {isSaving ? "Đang lưu..." : "Lưu thông báo"}
@@ -511,13 +514,13 @@ export function DangerZoneSection({
   onLogoutAll: () => void
 }) {
   return (
-    <Card className="border-rose-700/40 bg-rose-950/20 py-4 text-zinc-100 ring-0">
+    <Card className="border border-rose-200 bg-white py-4 text-zinc-900 ring-0 dark:border-rose-700/40 dark:bg-rose-950/20 dark:text-zinc-100">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base text-rose-300">
+        <CardTitle className="flex items-center gap-2 text-base text-rose-600 dark:text-rose-300">
           <Trash2 className="size-4" />
           Vùng nguy hiểm
         </CardTitle>
-        <CardDescription className="text-rose-200/70">
+        <CardDescription className="text-zinc-500 dark:text-rose-200/70">
           Các thao tác dưới đây có thể không thể hoàn tác.
         </CardDescription>
       </CardHeader>
@@ -526,7 +529,7 @@ export function DangerZoneSection({
           type="button"
           variant="outline"
           onClick={onLogoutAll}
-          className="w-full border-rose-600/60 bg-transparent text-rose-300 hover:bg-rose-500/10"
+          className="w-full border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-600/60 dark:text-rose-300 dark:hover:bg-rose-500/10"
         >
           <LogOut className="mr-1 size-4" />
           Đăng xuất tất cả thiết bị
@@ -554,10 +557,116 @@ export function SettingCheck({
   icon: React.ComponentType<{ className?: string }>
 }) {
   return (
-    <label className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-300">
+    <label className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300">
       <Checkbox checked={checked} onCheckedChange={onCheckedChange} />
-      <Icon className="size-4 text-zinc-500" />
+      <Icon className="size-4 text-zinc-500 dark:text-zinc-400" />
       <span>{label}</span>
     </label>
   )
+}
+
+export function ThemeSection() {
+  const { theme, setTheme } = useTheme();
+
+  const themeOptions = [
+    {
+      value: "dark",
+      label: "Tối",
+      icon: Moon,
+      description: "Giao diện màu đen",
+    },
+    {
+      value: "light",
+      label: "Sáng",
+      icon: Sun,
+      description: "Giao diện màu trắng",
+    },
+    {
+      value: "system",
+      label: "Hệ thống",
+      icon: Monitor,
+      description: "Theo cài đặt thiết bị",
+    },
+  ];
+
+  const isDark = theme === "dark";
+  const isLight = theme === "light";
+  const isSystem = theme === "system";
+
+  return (
+    <Card className="border-zinc-200 bg-white py-4 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-100">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base text-zinc-900 dark:text-zinc-100">
+          <Moon className="size-4 text-zinc-500 dark:text-zinc-400" />
+          Giao diện
+        </CardTitle>
+        <CardDescription className="text-zinc-500 dark:text-zinc-500">
+          Chọn giao diện hiển thị cho ứng dụng.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {themeOptions.map((option) => {
+            const isSelected = (isDark && option.value === "dark") ||
+              (isLight && option.value === "light") ||
+              (isSystem && option.value === "system");
+
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTheme(option.value)}
+                className={cn(
+                  "relative flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all",
+                  isSelected
+                    ? "border-emerald-500 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-500/10"
+                    : "border-zinc-200 bg-zinc-50 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-950/50 dark:hover:border-zinc-600"
+                )}
+              >
+                <div
+                  className={cn(
+                    "flex size-12 items-center justify-center rounded-xl",
+                    isSelected
+                      ? "bg-emerald-100 dark:bg-emerald-500/20"
+                      : "bg-zinc-200 dark:bg-zinc-800"
+                  )}
+                >
+                  <option.icon
+                    className={cn(
+                      "size-6",
+                      isSelected
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-zinc-500 dark:text-zinc-400"
+                    )}
+                  />
+                </div>
+                <div className="text-center">
+                  <p
+                    className={cn(
+                      "text-sm font-semibold",
+                      isSelected
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-zinc-700 dark:text-zinc-200"
+                    )}
+                  >
+                    {option.label}
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-500">
+                    {option.description}
+                  </p>
+                </div>
+                {isSelected && (
+                  <div className="absolute right-2 top-2">
+                    <div className="flex size-5 items-center justify-center rounded-full bg-emerald-500">
+                      <CheckIcon className="size-3 text-white" />
+                    </div>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
 }

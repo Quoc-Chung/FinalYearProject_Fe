@@ -1,8 +1,6 @@
 import axiosInstance from "../axiosInstance";
 import type { AxiosRequestConfig } from "axios";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
 export type MediaType = "IMAGE" | "VIDEO";
 
 export interface PostMediaItem {
@@ -48,23 +46,43 @@ export interface TodayActivity {
   newUser: number;
   countReaction: number;
   numberOfVisits: number;
+  countApproved: number;
+  countRejected: number;
 }
 
-export interface ApiResponse<T> {
-  success: boolean;
+export interface NewestPostSidebar {
+  postId: number;
+  title: string;
+  price: number;
+  formattedPrice: string;
+  thumbnailUrl: string | null;
+  mediaType: string | null;
+  userId: number;
+  userFullName: string;
+  userAvatarUrl: string | null;
+  countReaction: number;
+  countComment: number;
+  createdAt: string;
+  relativeTime: string;
+}
+
+interface BackendStatus {
+  code: string;
   message: string;
-  data: T;
+  label: string;
 }
 
 interface BackendApiResponse<T> {
-  status: {
-    code: string;
-    message: string;
-    label: string;
-  };
+  status: BackendStatus;
   data: T;
-  page: null | unknown;
+  page: unknown | null;
   extraData: Record<string, unknown>;
+}
+
+interface TabApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
 }
 
 // ─── API Functions ────────────────────────────────────────────────────────────
@@ -75,7 +93,7 @@ interface BackendApiResponse<T> {
  */
 export async function getPostsFollowing(
   config?: AxiosRequestConfig
-): Promise<ApiResponse<FollowingPost[]>> {
+): Promise<TabApiResponse<FollowingPost[]>> {
   const response = await axiosInstance.get<
     BackendApiResponse<FollowingPost[]>
   >("/tabhome/posts-following", config);
@@ -93,7 +111,7 @@ export async function getPostsFollowing(
  */
 export async function getPopularSearches(
   config?: AxiosRequestConfig
-): Promise<ApiResponse<PopularSearch[]>> {
+): Promise<TabApiResponse<PopularSearch[]>> {
   const response = await axiosInstance.get<
     BackendApiResponse<PopularSearch[]>
   >("/tabhome/popular-searches", config);
@@ -111,7 +129,7 @@ export async function getPopularSearches(
  */
 export async function getSuggestedSellers(
   config?: AxiosRequestConfig
-): Promise<ApiResponse<SuggestedSeller[]>> {
+): Promise<TabApiResponse<SuggestedSeller[]>> {
   const response = await axiosInstance.get<
     BackendApiResponse<SuggestedSeller[]>
   >("/tabhome/suggested-sellers", config);
@@ -129,7 +147,7 @@ export async function getSuggestedSellers(
  */
 export async function getTodayActivity(
   config?: AxiosRequestConfig
-): Promise<ApiResponse<TodayActivity>> {
+): Promise<TabApiResponse<TodayActivity>> {
   const response = await axiosInstance.get<
     BackendApiResponse<TodayActivity[]>
   >("/tabhome/today-activity", config);
@@ -140,4 +158,18 @@ export async function getTodayActivity(
     message: raw.status.message,
     data: data as TodayActivity,
   };
+}
+
+/**
+ * Lấy bài đăng mới nhất trong ngày cho sidebar
+ * GET /api/tabhome/newest-posts?limit=5
+ */
+export async function getNewestPostsSidebar(
+  limit = 5,
+  config?: AxiosRequestConfig
+): Promise<{ data: NewestPostSidebar[] }> {
+  const response = await axiosInstance.get<
+    BackendApiResponse<NewestPostSidebar[]>
+  >(`/tabhome/newest-posts?limit=${limit}`, config);
+  return { data: response.data.data };
 }

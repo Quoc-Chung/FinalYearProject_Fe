@@ -178,3 +178,26 @@ export async function getFollowCount(
   const item = unwrapSingle<FollowCountResponse>(raw);
   return item ?? { userId: 0, followerCount: 0, followingCount: 0 };
 }
+
+/**
+ * Kiểm tra currentUser có đang follow targetUser không
+ * GET /api/user-follow/is-following/{targetUserId}
+ */
+export async function checkIsFollowing(
+  targetUserId: number,
+  config?: AxiosRequestConfig,
+): Promise<boolean> {
+  const response = await axiosInstance.get<BackendApiResponse<boolean[]>>(
+    `/user-follow/is-following/${targetUserId}`,
+    config,
+  );
+  const raw = response.data;
+  if (raw.status.code === "200" && raw.data !== undefined) {
+    // Backend trả về [boolean] nên lấy phần tử đầu
+    if (Array.isArray(raw.data)) {
+      return raw.data[0] ?? false;
+    }
+    return Boolean(raw.data);
+  }
+  return false;
+}

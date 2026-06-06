@@ -19,17 +19,13 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Eye,
   ThumbsUp,
   CheckCircle,
   MessageCircle,
-  TrendingUp,
   Loader2,
   List,
   Download,
   BarChart3,
-  UserCheck,
-  UserX,
   Package,
 } from "lucide-react";
 import TableAdmin from "../common/table-admin";
@@ -72,35 +68,35 @@ const getStatusBadge = (status: string) => {
   switch (status) {
     case "APPROVED":
       return (
-        <Badge className="bg-emerald-600/20 text-emerald-400 border-emerald-600/30">
+        <Badge className="bg-black text-white dark:bg-white dark:text-black">
           <CheckCircle2 className="h-3 w-3 mr-1" />
           Đã duyệt
         </Badge>
       );
     case "PENDING":
       return (
-        <Badge className="bg-amber-600/20 text-amber-400 border-amber-600/30">
+        <Badge className="bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30">
           <Clock className="h-3 w-3 mr-1" />
           Chờ duyệt
         </Badge>
       );
     case "REJECTED":
       return (
-        <Badge className="bg-red-600/20 text-red-400 border-red-600/30">
+        <Badge className="bg-red-100 text-red-700 border-red-200 dark:bg-red-600/20 dark:text-red-400 dark:border-red-600/30">
           <XCircle className="h-3 w-3 mr-1" />
           Từ chối
         </Badge>
       );
     case "SOLD":
       return (
-        <Badge className="bg-blue-600/20 text-blue-400 border-blue-600/30">
+        <Badge className="bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-600/20 dark:text-blue-400 dark:border-blue-600/30">
           <Package className="h-3 w-3 mr-1" />
           Đã bán
         </Badge>
       );
     default:
       return (
-        <Badge className="bg-zinc-600/20 text-zinc-400 border-zinc-600/30">
+        <Badge className="bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-600/20 dark:text-zinc-400 dark:border-zinc-600/30">
           {status}
         </Badge>
       );
@@ -123,15 +119,15 @@ const PostDetailDialog = ({
   loading,
 }: PostDetailDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col">
+    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-zinc-100">
-          <FileText className="h-5 w-5 text-emerald-400" />
+        <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
+          <FileText className="h-5 w-5 text-black dark:text-white" />
           Danh sách bài đăng của{" "}
-          <span className="text-emerald-400">{user?.fullName}</span>
+          <span className="text-black dark:text-white">{user?.fullName}</span>
         </DialogTitle>
         {user && (
-          <div className="flex items-center gap-4 text-sm text-zinc-400">
+          <div className="flex items-center gap-4 text-sm text-zinc-600 dark:text-zinc-400">
             <span className="flex items-center gap-1">
               <Mail className="h-3.5 w-3.5" />
               {user.email}
@@ -147,10 +143,10 @@ const PostDetailDialog = ({
       <div className="flex-1 overflow-y-auto">
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+            <Loader2 className="h-8 w-8 animate-spin text-black dark:text-white" />
           </div>
         ) : posts.length === 0 ? (
-          <div className="text-center py-12 text-zinc-500">
+          <div className="text-center py-12 text-zinc-500 dark:text-zinc-400">
             Người dùng này chưa có bài đăng nào
           </div>
         ) : (
@@ -158,7 +154,7 @@ const PostDetailDialog = ({
             {posts.map((post) => (
               <div
                 key={post.postId}
-                className="flex items-start gap-4 rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 hover:bg-zinc-800/60 transition-colors"
+                className="flex items-start gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 hover:bg-zinc-100 transition-colors dark:border-zinc-800 dark:bg-zinc-800/30 dark:hover:bg-zinc-800/60"
               >
                 {post.thumbnailUrl ? (
                   <img
@@ -167,30 +163,30 @@ const PostDetailDialog = ({
                     className="h-20 w-20 rounded-lg object-cover shrink-0"
                   />
                 ) : (
-                  <div className="h-20 w-20 rounded-lg bg-zinc-800 flex items-center justify-center shrink-0">
-                    <FileText className="h-8 w-8 text-zinc-600" />
+                  <div className="h-20 w-20 rounded-lg bg-zinc-100 flex items-center justify-center shrink-0 dark:bg-zinc-800">
+                    <FileText className="h-8 w-8 text-zinc-400 dark:text-zinc-600" />
                   </div>
                 )}
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-zinc-200 line-clamp-1">
+                      <p className="text-sm font-medium text-zinc-900 line-clamp-1 dark:text-zinc-200">
                         {post.title}
                       </p>
                       <div className="mt-1 flex items-center gap-2 flex-wrap">
-                        <span className="text-xs text-zinc-500">
+                        <span className="text-xs text-zinc-500 dark:text-zinc-400">
                           {post.categoryName}
                           {post.brandName && ` · ${post.brandName}`}
                           {post.conditionGrade && ` · ${post.conditionGrade}`}
                         </span>
                       </div>
-                      <p className="text-xs text-zinc-500 mt-1">
+                      <p className="text-xs text-zinc-500 mt-1 dark:text-zinc-400">
                         {formatDate(post.createdAt)}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-2 shrink-0">
-                      <span className="text-sm font-semibold text-emerald-400">
+                      <span className="text-sm font-semibold text-black dark:text-white">
                         {formatPrice(post.price)}
                       </span>
                       {getStatusBadge(post.status)}
@@ -198,11 +194,11 @@ const PostDetailDialog = ({
                   </div>
 
                   <div className="mt-3 flex items-center gap-4">
-                    <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                    <span className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                       <ThumbsUp className="h-3.5 w-3.5" />
                       {formatNumber(post.reactionCount)} cảm xúc
                     </span>
-                    <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+                    <span className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
                       <MessageCircle className="h-3.5 w-3.5" />
                       {formatNumber(post.commentCount)} bình luận
                     </span>
@@ -281,17 +277,17 @@ const ExportStatsDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100 max-w-lg">
+      <DialogContent className= "bg-white border-zinc-200 sm:max-w-lg max-w-2xl text-zinc-900  dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-zinc-100">
-            <BarChart3 className="h-5 w-5 text-emerald-400" />
+          <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
+            <BarChart3 className="h-5 w-5 text-black dark:text-white" />
             Xuất báo cáo thống kê
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-zinc-300">Tổng quan</h3>
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/30">
+            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tổng quan</h3>
             <div className="grid grid-cols-2 gap-3">
               <StatItem icon={Users} label="Người dùng" value={formatNumber(report.totalUsers)} />
               <StatItem icon={FileText} label="Bài đăng" value={formatNumber(report.totalPosts)} />
@@ -300,25 +296,25 @@ const ExportStatsDialog = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-zinc-300">Tình trạng bài đăng</h3>
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/30">
+            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tình trạng bài đăng</h3>
             <div className="space-y-2">
               {Object.entries(report.postStatusSummary).map(([key, value]) => (
                 <div key={key} className="flex items-center justify-between text-sm">
-                  <span className="text-zinc-400">{key}</span>
-                  <span className="font-semibold text-zinc-200">{formatNumber(value)}</span>
+                  <span className="text-zinc-600 dark:text-zinc-400">{key}</span>
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-200">{formatNumber(value)}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-xl border border-zinc-800 bg-zinc-800/30 p-4 space-y-3">
-            <h3 className="text-sm font-semibold text-zinc-300">Tình trạng người dùng</h3>
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/30">
+            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tình trạng người dùng</h3>
             <div className="space-y-2">
               {Object.entries(report.userStatusSummary).map(([key, value]) => (
                 <div key={key} className="flex items-center justify-between text-sm">
-                  <span className="text-zinc-400">{key}</span>
-                  <span className="font-semibold text-zinc-200">{formatNumber(value)}</span>
+                  <span className="text-zinc-600 dark:text-zinc-400">{key}</span>
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-200">{formatNumber(value)}</span>
                 </div>
               ))}
             </div>
@@ -329,7 +325,7 @@ const ExportStatsDialog = ({
           <Button
             variant="outline"
             onClick={() => exportToCSV(report.postStatusSummary, "tinh_trang_bai_dang")}
-            className="border-zinc-600 text-zinc-300 hover:bg-zinc-800"
+            className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             <Download className="h-4 w-4 mr-2" />
             Bài đăng
@@ -337,14 +333,14 @@ const ExportStatsDialog = ({
           <Button
             variant="outline"
             onClick={() => exportToCSV(report.userStatusSummary, "tinh_trang_nguoi_dung")}
-            className="border-zinc-600 text-zinc-300 hover:bg-zinc-800"
+            className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
             <Download className="h-4 w-4 mr-2" />
             Người dùng
           </Button>
           <Button
             onClick={exportFullReport}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white"
+            className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
           >
             <Download className="h-4 w-4 mr-2" />
             Xuất toàn bộ
@@ -365,12 +361,12 @@ const StatItem = ({
   value: string;
 }) => (
   <div className="flex items-center gap-2">
-    <div className="rounded-lg bg-zinc-700/50 p-2">
-      <Icon className="h-4 w-4 text-zinc-400" />
+    <div className="rounded-lg bg-zinc-100 p-2 dark:bg-zinc-700/50">
+      <Icon className="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
     </div>
     <div>
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="text-sm font-semibold text-zinc-200">{value}</p>
+      <p className="text-xs text-zinc-500 dark:text-zinc-400">{label}</p>
+      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-200">{value}</p>
     </div>
   </div>
 );
@@ -381,7 +377,7 @@ const ReportsPage = () => {
   const [searchText, setSearchText] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [totalRecords, setTotalRecords] = useState(0);
 
   const [fullReport, setFullReport] = useState<FullReport | null>(null);
@@ -394,24 +390,26 @@ const ReportsPage = () => {
 
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
 
-  const [exportUserDialogOpen, setExportUserDialogOpen] = useState(false);
-
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchText);
-      setPage(1);
     }, 500);
     return () => clearTimeout(timer);
   }, [searchText]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch]);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
       const response = await getUserReportStats(debouncedSearch, page, pageSize);
-      if (response.status.code === "200" && response.data) {
-        const data = response.data as unknown;
-        setData(Array.isArray(data) ? (data as UserReportStats[]) : []);
-        setTotalRecords(Array.isArray(data) ? (data as UserReportStats[]).length > 0 ? 999 : 0 : 0);
+      if (response.data) {
+        setData(response.data);
+        if (response.page) {
+          setTotalRecords(response.page.total_elements);
+        }
       }
     } catch (error) {
       console.error("Lỗi khi tải người dùng:", error);
@@ -496,7 +494,7 @@ const ReportsPage = () => {
       accessorKey: "userId",
       header: "Mã",
       cell: ({ row }: any) => (
-        <span className="text-zinc-500 text-xs">#{row.original.userId}</span>
+        <span className="text-zinc-500 text-xs dark:text-zinc-400">#{row.original.userId}</span>
       ),
     },
     {
@@ -504,7 +502,7 @@ const ReportsPage = () => {
       header: "Người dùng",
       cell: ({ row }: any) => (
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center overflow-hidden border border-zinc-700 shrink-0">
+          <div className="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden border border-zinc-200 shrink-0 dark:bg-zinc-800 dark:border-zinc-700">
             {row.original.avatarUrl ? (
               <img
                 src={row.original.avatarUrl}
@@ -512,14 +510,14 @@ const ReportsPage = () => {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <UserIcon className="h-5 w-5 text-zinc-500" />
+              <UserIcon className="h-5 w-5 text-zinc-400 dark:text-zinc-500" />
             )}
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-zinc-200 text-sm font-medium truncate">
+            <span className="text-zinc-900 text-sm font-medium truncate dark:text-zinc-200">
               {row.original.fullName}
             </span>
-            <span className="text-xs text-zinc-500 truncate">
+            <span className="text-xs text-zinc-500 truncate dark:text-zinc-400">
               {row.original.email}
             </span>
           </div>
@@ -530,8 +528,8 @@ const ReportsPage = () => {
       accessorKey: "followerCount",
       header: "Người theo dõi",
       cell: ({ row }: any) => (
-        <div className="flex items-center gap-1.5 text-sm text-zinc-300">
-          <Users className="h-4 w-4 text-zinc-500" />
+        <div className="flex items-center gap-1.5 text-sm text-zinc-700 dark:text-zinc-300">
+          <Users className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           {formatNumber(row.original.followerCount)}
         </div>
       ),
@@ -540,26 +538,26 @@ const ReportsPage = () => {
       accessorKey: "totalPosts",
       header: "Số bài đăng",
       cell: ({ row }: any) => (
-        <div className="flex items-center gap-1.5 text-sm text-zinc-300">
-          <FileText className="h-4 w-4 text-zinc-500" />
+        <div className="flex items-center gap-1.5 text-sm text-zinc-700 dark:text-zinc-300">
+          <FileText className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           {formatNumber(row.original.totalPosts)}
         </div>
       ),
     },
     {
       accessorKey: "approvedPosts",
-      header: "Đã duyệt",
-      cell: ({ row }: any) => (
-        <span className="text-sm text-emerald-400 font-medium">
-          {formatNumber(row.original.approvedPosts)}
-        </span>
+        header: "Đã duyệt",
+        cell: ({ row }: any) => (
+          <span className="text-sm text-black font-medium dark:text-white">
+            {formatNumber(row.original.approvedPosts)}
+          </span>
       ),
     },
     {
       accessorKey: "rejectedPosts",
       header: "Bị từ chối",
       cell: ({ row }: any) => (
-        <span className="text-sm text-red-400 font-medium">
+        <span className="text-sm text-red-600 font-medium dark:text-red-400">
           {formatNumber(row.original.rejectedPosts)}
         </span>
       ),
@@ -568,7 +566,7 @@ const ReportsPage = () => {
       accessorKey: "pendingPosts",
       header: "Chờ duyệt",
       cell: ({ row }: any) => (
-        <span className="text-sm text-amber-400 font-medium">
+        <span className="text-sm text-amber-600 font-medium dark:text-amber-400">
           {formatNumber(row.original.pendingPosts)}
         </span>
       ),
@@ -579,15 +577,15 @@ const ReportsPage = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-100">Xuất báo cáo</h1>
-          <p className="text-zinc-500 mt-1">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Xuất báo cáo</h1>
+          <p className="text-zinc-600 mt-1 font-medium dark:text-zinc-400">
             Thống kê người dùng, bài đăng và xuất báo cáo
           </p>
         </div>
-        <Button
-          onClick={() => setExportDialogOpen(true)}
-          className="bg-emerald-600 hover:bg-emerald-500 text-white gap-2"
-        >
+          <Button
+            onClick={() => setExportDialogOpen(true)}
+            className="bg-black hover:bg-zinc-800 text-white gap-2 dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+          >
           <BarChart3 className="h-4 w-4" />
           Xuất báo cáo thống kê
         </Button>
@@ -595,39 +593,39 @@ const ReportsPage = () => {
 
       {fullReport && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
             <div className="flex items-center gap-2 mb-2">
-              <Users className="h-4 w-4 text-blue-400" />
-              <span className="text-xs text-zinc-500 font-medium">Người dùng</span>
+              <Users className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+              <span className="text-xs text-zinc-600 font-medium dark:text-zinc-500">Người dùng</span>
             </div>
-            <p className="text-2xl font-bold text-zinc-100">
+            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
               {formatNumber(fullReport.totalUsers)}
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
             <div className="flex items-center gap-2 mb-2">
-              <FileText className="h-4 w-4 text-emerald-400" />
-              <span className="text-xs text-zinc-500 font-medium">Bài đăng</span>
+              <FileText className="h-4 w-4 text-black dark:text-white" />
+              <span className="text-xs text-zinc-600 font-medium dark:text-zinc-500">Bài đăng</span>
             </div>
-            <p className="text-2xl font-bold text-zinc-100">
+            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
               {formatNumber(fullReport.totalPosts)}
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
             <div className="flex items-center gap-2 mb-2">
-              <CheckCircle className="h-4 w-4 text-emerald-400" />
-              <span className="text-xs text-zinc-500 font-medium">Đã duyệt</span>
+              <CheckCircle className="h-4 w-4 text-black dark:text-white" />
+              <span className="text-xs text-zinc-600 font-medium dark:text-zinc-500">Đã duyệt</span>
             </div>
-            <p className="text-2xl font-bold text-zinc-100">
+            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
               {formatNumber(fullReport.postStatusSummary?.APPROVED || 0)}
             </p>
           </div>
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
             <div className="flex items-center gap-2 mb-2">
-              <XCircle className="h-4 w-4 text-red-400" />
-              <span className="text-xs text-zinc-500 font-medium">Từ chối</span>
+              <XCircle className="h-4 w-4 text-red-500 dark:text-red-400" />
+              <span className="text-xs text-zinc-600 font-medium dark:text-zinc-500">Từ chối</span>
             </div>
-            <p className="text-2xl font-bold text-zinc-100">
+            <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
               {formatNumber(fullReport.postStatusSummary?.REJECTED || 0)}
             </p>
           </div>
@@ -636,12 +634,12 @@ const ReportsPage = () => {
 
       <div className="mb-6">
         <div className="relative max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           <Input
             placeholder="Tìm kiếm theo tên, email..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            className="pl-9 bg-zinc-900 border-zinc-700 text-zinc-200 placeholder:text-zinc-500"
+            className="pl-9 bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-500"
           />
         </div>
       </div>

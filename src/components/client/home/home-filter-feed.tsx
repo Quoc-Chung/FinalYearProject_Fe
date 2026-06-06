@@ -16,6 +16,7 @@ import { getReactionsForPosts, getReactionReport, type ReactionCounts } from "@/
 type SortOption = "newest" | "price_asc" | "price_desc" | "likes"
 
 interface HomeFilterFeedProps {
+  initialKeyword?: string
   selectedCategoryId?: number | null
   selectedBrandIds?: number[]
   selectedConditions?: string[]
@@ -104,6 +105,7 @@ function convertApiPostToPost(
 }
 
 export function HomeFilterFeed({
+  initialKeyword = "",
   selectedCategoryId,
   selectedBrandIds = [],
   selectedConditions = [],
@@ -114,7 +116,7 @@ export function HomeFilterFeed({
 }: HomeFilterFeedProps) {
   const [posts, setPosts] = useState<ApiPost[]>([])
   const [loading, setLoading] = useState(true)
-  const [keyword, setKeyword] = useState("")
+  const [keyword, setKeyword] = useState(initialKeyword)
   const [sortBy, setSortBy] = useState<SortOption>("newest")
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [reactionCounts, setReactionCounts] = useState<Record<number, { totalReactions: number; topReaction: string | null }>>({})
@@ -238,80 +240,80 @@ export function HomeFilterFeed({
   })
 
   return (
-    <section className="w-full  space-y-3">
-  <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-3 space-y-3">
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-zinc-500" />
-        <Input
-          placeholder="Tìm kiếm sản phẩm..."
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          className="h-9 pl-9 text-xs bg-zinc-950 border-zinc-700 text-zinc-200 placeholder:text-zinc-500 focus-visible:ring-zinc-600"
-        />
-      </div>
-
-      {/* Controls row */}
-      <div className="flex items-center gap-2">
-        {/* Filter button */}
-        <button
-          type="button"
-          className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
-          aria-label="Bộ lọc"
-        >
-          <SlidersHorizontal className="size-3.5" />
-        </button>
-
-        {/* Sort */}
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-xs text-zinc-500 whitespace-nowrap">Sắp xếp:</span>
-          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
-            <SelectTrigger className="h-8 w-[155px] text-xs bg-zinc-950 border-zinc-700 text-zinc-300 focus:ring-zinc-600">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-200 text-xs">
-              <SelectItem value="newest">Mới nhất</SelectItem>
-              <SelectItem value="price_asc">Giá tăng dần</SelectItem>
-              <SelectItem value="price_desc">Giá giảm dần</SelectItem>
-              <SelectItem value="likes">Nhiều lượt thích</SelectItem>
-            </SelectContent>
-          </Select>
+    <section className="w-full space-y-3">
+      <div className="rounded-xl border border-zinc-200 bg-white p-3 space-y-3 dark:border-zinc-800 dark:bg-zinc-900">
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-zinc-500" />
+          <Input
+            placeholder="Tìm kiếm sản phẩm..."
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            className="h-9 pl-9 text-xs border-zinc-300 bg-white text-zinc-900 placeholder:text-zinc-500 focus-visible:ring-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:placeholder:text-zinc-500"
+          />
         </div>
 
-        {/* View toggle */}
-        <div className="flex overflow-hidden rounded-lg border border-zinc-700 bg-zinc-950">
+        {/* Controls row */}
+        <div className="flex items-center gap-2">
+          {/* Filter button */}
           <button
             type="button"
-            onClick={() => setViewMode("grid")}
-            aria-label="Dạng lưới"
-            aria-pressed={viewMode === "grid"}
-            className={`h-8 w-8 grid place-items-center border-r border-zinc-700 transition-colors ${
-              viewMode === "grid"
-                ? "text-zinc-100 bg-zinc-800"
-                : "text-zinc-500 hover:text-zinc-300"
-            }`}
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-500 hover:text-zinc-700 hover:bg-zinc-50 transition-colors dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-800"
+            aria-label="Bộ lọc"
           >
-            <Grid2X2 className="size-3.5" />
+            <SlidersHorizontal className="size-3.5" />
           </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("list")}
-            aria-label="Dạng danh sách"
-            aria-pressed={viewMode === "list"}
-            className={`h-8 w-8 grid place-items-center transition-colors ${
-              viewMode === "list"
-                ? "text-zinc-100 bg-zinc-800"
-                : "text-zinc-500 hover:text-zinc-300"
-            }`}
-          >
-            <List className="size-3.5" />
-          </button>
+
+          {/* Sort */}
+          <div className="ml-auto flex items-center gap-2">
+            <span className="text-xs text-zinc-500 whitespace-nowrap dark:text-zinc-400">Sắp xếp:</span>
+            <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortOption)}>
+              <SelectTrigger className="h-8 w-[155px] text-xs border-zinc-300 bg-white text-zinc-700 focus:ring-zinc-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="border-zinc-300 bg-white text-zinc-700 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                <SelectItem value="newest">Mới nhất</SelectItem>
+                <SelectItem value="price_asc">Giá tăng dần</SelectItem>
+                <SelectItem value="price_desc">Giá giảm dần</SelectItem>
+                <SelectItem value="likes">Nhiều lượt thích</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* View toggle */}
+          <div className="flex overflow-hidden rounded-lg border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              aria-label="Dạng lưới"
+              aria-pressed={viewMode === "grid"}
+              className={`h-8 w-8 grid place-items-center border-r border-zinc-300 transition-colors dark:border-zinc-700 ${
+                viewMode === "grid"
+                  ? "text-zinc-900 bg-zinc-100 dark:text-zinc-100 dark:bg-zinc-800"
+                  : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+              }`}
+            >
+              <Grid2X2 className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              aria-label="Dạng danh sách"
+              aria-pressed={viewMode === "list"}
+              className={`h-8 w-8 grid place-items-center transition-colors ${
+                viewMode === "list"
+                  ? "text-zinc-900 bg-zinc-100 dark:text-zinc-100 dark:bg-zinc-800"
+                  : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+              }`}
+            >
+              <List className="size-3.5" />
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
-      <p className="text-sm text-zinc-400">
-        Tìm thấy {convertedPosts.length} bài đăng phù hợp 
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        Tìm thấy {convertedPosts.length} bài đăng phù hợp
         {selectedCategoryId && " "}
         {province && `tại ${province}`}
       </p>
@@ -319,54 +321,54 @@ export function HomeFilterFeed({
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <article key={i} className="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-4">
+            <article key={i} className="rounded-2xl border border-zinc-200 bg-white/90 p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
               {/* Header skeleton */}
               <div className="mb-3 flex items-center gap-3">
-                <div className="size-8 animate-pulse rounded-full bg-zinc-800" />
+                <div className="size-8 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-3.5 w-24 animate-pulse rounded bg-zinc-800" />
-                  <div className="h-3 w-32 animate-pulse rounded bg-zinc-800" />
+                  <div className="h-3.5 w-24 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                  <div className="h-3 w-32 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
                 </div>
-                <div className="h-6 w-16 animate-pulse rounded-full bg-zinc-800" />
+                <div className="h-6 w-16 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
               </div>
               {/* Title skeleton */}
-              <div className="mb-3 h-6 w-3/4 animate-pulse rounded bg-zinc-800" />
+              <div className="mb-3 h-6 w-3/4 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
               {/* Media skeleton */}
-              <div className="mb-3 h-[200px] animate-pulse rounded-xl bg-zinc-800" />
+              <div className="mb-3 h-[200px] animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-700" />
               {/* Price + badges skeleton */}
               <div className="mb-3 flex items-center gap-3">
-                <div className="h-6 w-28 animate-pulse rounded bg-zinc-800" />
-                <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-800" />
-                <div className="h-5 w-20 animate-pulse rounded-full bg-zinc-800" />
+                <div className="h-6 w-28 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-5 w-20 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
               </div>
               {/* Description skeleton */}
               <div className="mb-2 space-y-1.5">
-                <div className="h-3 w-full animate-pulse rounded bg-zinc-800" />
-                <div className="h-3 w-5/6 animate-pulse rounded bg-zinc-800" />
+                <div className="h-3 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-5/6 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
               </div>
               {/* Location skeleton */}
-              <div className="mb-3 h-3 w-40 animate-pulse rounded bg-zinc-800" />
+              <div className="mb-3 h-3 w-40 animate-pulse rounded bg-zinc-200 dark:bg-zinc-700" />
               {/* Tags skeleton */}
               <div className="mb-4 flex gap-2">
-                <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-800" />
-                <div className="h-5 w-20 animate-pulse rounded-full bg-zinc-800" />
-                <div className="h-5 w-14 animate-pulse rounded-full bg-zinc-800" />
+                <div className="h-5 w-16 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-5 w-20 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-5 w-14 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
               </div>
               {/* Footer skeleton */}
               <div className="flex gap-2">
-                <div className="h-9 w-24 animate-pulse rounded-full bg-zinc-800" />
-                <div className="h-9 w-28 animate-pulse rounded-full bg-zinc-800" />
-                <div className="h-9 w-20 animate-pulse rounded-full bg-zinc-800" />
-                <div className="h-9 w-32 animate-pulse rounded-full bg-zinc-800" />
+                <div className="h-9 w-24 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-9 w-28 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-9 w-20 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-9 w-32 animate-pulse rounded-full bg-zinc-200 dark:bg-zinc-700" />
               </div>
             </article>
           ))}
         </div>
       ) : convertedPosts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900/80 py-16">
-          <Search className="size-12 text-zinc-600 mb-3" />
-          <p className="text-zinc-400">Không tìm thấy sản phẩm nào</p>
-          <p className="text-xs text-zinc-500 mt-1">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 py-16 dark:border-zinc-800 dark:bg-zinc-900/80">
+          <Search className="size-12 text-zinc-400 mb-3 dark:text-zinc-500" />
+          <p className="text-zinc-600 dark:text-zinc-400">Không tìm thấy sản phẩm nào</p>
+          <p className="text-xs text-zinc-500 mt-1 dark:text-zinc-500">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
         </div>
       ) : (
         convertedPosts.map((post) => (

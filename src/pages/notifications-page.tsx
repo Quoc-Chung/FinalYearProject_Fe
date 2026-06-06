@@ -107,14 +107,14 @@ export default function NotificationsPage() {
   }, [dispatch, currentPage]);
 
   return (
-    <div className="min-h-screen bg-[#09090b]">
+    <div className="min-h-screen bg-white dark:bg-[#09090b]">
       <div className="mx-auto max-w-2xl px-4 py-6">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Bell className="size-6 text-cyan-400" />
-            <h1 className="text-2xl font-bold text-zinc-100">Thông báo</h1>
+            <Bell className="size-6 text-cyan-500 dark:text-cyan-400" />
+            <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Thông báo</h1>
             {unreadCount > 0 && (
-              <span className="rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+              <span className="rounded-full bg-blue-500 px-2.5 py-0.5 text-xs font-semibold text-white dark:bg-blue-600">
                 {unreadCount} chưa đọc
               </span>
             )}
@@ -124,7 +124,7 @@ export default function NotificationsPage() {
               variant="ghost"
               size="sm"
               onClick={handleMarkAllAsRead}
-              className="text-emerald-400 hover:text-emerald-300"
+              className="text-emerald-600 hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300"
             >
               <Check className="mr-1.5 size-4" />
               Đánh dấu tất cả đã đọc
@@ -134,10 +134,10 @@ export default function NotificationsPage() {
 
         {isLoading && notifications.length === 0 ? (
           <div className="flex items-center justify-center py-20">
-            <div className="size-8 animate-spin rounded-full border-2 border-zinc-600 border-t-cyan-500" />
+            <div className="size-8 animate-spin rounded-full border-2 border-zinc-300 border-t-cyan-500 dark:border-zinc-600 dark:border-t-cyan-500" />
           </div>
         ) : notifications.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-zinc-500">
+          <div className="flex flex-col items-center justify-center py-20 text-zinc-500 dark:text-zinc-400">
             <Bell className="mb-4 size-16 opacity-20" />
             <p className="text-lg font-medium">Chưa có thông báo nào</p>
             <p className="mt-1 text-sm">Thông báo sẽ xuất hiện ở đây</p>
@@ -153,28 +153,28 @@ export default function NotificationsPage() {
                   className={[
                     "flex w-full gap-4 rounded-xl border p-4 text-left transition",
                     notification.isRead
-                      ? "border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800/50"
-                      : "border-zinc-700 bg-zinc-800/30 hover:bg-zinc-800/60",
+                      ? "border-zinc-200 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-800/50"
+                      : "border-zinc-300 bg-white hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/30 dark:hover:bg-zinc-800/60",
                   ].join(" ")}
                 >
                   <div
                     className={[
-                      "grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-800 text-base",
+                      "grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-100 text-base dark:bg-zinc-800",
                       getIconColor(notification.type),
                     ].join(" ")}
                   >
                     {getNotificationIcon(notification.type)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium leading-snug text-zinc-100">
+                    <p className="text-sm font-medium leading-snug text-zinc-900 dark:text-zinc-100">
                       {notification.title}
                     </p>
                     {notification.content && (
-                      <p className="mt-1 text-sm text-zinc-400 line-clamp-2">
+                      <p className="mt-1 text-sm text-zinc-600 line-clamp-2 dark:text-zinc-400">
                         {notification.content}
                       </p>
                     )}
-                    <p className="mt-1.5 text-xs text-zinc-500">
+                    <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-500">
                       {formatTimeAgo(notification.createdAt)}
                     </p>
                   </div>
@@ -194,7 +194,7 @@ export default function NotificationsPage() {
                   variant="outline"
                   onClick={handleLoadMore}
                   disabled={isLoading}
-                  className="border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-zinc-100"
+                  className="border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
                 >
                   {isLoading ? "Đang tải..." : "Tải thêm"}
                 </Button>

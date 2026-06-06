@@ -17,7 +17,7 @@ export function useLogout() {
       await persistor.purge();
 
       toast.success("Đăng xuất thành công", { position: "top-right" });
-      setTimeout(() => navigate("/sign-in", { replace: true }), 100);
+      setTimeout(() => navigate("/", { replace: true }), 100);
     }
   };
 

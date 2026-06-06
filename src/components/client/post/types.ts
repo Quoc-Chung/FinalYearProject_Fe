@@ -53,6 +53,8 @@ export type ApiPost = {
   approvedAt: string | null;
   rejectedReason: string | null;
   currentUserReaction: string | null;
+  reactionCount?: number;
+  topReaction?: string;
   category: Category;
   brand: Brand;
   author: Author;
@@ -75,6 +77,7 @@ export type Post = {
   location: string;
   likes: number;
   likesCount?: number;
+  reactionCount?: number;
   topReaction?: string;
   comments: number;
   shares: number;
@@ -144,7 +147,14 @@ export type SellerProfile = {
   trustScore?: number;
   countFollow?: number;
   postSellerList?: Array<{
+    postId: number;
     title: string;
     price: string;
+    formattedPrice: string;
+    thumbnailUrl: string | null;
+    mediaType: string | null;
+    countReaction: number;
+    countComment: number;
+    postedAt: string;
   }>;
 };

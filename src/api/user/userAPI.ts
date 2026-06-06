@@ -27,6 +27,15 @@ export const getUserMetadata = async (): Promise<ApiResponse<UserMetadataRespons
   return response.data;
 };
 
+/**
+ * Lấy metadata của một user cụ thể (trust score, số bài viết, số người theo dõi, rating).
+ * GET /api/user/metadata/{userId}
+ */
+export const getUserMetadataById = async (userId: number): Promise<ApiResponse<UserMetadataResponse>> => {
+  const response = await axiosInstance.get<ApiResponse<UserMetadataResponse>>(`/user/metadata/${userId}`);
+  return response.data;
+};
+
 // ── TrustScore ────────────────────────────────────────────────────────────────
 export interface TrustScoreResponse {
   userId: number;
@@ -218,6 +227,37 @@ export const getSellerInfo = async (
 ): Promise<ApiResponse<SellerInfo>> => {
   const response = await axiosInstance.get<ApiResponse<SellerInfo>>(
     `/user/seller/${userId}`
+  );
+  return response.data;
+};
+
+// ── Top Sellers ─────────────────────────────────────────────────────────────────
+export interface TopSeller {
+  userId: number;
+  fullName: string;
+  countPost: number;
+  countFollower: number;
+  avatarUrl: string | null;
+}
+
+export interface TopSellerApiResponse {
+  status: {
+    code: string;
+    message: string;
+    label: string;
+  };
+  data: TopSeller[];
+  page: unknown | null;
+  extraData: Record<string, unknown>;
+}
+
+/**
+ * Lấy top người bán theo số lượng bài đăng.
+ * GET /api/user/top-sellers?limit=5
+ */
+export const getTopSellers = async (limit = 5): Promise<TopSellerApiResponse> => {
+  const response = await axiosInstance.get<TopSellerApiResponse>(
+    `/user/top-sellers?limit=${limit}`
   );
   return response.data;
 };

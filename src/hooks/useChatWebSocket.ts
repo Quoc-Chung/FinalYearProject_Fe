@@ -3,7 +3,7 @@ import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { toast } from "sonner";
 import { store } from "@/store/store";
-import { clearAuth, setTokens } from "../store/slices/authSlice";
+import { setTokens } from "../store/slices/authSlice";
 import axios from "axios";
 
 // ==================== TYPES ====================
@@ -113,13 +113,14 @@ export function useChatWebSocket({
       )
       const newToken = response.data?.data?.[0]?.accessToken
       const user = response.data?.data?.[0]?.user
-      if (newToken) {
+      if (newToken && user) {
         store.dispatch(setTokens({ accessToken: newToken, user }))
         return newToken
       }
       return null
-    } catch {
-      store.dispatch(clearAuth())
+    } catch (error) {
+      console.warn("[WS] Refresh token failed:", error)
+      // Không logout, chỉ trả về null để sử dụng token cũ
       return null
     }
   }, [])

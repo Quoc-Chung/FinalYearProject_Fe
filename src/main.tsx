@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { createRoot } from "react-dom/client"
 import { Provider } from "react-redux"
 import { PersistGate } from "redux-persist/integration/react"
+import { ThemeProvider } from "next-themes" 
 
 import { store, persistor } from "./store/store.ts"
 import App from "./App.tsx"
@@ -20,10 +21,12 @@ function AppWrapper() {
   }
 
   return (
-    <PersistGate loading={null} persistor={persistor}>
-      <Toaster />
-      <App />
-    </PersistGate>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+      <PersistGate loading={null} persistor={persistor}>
+        <Toaster />
+        <App />
+      </PersistGate>
+    </ThemeProvider>
   )
 }
 

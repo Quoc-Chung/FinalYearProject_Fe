@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { LeftSidebar } from "@/components/layout/left-sidebar-client";
 import { ChatMessages, ConversationList } from "@/components/client/messages";
 import { SellerInfoPanel } from "@/components/client/messages/seller-info-panel";
 import type { Conversation } from "@/components/client/messages";
@@ -581,119 +580,115 @@ export function MessagesPage() {
   const displaySellerInfo = sellerInfo;
 
   return (
-    <main className="mx-auto flex w-full max-w-375 gap-1 px-4 py-4">
-      <LeftSidebar height="max-h-[calc(100vh-6rem)]" />
+    <section className="grid h-[85vh] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
+      {/* Chat container */}
+      <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+        <ConversationList
+          conversations={conversations}
+          selectedId={selectedConversation}
+          onSelect={handleSelectConversation}
+          isLoading={loadingConversations}
+        />
 
-      <section className="grid h-[85vh] flex-1 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
-        {/* Chat container */}
-        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-          <ConversationList
-            conversations={conversations}
-            selectedId={selectedConversation}
-            onSelect={handleSelectConversation}
-            isLoading={loadingConversations}
-          />
-
-          {selectedConversation ? (
-            <div
-              ref={chatContainerRef}
-              className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-900 px-4"
-            >
-              <ChatMessages
-                messages={currentMessages}
-                scrollContainerRef={
-                  chatContainerRef as React.RefObject<HTMLDivElement>
-                }
-              />
-            </div>
-          ) : (
-            <div className="flex min-h-0 max-h-[69vh] flex-1 flex-col items-center justify-center bg-zinc-900 p-8">
-              <div className="text-center">
-                <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-800">
-                  <svg
-                    className="size-8 text-zinc-500"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                    />
-                  </svg>
-                </div>
-                <h3 className="mb-2 text-lg font-semibold text-zinc-200">
-                  Chọn một cuộc trò chuyện
-                </h3>
-                <p className="text-sm text-zinc-500">
-                  Chọn một cuộc trò chuyện từ danh sách bên trên để bắt đầu nhắn tin
-                </p>
-              </div>
-            </div>
-          )}
-
-          <footer className="border-t border-zinc-800 bg-zinc-950 px-4 py-2">
-            <ChatFooter
-              draft={draft}
-              onDraftChange={handleDraftChange}
-              onSend={handleSend}
-              canSend={canSend}
-              onAddFiles={handleAddFiles}
-              onRemoveFile={handleRemovePreviewFile}
-              previewFiles={previewFiles}
-              isTyping={Object.keys(typingUsers).length > 0}
-              isUploading={uploadingImages}
-              typingUsers={Object.values(typingUsers).map((u) => u.fullName)}
-              focusTrigger={focusTrigger}
+        {selectedConversation ? (
+          <div
+            ref={chatContainerRef}
+            className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-50 px-4 dark:bg-zinc-900"
+          >
+            <ChatMessages
+              messages={currentMessages}
+              scrollContainerRef={
+                chatContainerRef as React.RefObject<HTMLDivElement>
+              }
             />
-          </footer>
-        </div>
-
-        {/* Seller Info Panel */}
-        <div className="hidden xl:block">
-          <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-            {displaySellerInfo ? (
-              <SellerInfoPanel
-                username={
-                  selectedConversationData?.username || displaySellerInfo.username
-                }
-                avatar={selectedConversationData?.avatar || displaySellerInfo.listings[0]?.image}
-                userId={selectedConversationData?.userId}
-                isFollowing={isFollowing}
-                isLoading={followLoading}
-                isPanelLoading={false}
-                onFollowToggle={handleFollowToggle}
-                joinDate={displaySellerInfo.joinDate}
-                trustScore={displaySellerInfo.trustScore}
-                stats={displaySellerInfo.stats}
-                listings={displaySellerInfo.listings}
-                meetLocation={displaySellerInfo.meetLocation}
-                sharedImages={displaySellerInfo.sharedImages}
-                notes={displaySellerInfo.notes}
-              />
-            ) : (
-              <SellerInfoPanel
-                username={selectedConversationData?.username || "Người dùng"}
-                avatar={selectedConversationData?.avatar}
-                userId={selectedConversationData?.userId}
-                isFollowing={isFollowing}
-                isLoading={followLoading}
-                isPanelLoading={sellerLoading}
-                onFollowToggle={handleFollowToggle}
-                joinDate=""
-                trustScore=""
-                stats={{ exchanges: 0, posts: 0, responseRate: "", responseTime: "" }}
-                listings={[]}
-                meetLocation={{ name: "", address: "" }}
-                sharedImages={[]}
-                notes={[]}
-              />
-            )}
           </div>
+        ) : (
+          <div className="flex min-h-0 max-h-[69vh] flex-1 flex-col items-center justify-center bg-zinc-50 p-8 dark:bg-zinc-900">
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
+                <svg
+                  className="size-8 text-zinc-400 dark:text-zinc-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
+                </svg>
+              </div>
+              <h3 className="mb-2 text-lg font-semibold text-zinc-800 dark:text-zinc-200">
+                Chọn một cuộc trò chuyện
+              </h3>
+              <p className="text-sm text-zinc-500">
+                Chọn một cuộc trò chuyện từ danh sách bên trên để bắt đầu nhắn tin
+              </p>
+            </div>
+          </div>
+        )}
+
+        <footer className="border-t border-zinc-200 bg-zinc-50 px-4 py-2 dark:border-zinc-800 dark:bg-zinc-950">
+          <ChatFooter
+            draft={draft}
+            onDraftChange={handleDraftChange}
+            onSend={handleSend}
+            canSend={canSend}
+            onAddFiles={handleAddFiles}
+            onRemoveFile={handleRemovePreviewFile}
+            previewFiles={previewFiles}
+            isTyping={Object.keys(typingUsers).length > 0}
+            isUploading={uploadingImages}
+            typingUsers={Object.values(typingUsers).map((u) => u.fullName)}
+            focusTrigger={focusTrigger}
+          />
+        </footer>
+      </div>
+
+      {/* Seller Info Panel */}
+      <div className="hidden xl:block">
+        <div className="sticky top-4 h-fit overflow-hidden rounded-2xl bg-zinc-50 dark:bg-zinc-950">
+          {displaySellerInfo ? (
+            <SellerInfoPanel
+              username={
+                selectedConversationData?.username || displaySellerInfo.username
+              }
+              avatar={selectedConversationData?.avatar || displaySellerInfo.listings[0]?.image}
+              userId={selectedConversationData?.userId}
+              isFollowing={isFollowing}
+              isLoading={followLoading}
+              isPanelLoading={false}
+              onFollowToggle={handleFollowToggle}
+              joinDate={displaySellerInfo.joinDate}
+              trustScore={displaySellerInfo.trustScore}
+              stats={displaySellerInfo.stats}
+              listings={displaySellerInfo.listings}
+              meetLocation={displaySellerInfo.meetLocation}
+              sharedImages={displaySellerInfo.sharedImages}
+              notes={displaySellerInfo.notes}
+            />
+          ) : (
+            <SellerInfoPanel
+              username={selectedConversationData?.username || "Người dùng"}
+              avatar={selectedConversationData?.avatar}
+              userId={selectedConversationData?.userId}
+              isFollowing={isFollowing}
+              isLoading={followLoading}
+              isPanelLoading={sellerLoading}
+              onFollowToggle={handleFollowToggle}
+              joinDate=""
+              trustScore=""
+              stats={{ exchanges: 0, posts: 0, responseRate: "", responseTime: "" }}
+              listings={[]}
+              meetLocation={{ name: "", address: "" }}
+              sharedImages={[]}
+              notes={[]}
+            />
+          )}
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
   );
 }

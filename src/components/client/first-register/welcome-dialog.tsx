@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { Check, ArrowRight, Smartphone, Tag, Star, Users } from "lucide-react";
@@ -171,24 +170,24 @@ export function WelcomeDialog({
   return (
     <Dialog open={open} onOpenChange={resetAndClose}>
       <DialogContent
-        className="max-w-lg border-zinc-800 bg-zinc-950 p-0"
+        className="max-w-lg border-zinc-200 bg-white p-0 dark:border-zinc-800 dark:bg-zinc-950"
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">
-          Thiết lập tài khoản TechSell
+          Thiết lập tài khoản TechCycle
         </DialogTitle>
         <DialogDescription className="sr-only">
           Hoàn thành các bước để cá nhân hoá trải nghiệm của bạn
         </DialogDescription>
 
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-t-xl bg-gradient-to-br from-emerald-600 to-emerald-800 p-5 pb-4">
+        <div className="relative overflow-hidden rounded-t-xl border-b border-zinc-200 bg-zinc-950 p-5 pb-4 dark:border-zinc-800 dark:bg-black">
           {/* Decorative circles */}
           <div className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-4 top-4 size-28 rounded-full border border-white/8" />
 
           {/* Logo */}
-          <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-white/15">
+          <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-white/15 dark:bg-white/10">
             <svg viewBox="0 0 26 26" fill="none" className="size-5">
               <rect
                 x="2"
@@ -240,7 +239,7 @@ export function WelcomeDialog({
         {/* Progress bar */}
         <Progress
           value={(step / total) * 100}
-          className="h-0.5 rounded-none [&>span]:bg-emerald-500"
+          className="h-0.5 rounded-none [&>span]:bg-black dark:[&>span]:bg-white"
         />
 
         {/* Step content */}
@@ -254,11 +253,11 @@ export function WelcomeDialog({
               <div className="flex items-center gap-2 py-3">
                 <Badge
                   variant="outline"
-                  className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                  className="border-zinc-300 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
                 >
                   1
                 </Badge>
-                <span className="text-sm font-medium text-zinc-100">
+                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Bạn quan tâm điều gì?
                 </span>
                 <span className="ml-auto text-xs text-zinc-500">
@@ -277,7 +276,7 @@ export function WelcomeDialog({
                         "relative rounded-xl border p-3 text-left transition-all hover:scale-[1.02]",
                         isOn
                           ? `${item.bg} ${item.borderOn}`
-                          : "border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900",
+                          : "border-zinc-200 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-900",
                       )}
                     >
                       <div
@@ -285,7 +284,7 @@ export function WelcomeDialog({
                           "absolute right-2 top-2 flex size-5 items-center justify-center rounded-full border transition-all",
                           isOn
                             ? `${item.bg} ${item.borderOn} border-transparent`
-                            : "border-zinc-700 bg-zinc-800",
+                            : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-800",
                         )}
                       >
                         {isOn && <Check className="size-3 text-white" />}
@@ -293,12 +292,12 @@ export function WelcomeDialog({
                       <div
                         className={cn(
                           "mb-2 flex size-7 items-center justify-center rounded-lg",
-                          isOn ? item.bg : "bg-zinc-800",
+                          isOn ? item.bg : "bg-zinc-200 dark:bg-zinc-800",
                         )}
                       >
                         <Icon className={cn("size-4", item.iconColor)} />
                       </div>
-                      <p className="text-sm font-medium text-zinc-100">
+                      <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         {item.name}
                       </p>
                       <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">
@@ -320,11 +319,11 @@ export function WelcomeDialog({
               <div className="flex items-center gap-2 py-3">
                 <Badge
                   variant="outline"
-                  className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                  className="border-zinc-300 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
                 >
                   2
                 </Badge>
-                <span className="text-sm font-medium text-zinc-100">
+                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                   Bạn ở đâu?
                 </span>
                 <span className="ml-auto text-xs text-zinc-500">
@@ -341,14 +340,14 @@ export function WelcomeDialog({
                       className={cn(
                         "rounded-xl border p-2.5 text-center transition-all hover:scale-[1.02]",
                         isOn
-                          ? "border-emerald-500/50 bg-emerald-500/10"
-                          : "border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900",
+                          ? "border-black bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-black"
+                          : "border-zinc-200 bg-zinc-50 text-zinc-900 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-100 dark:hover:bg-zinc-900",
                       )}
                     >
                       <p
                         className={cn(
                           "text-sm font-medium",
-                          isOn ? "text-emerald-400" : "text-zinc-200",
+                          isOn ? "text-white dark:text-black" : "",
                         )}
                       >
                         {loc.name}
@@ -356,7 +355,7 @@ export function WelcomeDialog({
                       <p
                         className={cn(
                           "mt-1 text-xs",
-                          isOn ? "text-emerald-500" : "text-zinc-500",
+                          isOn ? "text-white/70 dark:text-black/70" : "text-zinc-500",
                         )}
                       >
                         {loc.count}
@@ -368,64 +367,21 @@ export function WelcomeDialog({
             </div>
           )}
 
-          {/* Step 3 - Notifications */}
-          {step === 3 && (
-            <div
-              className="animate-in fade-in slide-in-from-bottom-2 duration-300"
-              key="s3"
-            >
-              <div className="flex items-center gap-2 py-3">
-                <Badge
-                  variant="outline"
-                  className="border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                >
-                  3
-                </Badge>
-                <span className="text-sm font-medium text-zinc-100">
-                  Thiết lập thông báo
-                </span>
-                <span className="ml-auto text-xs text-zinc-500">
-                  Tuỳ chỉnh bất kỳ lúc nào
-                </span>
-              </div>
-              <div className="flex flex-col gap-2 pb-4">
-                {notifs.map((n) => (
-                  <div
-                    key={n.key}
-                    className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-3"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-zinc-100">
-                        {n.title}
-                      </p>
-                      <p className="text-xs text-zinc-500">{n.sub}</p>
-                    </div>
-                    <Switch
-                      checked={notifState[n.key]}
-                      onCheckedChange={(checked) =>
-                        setNotifState((prev) => ({ ...prev, [n.key]: checked }))
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
+        
           {/* Step 4 - Done */}
-          {step === 4 && (
+          {step ===  3 && (
             <div
               className="animate-in fade-in slide-in-from-bottom-2 duration-300 py-4 text-center"
               key="s4"
             >
-              <div className="relative mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-emerald-500/10">
-                <div className="absolute inset-0 rounded-full border-2 border-emerald-500/30 animate-pulse" />
-                <Check className="size-7 text-emerald-500" />
+              <div className="relative mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-900">
+                <div className="absolute inset-0 rounded-full border-2 border-zinc-300 dark:border-zinc-700 animate-pulse" />
+                <Check className="size-7 text-black dark:text-white" />
               </div>
-              <h2 className="text-base font-semibold text-zinc-100">
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 Bạn đã sẵn sàng!
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
                 Hồ sơ của bạn đã được thiết lập.
                 <br />
                 Hàng ngàn sản phẩm đang chờ bạn khám phá.
@@ -438,9 +394,9 @@ export function WelcomeDialog({
                 ].map((s) => (
                   <div
                     key={s.lbl}
-                    className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-2"
+                    className="rounded-xl border border-zinc-200 bg-zinc-50 p-2 dark:border-zinc-800 dark:bg-zinc-900/50"
                   >
-                    <p className="text-base font-semibold text-emerald-400">
+                    <p className="text-base font-semibold text-black dark:text-white">
                       {s.val}
                     </p>
                     <p className="mt-1 text-xs text-zinc-500">{s.lbl}</p>
@@ -452,7 +408,7 @@ export function WelcomeDialog({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between rounded-b-xl border-t border-zinc-800 px-5 py-3">
+        <div className="flex items-center justify-between rounded-b-xl border-t border-zinc-200 px-5 py-3 dark:border-zinc-800">
           {/* Step dots */}
           <div className="flex gap-1.5">
             {steps.map((_, i) => (
@@ -460,7 +416,7 @@ export function WelcomeDialog({
                 key={i}
                 className={cn(
                   "h-1.5 rounded-full transition-all",
-                  step === i + 1 ? "w-4 bg-emerald-500" : "w-1.5 bg-zinc-700",
+                  step === i + 1 ? "w-4 bg-black dark:bg-white" : "w-1.5 bg-zinc-300 dark:bg-zinc-700",
                 )}
               />
             ))}
@@ -472,14 +428,14 @@ export function WelcomeDialog({
                 variant="ghost"
                 size="sm"
                 onClick={handleSkip}
-                className="text-zinc-500 hover:text-zinc-300"
+                className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               >
                 Bỏ qua
               </Button>
             )}
             <Button
               onClick={handleNext}
-              className="bg-emerald-600 text-white hover:bg-emerald-500"
+              className="bg-black text-white hover:bg-zinc-800 dark:bg-white dark:text-black dark:hover:bg-zinc-200"
             >
               {isLast ? "Khám phá ngay" : "Tiếp theo"}
               {!isLast && <ArrowRight className="ml-1 size-4" />}

@@ -51,18 +51,17 @@ export function CreatePostPage() {
   }, [editPostId, navigate]);
 
   const handleEditSuccess = () => {
-    toast.success("Chỉnh sửa thành công!");
+    toast.success("Cập nhật thành công! Vui lòng chờ bộ phận kiểm duyệt duyệt bài");
     navigate("/my-posts");
   };
 
   if (loading) {
     return (
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-        <LeftSidebar />
         <div className="flex flex-1 items-center justify-center">
           <div className="flex flex-col items-center gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
-            <p className="text-sm text-zinc-400">Đang tải bài đăng...</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">Đang tải bài đăng...</p>
           </div>
         </div>
         <HomeCreateSidebar />
@@ -72,7 +71,6 @@ export function CreatePostPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar />
       <HomeCreatePost 
         editPost={editPost || undefined}
         onEditSuccess={handleEditSuccess}

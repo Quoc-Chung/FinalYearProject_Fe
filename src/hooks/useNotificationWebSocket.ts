@@ -4,15 +4,18 @@ import SockJS from "sockjs-client";
 import { toast } from "sonner";
 import { store } from "@/store/store";
 import { clearAuth, setTokens } from "@/store/slices/authSlice";
-import { addNotification } from "@/store/slices/notificationSlice";
+import { addNotification, addAdminNotification } from "@/store/slices/notificationSlice";
 import axios from "axios";
 import type { Notification } from "@/api/notification/notificationAPI";
+import { isAdminUser } from "@/utils/auth/auth";
 
 export function useNotificationWebSocket() {
   const clientRef = useRef<Client | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const userIdRef = useRef<number | null>(null);
+  const processedNotificationIds = useRef<Set<number>>(new Set()); // Prevent duplicate toasts
+  const subscriptionRef = useRef<{ user?: { unsubscribe: () => void }; admin?: { unsubscribe: () => void } }>({});
 
   const getToken = useCallback(() => {
     const state = store.getState();
@@ -24,6 +27,10 @@ export function useNotificationWebSocket() {
 
   const disconnect = useCallback(() => {
     if (clientRef.current) {
+      // Unsubscribe from all subscriptions first
+      subscriptionRef.current.user?.unsubscribe();
+      subscriptionRef.current.admin?.unsubscribe();
+      subscriptionRef.current = {};
       clientRef.current.deactivate();
       clientRef.current = null;
       setIsConnected(false);
@@ -105,21 +112,66 @@ export function useNotificationWebSocket() {
           const currentUserId = userIdRef.current;
           if (!currentUserId) return;
 
-          client.subscribe(
+          // Unsubscribe from existing subscriptions before creating new ones
+          subscriptionRef.current.user?.unsubscribe();
+          subscriptionRef.current.admin?.unsubscribe();
+
+          const userSubscription = client.subscribe(
             `/topic/user.${currentUserId}.notifications`,
             (message: Message) => {
               try {
                 const notification: Notification = JSON.parse(message.body);
+                // Skip if already processed (prevent duplicate toasts)
+                if (processedNotificationIds.current.has(notification.notificationId)) {
+                  console.log("[WS-NOTI] Skipping duplicate notification:", notification.notificationId);
+                  return;
+                }
+                processedNotificationIds.current.add(notification.notificationId);
+                // Keep only last 100 IDs to prevent memory leak
+                if (processedNotificationIds.current.size > 100) {
+                  const firstKey = processedNotificationIds.current.values().next().value;
+                  processedNotificationIds.current.delete(firstKey);
+                }
                 store.dispatch(addNotification(notification));
-
-        
+                toast(notification.title, {
+                  description: notification.content,
+                });
               } catch (e) {
                 console.error("[WS-NOTI] Parse error:", e);
               }
             },
           );
-
+          subscriptionRef.current.user = userSubscription;
           console.log(`[WS-NOTI] Subscribed to /topic/user.${currentUserId}.notifications`);
+
+          // Subscribe to admin notifications topic if user is admin
+          const currentUser = store.getState().auth.user;
+          if (isAdminUser(currentUser)) {
+            const adminSubscription = client.subscribe(
+              "/topic/admin/notifications",
+              (message: Message) => {
+                try {
+                  const notification: Notification = JSON.parse(message.body);
+                  // Skip if already processed
+                  if (processedNotificationIds.current.has(notification.notificationId)) {
+                    console.log("[WS-NOTI] Skipping duplicate admin notification:", notification.notificationId);
+                    return;
+                  }
+                  processedNotificationIds.current.add(notification.notificationId);
+                  store.dispatch(addAdminNotification(notification));
+                  toast(notification.title, {
+                    description: notification.content,
+                    duration: 5000,
+                  });
+                  console.log("[WS-NOTI] Admin notification received:", notification);
+                } catch (e) {
+                  console.error("[WS-NOTI] Admin parse error:", e);
+                }
+              },
+            );
+            subscriptionRef.current.admin = adminSubscription;
+            console.log("[WS-NOTI] Subscribed to /topic/admin/notifications");
+          }
         },
 
         onDisconnect: () => {

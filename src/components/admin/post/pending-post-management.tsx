@@ -21,20 +21,17 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  MapPin,
   Tag,
   Package,
-  User,
-  Calendar,
-  DollarSign,
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
-  Video,
   ThumbsUp,
   ThumbsDown,
-  AlertCircle,
+  X,
+  Play,
   RefreshCw,
+  AlertTriangle,
 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import TableAdmin from "../common/table-admin";
@@ -55,81 +52,116 @@ const fmtDate = (s?: string | null) => {
   });
 };
 
+interface ViewPostDialogProps {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  post: Post | null;
+  onApprove: (post: Post) => void;
+  onReject: (post: Post) => void;
+  actionLoading?: boolean;
+}
 
-const MediaGrid = ({ images }: { images: Post["images"] }) => {
+// ─── Media Grid giống PostCard ───────────────────────────────────────────────────
+function DetailMediaGrid({ images }: { images: Post["images"] }) {
   const [active, setActive] = useState(0);
 
-  if (!images.length)
+  if (!images || images.length === 0) {
     return (
-      <div className="flex h-60 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-950/60">
-        <div className="flex flex-col items-center gap-2 text-zinc-600">
-          <ImageIcon className="h-10 w-10" />
-          <span className="text-xs">Không có ảnh</span>
+      <div className="mb-4 h-[360px] overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="flex h-full items-center justify-center bg-zinc-50 dark:bg-zinc-900">
+          <div className="rounded-xl bg-zinc-200 p-4 dark:bg-zinc-800">
+            <ImageIcon className="h-10 w-10 text-zinc-400 dark:text-indigo-300" />
+          </div>
         </div>
       </div>
     );
+  }
+
+  const getThumb = (img: Post["images"][0]) =>
+    img.mediaType?.startsWith("video/") ? img.thumbnailUrl ?? img.publicUrl : img.publicUrl;
 
   const main = images[active];
   const isVideo = main.mediaType?.startsWith("video/");
 
   return (
-    <div className="space-y-2">
-      {/* Main */}
-      <div className="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-        <div className="flex h-72 items-center justify-center">
+    <div className="mb-4 space-y-2">
+      {/* Main media */}
+      <div className="relative h-[360px] overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="flex h-full items-center justify-center">
           {isVideo ? (
             <video
               src={main.publicUrl}
               controls
-              className="h-full w-full object-contain"
+              className="max-h-full max-w-full object-contain"
+              poster={main.thumbnailUrl ?? undefined}
             />
           ) : (
             <img
               src={main.publicUrl}
               alt=""
-              className="h-full w-full object-contain"
+              className="max-h-full max-w-full object-contain transition duration-200"
             />
           )}
         </div>
+
+        {/* Counter */}
+        {images.length > 1 && (
+          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full border border-zinc-300 bg-white/60 px-3 py-0.5 text-xs text-zinc-600 backdrop-blur-sm dark:border-zinc-700 dark:bg-black/60 dark:text-zinc-400">
+            {active + 1} / {images.length}
+          </span>
+        )}
+
+        {/* Prev / Next */}
         {images.length > 1 && (
           <>
             <button
-              onClick={() => setActive((p) => (p - 1 + images.length) % images.length)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1 text-white hover:bg-black/80"
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setActive((p) => (p - 1 + images.length) % images.length); }}
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-300 bg-white/80 p-2 text-zinc-600 backdrop-blur-sm transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
             <button
-              onClick={() => setActive((p) => (p + 1) % images.length)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1 text-white hover:bg-black/80"
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setActive((p) => (p + 1) % images.length); }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-zinc-300 bg-white/80 p-2 text-zinc-600 backdrop-blur-sm transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="absolute bottom-2 right-3 rounded-full bg-black/50 px-2 py-0.5 text-xs text-white">
-              {active + 1}/{images.length}
-            </span>
           </>
         )}
+
+        {/* Close button */}
+        <button
+          type="button"
+          onClick={(e) => e.stopPropagation()}
+          className="absolute right-2.5 top-2.5 rounded-md border border-zinc-300 bg-white/80 p-1.5 text-zinc-500 backdrop-blur-sm transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
+
       {/* Thumbnails */}
       {images.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <button
               key={img.imageId}
-              onClick={() => setActive(i)}
-              className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition ${
-                i === active ? "border-indigo-500" : "border-zinc-700 opacity-60"
-              }`}
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setActive(i); }}
+              className={[
+                "relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition",
+                i === active ? "border-indigo-500" : "border-zinc-300 opacity-60 hover:opacity-100 dark:border-zinc-700 dark:opacity-60",
+              ].join(" ")}
             >
               <img
-                src={img.thumbnailUrl ?? img.publicUrl}
+                src={getThumb(img)}
                 alt=""
                 className="h-full w-full object-cover"
               />
               {img.mediaType?.startsWith("video/") && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                  <Video className="h-4 w-4 text-white" />
+                  <Play className="h-4 w-4 text-white" />
                 </div>
               )}
             </button>
@@ -138,16 +170,6 @@ const MediaGrid = ({ images }: { images: Post["images"] }) => {
       )}
     </div>
   );
-};
-
-
-interface ViewPostDialogProps {
-  open: boolean;
-  onOpenChange: (v: boolean) => void;
-  post: Post | null;
-  onApprove: (post: Post) => void;
-  onReject: (post: Post) => void;
-  actionLoading?: boolean;
 }
 
 const ViewPostDialog = ({
@@ -162,113 +184,129 @@ const ViewPostDialog = ({
 
   const authorInitials = post.author.fullName
     ?.split(" ")
-    .map((w) => w[0])
+    .map((w: string) => w[0])
     .join("")
     .slice(0, 2)
     .toUpperCase();
 
+  const avatarFallback = authorInitials || "UN";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl! border-zinc-800 bg-zinc-950 p-0 text-zinc-100">
-        {/* Header */}
-        <DialogHeader className="flex flex-row items-center justify-between border-b border-zinc-800 px-5 py-4">
-          <div className="flex items-center gap-2">
-            <Eye className="h-4 w-4 text-indigo-400" />
-            <DialogTitle className="text-sm font-semibold text-zinc-200">
-              Chi tiết bài đăng #{post.postId}
-            </DialogTitle>
+      <DialogContent
+        showCloseButton={false}
+        className="max-w-2xl! gap-0 overflow-hidden border border-zinc-200 bg-white p-0 text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+      >
+        {/* Header - giống PostCard */}
+        <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
+          <div className="flex items-center gap-3">
+            <Avatar className="size-8 border border-zinc-200 shrink-0 dark:border-zinc-700/80">
+              {post.author.avatarUrl ? (
+                <AvatarImage src={post.author.avatarUrl} alt={post.author.fullName} />
+              ) : null}
+              <AvatarFallback className="bg-indigo-100 text-[10px] text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">
+                {avatarFallback}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                {post.author.fullName}
+              </p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {post.address ? `${post.address.district}, ${post.address.city}` : ""} •{" "}
+                {fmtDate(post.createdAt)}
+              </p>
+            </div>
+
+            {/* Status badge */}
+            <Badge
+              variant="outline"
+              className="bg-amber-50 text-amber-600 border-amber-200 flex items-center shrink-0 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30"
+            >
+              <Clock className="h-3 w-3 mr-1" />
+              Chờ duyệt
+            </Badge>
+
+            {/* Close button */}
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 shrink-0 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          <Badge variant="outline" className="bg-amber-500/15 text-amber-400 border-amber-500/30 flex items-center">
-            <Clock className="h-3 w-3 mr-1" />
-            Chờ duyệt
-          </Badge>
-        </DialogHeader>
+        </div>
 
         {/* Body */}
-        <div className="max-h-[75vh] overflow-y-auto px-5 py-4 space-y-5">
-          {/* Media */}
-          <MediaGrid images={post.images} />
+        <div className="max-h-[75vh] overflow-y-auto  no-scrollbar px-5 py-4">
+          {/* Title */}
+          <h2 className="mb-3 text-[22px] leading-[1.35] font-semibold text-zinc-900 dark:text-zinc-50">
+            {post.title}
+          </h2>
 
-          {/* Title + price */}
-          <div>
-            <h2 className="text-xl font-semibold leading-snug text-zinc-50">
-              {post.title}
-            </h2>
-            <div className="mt-1 flex items-baseline gap-3">
-              <span className="text-2xl font-bold text-emerald-400">
-                {fmtPrice(post.price)}
+          {/* Media Grid - giống PostCard */}
+          <DetailMediaGrid images={post.images} />
+
+          {/* Price */}
+          <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-2xl font-semibold text-black dark:text-white">
+              {fmtPrice(post.price)}
+            </span>
+            {post.originalPrice > post.price && (
+              <span className="text-sm text-zinc-400 line-through dark:text-zinc-500">
+                {fmtPrice(post.originalPrice)}
               </span>
-              {post.originalPrice > post.price && (
-                <span className="text-sm text-zinc-500 line-through">
-                  {fmtPrice(post.originalPrice)}
-                </span>
-              )}
-            </div>
+            )}
+            <span className="rounded-full bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+              {post.conditionGrade}
+            </span>
           </div>
 
-          {/* Meta grid */}
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            {[
-              {
-                icon: <User className="h-3.5 w-3.5" />,
-                label: "Người đăng",
-                value: post.author.fullName,
-              },
-              {
-                icon: <MapPin className="h-3.5 w-3.5" />,
-                label: "Địa chỉ",
-                value: `${post.address.district}, ${post.address.city}`,
-              },
-              {
-                icon: <Package className="h-3.5 w-3.5" />,
-                label: "Tình trạng",
-                value: post.conditionGrade,
-              },
-              {
-                icon: <Tag className="h-3.5 w-3.5" />,
-                label: "Danh mục",
-                value: post.category.name,
-              },
-              {
-                icon: <Calendar className="h-3.5 w-3.5" />,
-                label: "Ngày tạo",
-                value: fmtDate(post.createdAt),
-              },
-              {
-                icon: <DollarSign className="h-3.5 w-3.5" />,
-                label: "Thương hiệu",
-                value: post.brand.name,
-              },
-            ].map(({ icon, label, value }) => (
-              <div
-                key={label}
-                className="flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2.5"
-              >
-                <span className="mt-0.5 text-zinc-500">{icon}</span>
-                <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-                    {label}
-                  </p>
-                  <p className="truncate font-medium text-zinc-200">{value}</p>
-                </div>
-              </div>
-            ))}
+          {/* Description */}
+          {post.description && (
+            <p className="mb-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap">
+              {post.description.replace(/\\n/g, '\n')}
+            </p>
+          )}
+
+          {/* Location */}
+          {post.address && (
+            <p className="mb-4 text-xs text-zinc-500 dark:text-zinc-400">
+              Địa điểm: {post.address.fullAddress}
+            </p>
+          )}
+
+          {/* Meta info - category, brand */}
+          <div className="mb-4 flex flex-wrap gap-3 text-sm text-zinc-600 dark:text-zinc-300">
+            {post.category && (
+              <span className="flex items-center gap-1.5">
+                <Tag className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
+                {post.category.name}
+              </span>
+            )}
+            {post.brand && (
+              <span className="flex items-center gap-1.5">
+                <Package className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
+                {post.brand.name}
+              </span>
+            )}
           </div>
 
           {/* Attributes */}
-          {post.attributes.length > 0 && (
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+          {post.attributes && post.attributes.length > 0 && (
+            <div className="mb-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                 Thông số kỹ thuật
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {post.attributes.map((a) => (
                   <div
                     key={a.attributeKey}
-                    className="flex justify-between rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 py-2 text-sm"
+                    className="flex justify-between rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900/40"
                   >
-                    <span className="text-zinc-500">{a.attributeKey}</span>
-                    <span className="font-medium text-zinc-200">
+                    <span className="text-zinc-500 dark:text-zinc-500">{a.attributeKey}</span>
+                    <span className="font-medium text-zinc-700 dark:text-zinc-200">
                       {a.attributeValue}
                     </span>
                   </div>
@@ -277,25 +315,13 @@ const ViewPostDialog = ({
             </div>
           )}
 
-          {/* Description */}
-          {post.description && (
-            <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                Mô tả
-              </p>
-              <p className="text-sm leading-relaxed text-zinc-300">
-                {post.description}
-              </p>
-            </div>
-          )}
-
           {/* Tags */}
           {post.tags && post.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="mb-4 flex flex-wrap gap-2">
               {post.tags.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-zinc-700 px-2.5 py-0.5 text-xs text-zinc-400"
+                  className="rounded-full border border-zinc-300 px-2.5 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-200"
                 >
                   #{t}
                 </span>
@@ -304,13 +330,13 @@ const ViewPostDialog = ({
           )}
         </div>
 
-        {/* Footer — always show approve/reject actions */}
-        <DialogFooter className="border-t border-zinc-800 px-5 py-3 gap-2">
+        {/* Footer — approve/reject actions */}
+        <div className="border-t border-zinc-200 px-5 py-3 flex items-center justify-end gap-2 dark:border-zinc-800">
           <Button
             variant="outline"
             onClick={() => onReject(post)}
             disabled={actionLoading}
-            className="gap-1.5 border-red-500/40 text-red-400 hover:border-red-400 hover:bg-red-500/10"
+            className="gap-1.5 border-red-200 text-red-600 hover:border-red-400 hover:bg-red-50 dark:border-red-500/40 dark:text-red-400 dark:hover:border-red-400 dark:hover:bg-red-500/10"
           >
             <ThumbsDown className="h-4 w-4" />
             Từ chối
@@ -318,7 +344,7 @@ const ViewPostDialog = ({
           <Button
             onClick={() => onApprove(post)}
             disabled={actionLoading}
-            className="gap-1.5 bg-emerald-600 hover:bg-emerald-500"
+            className="gap-1.5 bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
           >
             {actionLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -327,7 +353,7 @@ const ViewPostDialog = ({
             )}
             Duyệt bài
           </Button>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -350,31 +376,31 @@ const ApproveDialog = ({
   loading,
 }: ApproveDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="border-zinc-800 bg-zinc-900 text-zinc-100 max-w-sm">
+    <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-emerald-400">
-          <CheckCircle2 className="h-5 w-5" />
+        <DialogTitle className="text-left text-lg font-semibold text-black dark:text-white flex items-center gap-2">
+          <CheckCircle2 className="size-5 text-black dark:text-white" />
           Xác nhận duyệt bài
         </DialogTitle>
       </DialogHeader>
-      <p className="text-sm text-zinc-400">
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
         Bạn có chắc chắn muốn duyệt bài đăng{" "}
-        <span className="font-medium text-zinc-200">"{post?.title}"</span>?
+        <span className="font-medium text-zinc-800 dark:text-zinc-200">"{post?.title}"</span>?
         Bài sẽ xuất hiện công khai ngay sau khi duyệt.
       </p>
       <DialogFooter className="gap-2">
         <Button
           variant="outline"
           onClick={() => onOpenChange(false)}
-          className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+          className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
           Hủy
         </Button>
         <Button
-          onClick={onConfirm}
-          disabled={loading}
-          className="bg-emerald-600 hover:bg-emerald-500"
-        >
+            onClick={onConfirm}
+            disabled={loading}
+            className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+          >
           {loading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -388,7 +414,6 @@ const ApproveDialog = ({
     </DialogContent>
   </Dialog>
 );
-
 
 interface RejectDialogProps {
   open: boolean;
@@ -420,24 +445,23 @@ const RejectDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-zinc-800 bg-zinc-900 text-zinc-100 max-w-md">
+      <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-400">
-            <XCircle className="h-5 w-5" />
+          <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
+            <XCircle className="size-5" />
             Từ chối bài đăng
           </DialogTitle>
         </DialogHeader>
-
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Bạn sắp từ chối bài đăng{" "}
-          <span className="font-medium text-zinc-200">"{post?.title}"</span>.
+          <span className="font-medium text-zinc-800 dark:text-zinc-200">"{post?.title}"</span>.
           Vui lòng cung cấp lý do để người đăng biết và chỉnh sửa lại.
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-sm text-zinc-400">
-              Lý do từ chối <span className="text-red-400">*</span>
+            <Label className="text-sm text-zinc-600 dark:text-zinc-400">
+              Lý do từ chối <span className="text-red-500 dark:text-red-400">*</span>
             </Label>
             <Textarea
               {...register("reason", {
@@ -449,10 +473,10 @@ const RejectDialog = ({
               })}
               rows={4}
               placeholder="Ví dụ: Bài đăng vi phạm quy định, thiếu hình ảnh rõ ràng..."
-              className="resize-none bg-zinc-800 border-zinc-700 text-zinc-200 placeholder:text-zinc-600 focus:border-red-500/60"
+              className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 focus:border-red-500/60 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
             />
             {errors.reason && (
-              <p className="text-xs text-red-400">{errors.reason.message}</p>
+              <p className="text-xs text-red-500 dark:text-red-400">{errors.reason.message}</p>
             )}
           </div>
 
@@ -461,14 +485,14 @@ const RejectDialog = ({
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+              className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
               Hủy
             </Button>
             <Button
               type="submit"
               disabled={loading}
-              className="bg-red-600 hover:bg-red-500"
+              className="bg-red-500 hover:bg-red-600 text-white dark:bg-red-600 dark:hover:bg-red-500"
             >
               {loading ? (
                 <>
@@ -492,7 +516,7 @@ export const PendingPostManagement = () => {
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
 
@@ -597,7 +621,7 @@ export const PendingPostManagement = () => {
         header: "Mã",
         size: 60,
         cell: ({ row }) => (
-          <span className="text-zinc-500 text-xs">#{row.original.postId}</span>
+          <span className="text-zinc-500 text-xs dark:text-zinc-400">#{row.original.postId}</span>
         ),
       },
       {
@@ -608,7 +632,7 @@ export const PendingPostManagement = () => {
           const thumb = p.images?.[0]?.thumbnailUrl ?? p.images?.[0]?.publicUrl;
           return (
             <div className="flex items-center gap-3 min-w-0">
-              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900">
+              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
                 {thumb ? (
                   <img
                     src={thumb}
@@ -617,15 +641,15 @@ export const PendingPostManagement = () => {
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center">
-                    <ImageIcon className="h-4 w-4 text-zinc-600" />
+                    <ImageIcon className="h-4 w-4 text-zinc-400 dark:text-zinc-600" />
                   </div>
                 )}
               </div>
               <div className="min-w-0">
-                <p className="truncate max-w-[240px] text-sm font-medium text-zinc-200">
+                <p className="truncate max-w-[240px] text-sm font-medium text-zinc-900 dark:text-zinc-200">
                   {p.title}
                 </p>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   {p.category?.name} · {p.brand?.name}
                 </p>
               </div>
@@ -638,14 +662,14 @@ export const PendingPostManagement = () => {
         header: "Người đăng",
         cell: ({ row }) => {
           const a = row.original.author;
-          if (!a) return <span className="text-zinc-500">—</span>;
+          if (!a) return <span className="text-zinc-500 dark:text-zinc-400">—</span>;
           return (
             <div className="flex items-center gap-2">
               <Avatar className="h-7 w-7">
                 {a.avatarUrl ? (
                   <AvatarImage src={a.avatarUrl} />
                 ) : null}
-                <AvatarFallback className="bg-indigo-900 text-[10px] text-indigo-200">
+                <AvatarFallback className="bg-indigo-100 text-[10px] text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">
                   {a.fullName
                     ?.split(" ")
                     .map((w) => w[0])
@@ -654,7 +678,7 @@ export const PendingPostManagement = () => {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <span className="text-sm text-zinc-300">{a.fullName}</span>
+              <span className="text-sm text-zinc-700 dark:text-zinc-300">{a.fullName}</span>
             </div>
           );
         },
@@ -663,7 +687,7 @@ export const PendingPostManagement = () => {
         accessorKey: "price",
         header: "Giá",
         cell: ({ row }) => (
-          <span className="font-medium text-emerald-400 text-sm">
+          <span className="font-medium text-black dark:text-white text-sm">
             {fmtPrice(row.original.price)}
           </span>
         ),
@@ -672,7 +696,7 @@ export const PendingPostManagement = () => {
         accessorKey: "createdAt",
         header: "Ngày tạo",
         cell: ({ row }) => (
-          <span className="text-xs text-zinc-500">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
             {fmtDate(row.original.createdAt)}
           </span>
         ),
@@ -707,15 +731,15 @@ export const PendingPostManagement = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-100">Duyệt bài đăng</h1>
-          <p className="text-zinc-500 mt-1">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Duyệt bài đăng</h1>
+          <p className="text-zinc-500 mt-1 dark:text-zinc-400">
             Xem xét và duyệt các bài đăng đang chờ xử lý
           </p>
         </div>
         <Button
           variant="outline"
           onClick={() => fetchPosts()}
-          className="gap-2 border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+          className="gap-2 border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
         >
           <RefreshCw className="h-4 w-4" />
           Làm mới
@@ -725,7 +749,7 @@ export const PendingPostManagement = () => {
       {/* Search */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           <Input
             placeholder="Tìm kiếm bài đăng đang chờ duyệt..."
             value={searchText}
@@ -733,12 +757,12 @@ export const PendingPostManagement = () => {
               setSearchText(e.target.value);
               setPage(1);
             }}
-            className="pl-9 bg-zinc-900 border-zinc-700 text-zinc-200 placeholder:text-zinc-500"
+            className="pl-9 bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-500"
           />
         </div>
-        <div className="flex items-center gap-2 rounded-lg bg-amber-500/10 border border-amber-500/30 px-4 py-2">
-          <Clock className="h-4 w-4 text-amber-400" />
-          <span className="text-sm text-amber-300">
+        <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-4 py-2 dark:bg-amber-500/10 dark:border-amber-500/30">
+          <Clock className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+          <span className="text-sm text-amber-700 dark:text-amber-300">
             <span className="font-semibold">{totalRecords}</span> bài đang chờ duyệt
           </span>
         </div>

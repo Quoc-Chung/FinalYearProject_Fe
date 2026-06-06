@@ -20,7 +20,7 @@ export function HomeHeaderWrapper() {
 
   return (
     <>
-      <HomeHeader />
+      <HomeHeader  />
       <Outlet />
       {user?.userId && (
         <WelcomeDialog

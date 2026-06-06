@@ -1,6 +1,6 @@
 
 import { LeftSidebar } from "@/components/layout/left-sidebar-client"
-import { useAccountSettings, SettingsHeader, PersonalInfoSection, NotificationSection, DangerZoneSection } from "@/components/client/profile/account-setting"
+import { useAccountSettings, SettingsHeader, PersonalInfoSection, NotificationSection, DangerZoneSection, ThemeSection } from "@/components/client/profile/account-setting"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function AccountSettingsPage() {
@@ -26,7 +26,6 @@ export function AccountSettingsPage() {
   if (isLoading) {
     return (
       <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-        <LeftSidebar />
         <section className="min-w-0 flex-1 space-y-4">
           <Skeleton className="h-32 w-full rounded-2xl bg-zinc-900" />
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_350px]">
@@ -47,8 +46,6 @@ export function AccountSettingsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1500px] gap-1 px-4 py-4">
-      <LeftSidebar />
-
       <section className="min-w-0 flex-1 space-y-4">
         <SettingsHeader />
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_350px]">
@@ -68,6 +65,7 @@ export function AccountSettingsPage() {
            
           </div>
           <aside className="space-y-4">
+          <ThemeSection />
           <NotificationSection
               notify={notify}
               setNotify={setNotify}
