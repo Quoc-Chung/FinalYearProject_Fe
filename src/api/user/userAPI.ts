@@ -191,14 +191,14 @@ export interface SellerListing {
   price: number;
   formattedPrice: string;
   postedAt: string;
-  image: string;
+  thumbnailUrl: string | null;
 }
 
 export interface SellerStats {
-  exchanges: number;
   posts: number;
-  responseRate: string;
-  responseTime: string;
+  followers: number;
+  avgRating: string;
+  reviewCount: number;
 }
 
 export interface MeetLocation {

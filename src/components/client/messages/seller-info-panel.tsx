@@ -27,10 +27,10 @@ interface SellerListing {
 }
 
 interface SellerStats {
-  exchanges: number
   posts: number
-  responseRate: string
-  responseTime: string
+  followers: number
+  avgRating: string
+  reviewCount: number
 }
 
 interface SellerMeetLocation {
@@ -122,7 +122,7 @@ export function SellerInfoPanel({
               {joinDate}
             </p>
 
-            <div className="mt-3 inline-flex items-center gap-1 rounded-full border border-orange-500/20 text-pink-500/10 px-3 py-1 text-[11px] font-medium text-orange-600 dark:text-orange-300">
+            <div className="mt-3 inline-flex items-center gap-1 rounded-full border border-orange-500/20 px-3 py-1 text-[11px] font-medium text-orange-600 dark:text-orange-300">
               <Sparkles className="size-3.5" />
               {trustScore}
             </div>
@@ -142,19 +142,19 @@ export function SellerInfoPanel({
               {[
                 {
                   label: "Bài đăng",
-                  value: stats.exchanges,
-                },
-                {
-                  label: "Người theo dõi",
                   value: stats.posts,
                 },
                 {
-                  label: "Đánh giá trung bình",
-                  value: stats.responseRate || "0.0",
+                  label: "Người theo dõi",
+                  value: stats.followers,
+                },
+                {
+                  label: "Đánh giá TB",
+                  value: stats.avgRating || "0.0",
                 },
                 {
                   label: "Lượt đánh giá",
-                  value: stats.responseTime || "0 đánh giá",
+                  value: stats.reviewCount || 0,
                 },
               ].map((item, index) => (
                 <div
@@ -188,9 +188,9 @@ export function SellerInfoPanel({
                   className="group flex w-full gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-2 transition hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/70 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
                 >
                   <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
-                    {item.image ? (
+                    {item.thumbnailUrl ? (
                       <img
-                        src={item.image}
+                        src={item.thumbnailUrl}
                         alt={item.title}
                         className="h-full w-full object-cover"
                       />

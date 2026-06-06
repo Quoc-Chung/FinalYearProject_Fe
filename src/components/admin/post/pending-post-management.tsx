@@ -467,8 +467,8 @@ const RejectDialog = ({
               {...register("reason", {
                 required: "Vui lòng nhập lý do từ chối",
                 minLength: {
-                  value: 10,
-                  message: "Lý do phải có ít nhất 10 ký tự",
+                  value: 5,
+                  message: "Lý do phải có ít nhất 5 ký tự",
                 },
               })}
               rows={4}

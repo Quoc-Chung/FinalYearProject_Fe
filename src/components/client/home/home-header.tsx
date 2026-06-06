@@ -585,7 +585,7 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
                     <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
                       {user?.email || "Chưa có email"}
                     </p>
-                  
+               
                   </div>
                 </div>
 

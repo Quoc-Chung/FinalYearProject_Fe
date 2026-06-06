@@ -21,6 +21,7 @@ import { ResetPasswordPage } from "@/pages/reset-password-page";
 import { CreatePostPage } from "@/pages/create-post-page";
 import { EditProfilePage } from "@/pages/edit-profile-page";
 import NotificationsPage from "@/pages/notifications-page";
+import TransactionsPage from "@/pages/transactions-page";
 
 // Admin pages
 import { AdminLayout } from "@/components/layout/admin-layout";
@@ -72,6 +73,7 @@ function AppContent() {
               <Route path="/settings/account" element={<AccountSettingsPage />} />
               <Route path="/edit-profile" element={<EditProfilePage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
+              <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/create-post" element={<CreatePostPage />} />
               <Route path="/edit-post/:postId" element={<CreatePostPage />} />
               <Route path="/filter" element={<HomePage />} />
