@@ -236,7 +236,7 @@ export function AdminResponseChat() {
       }
 
       // WebSocket URL không có /api prefix
-      const wsUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/ws`;
+      const wsUrl = `${import.meta.env.VITE_API_URL || "http://62.171.174.204:8000"}/ws`;
 
       const client = new Client({
         webSocketFactory: () => new SockJS(wsUrl),

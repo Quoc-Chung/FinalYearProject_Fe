@@ -147,7 +147,7 @@ export function AdminHeader() {
       const token = localStorage.getItem("accessToken");
       if (!token) return;
 
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+      const apiUrl = import.meta.env.VITE_API_URL || "http://62.171.174.204:8000";
       const client = new Client({
         webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
         connectHeaders: {
