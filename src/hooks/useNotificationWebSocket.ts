@@ -41,7 +41,7 @@ export function useNotificationWebSocket() {
   const refreshAccessToken = useCallback(async (): Promise<string | null> => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/auth/refresh-token`,
+        `${import.meta.env.VITE_API_URL || "http://62.171.174.204:8000"}/auth/refresh-token`,
         {},
         { withCredentials: true }
       );
@@ -93,7 +93,7 @@ export function useNotificationWebSocket() {
         return;
       }
 
-      const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+      const apiUrl = import.meta.env.VITE_API_URL || "http://62.171.174.204:8000";
 
       const client = new Client({
         webSocketFactory: () => new SockJS(`${apiUrl}/ws`),

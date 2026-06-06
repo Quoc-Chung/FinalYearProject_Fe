@@ -34,7 +34,6 @@ import {
   ThumbsUp,
   ThumbsDown,
   AlertCircle,
-  X,
 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import TableAdmin from "../common/table-admin";

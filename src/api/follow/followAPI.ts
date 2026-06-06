@@ -50,10 +50,11 @@ function unwrapList<T>(raw: BackendApiResponse<T[][] | T[]>): T[] {
 }
 
 function unwrapSingle<T>(raw: BackendApiResponse<T[]>): T | null {
-  if (!Array.isArray(raw.data)) return null;
-  const first = raw.data[0];
-  if (Array.isArray(first)) return (first as T[]) ?? null;
-  return first as T;
+  const data = raw?.data;
+
+  if (!Array.isArray(data) || data.length === 0) return null;
+
+  return data[0];
 }
 
 export interface PaginatedResponse<T> {
