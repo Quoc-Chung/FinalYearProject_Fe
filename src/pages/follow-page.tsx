@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Users } from "lucide-react"
 import { FollowInfoPanel, type FollowedUser } from "@/components/client/follow/follow-info-panel"
 import { getFollowing, followUser, unfollowUser, type FollowResponse } from "@/api/follow/followAPI"
+import { getUserMetadataById, type UserMetadataResponse } from "@/api/user/userAPI"
 import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
 import conversationAPI from "@/api/conversation/conversationAPI"
 import { store } from "@/store/store"
@@ -120,11 +121,27 @@ export function FollowPage() {
     setUserPosts([])
 
     try {
+      // Fetch posts
       const response = await postAPI.getPostsByUser(user.userId, { page: 1, size: 20 })
       const unwrapped = Array.isArray(response.data) ? response.data : []
       setUserPosts(unwrapped.map(convertToPost))
+
+      // Fetch metadata for accurate rating score
+      const metadataRes = await getUserMetadataById(user.userId)
+      if (metadataRes.status.code === "200" && Array.isArray(metadataRes.data) && metadataRes.data.length > 0) {
+        const metadata: UserMetadataResponse = metadataRes.data[0]
+        // Update selected user with accurate rating data
+        setSelectedUser(prev => prev ? {
+          ...prev,
+          trustScore: metadata.ratingScore, // Use ratingScore as the display value
+          stats: {
+            ...prev.stats,
+            sold: metadata.reviewCount || 0 // Use actual review count
+          }
+        } : null)
+      }
     } catch (err) {
-      console.error("[FollowPage] fetch user posts error:", err)
+      console.error("[FollowPage] fetch user data error:", err)
       setUserPosts([])
     } finally {
       setIsPostsLoading(false)

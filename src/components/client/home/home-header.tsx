@@ -522,7 +522,22 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
             </>
           )}
           {user ? (
-            <DropdownMenu>
+            <DropdownMenu onOpenChange={(open) => {
+              if (open) {
+                // Refresh user metadata when dropdown opens
+                const fetchUserMeta = async () => {
+                  try {
+                    const res = await getUserMetadata();
+                    if (res.status.code === "200" && Array.isArray(res.data) && res.data.length > 0) {
+                      setUserMeta(res.data[0] as UserMetadataResponse);
+                    }
+                  } catch (err) {
+                    console.error("[HomeHeader] refresh user metadata error:", err);
+                  }
+                };
+                fetchUserMeta();
+              }
+            }}>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
@@ -570,9 +585,7 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
                     <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
                       {user?.email || "Chưa có email"}
                     </p>
-                    <p className="truncate text-xs text-emerald-600 dark:text-emerald-300">
-                      + {userMeta?.trustScore ?? user?.trustScore ?? 0} điểm uy tín
-                    </p>
+                  
                   </div>
                 </div>
 
@@ -586,7 +599,7 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
                     <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Theo dõi</p>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{(userMeta?.ratingScore ?? 0) > 0 ? `${(userMeta?.ratingScore ?? 0).toFixed(1)}★` : "—"}</p>
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{(userMeta?.ratingScore ?? 0) > 0 ? `${(userMeta?.ratingScore ?? 0).toFixed(1)}★` : "0.0"}</p>
                     <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Đánh giá</p>
                   </div>
                 </div>

@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { User } from "@/types/auth"
 import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Pencil, EyeOff, Eye, CheckCircle, AlertTriangle } from "lucide-react"
+import { Pencil, EyeOff, Eye, CheckCircle, AlertTriangle, MessageSquare } from "lucide-react"
 import postAPI from "@/api/post/postAPI"
 import { useState } from "react"
 import {
@@ -18,6 +18,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import conversationAPI, { type ConversationResponse, type ParticipantInfo } from "@/api/conversation/conversationAPI"
+import transactionAPI from "@/api/transaction/transactionAPI"
+import { toast } from "sonner"
+import { useAppSelector } from "@/store"
 
 type PostStatus = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
 type MediaType = "IMAGE" | "VIDEO"
@@ -183,9 +187,13 @@ function AccountInfoSection({ currentUser }: { currentUser: User }) {
 }
 
 function PostsListSection({ posts, postsLoading, onPostsChange }: { posts: ProfilePost[]; postsLoading?: boolean; onPostsChange?: () => void }) {
+  const currentUser = useAppSelector((state) => state.auth.user)
   const [soldDialogOpen, setSoldDialogOpen] = useState(false)
   const [selectedPostForSold, setSelectedPostForSold] = useState<ProfilePost | null>(null)
   const [isMarkingSold, setIsMarkingSold] = useState(false)
+  const [conversations, setConversations] = useState<ConversationResponse[]>([])
+  const [conversationsLoading, setConversationsLoading] = useState(false)
+  const [selectedBuyer, setSelectedBuyer] = useState<ParticipantInfo | null>(null)
 
   const handleHidePost = async (e: React.MouseEvent, postId: number) => {
     e.preventDefault()
@@ -209,24 +217,47 @@ function PostsListSection({ posts, postsLoading, onPostsChange }: { posts: Profi
     }
   }
 
-  const openSoldDialog = (e: React.MouseEvent, post: ProfilePost) => {
+  const fetchConversations = async () => {
+    setConversationsLoading(true)
+    try {
+      const response = await conversationAPI.getAllConversations(0, 50)
+      if (response.status.code === "200" && Array.isArray(response.data)) {
+        setConversations(response.data)
+      }
+    } catch (error) {
+      console.error("Failed to fetch conversations:", error)
+    } finally {
+      setConversationsLoading(false)
+    }
+  }
+
+  const openSoldDialog = async (e: React.MouseEvent, post: ProfilePost) => {
     e.preventDefault()
     e.stopPropagation()
     setSelectedPostForSold(post)
+    setSelectedBuyer(null)
+    await fetchConversations()
     setSoldDialogOpen(true)
   }
 
   const handleMarkAsSold = async () => {
-    if (!selectedPostForSold) return
+    if (!selectedPostForSold || !selectedBuyer) {
+      toast.error("Vui lòng chọn người mua")
+      return
+    }
+    if (isMarkingSold) return
     setIsMarkingSold(true)
     try {
-      await postAPI.markAsSold(selectedPostForSold.postId)
+      await transactionAPI.markAsSold({
+        postId: selectedPostForSold.postId,
+        buyerId: selectedBuyer.userId,
+      })
       setSoldDialogOpen(false)
       setSelectedPostForSold(null)
+      setSelectedBuyer(null)
       onPostsChange?.()
-    } catch (error) {
-      console.error("Failed to mark as sold:", error)
-    } finally {
+    } catch (error: any) {
+      toast.error(error?.response?.data?.status?.message || "Đánh dấu thất bại")
       setIsMarkingSold(false)
     }
   }
@@ -351,16 +382,17 @@ function PostsListSection({ posts, postsLoading, onPostsChange }: { posts: Profi
     </Card>
 
     <Dialog open={soldDialogOpen} onOpenChange={setSoldDialogOpen}>
-      <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
+      <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 max-h-[80vh] overflow-hidden flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
             <AlertTriangle className="size-5" />
             Xác nhận đánh dấu đã bán
           </DialogTitle>
           <DialogDescription className="text-zinc-600 dark:text-zinc-400">
-            Bạn có chắc chắn muốn đánh dấu bài đăng này là đã bán? Hành động này không thể hoàn tác.
+            Chọn người mua từ danh sách cuộc trò chuyện và xác nhận đánh dấu bài đăng là đã bán.
           </DialogDescription>
         </DialogHeader>
+
         {selectedPostForSold && (
           <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
             <p className="font-medium text-zinc-900 dark:text-zinc-100">{selectedPostForSold.title}</p>
@@ -369,10 +401,91 @@ function PostsListSection({ posts, postsLoading, onPostsChange }: { posts: Profi
             </p>
           </div>
         )}
+
+        {/* Buyer selection */}
+        <div className="flex-1 overflow-y-auto">
+          <label className="mb-2 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Chọn người mua <span className="text-red-500">*</span>
+          </label>
+          {conversationsLoading ? (
+            <div className="space-y-2">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
+                  <Skeleton className="size-10 rounded-full" />
+                  <div className="flex-1 space-y-1">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : conversations.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-lg border border-zinc-200 p-6 text-center dark:border-zinc-800">
+              <MessageSquare className="mb-2 size-10 text-zinc-300 dark:text-zinc-700" />
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                Chưa có cuộc trò chuyện nào. Hãy nhắn tin cho người mua trước.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {conversations.map((conv) => {
+                // Get the other participant (not current user)
+                const otherParticipant = conv.participants.find(
+                  (p) => p.userId !== currentUser?.userId
+                )
+                if (!otherParticipant) return null
+
+                const isSelected = selectedBuyer?.userId === otherParticipant.userId
+                return (
+                  <button
+                    key={conv.conversationId}
+                    type="button"
+                    onClick={() => setSelectedBuyer(otherParticipant)}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-all",
+                      isSelected
+                        ? "border-emerald-500 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/30"
+                        : "border-zinc-200 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:border-zinc-700 dark:hover:bg-zinc-900/50"
+                    )}
+                  >
+                    <Avatar className="size-10 border border-zinc-200 dark:border-zinc-700">
+                      <AvatarImage src={otherParticipant.avatarUrl || undefined} alt={otherParticipant.fullName} />
+                      <AvatarFallback>{otherParticipant.fullName.slice(0, 2).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn(
+                        "truncate font-medium",
+                        isSelected ? "text-emerald-700 dark:text-emerald-300" : "text-zinc-900 dark:text-zinc-100"
+                      )}>
+                        {otherParticipant.fullName}
+                      </p>
+                      <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">
+                        {conv.lastMessage
+                          ? typeof conv.lastMessage === 'string'
+                            ? conv.lastMessage
+                            : conv.lastMessage.content
+                          : "Chưa có tin nhắn"}
+                      </p>
+                    </div>
+                    {isSelected && (
+                      <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500">
+                        <CheckCircle className="size-3 text-white" />
+                      </div>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
         <DialogFooter>
           <Button
             variant="outline"
-            onClick={() => setSoldDialogOpen(false)}
+            onClick={() => {
+              setSoldDialogOpen(false)
+              setSelectedBuyer(null)
+            }}
             disabled={isMarkingSold}
             className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
@@ -380,7 +493,7 @@ function PostsListSection({ posts, postsLoading, onPostsChange }: { posts: Profi
           </Button>
           <Button
             onClick={handleMarkAsSold}
-            disabled={isMarkingSold}
+            disabled={isMarkingSold || !selectedBuyer}
             className="bg-emerald-600 hover:bg-emerald-700 text-white"
           >
             {isMarkingSold ? "Đang xử lý..." : "Xác nhận đã bán"}
@@ -431,9 +544,13 @@ function UserPostsListSection({
   onPostsChange?: () => void
   showActions?: boolean
 }) {
+  const currentUser = useAppSelector((state) => state.auth.user)
   const [soldDialogOpen, setSoldDialogOpen] = useState(false)
   const [selectedPostForSold, setSelectedPostForSold] = useState<ProfilePost | null>(null)
   const [isMarkingSold, setIsMarkingSold] = useState(false)
+  const [conversations, setConversations] = useState<ConversationResponse[]>([])
+  const [conversationsLoading, setConversationsLoading] = useState(false)
+  const [selectedBuyer, setSelectedBuyer] = useState<ParticipantInfo | null>(null)
 
   const handleHidePost = async (e: React.MouseEvent, postId: number) => {
     e.preventDefault()
@@ -457,24 +574,47 @@ function UserPostsListSection({
     }
   }
 
-  const openSoldDialog = (e: React.MouseEvent, post: ProfilePost) => {
+  const fetchConversations = async () => {
+    setConversationsLoading(true)
+    try {
+      const response = await conversationAPI.getAllConversations(0, 50)
+      if (response.status.code === "200" && Array.isArray(response.data)) {
+        setConversations(response.data)
+      }
+    } catch (error) {
+      console.error("Failed to fetch conversations:", error)
+    } finally {
+      setConversationsLoading(false)
+    }
+  }
+
+  const openSoldDialog = async (e: React.MouseEvent, post: ProfilePost) => {
     e.preventDefault()
     e.stopPropagation()
     setSelectedPostForSold(post)
+    setSelectedBuyer(null)
+    await fetchConversations()
     setSoldDialogOpen(true)
   }
 
   const handleMarkAsSold = async () => {
-    if (!selectedPostForSold) return
+    if (!selectedPostForSold || !selectedBuyer) {
+      toast.error("Vui lòng chọn người mua")
+      return
+    }
+    if (isMarkingSold) return
     setIsMarkingSold(true)
     try {
-      await postAPI.markAsSold(selectedPostForSold.postId)
+      await transactionAPI.markAsSold({
+        postId: selectedPostForSold.postId,
+        buyerId: selectedBuyer.userId,
+      })
       setSoldDialogOpen(false)
       setSelectedPostForSold(null)
+      setSelectedBuyer(null)
       onPostsChange?.()
-    } catch (error) {
-      console.error("Failed to mark as sold:", error)
-    } finally {
+    } catch (error: any) {
+      toast.error(error?.response?.data?.status?.message || "Đánh dấu thất bại")
       setIsMarkingSold(false)
     }
   }

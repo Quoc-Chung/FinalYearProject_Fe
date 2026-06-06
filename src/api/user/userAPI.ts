@@ -27,6 +27,15 @@ export const getUserMetadata = async (): Promise<ApiResponse<UserMetadataRespons
   return response.data;
 };
 
+/**
+ * Lấy metadata của một user cụ thể (trust score, số bài viết, số người theo dõi, rating).
+ * GET /api/user/metadata/{userId}
+ */
+export const getUserMetadataById = async (userId: number): Promise<ApiResponse<UserMetadataResponse>> => {
+  const response = await axiosInstance.get<ApiResponse<UserMetadataResponse>>(`/user/metadata/${userId}`);
+  return response.data;
+};
+
 // ── TrustScore ────────────────────────────────────────────────────────────────
 export interface TrustScoreResponse {
   userId: number;
