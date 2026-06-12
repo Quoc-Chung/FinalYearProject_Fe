@@ -23,8 +23,8 @@ export interface CreatePostRequest {
   description: string;
   price: number;
   originalPrice: number;
-  categoryId: number;
-  brandId: number;
+  categoryId: number | null;
+  brandId: number | null;
   conditionGrade: string;
   addressId: number;
   tagNames?: string[];
@@ -115,7 +115,6 @@ export interface SearchPostParams {
   size?: number;
 }
 
-
 export interface PageInfo {
   total_pages: number;
   has_next: boolean;
@@ -135,7 +134,7 @@ export interface PaginatedApiResponse<T> {
   extraData: Record<string, unknown>;
 }
 
-export interface  RejectPostRequest {
+export interface RejectPostRequest {
   reason: string;
 }
 
@@ -170,81 +169,81 @@ export interface PostSellerInfo {
 }
 
 const postAPI = {
-  createPost: async (
-    data: CreatePostRequest
-  ): Promise<ApiResponse<Post[]>> => {
+  createPost: async (data: CreatePostRequest): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.post<ApiResponse<Post[]>>(
       "/post",
-      data
+      data,
     );
     return response.data;
   },
   updatePost: async (
     postId: number,
-    data: CreatePostRequest
+    data: CreatePostRequest,
   ): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.put<ApiResponse<Post[]>>(
       `/post/${postId}`,
-      data
+      data,
     );
     return response.data;
   },
   searchPosts: async (
-    params: SearchPostParams
+    params: SearchPostParams,
   ): Promise<PaginatedApiResponse<Post[]>> => {
     const response = await axiosInstance.get<PaginatedApiResponse<Post[]>>(
       "/post/search",
-      { params }
+      { params },
     );
     return response.data;
   },
   approvePost: async (postId: number): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.post<ApiResponse<Post[]>>(
-      `/post/approve/${postId}`
+      `/post/approve/${postId}`,
     );
     return response.data;
   },
   rejectPost: async (
     postId: number,
-    reason: string
+    reason: string,
   ): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.post<ApiResponse<Post[]>>(
       `/post/reject/${postId}`,
       null,
-      { params: { reason } }
+      { params: { reason } },
     );
     return response.data;
   },
-  getAllApprovedPosts: async (
-    params?: {
-      keyword?: string;
-      categoryId?: number;
-      brandId?: number;
-      ward?: string;
-      province?: string;
-    }
-  ): Promise<Post[]> => {
-    const response = await axiosInstance.get<
-      { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
-    >("/post/all-post-data", { params });
+  getAllApprovedPosts: async (params?: {
+    keyword?: string;
+    categoryId?: number;
+    brandId?: number;
+    ward?: string;
+    province?: string;
+  }): Promise<Post[]> => {
+    const response = await axiosInstance.get<{
+      status: { code: string; message: string; label: string };
+      data: Post[];
+      page: null;
+      extraData: {};
+    }>("/post/all-post-data", { params });
     const data = response.data.data;
     if (Array.isArray(data)) return data;
-    if (data && typeof data === "object" && "postId" in data) return [data as unknown as Post];
+    if (data && typeof data === "object" && "postId" in data)
+      return [data as unknown as Post];
     return [];
   },
 
   getPostById: async (postId: number): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.get<ApiResponse<Post[]>>(
-      `/post/${postId}`
+      `/post/${postId}`,
     );
     return response.data;
   },
   getMyPosts: async (
-    params?: MyPostsParams
+    params?: MyPostsParams,
   ): Promise<PaginatedApiResponse<Post[]>> => {
     const response = await axiosInstance.get<PaginatedApiResponse<Post[]>>(
       "/post/my-posts",
-      { params }
+      { params },
     );
     return response.data;
   },
@@ -252,97 +251,106 @@ const postAPI = {
     const params = keyword ? { keyword } : {};
     const response = await axiosInstance.get<ApiResponse<Post[]>>(
       "/post/get-latest-posts",
-      { params }
+      { params },
     );
     return response.data;
   },
   searchPostsByCategory: async (
     categoryId: number,
-    keyword?: string
+    keyword?: string,
   ): Promise<Post[]> => {
     const params: Record<string, number | string> = { categoryId };
     if (keyword) params.keyword = keyword;
-    const response = await axiosInstance.get<
-      { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
-    >("/post/search-category", { params });
+    const response = await axiosInstance.get<{
+      status: { code: string; message: string; label: string };
+      data: Post[];
+      page: null;
+      extraData: {};
+    }>("/post/search-category", { params });
     const data = response.data.data;
     if (Array.isArray(data)) return data;
-    if (data && typeof data === "object" && "postId" in data) return [data as unknown as Post];
+    if (data && typeof data === "object" && "postId" in data)
+      return [data as unknown as Post];
     return [];
   },
 
-  getPostDetailUser: async (postId: number): Promise<ApiResponse<PostSellerInfo[]>> => {
+  getPostDetailUser: async (
+    postId: number,
+  ): Promise<ApiResponse<PostSellerInfo[]>> => {
     const response = await axiosInstance.get<ApiResponse<PostSellerInfo[]>>(
-      `/post/post-detail-user/${postId}`
+      `/post/post-detail-user/${postId}`,
     );
     return response.data;
   },
 
   getHotPosts: async (keyword?: string): Promise<Post[]> => {
     const params = keyword ? { keyword } : {};
-    const response = await axiosInstance.get<
-      { status: { code: string; message: string; label: string }; data: Post[]; page: null; extraData: {} }
-    >("/post/hot-post", { params });
+    const response = await axiosInstance.get<{
+      status: { code: string; message: string; label: string };
+      data: Post[];
+      page: null;
+      extraData: {};
+    }>("/post/hot-post", { params });
     return response.data.data || [];
   },
 
   getPostsByUser: async (
     userId: number,
-    params?: MyPostsParams
+    params?: MyPostsParams,
   ): Promise<PaginatedApiResponse<Post[]>> => {
     const response = await axiosInstance.get<PaginatedApiResponse<Post[]>>(
       `/post/user/${userId}`,
-      { params }
+      { params },
     );
     return response.data;
   },
 
   getMyPostsByStatus: async (
     status?: string,
-    keyword?: string
+    keyword?: string,
   ): Promise<ApiResponse<Post[]>> => {
     const params: Record<string, string> = {};
     if (status) params.status = status;
     if (keyword) params.keyword = keyword;
     const response = await axiosInstance.get<ApiResponse<Post[]>>(
       "/post/my-posts-by-status",
-      { params }
+      { params },
     );
     return response.data;
   },
 
   hidePost: async (postId: number): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.put<ApiResponse<Post[]>>(
-      `/post/hide/${postId}`
+      `/post/hide/${postId}`,
     );
     return response.data;
   },
 
   markAsSold: async (postId: number): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.put<ApiResponse<Post[]>>(
-      `/post/sold/${postId}`
+      `/post/sold/${postId}`,
     );
     return response.data;
   },
 
   unhidePost: async (postId: number): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.put<ApiResponse<Post[]>>(
-      `/post/unhide/${postId}`
+      `/post/unhide/${postId}`,
     );
     return response.data;
   },
 
-  searchPendingPosts: async (
-    params: { keyword?: string; page?: number; size?: number }
-  ): Promise<PaginatedApiResponse<Post[]>> => {
+  searchPendingPosts: async (params: {
+    keyword?: string;
+    page?: number;
+    size?: number;
+  }): Promise<PaginatedApiResponse<Post[]>> => {
     const response = await axiosInstance.get<PaginatedApiResponse<Post[]>>(
       "/post/pending",
-      { params }
+      { params },
     );
     return response.data;
   },
-
 };
-
 
 export default postAPI;

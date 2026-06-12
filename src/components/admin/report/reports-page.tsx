@@ -584,9 +584,8 @@ const ReportsPage = () => {
         </div>
           <Button
             onClick={() => setExportDialogOpen(true)}
-            className="bg-black hover:bg-zinc-800 text-white gap-2 dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
-          <BarChart3 className="h-4 w-4" />
           Xuất báo cáo thống kê
         </Button>
       </div>

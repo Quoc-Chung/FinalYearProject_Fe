@@ -449,7 +449,7 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
 
         </div>
 
-        <Button className="mt-4 h-10 w-full shrink-0 rounded-lg bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300">
+        <Button className="mt-4 h-10 w-full gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60">
           Áp dụng bộ lọc
         </Button>
       </div>

@@ -75,7 +75,7 @@ export function CreatePostPage() {
         editPost={editPost || undefined}
         onEditSuccess={handleEditSuccess}
       />
-      <HomeCreateSidebar />
+      {/* <HomeCreateSidebar /> */}
     </main>
   )
 }

@@ -625,11 +625,9 @@ export function PostCard({
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector((state: any) => state.auth);
 
-  // Check if current user is the author of this post (to hide review button if own post)
   const currentUserId = user?.userId;
   const postAuthorId =
     (post as any).authorInfo?.userId ?? (post as any).author?.userId;
-  // Only show review button if NOT own post AND we have author info
   const canShowReviewButton =
     postAuthorId && currentUserId && currentUserId !== postAuthorId;
 

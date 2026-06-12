@@ -510,7 +510,7 @@ export function RightFooter() {
           )}
         </Section>
 
-        <p className="pt-2 text-xs text-zinc-600">
+        <p className="pt-2 pl-6 text-xs text-zinc-600">
           © 2026 FinalYearProject. All rights reserved.
         </p>
       </div>

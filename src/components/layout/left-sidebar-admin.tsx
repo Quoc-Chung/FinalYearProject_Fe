@@ -4,6 +4,7 @@ import {
   alarm,
   analytics,
   autoReply,
+  baocao,
   brandImage,
   dashboard,
   licensing,
@@ -57,7 +58,7 @@ const menuGroups: MenuGroup[] = [
         badgeType: "red",
       },
       {
-        iconSrc: shield,
+        iconSrc: baocao,
         label: "Xử lý báo cáo",
         path: "/admin/resolve-reports",
         badge: 12,
@@ -88,7 +89,6 @@ const menuGroups: MenuGroup[] = [
     title: "Hệ thống",
     items: [
       { iconSrc: programmer, label: "Xuất báo cáo", path: "/admin/reports" },
-      // { iconSrc: analytics, label: "Thống kê danh mục", path: "/admin/report-categories" },
     ],
   },
 ];

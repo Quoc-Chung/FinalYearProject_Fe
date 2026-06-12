@@ -432,7 +432,6 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
 
   const handleSubmit = async () => {
     if (!title.trim()) return toast.error("Vui lòng nhập tiêu đề");
-    if (!category) return toast.error("Vui lòng chọn danh mục");
     if (!price || Number(price) <= 0)
       return toast.error("Vui lòng nhập giá bán");
 
@@ -460,8 +459,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
           description: description.trim(),
           price: Number(price),
           originalPrice: Number(originalPrice) || 0,
-          categoryId: Number(category),
-          brandId: Number(selectedBrand) || 0,
+          categoryId: category ? Number(category) : null,
+          brandId: selectedBrand ? Number(selectedBrand) : null,
           conditionGrade: condition,
           addressId: Number(address) || 0,
           tagNames: tags,
@@ -494,8 +493,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
           description: description.trim(),
           price: Number(price),
           originalPrice: Number(originalPrice) || 0,
-          categoryId: Number(category),
-          brandId: Number(selectedBrand) || 0,
+          categoryId: category ? Number(category) : null,
+          brandId: selectedBrand ? Number(selectedBrand) : null,
           conditionGrade: condition,
           addressId: Number(address) || 0,
           tagNames: tags,

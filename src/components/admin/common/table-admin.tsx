@@ -75,13 +75,13 @@ export function TableAdmin<TData>({
   return (
     <div className={cn("space-y-4", className)}>
       {/* Table */}
-      <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden dark:border-zinc-800 dark:bg-zinc-900/50">
+      <div className="rounded-xl bg-white overflow-hidden dark:bg-zinc-900/50">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup: HeaderGroup<TData>) => (
               <TableRow
                 key={headerGroup.id}
-                className="border-zinc-200 bg-zinc-50 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800/50"
+                className="bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800/50"
               >
                 {headerGroup.headers.map((header: Header<TData, unknown>) => (
                   <TableHead
@@ -107,7 +107,7 @@ export function TableAdmin<TData>({
           <TableBody>
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i} className="border-zinc-200 dark:border-zinc-800">
+                <TableRow key={i} className="">
                   {table.getVisibleLeafColumns().map((col, j) => {
                     const accessorKey = String((col.columnDef as any).accessorKey ?? "");
                     const header = String(col.columnDef.header ?? "");
@@ -193,7 +193,7 @@ export function TableAdmin<TData>({
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className="border-zinc-200 hover:bg-zinc-50 transition-colors dark:border-zinc-800 dark:hover:bg-zinc-800/30"
+                  className="hover:bg-zinc-50 transition-colors dark:hover:bg-zinc-800/30"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className="px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300">
@@ -242,7 +242,7 @@ export function TableAdmin<TData>({
                 </TableRow>
               ))
             ) : (
-              <TableRow className="border-zinc-200 dark:border-zinc-800">
+              <TableRow className="">
                 <TableCell
                   colSpan={columns.length + (actions ? 1 : 0)}
                   className="h-32 text-center text-zinc-500"
@@ -265,7 +265,7 @@ export function TableAdmin<TData>({
               onChange={(e) =>
                 pagination.onPageSizeChange?.(Number(e.target.value))
               }
-              className="h-8 rounded-md border border-zinc-300 bg-white px-2 text-zinc-700 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+              className="h-8 rounded-md bg-white px-2 text-zinc-700 focus:border-emerald-500 focus:outline-none dark:bg-zinc-900 dark:text-zinc-300"
             >
               {pageSizes.map((size) => (
                 <option key={size} value={size}>
@@ -288,7 +288,7 @@ export function TableAdmin<TData>({
                 size="sm"
                 onClick={() => pagination.onPageChange(pagination.currentPage - 1)}
                 disabled={pagination.currentPage <= 1}
-                className="h-8 w-8 p-0 border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="h-8 w-8 p-0 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -312,8 +312,8 @@ export function TableAdmin<TData>({
                     className={cn(
                       "h-8 w-8 p-0 text-xs",
                       pagination.currentPage === page
-                        ? "bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
-                        : "border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        ?                       "bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+                        : "bg-white text-zinc-700 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                     )}
                   >
                     {page}
@@ -325,7 +325,7 @@ export function TableAdmin<TData>({
                 size="sm"
                 onClick={() => pagination.onPageChange(pagination.currentPage + 1)}
                 disabled={pagination.currentPage >= pagination.totalPages}
-                className="h-8 w-8 p-0 border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                className="h-8 w-8 p-0 bg-white text-zinc-700 hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>

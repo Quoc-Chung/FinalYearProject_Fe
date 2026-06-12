@@ -149,9 +149,12 @@ export function useNotificationWebSocket() {
                   }
 
                   store.dispatch(addNotification(notification));
-                  toast(notification.title, {
-                    description: notification.content,
-                  });
+                  // Don't show toast for chat messages - they're handled by the chat UI
+                  if (notification.type !== "CHAT_MESSAGE") {
+                    toast(notification.title, {
+                      description: notification.content,
+                    });
+                  }
                 } catch (e) {
                   console.error("[WS-NOTI] Parse error:", e);
                 }
@@ -174,10 +177,13 @@ export function useNotificationWebSocket() {
                     }
                     processedNotificationIds.current.add(notification.notificationId);
                     store.dispatch(addAdminNotification(notification));
-                    toast(notification.title, {
-                      description: notification.content,
-                      duration: 5000,
-                    });
+                    // Don't show toast for chat messages - they're handled by the chat UI
+                    if (notification.type !== "CHAT_MESSAGE") {
+                      toast(notification.title, {
+                        description: notification.content,
+                        duration: 5000,
+                      });
+                    }
                     console.log("[WS-NOTI] Admin notification received:", notification);
                   } catch (e) {
                     console.error("[WS-NOTI] Admin parse error:", e);

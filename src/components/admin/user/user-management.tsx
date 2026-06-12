@@ -127,11 +127,11 @@ const BanDialog = ({
           <Button
             onClick={handleConfirm}
             disabled={loading || !reason.trim()}
-            className="bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-500"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Đang xử lý...
               </>
             ) : (

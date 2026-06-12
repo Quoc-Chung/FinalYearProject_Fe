@@ -27,8 +27,6 @@ export function HomeCreateSidebar() {
       <div className="sticky top-[76px] space-y-3">
         <section className="rounded-2xl border border-zinc-200 bg-white/80 p-4 dark:border-zinc-800 dark:bg-zinc-900/80">
           <div className="mb-3 flex items-center gap-2 text-emerald-500 dark:text-emerald-400">
-          
-            <p className="text-xs font-semibold tracking-[0.08em] uppercase">Đăng tin mới</p>
           </div>
           <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Đăng bán ngay</p>
           <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">Tiếp cận hàng nghìn người mua tiềm năng</p>
