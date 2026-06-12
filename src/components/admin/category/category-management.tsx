@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import TableAdmin from "../common/table-admin";
-import categoryAPI, { type Category, type CategoryFormData } from "@/api/category/categoryAPI";
+import categoryAPI, { type Category, type CategoryFormData, type CategoryTree } from "@/api/category/categoryAPI";
 
 // ============== INTERFACES ==============
 interface ActionItem {
@@ -130,6 +130,20 @@ const CategoryDialog = ({
 
   const selectedParentId = watch("parentId");
   const isActive = watch("isActive");
+  const logo = watch("logo");
+
+  // Create preview URL when logo file is selected
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (logo && logo instanceof File) {
+      const url = URL.createObjectURL(logo);
+      setLogoPreview(url);
+      return () => URL.revokeObjectURL(url);
+    } else {
+      setLogoPreview(null);
+    }
+  }, [logo]);
 
   useEffect(() => {
     if (open) {
@@ -170,7 +184,13 @@ const CategoryDialog = ({
           {/* Icon Preview */}
           <div className="flex justify-center">
             <div className="relative w-24 h-24 rounded-lg border-2 border-dashed border-zinc-300 flex items-center justify-center bg-zinc-50 overflow-hidden dark:border-zinc-600 dark:bg-zinc-800/50">
-              {category?.iconUrl ? (
+              {logoPreview ? (
+                <img
+                  src={logoPreview}
+                  alt="Icon Preview"
+                  className="w-full h-full object-cover"
+                />
+              ) : category?.iconUrl ? (
                 <img
                   src={category.iconUrl}
                   alt="Icon"
@@ -203,7 +223,14 @@ const CategoryDialog = ({
 
           {/* Name */}
           <div className="space-y-2">
-            <Label htmlFor="name" className="text-zinc-700 dark:text-zinc-300">
+               {/* Category ID (for view mode) */}
+          {isView && category && (
+            <div className="space-y-2">
+              <Label className="text-zinc-700 dark:text-zinc-300">Mã danh mục</Label>
+              <p className="text-zinc-900 dark:text-zinc-300">#{category.categoryId}</p>
+            </div>
+          )}
+            <Label htmlFor="name" className="text-zinc-700 dark:text-zinc-300 mt-3">
               Tên danh mục <span className="text-red-500">*</span>
             </Label>
             <Input
@@ -233,7 +260,7 @@ const CategoryDialog = ({
               </SelectTrigger>
               <SelectContent className="bg-white border-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200">
                 <SelectGroup>
-                  <SelectItem value="none">-- Không có danh mục cha --</SelectItem>
+                  <SelectItem value="none"></SelectItem>
                   {parentCategories.map((cat) => (
                     <SelectItem key={cat.categoryId} value={String(cat.categoryId)}>
                       {cat.name}
@@ -262,13 +289,7 @@ const CategoryDialog = ({
             />
           </div>
 
-          {/* Category ID (for view mode) */}
-          {isView && category && (
-            <div className="space-y-2">
-              <Label className="text-zinc-700 dark:text-zinc-300">Mã danh mục</Label>
-              <p className="text-zinc-900 dark:text-zinc-300">#{category.categoryId}</p>
-            </div>
-          )}
+       
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
@@ -351,7 +372,7 @@ const ConfirmDialog = ({
 
 const CategoryManagement = () => {
   // State
-  const [data, setData] = useState<Category[]>([]);
+  const [data, setData] = useState<(CategoryTree & { level: number })[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [page, setPage] = useState(1);
@@ -388,19 +409,28 @@ const CategoryManagement = () => {
     }
   }, []);
 
-  // Fetch categories
+  // Helper to flatten tree data with level info
+  const flattenTree = (categories: CategoryTree[], level = 0): (CategoryTree & { level: number })[] => {
+    const result: (CategoryTree & { level: number })[] = [];
+    for (const category of categories) {
+      result.push({ ...category, level });
+      if (category.childrens && category.childrens.length > 0) {
+        result.push(...flattenTree(category.childrens as CategoryTree[], level + 1));
+      }
+    }
+    return result;
+  };
+
+  // Fetch categories - get all data then paginate client-side
   const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await categoryAPI.getAllTree(searchText || undefined, page, pageSize);
+      const response = await categoryAPI.getAllTree(searchText || undefined, undefined, undefined);
       if (response.status.code === "200") {
-        setData(response.data);
-        // Nếu API trả về page info, cập nhật
-        // Hiện tại set mặc định
-        if (!response.page) {
-          setTotalPages(1);
-          setTotalRecords(response.data.length);
-        }
+        const flatData = flattenTree(response.data);
+        setData(flatData);
+        setTotalPages(Math.ceil(flatData.length / pageSize));
+        setTotalRecords(flatData.length);
       }
     } catch (error) {
       console.error("Lỗi khi tải danh mục:", error);
@@ -408,7 +438,13 @@ const CategoryManagement = () => {
     } finally {
       setLoading(false);
     }
-  }, [searchText, page, pageSize]);
+  }, [searchText, pageSize]);
+
+  // Paginated data based on current page
+  const paginatedData = useMemo(() => {
+    const startIndex = (page - 1) * pageSize;
+    return data.slice(startIndex, startIndex + pageSize);
+  }, [data, page, pageSize]);
 
   useEffect(() => {
     fetchCategories();
@@ -495,20 +531,16 @@ const CategoryManagement = () => {
   };
 
   // Table Columns
-  const columns = useMemo<ColumnDef<Category, any>[]>(
+  const columns = useMemo<ColumnDef<CategoryTree & { level: number }, any>[]>(
     () => [
-      {
-        accessorKey: "categoryId",
-        header: "Mã",
-        cell: ({ row }) => (
-          <span className="text-zinc-500 dark:text-zinc-400">#{row.original.categoryId}</span>
-        ),
-      },
       {
         accessorKey: "name",
         header: "Tên danh mục",
         cell: ({ row }) => (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3" style={{ paddingLeft: `${row.original.level * 24}px` }}>
+            {row.original.level > 0 && (
+              <span className="text-zinc-400 dark:text-zinc-600">└─</span>
+            )}
             <div className="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700">
               {row.original.iconUrl ? (
                 <img
@@ -531,7 +563,7 @@ const CategoryManagement = () => {
         header: "Danh mục cha",
         cell: ({ row }) => (
           <span className="text-zinc-700 dark:text-zinc-300">
-            {row.original.parentName || <span className="text-zinc-400 italic dark:text-zinc-500">-- Không có --</span>}
+            {row.original.parentName || <span className="text-zinc-400 italic dark:text-zinc-500">-</span>}
           </span>
         ),
       },
@@ -601,9 +633,9 @@ const CategoryManagement = () => {
       />
 
       {/* Table with Pagination */}
-      <TableAdmin<Category>
+      <TableAdmin<CategoryTree & { level: number }>
         columns={columns}
-        data={data}
+        data={paginatedData}
         loading={loading}
         actions={actions}
         pagination={{

@@ -295,7 +295,7 @@ export default function ResolveReportManagement() {
     () => [
       {
         accessorKey: "reportId",
-        header: "Mã BC",
+        header: "Mã báo cáo",
         cell: ({ row }) => <span className="font-medium">#{row.original.reportId}</span>,
       },
       {
@@ -306,7 +306,6 @@ export default function ResolveReportManagement() {
           return (
             <div className="max-w-[320px]">
               <p className="line-clamp-2 font-medium text-zinc-900 dark:text-zinc-100">{report.postTitle}</p>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Post ID: #{report.postId}</p>
             </div>
           );
         },
@@ -325,7 +324,6 @@ export default function ResolveReportManagement() {
 
               <div className="min-w-0">
                 <p className="truncate font-medium text-zinc-900 dark:text-zinc-100">{reporter.fullName}</p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">User #{reporter.userId}</p>
               </div>
             </div>
           );

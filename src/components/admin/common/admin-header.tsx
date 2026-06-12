@@ -91,7 +91,7 @@ const formatTimeAgo = (dateStr: string): string => {
 };
 
 export function AdminHeader() {
-  const logoutHandler = useLogout();
+  const logoutHandler = useLogout("/sign-in");
   const currentUser = useAppSelector((state) => state.auth.user);
 
   const [notifications, setNotifications] = useState<Notification[]>([]);

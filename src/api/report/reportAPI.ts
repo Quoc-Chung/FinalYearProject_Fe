@@ -72,6 +72,16 @@ export interface FullReport {
   totalFollowers: number;
 }
 
+export interface CategoryStats {
+  categoryId: number;
+  categoryName: string;
+  postCount: number;
+  approvedCount: number;
+  soldCount: number;
+  pendingCount: number;
+  percentage: number;
+}
+
 export interface PageInfo {
   total_pages: number;
   has_next: boolean;
@@ -136,6 +146,11 @@ export const resolvePostReports = async (postId: number, isViolation: boolean) =
 
 export const getFullReport = async (): Promise<ApiResponse<FullReport>> => {
   const response = await axiosInstance.get<ApiResponse<FullReport>>("/reports/full");
+  return response.data;
+};
+
+export const getCategoryStats = async (): Promise<ApiResponse<CategoryStats[]>> => {
+  const response = await axiosInstance.get<ApiResponse<CategoryStats[]>>("/reports/categories");
   return response.data;
 };
 

@@ -129,6 +129,20 @@ const BrandDialog = ({
 
   const selectedCategoryId = watch("categoryId");
   const isActive = watch("isActive");
+  const logo = watch("logo");
+
+  // Create preview URL when logo file is selected
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (logo && logo instanceof File) {
+      const url = URL.createObjectURL(logo);
+      setLogoPreview(url);
+      return () => URL.revokeObjectURL(url);
+    } else {
+      setLogoPreview(null);
+    }
+  }, [logo]);
 
   useEffect(() => {
     if (open) {
@@ -169,9 +183,15 @@ const BrandDialog = ({
           {/* Logo Preview */}
           <div className="flex justify-center">
             <div className="relative w-24 h-24 rounded-lg border-2 border-dashed border-zinc-300 flex items-center justify-center bg-zinc-50 overflow-hidden dark:border-zinc-600 dark:bg-zinc-800/50">
-              {brand?.logoUrl || (isAdd || isEdit) ? (
+              {logoPreview ? (
                 <img
-                  src={brand?.logoUrl || ""}
+                  src={logoPreview}
+                  alt="Logo Preview"
+                  className="w-full h-full object-cover"
+                />
+              ) : brand?.logoUrl ? (
+                <img
+                  src={brand.logoUrl}
                   alt="Logo"
                   className="w-full h-full object-cover"
                 />
