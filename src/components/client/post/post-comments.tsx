@@ -740,7 +740,7 @@ useEffect(() => {
                     type="button"
                     onClick={() => onSubmitReply(comment.id)}
                     disabled={isSubmitting}
-                    className="h-8 rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                    className="gap-1.5 px-2 h-8 rounded-full bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
                   >
                     Gửi
                   </button>
@@ -750,7 +750,7 @@ useEffect(() => {
                     type="button"
                     onClick={onCancelReply}
                     disabled={isSubmitting}
-                    className="h-8 rounded-full border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-500 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    className="h-8 rounded-full border border-zinc-300 bg-white px-3 text-sm font-normal text-zinc-500 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                   >
                     Hủy
                   </button>
@@ -1644,7 +1644,7 @@ export function PostComments({
                 type="button"
                 onClick={handleSubmitComment}
                 disabled={isSubmittingComment}
-                className="h-10 rounded-full border border-zinc-300 bg-white px-4 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+               className="gap-1.5  px-4 h-8 rounded-full bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
               >
                 Gửi
               </button>

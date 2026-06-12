@@ -41,7 +41,7 @@ type Address = AddressType;
 
 function statusClasses(status: User["status"]) {
   if (status === "ACTIVE")
-    return "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30";
+    return "bg-zinc-800/60 text-zinc-200 ring-zinc-600/30";
   if (status === "BANNED")
     return "bg-rose-500/15 text-rose-300 ring-rose-500/30";
   return "bg-zinc-500/15 text-zinc-700 dark:text-zinc-300 ring-zinc-500/30";
@@ -133,7 +133,7 @@ export function AvatarUpload({
         {src ? (
           <AvatarImage src={src} alt={fullName} className="object-cover" />
         ) : (
-          <AvatarFallback className="bg-emerald-900/40 text-emerald-300 text-3xl font-medium">
+          <AvatarFallback className="bg-zinc-800 text-zinc-200 text-3xl font-medium">
             {fullName.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         )}
@@ -172,14 +172,14 @@ export function AddressCard({ address, selected, onSelect }: AddressCardProps) {
       className={cn(
         "w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all",
         selected
-          ? "border-emerald-700/60 bg-emerald-950/30"
+          ? "border-zinc-600 bg-zinc-800/30"
           : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-700",
       )}
     >
       <div
         className={cn(
           "mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all",
-          selected ? "border-emerald-500 bg-emerald-500" : "border-zinc-600",
+          selected ? "border-zinc-400 bg-zinc-400" : "border-zinc-600",
         )}
       >
         {selected && (
@@ -194,7 +194,7 @@ export function AddressCard({ address, selected, onSelect }: AddressCardProps) {
           {address.isDefault && (
             <Badge
               variant="secondary"
-              className="text-[10px] px-1.5 py-0 bg-emerald-900/50 text-emerald-400 border border-emerald-800/50"
+              className="text-[10px] px-1.5 py-0 bg-zinc-800 text-zinc-300 border border-zinc-700"
             >
               Mặc định
             </Badge>
@@ -433,7 +433,7 @@ export function ProfileFormSection({
   onFileChange,
 }: ProfileFormSectionProps) {
   return (
-    <Card className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 mt-4">
+    <Card className="border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <UserIcon className="w-4 h-4 text-zinc-500" />

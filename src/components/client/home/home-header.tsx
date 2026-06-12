@@ -107,7 +107,7 @@ interface HomeHeaderProps {
   onSearch: (keyword: string) => void;
 }
 
-export function HomeHeader({onSearch}: HomeHeaderProps) {
+export function HomeHeader({ onSearch }: HomeHeaderProps) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
@@ -125,7 +125,6 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   useNotificationWebSocket();
 
-
   useEffect(() => {
     const keyword = searchParams.get("keyword");
     if (keyword !== null) {
@@ -142,7 +141,7 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
     }
     const fetchRecentSearches = async () => {
       try {
-        // lấy ra 10 bản ghi gần nhất  
+        // lấy ra 10 bản ghi gần nhất
         const keywords = await searchHistoryAPI.getRecentSearches(10);
         setRecentSearches(keywords);
       } catch (err) {
@@ -155,13 +154,17 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
   // Fetch user metadata once when userId changes (only if different user)
   useEffect(() => {
     if (!user?.userId) return;
-    if (fetchedUserIdRef.current === user.userId) return; 
+    if (fetchedUserIdRef.current === user.userId) return;
 
     fetchedUserIdRef.current = user.userId;
     const fetchUserMeta = async () => {
       try {
         const res = await getUserMetadata();
-        if (res.status.code === "200" && Array.isArray(res.data) && res.data.length > 0) {
+        if (
+          res.status.code === "200" &&
+          Array.isArray(res.data) &&
+          res.data.length > 0
+        ) {
           setUserMeta(res.data[0] as UserMetadataResponse);
         }
       } catch (err) {
@@ -230,9 +233,6 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
 
   const handleLogout = useLogout();
 
-
-
-
   const handleSearch = useCallback(
     (value: string) => {
       setSearchQuery(value);
@@ -244,7 +244,8 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
         if (value.trim()) {
           try {
             await searchHistoryAPI.saveSearch({ keyword: value.trim() });
-            const updatedSearches = await searchHistoryAPI.getRecentSearches(10);
+            const updatedSearches =
+              await searchHistoryAPI.getRecentSearches(10);
             setRecentSearches(updatedSearches);
           } catch (err) {
             console.error("[HomeHeader] save search error:", err);
@@ -267,7 +268,8 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
         if (value) {
           try {
             await searchHistoryAPI.saveSearch({ keyword: value });
-            const updatedSearches = await searchHistoryAPI.getRecentSearches(10);
+            const updatedSearches =
+              await searchHistoryAPI.getRecentSearches(10);
             setRecentSearches(updatedSearches);
           } catch (err) {
             console.error("[HomeHeader] save search error:", err);
@@ -318,7 +320,6 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur dark:border-zinc-800/80 dark:bg-[#09090b]/90">
       <div className="mx-auto flex h-[60px] w-full max-w-[1500px] items-center gap-4 px-4">
-
         <div className="group flex w-[200px] h-[70%] items-center gap-3 rounded-2xl  px-4 py-3 shadow-lg backdrop-blur transition-all duration-300  hover:shadow-cyan-500/10">
           <div className="relative">
             <img
@@ -339,7 +340,7 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
           </div>
         </div>
 
-        <div className="flex flex-1 justify-center">
+        <div className="flex flex-1 justify-center px-4">
           <div className="relative w-full max-w-[580px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
             <Input
@@ -366,34 +367,39 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
             )}
 
             {/* Recent searches dropdown */}
-            {showSearchDropdown && recentSearches.length > 0 && !searchQuery && user && (
-              <div className="absolute top-full left-0 right-0 mt-2 rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900 z-50">
-                <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-200 dark:border-zinc-800">
-                  <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Tìm kiếm gần đây</span>
-                  <button
-                    type="button"
-                    onClick={handleClearSearchHistory}
-                    className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 flex items-center gap-1"
-                  >
-                    <Trash2 className="size-3" />
-                    Xóa
-                  </button>
-                </div>
-                <div className="max-h-64 overflow-y-auto py-1">
-                  {recentSearches.map((keyword, index) => (
+            {showSearchDropdown &&
+              recentSearches.length > 0 &&
+              !searchQuery &&
+              user && (
+                <div className="absolute top-full left-0 right-0 mt-2 rounded-xl border border-zinc-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-900 z-50">
+                  <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-200 dark:border-zinc-800">
+                    <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      Tìm kiếm gần đây
+                    </span>
                     <button
-                      key={`${keyword}-${index}`}
                       type="button"
-                      onClick={() => handleSearchFromDropdown(keyword)}
-                      className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      onClick={handleClearSearchHistory}
+                      className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 flex items-center gap-1"
                     >
-                      <Clock className="size-4 text-zinc-400 dark:text-zinc-500" />
-                      <span className="truncate">{keyword}</span>
+                      <Trash2 className="size-3" />
+                      Xóa
                     </button>
-                  ))}
+                  </div>
+                  <div className="max-h-64 overflow-y-auto py-1">
+                    {recentSearches.map((keyword, index) => (
+                      <button
+                        key={`${keyword}-${index}`}
+                        type="button"
+                        onClick={() => handleSearchFromDropdown(keyword)}
+                        className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      >
+                        <Clock className="size-4 text-zinc-400 dark:text-zinc-500" />
+                        <span className="truncate">{keyword}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
         </div>
 
@@ -417,90 +423,93 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-              align="end"
-              sideOffset={10}
-              className="no-scrollbar w-[min(calc(100vw-2rem),380px)] max-w-[380px] rounded-xl border-zinc-200 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-            >
-              <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-2.5 dark:border-zinc-800">
-                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Thông báo</p>
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleMarkAllAsRead}
-                    className="text-xs font-medium text-emerald-600 transition hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300"
-                  >
-                    Đánh dấu đã đọc
-                  </button>
-                )}
-              </div>
-              <div className="no-scrollbar max-h-[min(420px,calc(100vh-200px))] overflow-y-auto">
-                {isLoading && notifications.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <div className="size-6 animate-spin rounded-full border-2 border-zinc-300 border-t-cyan-500 dark:border-zinc-600 dark:border-t-cyan-500" />
-                  </div>
-                ) : notifications.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-10 text-zinc-500 dark:text-zinc-500">
-                    <Bell className="mb-2 size-10 opacity-30" />
-                    <p className="text-sm">Chưa có thông báo nào</p>
-                  </div>
-                ) : (
-                  notifications.map((item) => {
-                    const Icon = getNotificationIcon(item.type);
-                    const iconClass = getIconColor(item.type);
-                    return (
+                  align="end"
+                  sideOffset={10}
+                  className="no-scrollbar w-[min(calc(100vw-2rem),380px)] max-w-[380px] rounded-xl border-zinc-200 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                >
+                  <div className="flex items-center justify-between border-b border-zinc-200 px-3 py-2.5 dark:border-zinc-800">
+                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      Thông báo
+                    </p>
+                    {unreadCount > 0 && (
                       <button
-                        key={item.notificationId}
                         type="button"
-                        onClick={() => handleNotificationClick(item)}
-                        className={[
-                          "flex w-full gap-3 border-b border-zinc-200 px-3 py-3 text-left transition hover:bg-zinc-50 dark:border-zinc-800/80 dark:hover:bg-zinc-800/60",
-                          !item.isRead ? "bg-zinc-100 dark:bg-zinc-800/30" : "",
-                        ].join(" ")}
+                        onClick={handleMarkAllAsRead}
+                        className="text-xs font-medium text-emerald-600 transition hover:text-emerald-500 dark:text-emerald-400 dark:hover:text-emerald-300"
                       >
-                        <div
-                          className={[
-                            "grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-100 dark:bg-zinc-800",
-                            iconClass,
-                          ].join(" ")}
-                        >
-                          <Icon className="size-5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm leading-snug text-zinc-900 dark:text-zinc-100">
-                            {item.title}
-                          </p>
-                          {item.content && (
-                            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">
-                              {item.content}
-                            </p>
-                          )}
-                          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-500">
-                            {formatTimeAgo(item.createdAt)}
-                          </p>
-                        </div>
-                        {!item.isRead ? (
-                          <span
-                            className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500"
-                            aria-hidden
-                          />
-                        ) : null}
+                        Đánh dấu đã đọc
                       </button>
-                    );
-                  })
-                )}
-              </div>
+                    )}
+                  </div>
+                  <div className="no-scrollbar max-h-[min(420px,calc(100vh-200px))] overflow-y-auto">
+                    {isLoading && notifications.length === 0 ? (
+                      <div className="flex items-center justify-center py-10">
+                        <div className="size-6 animate-spin rounded-full border-2 border-zinc-300 border-t-cyan-500 dark:border-zinc-600 dark:border-t-cyan-500" />
+                      </div>
+                    ) : notifications.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center py-10 text-zinc-500 dark:text-zinc-500">
+                        <Bell className="mb-2 size-10 opacity-30" />
+                        <p className="text-sm">Chưa có thông báo nào</p>
+                      </div>
+                    ) : (
+                      notifications.map((item) => {
+                        const Icon = getNotificationIcon(item.type);
+                        const iconClass = getIconColor(item.type);
+                        return (
+                          <button
+                            key={item.notificationId}
+                            type="button"
+                            onClick={() => handleNotificationClick(item)}
+                            className={[
+                              "flex w-full gap-3 border-b border-zinc-200 px-3 py-3 text-left transition hover:bg-zinc-50 dark:border-zinc-800/80 dark:hover:bg-zinc-800/60",
+                              !item.isRead
+                                ? "bg-zinc-100 dark:bg-zinc-800/30"
+                                : "",
+                            ].join(" ")}
+                          >
+                            <div
+                              className={[
+                                "grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-100 dark:bg-zinc-800",
+                                iconClass,
+                              ].join(" ")}
+                            >
+                              <Icon className="size-5" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm leading-snug text-zinc-900 dark:text-zinc-100">
+                                {item.title}
+                              </p>
+                              {item.content && (
+                                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                                  {item.content}
+                                </p>
+                              )}
+                              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-500">
+                                {formatTimeAgo(item.createdAt)}
+                              </p>
+                            </div>
+                            {!item.isRead ? (
+                              <span
+                                className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-500"
+                                aria-hidden
+                              />
+                            ) : null}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
 
-
-              <DropdownMenuSeparator className="m-0 bg-zinc-200 dark:bg-zinc-800" />
-              <DropdownMenuItem
-                className="cursor-pointer justify-center rounded-none py-3 text-sm text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-300 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
-                onClick={goToAllNotifications}
-              >
-                Xem tất cả thông báo
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          </>
+                  <DropdownMenuSeparator className="m-0 bg-zinc-200 dark:bg-zinc-800" />
+                  <DropdownMenuItem
+                    className="cursor-pointer justify-center rounded-none py-3 text-sm text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-300 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
+                    onClick={goToAllNotifications}
+                  >
+                    Xem tất cả thông báo
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
           )}
           {user && (
             <>
@@ -522,22 +531,31 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
             </>
           )}
           {user ? (
-            <DropdownMenu onOpenChange={(open) => {
-              if (open) {
-                // Refresh user metadata when dropdown opens
-                const fetchUserMeta = async () => {
-                  try {
-                    const res = await getUserMetadata();
-                    if (res.status.code === "200" && Array.isArray(res.data) && res.data.length > 0) {
-                      setUserMeta(res.data[0] as UserMetadataResponse);
+            <DropdownMenu
+              onOpenChange={(open) => {
+                if (open) {
+                  // Refresh user metadata when dropdown opens
+                  const fetchUserMeta = async () => {
+                    try {
+                      const res = await getUserMetadata();
+                      if (
+                        res.status.code === "200" &&
+                        Array.isArray(res.data) &&
+                        res.data.length > 0
+                      ) {
+                        setUserMeta(res.data[0] as UserMetadataResponse);
+                      }
+                    } catch (err) {
+                      console.error(
+                        "[HomeHeader] refresh user metadata error:",
+                        err,
+                      );
                     }
-                  } catch (err) {
-                    console.error("[HomeHeader] refresh user metadata error:", err);
-                  }
-                };
-                fetchUserMeta();
-              }
-            }}>
+                  };
+                  fetchUserMeta();
+                }
+              }}
+            >
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
@@ -564,115 +582,128 @@ export function HomeHeader({onSearch}: HomeHeaderProps) {
                 sideOffset={10}
                 className="no-scrollbar w-80 min-w-80 rounded-xl border-zinc-200 bg-white p-0 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
               >
-              <div className="p-3">
-                <div className="mb-3 flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-700 dark:bg-zinc-800/60">
-                  <Avatar className="size-9 border border-zinc-200 dark:border-zinc-700">
-                    <AvatarImage
-                      src={
-                        user?.avatarUrl ||
-                        `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`
-                      }
-                      alt={user?.fullName || "User"}
-                    />
-                    <AvatarFallback>
-                      {user?.fullName?.slice(0, 2).toUpperCase() || "TC"}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                      {user?.fullName || "Người dùng"}
-                    </p>
-                    <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
-                      {user?.email || "Chưa có email"}
-                    </p>
-               
+                <div className="p-3">
+                  <div className="mb-3 flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 dark:border-zinc-700 dark:bg-zinc-800/60">
+                    <Avatar className="size-9 border border-zinc-200 dark:border-zinc-700">
+                      <AvatarImage
+                        src={
+                          user?.avatarUrl ||
+                          `https://i.pravatar.cc/90?img=${Math.floor(Math.random() * 70)}`
+                        }
+                        alt={user?.fullName || "User"}
+                      />
+                      <AvatarFallback>
+                        {user?.fullName?.slice(0, 2).toUpperCase() || "TC"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        {user?.fullName || "Người dùng"}
+                      </p>
+                      <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
+                        {user?.email || "Chưa có email"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mb-2 grid grid-cols-3 gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-2 text-center dark:border-zinc-700 dark:bg-zinc-800/40">
+                    <div>
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        {userMeta?.countPost ?? 0}
+                      </p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        Bài đăng
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        {userMeta?.countUserFollow ?? 0}
+                      </p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        Theo dõi
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                        {(userMeta?.ratingScore ?? 0) > 0
+                          ? `${(userMeta?.ratingScore ?? 0).toFixed(1)}★`
+                          : "0.0"}
+                      </p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        Đánh giá
+                      </p>
+                    </div>
                   </div>
                 </div>
-
-                <div className="mb-2 grid grid-cols-3 gap-1 rounded-lg border border-zinc-200 bg-zinc-50 p-2 text-center dark:border-zinc-700 dark:bg-zinc-800/40">
-                  <div>
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{userMeta?.countPost ?? 0}</p>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Bài đăng</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{userMeta?.countUserFollow ?? 0}</p>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Theo dõi</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{(userMeta?.ratingScore ?? 0) > 0 ? `${(userMeta?.ratingScore ?? 0).toFixed(1)}★` : "0.0"}</p>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Đánh giá</p>
-                  </div>
-                </div>
-              </div>
-
-              <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-700/80" />
-
-              <div className="p-2">
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
-                  onClick={goToProfile}
-                >
-                  <User className="size-4 text-zinc-500 dark:text-zinc-400" />
-                  <span className="text-sm">Xem hồ sơ cá nhân</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
-                  onClick={goToEditProfile}
-                >
-                  <ExternalLink className="size-4 text-zinc-500 dark:text-zinc-400" />
-                  <div>
-                    <p className="text-sm">Chỉnh sửa hồ sơ</p>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-500">
-                      Avatar, tên, địa chỉ giao dịch
-                    </p>
-                  </div>
-                </DropdownMenuItem>
 
                 <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-700/80" />
 
-                <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100">
-                  <FileText className="size-4 text-zinc-500 dark:text-zinc-400" />
-                  <span className="text-sm">Bài đăng của tôi</span>
-                  <span className="ml-auto inline-flex size-5 items-center justify-center rounded-full bg-blue-600/80 text-[11px] font-semibold text-white">
-                    3
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
-                  onClick={goToCreatePost}
-                >
-                  <PlusCircle className="size-4 text-zinc-500 dark:text-zinc-400" />
-                  <span className="text-sm">Tạo bài đăng mới</span>
-                </DropdownMenuItem>            
+                <div className="p-2">
+                  <DropdownMenuItem
+                    className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
+                    onClick={goToProfile}
+                  >
+                    <User className="size-4 text-zinc-500 dark:text-zinc-400" />
+                    <span className="text-sm">Xem hồ sơ cá nhân</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
+                    onClick={goToEditProfile}
+                  >
+                    <ExternalLink className="size-4 text-zinc-500 dark:text-zinc-400" />
+                    <div>
+                      <p className="text-sm">Chỉnh sửa hồ sơ</p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-500">
+                        Avatar, tên, địa chỉ giao dịch
+                      </p>
+                    </div>
+                  </DropdownMenuItem>
 
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
-                  onClick={goToAccountSettings}
-                >
-                  <Settings className="size-4 text-zinc-500 dark:text-zinc-400" />
-                  <span className="text-sm">Cài đặt tài khoản</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
-                  onClick={goToHelpFeedback}
-                >
-                  <CircleHelp className="size-4 text-zinc-500 dark:text-zinc-400" />
-                  <span className="text-sm">Trợ giúp & phản hồi</span>
-                </DropdownMenuItem>
-              </div>
+                  <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-700/80" />
 
-              <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-700/80" />
-              <div className="p-2">
-                <DropdownMenuItem
-                  className="gap-2.5 rounded-md px-2 py-2 text-rose-600 focus:bg-rose-50 focus:text-rose-700 dark:text-rose-400 dark:focus:bg-rose-500/10 dark:focus:text-rose-300"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="size-4" />
-                  <span className="text-sm">Đăng xuất</span>
-                </DropdownMenuItem>
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  <DropdownMenuItem className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100">
+                    <FileText className="size-4 text-zinc-500 dark:text-zinc-400" />
+                    <span className="text-sm">Bài đăng của tôi</span>
+                    <span className="ml-auto inline-flex size-5 items-center justify-center rounded-full bg-blue-600/80 text-[11px] font-semibold text-white">
+                      3
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
+                    onClick={goToCreatePost}
+                  >
+                    <PlusCircle className="size-4 text-zinc-500 dark:text-zinc-400" />
+                    <span className="text-sm">Tạo bài đăng mới</span>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
+                    onClick={goToAccountSettings}
+                  >
+                    <Settings className="size-4 text-zinc-500 dark:text-zinc-400" />
+                    <span className="text-sm">Cài đặt tài khoản</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="gap-2.5 rounded-md px-2 py-2 text-zinc-700 focus:bg-zinc-100 focus:text-zinc-900 dark:text-zinc-200 dark:focus:bg-zinc-800 dark:focus:text-zinc-100"
+                    onClick={goToHelpFeedback}
+                  >
+                    <CircleHelp className="size-4 text-zinc-500 dark:text-zinc-400" />
+                    <span className="text-sm">Trợ giúp & phản hồi</span>
+                  </DropdownMenuItem>
+                </div>
+
+                <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-700/80" />
+                <div className="p-2">
+                  <DropdownMenuItem
+                    className="gap-2.5 rounded-md px-2 py-2 text-rose-600 focus:bg-rose-50 focus:text-rose-700 dark:text-rose-400 dark:focus:bg-rose-500/10 dark:focus:text-rose-300"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="size-4" />
+                    <span className="text-sm">Đăng xuất</span>
+                  </DropdownMenuItem>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <div className="flex items-center gap-2">
               <Button

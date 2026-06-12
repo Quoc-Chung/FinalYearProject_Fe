@@ -948,7 +948,10 @@ export function AdminResponseChat() {
 
               {/* Emoji picker */}
               {showEmoji && (
-                <div ref={emojiRef} className="absolute bottom-20 left-145 z-50 top-105">
+                <div
+                  ref={emojiRef}
+                  className="absolute bottom-20 left-145 z-50 top-105"
+                >
                   <Picker
                     data={data}
                     onEmojiSelect={handleEmojiSelect}
@@ -1004,7 +1007,7 @@ export function AdminResponseChat() {
                       }
                     }}
                     placeholder="Nhập tin nhắn..."
-                    className="w-full rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                    className="w-full rounded-full border border-zinc-300 bg-white px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                   />
                 </div>
 
@@ -1013,7 +1016,7 @@ export function AdminResponseChat() {
                   disabled={!canSend || uploadingImages}
                   className={`flex size-10 items-center justify-center rounded-full transition-colors ${
                     canSend && !uploadingImages
-                      ? "bg-orange-500 text-white hover:bg-orange-600"
+                      ? "bg-rose-600 text-white hover:bg-rose-700"
                       : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
                   }`}
                 >

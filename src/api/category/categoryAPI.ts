@@ -14,6 +14,16 @@ export interface CategoryTree extends Category {
   childrens: Category[];
 }
 
+export interface CategoryStats {
+  categoryId: number;
+  categoryName: string;
+  postCount: number;
+  approvedCount: number;
+  soldCount: number;
+  pendingCount: number;
+  percentage: number;
+}
+
 export interface ApiResponse<T> {
   status: {
     code: string;
@@ -106,6 +116,13 @@ const categoryAPI = {
   delete: async (categoryId: number): Promise<ApiResponse<string[]>> => {
     const response = await axiosInstance.delete<ApiResponse<string[]>>(
       `/category/delete/${categoryId}`
+    );
+    return response.data;
+  },
+
+  getCategoryPostStats: async (): Promise<ApiResponse<CategoryStats[]>> => {
+    const response = await axiosInstance.get<ApiResponse<CategoryStats[]>>(
+      "/category/post-stats"
     );
     return response.data;
   },

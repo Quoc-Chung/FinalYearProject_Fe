@@ -266,7 +266,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
           </Button>
           <Button
             onClick={handleContinue}
-            className="bg-emerald-600 text-white hover:bg-emerald-500 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
             Tiếp tục
           </Button>

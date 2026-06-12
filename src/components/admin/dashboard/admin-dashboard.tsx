@@ -288,7 +288,7 @@ export function AdminDashboard() {
             />
             <StatCard
               title="Người dùng mới"
-              value={formatNumber(stats.totalUsers)}
+              value={formatNumber(stats.newUsersToday)}
               icon={Users}
               trend={{ value: formatPercentage(stats.usersGrowth), isPositive: stats.usersGrowth >= 0 }}
               color="blue"

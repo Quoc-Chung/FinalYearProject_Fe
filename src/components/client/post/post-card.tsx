@@ -484,7 +484,7 @@ function SavePostDialog({
     </Dialog>
   );
 }
-// ─── Media Grid ───────────────────────────────────────────────────────────────
+
 
 function MediaGrid({
   items,
@@ -563,11 +563,10 @@ function MediaGrid({
   if (count === 1) {
     return (
       <div className="mb-4 w-full aspect-[21/9] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
-        <Cell item={items[0]} index={0} className="absolute inset-0 rounded-xl" />
+        <Cell item={items[0]} index={0} className="h-full" />
       </div>
     );
   }
-
   if (count === 2) {
     return (
       <div className="mb-4 grid aspect-[21/9] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
@@ -626,11 +625,9 @@ export function PostCard({
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector((state: any) => state.auth);
 
-  // Check if current user is the author of this post (to hide review button if own post)
   const currentUserId = user?.userId;
   const postAuthorId =
     (post as any).authorInfo?.userId ?? (post as any).author?.userId;
-  // Only show review button if NOT own post AND we have author info
   const canShowReviewButton =
     postAuthorId && currentUserId && currentUserId !== postAuthorId;
 

@@ -89,9 +89,8 @@ const FilterBrand = ({
       </div>
       <Button
         onClick={onAddClick}
-        className="bg-black hover:bg-zinc-800 text-white gap-2 dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+        className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
       >
-        <Plus className="h-4 w-4" />
         Thêm thương hiệu
       </Button>
     </div>
@@ -130,6 +129,20 @@ const BrandDialog = ({
 
   const selectedCategoryId = watch("categoryId");
   const isActive = watch("isActive");
+  const logo = watch("logo");
+
+  // Create preview URL when logo file is selected
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (logo && logo instanceof File) {
+      const url = URL.createObjectURL(logo);
+      setLogoPreview(url);
+      return () => URL.revokeObjectURL(url);
+    } else {
+      setLogoPreview(null);
+    }
+  }, [logo]);
 
   useEffect(() => {
     if (open) {
@@ -170,9 +183,15 @@ const BrandDialog = ({
           {/* Logo Preview */}
           <div className="flex justify-center">
             <div className="relative w-24 h-24 rounded-lg border-2 border-dashed border-zinc-300 flex items-center justify-center bg-zinc-50 overflow-hidden dark:border-zinc-600 dark:bg-zinc-800/50">
-              {brand?.logoUrl || (isAdd || isEdit) ? (
+              {logoPreview ? (
                 <img
-                  src={brand?.logoUrl || ""}
+                  src={logoPreview}
+                  alt="Logo Preview"
+                  className="w-full h-full object-cover"
+                />
+              ) : brand?.logoUrl ? (
+                <img
+                  src={brand.logoUrl}
                   alt="Logo"
                   className="w-full h-full object-cover"
                 />
@@ -285,11 +304,11 @@ const BrandDialog = ({
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+                className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
               >
                 {loading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Đang xử lý...
                   </>
                 ) : isAdd ? (
@@ -334,11 +353,11 @@ const ConfirmDialog = ({
           <Button
             onClick={onConfirm}
             disabled={loading}
-            className="bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-500"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Đang xóa...
               </>
             ) : (

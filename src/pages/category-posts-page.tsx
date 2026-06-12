@@ -7,6 +7,7 @@ import type { Category } from "@/api/category/categoryAPI"
 import type { Post as PostUI, PostImage, PostListingStatus } from "@/components/client/post/types"
 import { PostCardSkeleton } from "@/components/client/post/post-card-skeleton"
 import { Skeleton } from "@/components/ui/skeleton"
+import { formatTime } from "@/utils/timeFormat"
 
 function toPostUI(apiPost: ApiPostResponse): PostUI & { authorInfo: AuthorInfo } {
   return {
@@ -30,13 +31,7 @@ function toPostUI(apiPost: ApiPostResponse): PostUI & { authorInfo: AuthorInfo }
     community: apiPost.category.name,
     author: apiPost.author.fullName,
     authorInfo: apiPost.author,
-    time: apiPost.createdAt
-      ? new Date(apiPost.createdAt).toLocaleDateString("vi-VN", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        })
-      : "",
+    time: formatTime(apiPost.createdAt ?? apiPost.approvedAt),
     avatarSrc: apiPost.author.avatarUrl ?? undefined,
     avatarFallback: apiPost.author.fullName
       .split(" ")

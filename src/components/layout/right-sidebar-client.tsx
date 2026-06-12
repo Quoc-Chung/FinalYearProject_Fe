@@ -2,7 +2,13 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Heart, ImageIcon, MessageSquare, UserPlus, UserCheck } from "lucide-react";
+import {
+  Heart,
+  ImageIcon,
+  MessageSquare,
+  UserPlus,
+  UserCheck,
+} from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,12 +22,16 @@ import {
   type TodayActivity,
 } from "@/api/tab-home/tabHomeAPI";
 import { followUser, unfollowUser } from "@/api/follow/followAPI";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useAppSelector } from "@/store/index";
 import { toast } from "sonner";
 import { saveAuthRedirect } from "@/utils/auth/auth-redirect";
 
-
+import { TrendingUp, Users, XCircle } from "lucide-react";
 function SkeletonBlock({
   className = "",
   style,
@@ -125,7 +135,9 @@ export function RightFooter() {
   const navigate = useNavigate();
   const [data, setData] = useState<TabHomeData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [followingSellers, setFollowingSellers] = useState<Set<number>>(new Set());
+  const [followingSellers, setFollowingSellers] = useState<Set<number>>(
+    new Set(),
+  );
   const [followLoading, setFollowLoading] = useState<Set<number>>(new Set());
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
 
@@ -167,91 +179,118 @@ export function RightFooter() {
     }
   };
 
-  const handleFollowToggle = useCallback(async (seller: SuggestedSeller) => {
-    if (!isAuthenticated) {
-      toast.error("Vui lòng đăng nhập để theo dõi người bán");
-      saveAuthRedirect({ type: "navigate", path: window.location.pathname });
-      navigate("/sign-in");
-      return;
-    }
-
-    const userId = seller.userId;
-    const isCurrentlyFollowing = followingSellers.has(userId);
-
-    // Optimistic update
-    setFollowingSellers((prev) => {
-      const next = new Set(prev);
-      if (isCurrentlyFollowing) {
-        next.delete(userId);
-      } else {
-        next.add(userId);
+  const handleFollowToggle = useCallback(
+    async (seller: SuggestedSeller) => {
+      if (!isAuthenticated) {
+        toast.error("Vui lòng đăng nhập để theo dõi người bán");
+        saveAuthRedirect({ type: "navigate", path: window.location.pathname });
+        navigate("/sign-in");
+        return;
       }
-      return next;
-    });
 
-    setFollowLoading((prev) => new Set(prev).add(userId));
+      const userId = seller.userId;
+      const isCurrentlyFollowing = followingSellers.has(userId);
 
-    try {
-      if (isCurrentlyFollowing) {
-        await unfollowUser(userId);
-      } else {
-        await followUser(userId);
-      }
-    } catch (err) {
-      // Revert on error
+      // Optimistic update
       setFollowingSellers((prev) => {
         const next = new Set(prev);
         if (isCurrentlyFollowing) {
-          next.add(userId);
-        } else {
           next.delete(userId);
+        } else {
+          next.add(userId);
         }
         return next;
       });
-      console.error("[RightFooter] Follow toggle error:", err);
-    } finally {
-      setFollowLoading((prev) => {
-        const next = new Set(prev);
-        next.delete(userId);
-        return next;
-      });
-    }
-  }, [followingSellers, navigate, isAuthenticated]);
+
+      setFollowLoading((prev) => new Set(prev).add(userId));
+
+      try {
+        if (isCurrentlyFollowing) {
+          await unfollowUser(userId);
+        } else {
+          await followUser(userId);
+        }
+      } catch (err) {
+        // Revert on error
+        setFollowingSellers((prev) => {
+          const next = new Set(prev);
+          if (isCurrentlyFollowing) {
+            next.add(userId);
+          } else {
+            next.delete(userId);
+          }
+          return next;
+        });
+        console.error("[RightFooter] Follow toggle error:", err);
+      } finally {
+        setFollowLoading((prev) => {
+          const next = new Set(prev);
+          next.delete(userId);
+          return next;
+        });
+      }
+    },
+    [followingSellers, navigate, isAuthenticated],
+  );
 
   useEffect(() => {
     fetchAll();
   }, [isAuthenticated]);
 
-  // Return null if not authenticated - sidebar only shows for logged in users
+  
   if (!isAuthenticated) {
     return null;
   }
 
   const activityItems = data?.activity
     ? [
-        { label: "Bài đăng mới", value: data.activity.countPort },
-        { label: "Người dùng mới", value: data.activity.newUser },
-        { label: "Bài được duyệt", value: data.activity.countApproved },
-        { label: "Bài bị từ chối", value: data.activity.countRejected },
+        {
+          label: "Bài đăng mới",
+          value: data.activity.countPort,
+          icon: TrendingUp,
+          color: "text-emerald-600 dark:text-emerald-400",
+        },
+        {
+          label: "Người dùng mới",
+          value: data.activity.newUser,
+          icon: Users,
+          color: "text-blue-600 dark:text-blue-400",
+        },
+        {
+          label: "Bài được duyệt",
+          value: data.activity.countApproved,
+          icon: UserCheck,
+          color: "text-purple-600 dark:text-purple-400",
+        },
+        {
+          label: "Bài bị từ chối",
+          value: data.activity.countRejected,
+          icon: XCircle,
+          color: "text-rose-600 dark:text-rose-400",
+        },
       ]
     : [];
 
   return (
     <aside className="no-scrollbar hidden flex-1 xl:sticky xl:top-4 xl:flex xl:max-h-[calc(100vh-1rem)] xl:self-start xl:flex-col xl:gap-4 xl:overflow-y-auto xl:pb-4">
       <div className="max-w-[350px] space-y-4">
-
         {/* ── Suggested Sellers ── */}
         <Section title="Người bán được đề xuất">
           {loading ? (
             <div className="space-y-3 max-h-[150px] overflow-y-auto no-scrollbar">
-              {[1, 2, 3].map((i) => <SellerSkeleton key={i} />)}
+              {[1, 2, 3].map((i) => (
+                <SellerSkeleton key={i} />
+              ))}
             </div>
           ) : data?.sellers.length === 0 ? (
             <p className="text-xs text-zinc-500">Không có gợi ý nào.</p>
           ) : (
             <div className="space-y-3 max-h-[150px] overflow-y-auto no-scrollbar">
               {data?.sellers.map((seller) => (
-                <div key={seller.userId} className="flex items-center justify-between">
+                <div
+                  key={seller.userId}
+                  className="flex items-center justify-between"
+                >
                   <div className="flex items-center gap-2">
                     <Avatar
                       className="h-8 w-8 cursor-pointer hover:opacity-80 transition-opacity"
@@ -306,16 +345,26 @@ export function RightFooter() {
         <Section title="Hoạt động hôm nay">
           {loading ? (
             <div className="grid grid-cols-2 gap-3">
-              {[1, 2, 3, 4].map((i) => <ActivitySkeleton key={i} />)}
+              {[1, 2, 3, 4].map((i) => (
+                <ActivitySkeleton key={i} />
+              ))}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {activityItems.map((item, idx) => (
-                <div key={idx} className="rounded border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800 dark:p-3">
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400">{item.label}</p>
-                  <p className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-                    {item.value.toLocaleString("vi-VN")}
+                <div
+                  key={idx}
+                  className="rounded border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800"
+                >
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                    {item.label}
                   </p>
+                  <div
+                    className={`flex items-center gap-1 text-lg font-bold ${item.color}`}
+                  >
+                    <item.icon className="size-3.5" />
+                    {item.value.toLocaleString("vi-VN")}
+                  </div>
                 </div>
               ))}
             </div>
@@ -326,7 +375,9 @@ export function RightFooter() {
         <Section title="Bài viết người bạn theo dõi">
           {loading ? (
             <div className="space-y-3">
-              {[1, 2, 3].map((i) => <PostSkeleton key={i} />)}
+              {[1, 2, 3].map((i) => (
+                <PostSkeleton key={i} />
+              ))}
             </div>
           ) : data?.posts.length === 0 ? (
             <p className="text-xs text-zinc-500">Chưa có bài đăng nào.</p>
@@ -340,9 +391,13 @@ export function RightFooter() {
                 >
                   {/* Thumbnail */}
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-700">
-                    {post.images?.[0]?.thumbnailUrl ?? post.images?.[0]?.publicUrl ? (
+                    {(post.images?.[0]?.thumbnailUrl ??
+                    post.images?.[0]?.publicUrl) ? (
                       <img
-                        src={post.images[0].thumbnailUrl ?? post.images[0].publicUrl}
+                        src={
+                          post.images[0].thumbnailUrl ??
+                          post.images[0].publicUrl
+                        }
                         alt={post.title}
                         className="h-full w-full object-cover"
                       />
@@ -365,19 +420,19 @@ export function RightFooter() {
                               alt=""
                             />
                           ) : (
-                            post.fullName?.[0]?.toUpperCase() ?? "U"
+                            (post.fullName?.[0]?.toUpperCase() ?? "U")
                           )}
                         </div>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="truncate text-[11px] text-zinc-600 dark:text-zinc-400">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="truncate text-[11px] text-zinc-600 dark:text-zinc-400">
+                              {post.fullName}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent side="left" className="max-w-[200px]">
                             {post.fullName}
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent side="left" className="max-w-[200px]">
-                          {post.fullName}
-                        </TooltipContent>
-                      </Tooltip>
+                          </TooltipContent>
+                        </Tooltip>
                         {post.address && (
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -385,7 +440,10 @@ export function RightFooter() {
                                 · {post.address}
                               </span>
                             </TooltipTrigger>
-                            <TooltipContent side="left" className="max-w-[200px]">
+                            <TooltipContent
+                              side="left"
+                              className="max-w-[200px]"
+                            >
                               {post.address}
                             </TooltipContent>
                           </Tooltip>
@@ -393,7 +451,10 @@ export function RightFooter() {
                       </div>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <p className="line-clamp-2 text-xs font-medium leading-snug text-zinc-900 dark:text-zinc-100" title={post.title}>
+                          <p
+                            className="line-clamp-2 text-xs font-medium leading-snug text-zinc-900 dark:text-zinc-100"
+                            title={post.title}
+                          >
                             {post.title}
                           </p>
                         </TooltipTrigger>
@@ -449,7 +510,7 @@ export function RightFooter() {
           )}
         </Section>
 
-        <p className="pt-2 text-xs text-zinc-600">
+        <p className="pt-2 pl-6 text-xs text-zinc-600">
           © 2026 FinalYearProject. All rights reserved.
         </p>
       </div>

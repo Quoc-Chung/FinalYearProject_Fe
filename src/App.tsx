@@ -32,6 +32,7 @@ import { AdminCategoryManagementPage } from "@/pages/admin-category-page";
 import { ResponseMessageAdminPage } from "@/pages/response-message-admin-page";
 import { ChatWithAdminPage } from "@/pages/chat-with-admin-page";
 import AdminReportPage from "@/pages/admin-report-page";
+import { AdminCategoryReportPage } from "@/pages/admin-report-category-page";
 import UserManagement from "@/components/admin/user/user-management";
 
 import "./App.css";
@@ -41,7 +42,7 @@ import { ClientLayoutPublic } from "@/components/layout/client-layout-public";
 import { ProtectedRoute, PublicRoute, PublicOnlyRoute, AdminRoute } from "./components/client/auth/route-guard";
 import { HomeHeaderWrapper } from "./components/client/auth/home-header-wrapper";
 import { FollowPage } from "./pages/follow-page";
-import AdminResolveReportsPage from "./pages/admin-resolve-report-page";
+import AdminResolveReportPage from "./pages/admin-resolve-report-page";
 
 function AppContent() {
   const { resolvedTheme } = useTheme();
@@ -94,7 +95,8 @@ function AppContent() {
             <Route path="/admin/settings" element={<AdminSettingsPage />} />
             <Route path="/admin/pending" element={<AdminPendingPostPage />} />
             <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />
-            <Route path="/admin/resolve-reports" element={<AdminResolveReportsPage />} />
+            <Route path="/admin/resolve-reports" element={<AdminResolveReportPage />} />
+            <Route path="/admin/report-categories" element={<AdminCategoryReportPage />} />
           </Route>
         </Route>
 

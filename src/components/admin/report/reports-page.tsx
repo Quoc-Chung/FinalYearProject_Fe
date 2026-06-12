@@ -33,9 +33,11 @@ import {
   getUserReportStats,
   getFullReport,
   getUserPosts,
+  getCategoryStats,
   type UserReportStats,
   type UserPostDetail,
   type FullReport,
+  type CategoryStats,
 } from "@/api/report/reportAPI";
 
 const formatNumber = (num: number | undefined | null): string => {
@@ -217,67 +219,130 @@ interface ExportStatsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   report: FullReport | null;
+  users: UserReportStats[];
+  categoryStats: CategoryStatsData[];
+  loading: boolean;
+}
+
+interface CategoryStatsData {
+  categoryId: number;
+  categoryName: string;
+  postCount: number;
+  approvedCount: number;
+  soldCount: number;
+  pendingCount: number;
+  percentage: number;
 }
 
 const ExportStatsDialog = ({
   open,
   onOpenChange,
   report,
+  users,
+  categoryStats,
+  loading,
 }: ExportStatsDialogProps) => {
+  const [exporting, setExporting] = useState(false);
+
   if (!report) return null;
 
-  const exportToCSV = (data: Record<string, number>, filename: string) => {
-    const rows = [["Trạng thái", "Số lượng"]];
-    Object.entries(data).forEach(([key, value]) => {
-      rows.push([key, String(value)]);
-    });
-    const csvContent = rows.map((r) => r.join(",")).join("\n");
-    const blob = new Blob(["\ufeff" + csvContent], {
-      type: "text/csv;charset=utf-8;",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${filename}_${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success(`Đã xuất file ${filename}.csv`);
-  };
+  const exportFullReport = async () => {
+    setExporting(true);
+    try {
+      const postStatusLabels: Record<string, string> = {
+        PENDING: "Chờ duyệt",
+        APPROVED: "Đã duyệt",
+        REJECTED: "Từ chối",
+        SOLD: "Đã bán",
+        HIDDEN: "Ẩn",
+        VIOLATION: "Vi phạm",
+      };
 
-  const exportFullReport = () => {
-    const rows: string[][] = [
-      ["TechCycle - Báo cáo thống kê hệ thống"],
-      ["Ngày xuất:", new Date().toLocaleString("vi-VN")],
-      [],
-      ["TỔNG QUAN"],
-      ["Tổng người dùng", String(report.totalUsers)],
-      ["Tổng bài đăng", String(report.totalPosts)],
-      ["Tổng bình luận", String(report.totalComments)],
-      ["Tổng cảm xúc", String(report.totalReactions)],
-      ["Tổng theo dõi", String(report.totalFollowers)],
-      [],
-      ["TÌNH TRẠNG BÀI ĐĂNG"],
-      ["Trạng thái", "Số lượng"],
-      ...Object.entries(report.postStatusSummary).map(([k, v]) => [k, String(v)]),
-      [],
-      ["TÌNH TRẠNG NGƯỜI DÙNG"],
-      ["Trạng thái", "Số lượng"],
-      ...Object.entries(report.userStatusSummary).map(([k, v]) => [k, String(v)]),
-    ];
-    const csv = rows.map((r) => r.join(",")).join("\n");
-    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `bao_cao_he_thong_${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Đã xuất báo cáo thống kê hệ thống");
+      const userStatusLabels: Record<string, string> = {
+        ACTIVE: "Hoạt động",
+        INACTIVE: "Không hoạt động",
+        BANNED: "Bị cấm",
+        DELETED: "Đã xóa",
+      };
+
+      const rows: string[][] = [
+        ["TECH CYCLE - BÁO CÁO THỐNG KÊ HỆ THỐNG"],
+        ["Ngày xuất:", new Date().toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })],
+        [],
+        ["═══ TỔNG QUAN HỆ THỐNG ═══"],
+        ["STT", "Chỉ tiêu", "Số lượng"],
+        [String(1), "Tổng người dùng", String(report.totalUsers)],
+        [String(2), "Tổng bài đăng", String(report.totalPosts)],
+        [String(3), "Tổng bình luận", String(report.totalComments)],
+        [String(4), "Tổng cảm xúc", String(report.totalReactions)],
+        [String(5), "Tổng theo dõi", String(report.totalFollowers)],
+        [],
+        ["═══ TÌNH TRẠNG BÀI ĐĂNG ═══"],
+        ["STT", "Trạng thái", "Số lượng", "Tỷ lệ (%)"],
+        ...Object.entries(report.postStatusSummary).map(([key, value], idx) => [
+          String(idx + 1),
+          postStatusLabels[key] || key,
+          String(value),
+          ((value / report.totalPosts) * 100).toFixed(1) + "%",
+        ]),
+        [],
+        ["═══ TÌNH TRẠNG NGƯỜI DÙNG ═══"],
+        ["STT", "Trạng thái", "Số lượng", "Tỷ lệ (%)"],
+        ...Object.entries(report.userStatusSummary).map(([key, value], idx) => [
+          String(idx + 1),
+          userStatusLabels[key] || key,
+          String(value),
+          ((value / report.totalUsers) * 100).toFixed(1) + "%",
+        ]),
+        [],
+        ["═══ THỐNG KÊ THEO DANH MỤC SẢN PHẨM ═══"],
+        ["STT", "Danh mục", "Tổng bài", "Đã duyệt", "Đã bán", "Chờ duyệt", "Tỷ lệ (%)"],
+        ...categoryStats.map((cat, idx) => [
+          String(idx + 1),
+          cat.categoryName,
+          String(cat.postCount),
+          String(cat.approvedCount),
+          String(cat.soldCount),
+          String(cat.pendingCount),
+          cat.percentage.toFixed(1) + "%",
+        ]),
+        [],
+        ["═══ THỐNG KÊ NGƯỜI DÙNG ═══"],
+        ["STT", "Họ tên", "Email", "Tổng bài", "Đã duyệt", "Bị từ chối", "Chờ duyệt", "Người theo dõi", "Đang theo dõi"],
+        ...users.map((u, idx) => [
+          String(idx + 1),
+          u.fullName,
+          u.email,
+          String(u.totalPosts),
+          String(u.approvedPosts),
+          String(u.rejectedPosts),
+          String(u.pendingPosts),
+          String(u.followerCount),
+          String(u.followingCount),
+        ]),
+      ];
+
+      const csv = rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bao_cao_techcycle_${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("Đã xuất báo cáo thống kê hệ thống thành công!");
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Lỗi khi xuất báo cáo:", error);
+      toast.error("Không thể xuất báo cáo");
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className= "bg-white border-zinc-200 sm:max-w-lg max-w-2xl text-zinc-900  dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+      <DialogContent className="bg-white border-zinc-200 sm:max-w-md max-w-md text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
             <BarChart3 className="h-5 w-5 text-black dark:text-white" />
@@ -285,65 +350,37 @@ const ExportStatsDialog = ({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/30">
-            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tổng quan</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <StatItem icon={Users} label="Người dùng" value={formatNumber(report.totalUsers)} />
-              <StatItem icon={FileText} label="Bài đăng" value={formatNumber(report.totalPosts)} />
-              <StatItem icon={MessageCircle} label="Bình luận" value={formatNumber(report.totalComments)} />
-              <StatItem icon={ThumbsUp} label="Cảm xúc" value={formatNumber(report.totalReactions)} />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/30">
-            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tình trạng bài đăng</h3>
-            <div className="space-y-2">
-              {Object.entries(report.postStatusSummary).map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">{key}</span>
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-200">{formatNumber(value)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 space-y-3 dark:border-zinc-800 dark:bg-zinc-800/30">
-            <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Tình trạng người dùng</h3>
-            <div className="space-y-2">
-              {Object.entries(report.userStatusSummary).map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between text-sm">
-                  <span className="text-zinc-600 dark:text-zinc-400">{key}</span>
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-200">{formatNumber(value)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="space-y-4 py-4">
+          <p className="text-zinc-600 dark:text-zinc-400 text-center">
+            Bạn có chắc chắn muốn xuất báo cáo thống kê hệ thống không?
+          </p>
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
           <Button
             variant="outline"
-            onClick={() => exportToCSV(report.postStatusSummary, "tinh_trang_bai_dang")}
+            onClick={() => onOpenChange(false)}
+            disabled={exporting}
             className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           >
-            <Download className="h-4 w-4 mr-2" />
-            Bài đăng
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => exportToCSV(report.userStatusSummary, "tinh_trang_nguoi_dung")}
-            className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Người dùng
+            Hủy
           </Button>
           <Button
             onClick={exportFullReport}
+            disabled={exporting || loading}
             className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
           >
-            <Download className="h-4 w-4 mr-2" />
-            Xuất toàn bộ
+            {exporting ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Đang xuất...
+              </>
+            ) : (
+              <>
+                <Download className="h-4 w-4 mr-2" />
+                Xuất báo cáo
+              </>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -381,6 +418,7 @@ const ReportsPage = () => {
   const [totalRecords, setTotalRecords] = useState(0);
 
   const [fullReport, setFullReport] = useState<FullReport | null>(null);
+  const [categoryStats, setCategoryStats] = useState<CategoryStatsData[]>([]);
   const [loadingReport, setLoadingReport] = useState(false);
 
   const [postDialogOpen, setPostDialogOpen] = useState(false);
@@ -443,6 +481,21 @@ const ReportsPage = () => {
   useEffect(() => {
     fetchFullReport();
   }, [fetchFullReport]);
+
+  const fetchCategoryStats = useCallback(async () => {
+    try {
+      const response = await getCategoryStats();
+      if (response.status.code === "200" && response.data) {
+        setCategoryStats(response.data as unknown as CategoryStatsData[]);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải thống kê danh mục:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCategoryStats();
+  }, [fetchCategoryStats]);
 
   const handleViewPosts = async (user: UserReportStats) => {
     setSelectedUser(user);
@@ -584,9 +637,8 @@ const ReportsPage = () => {
         </div>
           <Button
             onClick={() => setExportDialogOpen(true)}
-            className="bg-black hover:bg-zinc-800 text-white gap-2 dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
-          <BarChart3 className="h-4 w-4" />
           Xuất báo cáo thống kê
         </Button>
       </div>
@@ -683,6 +735,9 @@ const ReportsPage = () => {
         open={exportDialogOpen}
         onOpenChange={setExportDialogOpen}
         report={fullReport}
+        users={data}
+        categoryStats={categoryStats}
+        loading={loading}
       />
     </div>
   );
