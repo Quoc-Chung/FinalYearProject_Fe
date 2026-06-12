@@ -7,7 +7,15 @@ export type NotificationType =
   | "POST_COMMENTED"
   | "COMMENT_REACTED"
   | "USER_FOLLOWED"
-  | "CHAT_MESSAGE";
+  | "CHAT_MESSAGE"
+  | "POST_REVIEW"
+  | "POST_REPORT"
+  | "USER_REPORT"
+  | "ABUSE_DETECTED"
+  | "SYSTEM"
+  | "TRANSACTION_COMPLETED"
+  | "POST_PENDING"
+  | "USER_REGISTER";
 
 export interface NotificationActor {
   actorId: number;
@@ -25,6 +33,21 @@ export interface Notification {
   isRead: boolean;
   createdAt: string;
   actor: NotificationActor | null;
+}
+
+// Data payload cho TRANSACTION_COMPLETED notification
+export interface TransactionNotificationData {
+  transactionId: number;
+  postId: number;
+  postTitle: string;
+  role: "BUYER" | "SELLER";
+  canReview: boolean;
+  buyerId?: number;
+  buyerName?: string;
+  buyerAvatarUrl?: string | null;
+  sellerId?: number;
+  sellerName?: string;
+  sellerAvatarUrl?: string | null;
 }
 
 export interface NotificationPage {
