@@ -3,7 +3,7 @@ import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { toast } from "sonner";
 import { store } from "@/store/store";
-import { setTokens } from "../store/slices/authSlice";
+import { logout, setTokens } from "../store/slices/authSlice";
 import axios from "axios";
 
 // ==================== TYPES ====================
@@ -104,57 +104,72 @@ export function useChatWebSocket({
     }
   }, []);
 
+  const isRefreshingRef = useRef(false);
+
   const refreshAccessToken = useCallback(async (): Promise<string | null> => {
+    if (isRefreshingRef.current) return null;
+    isRefreshingRef.current = true;
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://62.171.174.204:8000"}/auth/refresh-token`,
+        `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/auth/refresh-token`,
         {},
-        { withCredentials: true }
-      )
-      const newToken = response.data?.data?.[0]?.accessToken
-      const user = response.data?.data?.[0]?.user
+        { withCredentials: true },
+      );
+      const newToken = response.data?.data?.[0]?.accessToken;
+      const user = response.data?.data?.[0]?.user;
       if (newToken && user) {
-        store.dispatch(setTokens({ accessToken: newToken, user }))
-        return newToken
+        store.dispatch(setTokens({ accessToken: newToken, user }));
+        return newToken;
       }
-      return null
+      return null;
     } catch (error) {
-      console.warn("[WS] Refresh token failed:", error)
-      // Không logout, chỉ trả về null để sử dụng token cũ
-      return null
+      console.warn("[WS] Refresh token failed:", error);
+      store.dispatch(logout());
+      return null;
+    } finally {
+      isRefreshingRef.current = false;
     }
-  }, [])
+  }, []);
+
+  const isAuthError = useCallback((frameBody?: string) => {
+    const body = frameBody || "";
+    return (
+      body.includes("JWT expired") ||
+      body.includes("Authentication failed") ||
+      body.includes("WebSocket authentication failed")
+    );
+  }, []);
 
   const connect = useCallback(async () => {
-    // Nếu đã có client đang kết nối thì không tạo mới
     if (clientRef.current?.connected) return;
     if (!conversationId) return;
 
     setIsConnecting(true);
     let token = getToken();
 
-    // Kiểm tra token có hết hạn không
     if (token) {
       try {
-        const payload = JSON.parse(atob(token.split(".")[1]))
-        const isExpired = payload.exp * 1000 < Date.now()
+        const payload = JSON.parse(atob(token.split(".")[1]));
+        const isExpired = payload.exp * 1000 < Date.now();
         if (isExpired) {
-          token = await refreshAccessToken()
+          token = await refreshAccessToken();
         }
       } catch {
-        token = await refreshAccessToken()
+        token = await refreshAccessToken();
       }
     }
 
     if (!token) {
-      setIsConnecting(false)
-      return
+      setIsConnecting(false);
+      return;
     }
-    const apiUrl = import.meta.env.VITE_API_URL || "http://62.171.174.204:8000";
+
+    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
     const client = new Client({
       webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
       connectHeaders: {
-        Authorization: token ? `Bearer ${token}` : "",
+        Authorization: `Bearer ${token}`,
       },
       reconnectDelay: 5000,
       heartbeatIncoming: 10000,
@@ -198,20 +213,30 @@ export function useChatWebSocket({
           },
         );
       },
+
       onDisconnect: () => {
         setIsConnected(false);
         setIsConnecting(false);
         console.log("[WS] Disconnected");
       },
 
-      onStompError: (frame) => {
-        console.error("[WS] STOMP error headers:", frame.headers);
-        console.error("[WS] STOMP error body:", frame.body);
+      onStompError: async (frame) => {
+        console.error("[WS] STOMP error:", frame.body);
         setIsConnecting(false);
+
+        if (isAuthError(frame.body)) {
+          const newToken = await refreshAccessToken();
+          if (newToken) {
+            disconnect();
+            await connect();
+          }
+          return;
+        }
+
         toast.error("Lỗi kết nối chat. Đang thử lại...");
       },
 
-      onWebSocketError: (event) => {
+      onWebSocketError: async (event) => {
         console.error("[WS] WebSocket error:", event);
         setIsConnecting(false);
       },
@@ -222,7 +247,9 @@ export function useChatWebSocket({
   }, [
     conversationId,
     getToken,
-     refreshAccessToken,
+    refreshAccessToken,
+    disconnect,
+    isAuthError,
     onMessageReceived,
     onTypingReceived,
     onReadReceiptReceived,

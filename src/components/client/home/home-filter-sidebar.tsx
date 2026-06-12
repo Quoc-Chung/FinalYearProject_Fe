@@ -447,50 +447,6 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
             </CardContent>
           </Card>
 
-          {/* Khu vực */}
-          <Card size="sm" className="border-zinc-200 bg-zinc-50/70 py-0 dark:border-zinc-800 dark:bg-zinc-950/70">
-            <CardContent className="p-3">
-              <button type="button" className="mb-2 flex w-full items-center justify-between text-left text-zinc-900 dark:text-zinc-100">
-                <span className="inline-flex items-center gap-2 font-semibold">
-                  <MapPin className="size-4 text-zinc-500 dark:text-zinc-400" />
-                  Khu vực
-                </span>
-                <ChevronDown className="size-4 text-zinc-500 dark:text-zinc-400" />
-              </button>
-              <div className="space-y-2">
-                <div className="space-y-1">
-                  <Label className="text-[10px] text-zinc-500 dark:text-zinc-500">Tỉnh / Thành phố</Label>
-                  <Select value={filterState.province} onValueChange={handleProvinceChange}>
-                    <SelectTrigger className="h-8 text-xs border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950">
-                      <SelectValue placeholder="Chọn tỉnh/thành phố" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {provinces.map((p) => (
-                        <SelectItem key={p.province_code} value={p.province_code}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[10px] text-zinc-500 dark:text-zinc-500">Phường / Xã</Label>
-                  <Select value={filterState.ward} onValueChange={handleWardChange} disabled={!filterState.province || loadingWards}>
-                    <SelectTrigger className="h-8 text-xs border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950">
-                      <SelectValue placeholder={!filterState.province ? "Chọn tỉnh trước" : loadingWards ? "Đang tải..." : "Chọn phường/xã"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {wards.map((w) => (
-                        <SelectItem key={w.ward_code} value={w.ward_name}>
-                          {w.ward_name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
         <Button className="mt-4 h-10 w-full shrink-0 rounded-lg bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300">

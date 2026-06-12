@@ -58,7 +58,17 @@ export function MessagesPage() {
     joinDate: string;
     trustScore: string;
     stats: SellerStats;
-    listings: { title: string; price: string; image?: string; postedAt?: string; postId?: number }[];
+    listings: {
+      title: string;
+      price: number;
+      formattedPrice: string;
+      postedAt?: string;
+      thumbnailUrl?: string;
+      mediaType?: "IMAGE" | "VIDEO";
+      countReaction?: number;
+      countComment?: number;
+      postId?: number;
+    }[];
     meetLocation: { name: string; address: string };
     sharedImages: string[];
     notes: string[];
@@ -186,7 +196,17 @@ export function MessagesPage() {
           const seller = sellerRes.data[0] as unknown as {
             trustScore: number;
             stats: SellerStats;
-            listings: { title: string; price: number; formattedPrice: string; postedAt: string; image: string; postId: number }[];
+            listings: {
+              title: string;
+              price: number;
+              formattedPrice: string;
+              postedAt?: string;
+              thumbnailUrl?: string;
+              mediaType?: "IMAGE" | "VIDEO";
+              countReaction?: number;
+              countComment?: number;
+              postId?: number;
+            }[];
             meetLocation: { name: string; address: string };
             sharedImages: string[];
             notes: string[];
@@ -208,15 +228,19 @@ export function MessagesPage() {
             stats: {
               exchanges: seller.listings.length,
               posts: trustData?.followerCount ?? 0,
-              responseRate: trustData ? `${trustData.avgRating.toFixed(1)} sao` : "",
-              responseTime: trustData ? `${trustData.reviewCount} đánh giá` : "",
+              responseRate: trustData ? `${trustData.avgRating.toFixed(1)} ` : "",
+              responseTime: trustData ? `${trustData.reviewCount}` : "",
             },
             listings: seller.listings.map((item) => ({
               title: item.title,
-              price: item.formattedPrice || `${item.price.toLocaleString("vi-VN")} đ`,
-              image: item.image,
+              price: item.price,
+              formattedPrice: item.formattedPrice,
+              thumbnailUrl: item.thumbnailUrl,
               postedAt: item.postedAt,
               postId: item.postId,
+              mediaType: item.mediaType,
+              countReaction: item.countReaction,
+              countComment: item.countComment,
             })),
             meetLocation: seller.meetLocation,
             sharedImages: seller.sharedImages || [],
@@ -655,7 +679,7 @@ export function MessagesPage() {
               username={
                 selectedConversationData?.username || displaySellerInfo.username
               }
-              avatar={selectedConversationData?.avatar || displaySellerInfo.listings[0]?.image}
+              avatar={selectedConversationData?.avatar || displaySellerInfo.listings[0]?.thumbnailUrl}
               userId={selectedConversationData?.userId}
               isFollowing={isFollowing}
               isLoading={followLoading}

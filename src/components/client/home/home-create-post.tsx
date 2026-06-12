@@ -743,7 +743,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
               variant="outline"
               size="sm"
               onClick={() => setAddAddressOpen(true)}
-              className="gap-1.5 border-zinc-400 text-zinc-700 hover:border-indigo-500 hover:text-indigo-600 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-indigo-500 dark:hover:text-indigo-300 whitespace-nowrap"
+               className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
+              
             >
               <Plus className="size-3.5" />
               Tạo địa chỉ

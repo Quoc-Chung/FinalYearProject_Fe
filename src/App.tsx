@@ -31,6 +31,7 @@ import { AdminCategoryManagementPage } from "@/pages/admin-category-page";
 import { ResponseMessageAdminPage } from "@/pages/response-message-admin-page";
 import { ChatWithAdminPage } from "@/pages/chat-with-admin-page";
 import AdminReportPage from "@/pages/admin-report-page";
+import { AdminCategoryReportPage } from "@/pages/admin-report-category-page";
 import UserManagement from "@/components/admin/user/user-management";
 
 import "./App.css";
@@ -93,6 +94,7 @@ function AppContent() {
             <Route path="/admin/pending" element={<AdminPendingPostPage />} />
             <Route path="/admin/messages" element={<ResponseMessageAdminPage />} />
             <Route path="/admin/resolve-reports" element={<AdminResolveReportsPage />} />
+            <Route path="/admin/report-categories" element={<AdminCategoryReportPage />} />
           </Route>
         </Route>
 

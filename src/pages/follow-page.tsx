@@ -10,6 +10,7 @@ import { FollowInfoPanel, type FollowedUser } from "@/components/client/follow/f
 import { getFollowing, followUser, unfollowUser, type FollowResponse } from "@/api/follow/followAPI"
 import { getUserMetadataById, type UserMetadataResponse } from "@/api/user/userAPI"
 import postAPI, { type Post as ApiPost } from "@/api/post/postAPI"
+import { formatTime } from "@/utils/timeFormat"
 import conversationAPI from "@/api/conversation/conversationAPI"
 import { store } from "@/store/store"
 import { useNavigate } from "react-router-dom"
@@ -263,7 +264,7 @@ export function FollowPage() {
       id: apiPost.postId,
       community: apiPost.author?.fullName || "",
       author: apiPost.author?.fullName || "",
-      time: apiPost.createdAt ? new Date(apiPost.createdAt).toLocaleDateString("vi-VN") : "",
+      time: apiPost.createdAt ? formatTime(apiPost.createdAt) : "Vừa xong",
       title: apiPost.title,
       price: apiPost.price.toLocaleString("vi-VN"),
       oldPrice: apiPost.originalPrice?.toLocaleString("vi-VN"),

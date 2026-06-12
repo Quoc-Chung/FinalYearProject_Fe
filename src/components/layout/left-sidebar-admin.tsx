@@ -88,6 +88,7 @@ const menuGroups: MenuGroup[] = [
     title: "Hệ thống",
     items: [
       { iconSrc: programmer, label: "Xuất báo cáo", path: "/admin/reports" },
+      // { iconSrc: analytics, label: "Thống kê danh mục", path: "/admin/report-categories" },
     ],
   },
 ];

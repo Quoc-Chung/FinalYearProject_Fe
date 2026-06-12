@@ -6,6 +6,7 @@ import type { Post as ApiPost, AuthorInfo } from "@/api/post/postAPI";
 import type { Post as CardPost } from "@/components/client/post/types";
 import postAPI from "@/api/post/postAPI";
 import type { RootState } from "@/store/store";
+import { formatTime } from "@/utils/timeFormat";
 
 type HomeHotFeedProps = {
   posts?: CardPost[];
@@ -27,9 +28,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: Author
     community: apiPost.author.fullName,
     author: apiPost.author.fullName,
     authorInfo: apiPost.author,
-    time: apiPost.approvedAt
-      ? new Date(apiPost.approvedAt).toLocaleDateString("vi-VN")
-      : "Vừa xong",
+    time: formatTime(apiPost.approvedAt),
     title: apiPost.title,
     price: formatPrice(apiPost.price),
     oldPrice: formatPrice(apiPost.originalPrice),

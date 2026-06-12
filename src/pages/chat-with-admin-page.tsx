@@ -1,6 +1,14 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { SendHorizonal, Smile, Paperclip, X, MessageSquare, Phone, Mail } from "lucide-react";
+import {
+  SendHorizonal,
+  Smile,
+  Paperclip,
+  X,
+  MessageSquare,
+  Phone,
+  Mail,
+} from "lucide-react";
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
 import { toast } from "sonner";
@@ -12,8 +20,6 @@ import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import axios from "axios";
 import { API_BASE_URL } from "@/constants";
-
-
 
 type ChatMessage = {
   id: number;
@@ -28,7 +34,6 @@ type ChatMessage = {
   isUploading?: boolean;
   conversationId?: number;
 };
-
 
 type PreviewFile = {
   file: File;
@@ -89,7 +94,7 @@ export function ChatWithAdminPage() {
       const response = await axios.post(
         `${API_BASE_URL}/auth/refresh-token`,
         {},
-        { withCredentials: true }
+        { withCredentials: true },
       );
       const newToken = response.data?.data?.[0]?.accessToken;
       const user = response.data?.data?.[0]?.user;
@@ -116,12 +121,14 @@ export function ChatWithAdminPage() {
     // Only add if it's for the current conversation
     if (wsMessage.conversationId !== convId) return;
 
-    const images = wsMessage.attachments
-      ?.filter((a) => a.mimeType?.startsWith("image/"))
-      .map((a) => a.url) || [];
-    const videos = wsMessage.attachments
-      ?.filter((a) => a.mimeType?.startsWith("video/"))
-      .map((a) => a.url) || [];
+    const images =
+      wsMessage.attachments
+        ?.filter((a) => a.mimeType?.startsWith("image/"))
+        .map((a) => a.url) || [];
+    const videos =
+      wsMessage.attachments
+        ?.filter((a) => a.mimeType?.startsWith("video/"))
+        .map((a) => a.url) || [];
 
     setMessages((prev) => [
       ...prev,
@@ -144,93 +151,96 @@ export function ChatWithAdminPage() {
   }, []);
 
   // Connect WebSocket
-  const connectWebSocket = useCallback(async (convId: number) => {
-    // Disconnect existing client
-    if (wsClientRef.current) {
-      wsClientRef.current.deactivate();
-      wsClientRef.current = null;
-    }
+  const connectWebSocket = useCallback(
+    async (convId: number) => {
+      // Disconnect existing client
+      if (wsClientRef.current) {
+        wsClientRef.current.deactivate();
+        wsClientRef.current = null;
+      }
 
-    // Refresh token trước khi kết nối
-    let token = await refreshToken();
-    if (!token) {
-      token = localStorage.getItem("accessToken");
-    }
+      // Refresh token trước khi kết nối
+      let token = await refreshToken();
+      if (!token) {
+        token = localStorage.getItem("accessToken");
+      }
 
-    // Kiểm tra token có hợp lệ không
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split(".")[1]));
-        if (payload.exp * 1000 < Date.now()) {
+      // Kiểm tra token có hợp lệ không
+      if (token) {
+        try {
+          const payload = JSON.parse(atob(token.split(".")[1]));
+          if (payload.exp * 1000 < Date.now()) {
+            token = await refreshToken();
+          }
+        } catch {
           token = await refreshToken();
         }
-      } catch {
-        token = await refreshToken();
       }
-    }
 
-    if (!token) {
-      console.error("[User WS] No valid token");
-      return;
-    }
+      if (!token) {
+        console.error("[User WS] No valid token");
+        return;
+      }
 
-    // WebSocket URL không có /api prefix
-    const wsUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/ws`;
-    const client = new Client({
-      webSocketFactory: () => new SockJS(wsUrl),
-      connectHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
-      reconnectDelay: 5000,
-      heartbeatIncoming: 10000,
-      heartbeatOutgoing: 10000,
+      // WebSocket URL không có /api prefix
+      const wsUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/ws`;
+      const client = new Client({
+        webSocketFactory: () => new SockJS(wsUrl),
+        connectHeaders: {
+          Authorization: `Bearer ${token}`,
+        },
+        reconnectDelay: 5000,
+        heartbeatIncoming: 10000,
+        heartbeatOutgoing: 10000,
 
-      onConnect: () => {
-        console.log("[User WS] Connected");
+        onConnect: () => {
+          console.log("[User WS] Connected");
 
-        // Subscribe to conversation topic
-        client.subscribe(
-          `/topic/conversation.${convId}`,
-          (message: Message) => {
-            try {
-              const wsMessage: WsMessageResponse = JSON.parse(message.body);
-              handleIncomingMessage(wsMessage);
-            } catch (e) {
-              console.error("[User WS] Parse error:", e);
-            }
-          }
-        );
+          // Subscribe to conversation topic
+          client.subscribe(
+            `/topic/conversation.${convId}`,
+            (message: Message) => {
+              try {
+                const wsMessage: WsMessageResponse = JSON.parse(message.body);
+                handleIncomingMessage(wsMessage);
+              } catch (e) {
+                console.error("[User WS] Parse error:", e);
+              }
+            },
+          );
 
-        // Subscribe to typing events
-        client.subscribe(
-          `/topic/conversation.${convId}.typing`,
-          (message: Message) => {
-            try {
-              const event = JSON.parse(message.body);
-              console.log("[User WS] Typing event:", event);
-            } catch (e) {
-              console.error("[User WS] Parse typing error:", e);
-            }
-          }
-        );
-      },
+          // Subscribe to typing events
+          client.subscribe(
+            `/topic/conversation.${convId}.typing`,
+            (message: Message) => {
+              try {
+                const event = JSON.parse(message.body);
+                console.log("[User WS] Typing event:", event);
+              } catch (e) {
+                console.error("[User WS] Parse typing error:", e);
+              }
+            },
+          );
+        },
 
-      onDisconnect: () => {
-        console.log("[User WS] Disconnected");
-      },
+        onDisconnect: () => {
+          console.log("[User WS] Disconnected");
+        },
 
-      onStompError: (frame) => {
-        console.error("[User WS] STOMP error:", frame.body);
-      },
+        onStompError: (frame) => {
+          console.error("[User WS] STOMP error:", frame.body);
+        },
 
-      onWebSocketError: (event) => {
-        console.error("[User WS] WebSocket error:", event);
-      },
-    });
+        onWebSocketError: (event) => {
+          console.error("[User WS] WebSocket error:", event);
+        },
+      });
 
-    client.activate();
-    wsClientRef.current = client;
-  }, [refreshToken, handleIncomingMessage]);
+      client.activate();
+      wsClientRef.current = client;
+    },
+    [refreshToken, handleIncomingMessage],
+  );
 
   // Initialize conversation with admin
   useEffect(() => {
@@ -272,38 +282,43 @@ export function ChatWithAdminPage() {
   }, [conversationId, connectWebSocket]);
 
   // Fetch messages
-  const fetchMessages = useCallback(async (convId: number) => {
-    try {
-      const res = await conversationAPI.getMessages(convId, 0, 100);
-      if (res.status.code === "200" && res.data) {
-        const mapped: ChatMessage[] = res.data.map((msg: any) => ({
-          id: msg.messageId,
-          sender:
-            msg.senderId === currentUser?.userId ? ("me" as const) : ("them" as const),
-          content: msg.content || undefined,
-          images:
-            msg.attachments
-              ?.filter((a: any) => a.mimeType?.startsWith("image/"))
-              .map((a: any) => a.url) || undefined,
-          videos:
-            msg.attachments
-              ?.filter((a: any) => a.mimeType?.startsWith("video/"))
-              .map((a: any) => a.url) || undefined,
-          time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          senderName: msg.senderName,
-          senderAvatar: msg.senderAvatar,
-          messageType: msg.messageType,
-        }));
-        setMessages(mapped.reverse());
+  const fetchMessages = useCallback(
+    async (convId: number) => {
+      try {
+        const res = await conversationAPI.getMessages(convId, 0, 100);
+        if (res.status.code === "200" && res.data) {
+          const mapped: ChatMessage[] = res.data.map((msg: any) => ({
+            id: msg.messageId,
+            sender:
+              msg.senderId === currentUser?.userId
+                ? ("me" as const)
+                : ("them" as const),
+            content: msg.content || undefined,
+            images:
+              msg.attachments
+                ?.filter((a: any) => a.mimeType?.startsWith("image/"))
+                .map((a: any) => a.url) || undefined,
+            videos:
+              msg.attachments
+                ?.filter((a: any) => a.mimeType?.startsWith("video/"))
+                .map((a: any) => a.url) || undefined,
+            time: new Date(msg.createdAt).toLocaleTimeString("vi-VN", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            senderName: msg.senderName,
+            senderAvatar: msg.senderAvatar,
+            messageType: msg.messageType,
+          }));
+          setMessages(mapped.reverse());
+        }
+      } catch (error) {
+        console.error("Lỗi khi tải tin nhắn:", error);
+        toast.error("Không thể tải tin nhắn");
       }
-    } catch (error) {
-      console.error("Lỗi khi tải tin nhắn:", error);
-      toast.error("Không thể tải tin nhắn");
-    }
-  }, [currentUser?.userId]);
+    },
+    [currentUser?.userId],
+  );
 
   useEffect(() => {
     if (conversationId) {
@@ -314,7 +329,8 @@ export function ChatWithAdminPage() {
   // Scroll to bottom
   useEffect(() => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
     }
   }, [messages]);
 
@@ -350,7 +366,9 @@ export function ChatWithAdminPage() {
       const removedFile = newFiles[index];
       if (removedFile) {
         URL.revokeObjectURL(removedFile.url);
-        previewUrlsRef.current = previewUrlsRef.current.filter((url) => url !== removedFile.url);
+        previewUrlsRef.current = previewUrlsRef.current.filter(
+          (url) => url !== removedFile.url,
+        );
       }
       newFiles.splice(index, 1);
       return newFiles;
@@ -358,14 +376,17 @@ export function ChatWithAdminPage() {
   };
 
   // Send typing notification
-  const sendTyping = useCallback((isTyping: boolean) => {
-    if (!wsClientRef.current?.connected || !conversationId) return;
+  const sendTyping = useCallback(
+    (isTyping: boolean) => {
+      if (!wsClientRef.current?.connected || !conversationId) return;
 
-    wsClientRef.current.publish({
-      destination: `/app/chat.typing/${conversationId}`,
-      body: JSON.stringify({ isTyping }),
-    });
-  }, [conversationId]);
+      wsClientRef.current.publish({
+        destination: `/app/chat.typing/${conversationId}`,
+        body: JSON.stringify({ isTyping }),
+      });
+    },
+    [conversationId],
+  );
 
   // Handle typing input
   const handleDraftChange = (value: string) => {
@@ -413,14 +434,16 @@ export function ChatWithAdminPage() {
       });
     } else {
       // Fallback to REST API
-      conversationAPI.sendMessage(conversationId, {
-        messageType: "TEXT",
-        content: draft.trim(),
-      }).catch((error) => {
-        console.error("Lỗi khi gửi tin nhắn:", error);
-        toast.error("Không thể gửi tin nhắn");
-        setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
-      });
+      conversationAPI
+        .sendMessage(conversationId, {
+          messageType: "TEXT",
+          content: draft.trim(),
+        })
+        .catch((error) => {
+          console.error("Lỗi khi gửi tin nhắn:", error);
+          toast.error("Không thể gửi tin nhắn");
+          setMessages((prev) => prev.filter((msg) => msg.id !== tempId));
+        });
     }
   }, [draft, conversationId]);
 
@@ -432,8 +455,12 @@ export function ChatWithAdminPage() {
     const filesToUpload = [...previewFiles];
     const tempId = Date.now();
 
-    const imageUrls = filesToUpload.filter((img) => img.file.type.startsWith("image/")).map((img) => img.url);
-    const videoUrls = filesToUpload.filter((img) => img.file.type.startsWith("video/")).map((img) => img.url);
+    const imageUrls = filesToUpload
+      .filter((img) => img.file.type.startsWith("image/"))
+      .map((img) => img.url);
+    const videoUrls = filesToUpload
+      .filter((img) => img.file.type.startsWith("video/"))
+      .map((img) => img.url);
 
     setMessages((prev) => [
       ...prev,
@@ -454,7 +481,12 @@ export function ChatWithAdminPage() {
     setPreviewFiles([]);
 
     try {
-      const uploadedAttachments: Array<{ objectKey: string; fileName: string; mimeType: string; fileSize: number }> = [];
+      const uploadedAttachments: Array<{
+        objectKey: string;
+        fileName: string;
+        mimeType: string;
+        fileSize: number;
+      }> = [];
 
       for (const { file } of filesToUpload) {
         const mimeType = file.type;
@@ -468,12 +500,20 @@ export function ChatWithAdminPage() {
           type = "documents";
         }
 
-        const presignedRes = await messageAPI.getPresignedUrl(file.name, mimeType, type);
+        const presignedRes = await messageAPI.getPresignedUrl(
+          file.name,
+          mimeType,
+          type,
+        );
         const presignedData = presignedRes.data?.[0];
 
         if (!presignedData) continue;
 
-        await messageAPI.uploadToPresignedUrl(presignedData.presignedUrl, file, mimeType);
+        await messageAPI.uploadToPresignedUrl(
+          presignedData.presignedUrl,
+          file,
+          mimeType,
+        );
 
         uploadedAttachments.push({
           objectKey: presignedData.objectKey,
@@ -488,7 +528,11 @@ export function ChatWithAdminPage() {
         attachments: uploadedAttachments,
       });
 
-      setMessages((prev) => prev.map((msg) => (msg.id === tempId ? { ...msg, isUploading: false } : msg)));
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === tempId ? { ...msg, isUploading: false } : msg,
+        ),
+      );
       toast.success("Đã gửi file");
     } catch (error) {
       console.error("Lỗi khi gửi file:", error);
@@ -524,16 +568,25 @@ export function ChatWithAdminPage() {
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
           <Avatar className="size-10 bg-zinc-200 dark:bg-zinc-800">
-            <AvatarFallback className="bg-zinc-800 text-white font-semibold dark:bg-zinc-700">Admin</AvatarFallback>
+            <AvatarFallback className="bg-zinc-800 text-white font-semibold dark:bg-zinc-700">
+              Admin
+            </AvatarFallback>
           </Avatar>
           <div>
-            <h3 className="font-medium text-zinc-900 dark:text-zinc-100">Hỗ trợ Admin</h3>
-            <p className="text-xs text-green-600 dark:text-green-500">Đang hoạt động</p>
+            <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
+              Hỗ trợ Admin
+            </h3>
+            <p className="text-xs text-green-600 dark:text-green-500">
+              Đang hoạt động
+            </p>
           </div>
         </div>
 
         {/* Messages */}
-        <div ref={chatContainerRef} className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-50 px-4 dark:bg-zinc-900">
+        <div
+          ref={chatContainerRef}
+          className="no-scrollbar min-h-0 max-h-[69vh] flex-1 overflow-y-auto bg-zinc-50 px-4 dark:bg-zinc-900"
+        >
           {loading ? (
             <div className="flex h-full items-center justify-center">
               <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent dark:border-orange-500 dark:border-t-transparent" />
@@ -541,11 +594,23 @@ export function ChatWithAdminPage() {
           ) : messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <svg className="size-8 text-zinc-400 dark:text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                <svg
+                  className="size-8 text-zinc-400 dark:text-zinc-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={1.5}
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
                 </svg>
               </div>
-              <h3 className="mb-2 text-lg font-semibold text-zinc-800 dark:text-zinc-200">Bắt đầu cuộc trò chuyện</h3>
+              <h3 className="mb-2 text-lg font-semibold text-zinc-800 dark:text-zinc-200">
+                Bắt đầu cuộc trò chuyện
+              </h3>
               <p className="text-sm text-zinc-500 dark:text-zinc-400">
                 Gửi tin nhắn cho đội ngũ hỗ trợ của chúng tôi
               </p>
@@ -556,11 +621,18 @@ export function ChatWithAdminPage() {
                 const isMe = message.sender === "me";
 
                 return (
-                  <div key={message.id} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-                    <div className={`flex max-w-[70%] ${isMe ? "items-end" : "items-start"} gap-2`}>
+                  <div
+                    key={message.id}
+                    className={`flex ${isMe ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`flex max-w-[70%] ${isMe ? "items-end" : "items-start"} gap-2`}
+                    >
                       {!isMe && (
                         <Avatar className="size-8">
-                          <AvatarFallback className="bg-zinc-800 text-white text-xs dark:bg-zinc-700">Admin</AvatarFallback>
+                          <AvatarFallback className="bg-zinc-800 text-white text-xs dark:bg-zinc-700">
+                            Admin
+                          </AvatarFallback>
                         </Avatar>
                       )}
                       <div className="flex flex-col gap-1">
@@ -578,7 +650,9 @@ export function ChatWithAdminPage() {
                         {(message.images || message.videos) && (
                           <div
                             className={`grid gap-1 ${
-                              ((message.images?.length || 0) + (message.videos?.length || 0)) === 1
+                              (message.images?.length || 0) +
+                                (message.videos?.length || 0) ===
+                              1
                                 ? "grid-cols-1"
                                 : "grid-cols-2"
                             }`}
@@ -589,7 +663,9 @@ export function ChatWithAdminPage() {
                                 src={url}
                                 alt=""
                                 className={`rounded-lg object-cover ${
-                                  (message.images?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"
+                                  (message.images?.length || 0) === 1
+                                    ? "h-48 w-64"
+                                    : "h-36 w-full"
                                 }`}
                               />
                             ))}
@@ -599,13 +675,17 @@ export function ChatWithAdminPage() {
                                 src={url}
                                 controls
                                 className={`rounded-lg object-cover ${
-                                  (message.videos?.length || 0) === 1 ? "h-48 w-64" : "h-36 w-full"
+                                  (message.videos?.length || 0) === 1
+                                    ? "h-48 w-64"
+                                    : "h-36 w-full"
                                 }`}
                               />
                             ))}
                           </div>
                         )}
-                        <p className={`text-xs text-zinc-500 ${isMe ? "text-right" : ""}`}>
+                        <p
+                          className={`text-xs text-zinc-500 ${isMe ? "text-right" : ""}`}
+                        >
                           {message.time}
                         </p>
                       </div>
@@ -623,12 +703,22 @@ export function ChatWithAdminPage() {
           {previewFiles.length > 0 && (
             <div className="mb-2 flex gap-2 overflow-x-auto">
               {previewFiles.map((item, index) => (
-                <div key={item.url} className="relative w-20 shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900">
+                <div
+                  key={item.url}
+                  className="relative w-20 shrink-0 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-900"
+                >
                   {item.type === "image" && (
-                    <img src={item.url} alt="" className="h-16 w-full rounded object-cover" />
+                    <img
+                      src={item.url}
+                      alt=""
+                      className="h-16 w-full rounded object-cover"
+                    />
                   )}
                   {item.type === "video" && (
-                    <video src={item.url} className="h-16 w-full rounded object-cover" />
+                    <video
+                      src={item.url}
+                      className="h-16 w-full rounded object-cover"
+                    />
                   )}
                   <button
                     onClick={() => handleRemovePreviewFile(index)}
@@ -690,7 +780,9 @@ export function ChatWithAdminPage() {
                   if (e.target.files) {
                     const files = Array.from(e.target.files);
                     files.forEach((file) => {
-                      const type = file.type.startsWith("image/") ? "image" : "video";
+                      const type = file.type.startsWith("image/")
+                        ? "image"
+                        : "video";
                       const dataTransfer = new DataTransfer();
                       dataTransfer.items.add(file);
                       handleAddFiles(dataTransfer.files, type);
@@ -706,7 +798,7 @@ export function ChatWithAdminPage() {
               disabled={!canSend || uploadingImages}
               className={`flex size-10 items-center justify-center rounded-full transition-colors ${
                 canSend && !uploadingImages
-                  ? "bg-orange-500 text-white hover:bg-orange-600"
+                  ? "bg-rose-600 text-white hover:bg-rose-700"
                   : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
               }`}
             >
@@ -726,38 +818,46 @@ export function ChatWithAdminPage() {
                 <MessageSquare className="size-6 text-orange-500" />
               </div>
               <div>
-                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Hỗ trợ Admin</h3>
-                <p className="text-xs text-green-600 dark:text-green-500">Trực tuyến 24/7</p>
+                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
+                  Hỗ trợ Admin
+                </h3>
+                <p className="text-xs text-green-600 dark:text-green-500">
+                  Trực tuyến 24/7
+                </p>
               </div>
             </div>
           </div>
 
           {/* Quick Actions */}
           <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
-            <h4 className="mb-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">Liên hệ nhanh</h4>
+            <h4 className="mb-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+              Liên hệ nhanh
+            </h4>
             <div className="space-y-2">
               <a
                 href="mailto:support@techcycle.com"
                 className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
               >
                 <Mail className="size-4 text-orange-500" />
-                <span className="text-sm text-zinc-700 dark:text-zinc-300">support@techcycle.com</span>
+                <span className="text-sm text-zinc-700 dark:text-zinc-300">
+                  support@techcycle.com
+                </span>
               </a>
               <a
                 href="tel:19001234"
                 className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
               >
                 <Phone className="size-4 text-orange-500" />
-                <span className="text-sm text-zinc-700 dark:text-zinc-300">1900 1234</span>
+                <span className="text-sm text-zinc-700 dark:text-zinc-300">
+                  1900 1234
+                </span>
               </a>
             </div>
           </div>
 
           {/* Working Hours */}
           <div className="p-4">
-            <div className="space-y-2 text-sm">
-
-            </div>
+            <div className="space-y-2 text-sm"></div>
             <p className="mt-3 rounded-lg bg-pink-100 p-2 text-xs text-orange-700 dark:bg-pink-500/10 dark:text-orange-400">
               Hỗ trợ trực tuyến 24/7 qua chat
             </p>

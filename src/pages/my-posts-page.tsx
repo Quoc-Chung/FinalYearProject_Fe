@@ -82,10 +82,22 @@ function formatPrice(price: number): string {
 }
 
 function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: AuthorInfo } {
+  const formatTime = (dateStr: string | null | undefined) => {
+    if (!dateStr) return "Vừa xong";
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const days = Math.floor(hours / 24);
+    if (days > 0) return `${days} ngày trước`;
+    if (hours > 0) return `${hours} giờ trước`;
+    return "Vừa xong";
+  };
+
   const time = apiPost.approvedAt
-    ? new Date(apiPost.approvedAt).toLocaleDateString("vi-VN")
+    ? formatTime(apiPost.approvedAt)
     : apiPost.createdAt
-      ? new Date(apiPost.createdAt).toLocaleDateString("vi-VN")
+      ? formatTime(apiPost.createdAt)
       : "Vừa xong"
 
   return {
