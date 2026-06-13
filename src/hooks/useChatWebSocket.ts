@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { store } from "@/store/store";
 import { logout, setTokens } from "../store/slices/authSlice";
 import axios from "axios";
+import { API_BASE_URL, API_SOCKET_URL } from "../constants";
 
 // ==================== TYPES ====================
 
@@ -111,7 +112,7 @@ export function useChatWebSocket({
     isRefreshingRef.current = true;
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/auth/refresh-token`,
+        `${API_BASE_URL}/auth/refresh-token`,
         {},
         { withCredentials: true },
       );
@@ -164,7 +165,7 @@ export function useChatWebSocket({
       return;
     }
 
-    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+    const apiUrl = API_SOCKET_URL; // Đảm bảo URL không có /api ở cuối
 
     const client = new Client({
       webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
@@ -305,7 +306,7 @@ export function useChatWebSocket({
     return () => {
       disconnect();
     };
-  }, [conversationId]); 
+  }, [conversationId]);
 
   return {
     isConnected,

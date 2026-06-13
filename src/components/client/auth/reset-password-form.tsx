@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
+import { API_BASE_URL } from "../../../constants";
 
 export function ResetPasswordForm() {
   const [searchParams] = useSearchParams();
@@ -50,7 +51,7 @@ export function ResetPasswordForm() {
 
     setIsLoading(true);
     try {
-      const response = await fetch("http://localhost:8000/api/auth/reset-password", {
+     const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

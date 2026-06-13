@@ -8,6 +8,7 @@ import { addNotification, addAdminNotification } from "@/store/slices/notificati
 import axios from "axios";
 import type { Notification } from "@/api/notification/notificationAPI";
 import { isAdminUser } from "@/utils/auth/auth";
+import { API_BASE_URL, API_SOCKET_URL } from "../constants";
 
 export function useNotificationWebSocket() {
   const clientRef = useRef<Client | null>(null);
@@ -45,7 +46,7 @@ export function useNotificationWebSocket() {
     isRefreshingRef.current = true;
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/auth/refresh-token`,
+        `${API_BASE_URL}/auth/refresh-token`,
         {},
         { withCredentials: true },
       );
@@ -108,7 +109,7 @@ export function useNotificationWebSocket() {
           return;
         }
 
-        const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+        const apiUrl = API_SOCKET_URL;
 
         const client = new Client({
           webSocketFactory: () => new SockJS(`${apiUrl}/ws`),

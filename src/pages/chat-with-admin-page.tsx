@@ -19,7 +19,7 @@ import { setTokens } from "@/store/slices/authSlice";
 import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import axios from "axios";
-import { API_BASE_URL } from "@/constants";
+import { API_BASE_URL, API_SOCKET_URL } from "@/constants";
 
 type ChatMessage = {
   id: number;
@@ -88,7 +88,6 @@ export function ChatWithAdminPage() {
     conversationIdRef.current = conversationId;
   }, [conversationId]);
 
-  // Refresh token helper - không đăng xuất khi thất bại, chỉ trả về null
   const refreshToken = useCallback(async (): Promise<string | null> => {
     try {
       const response = await axios.post(
@@ -105,7 +104,6 @@ export function ChatWithAdminPage() {
       return null;
     } catch (error) {
       console.warn("[Auth] Refresh token failed:", error);
-      // Không đăng xuất, chỉ trả về null để fallback sang token cũ
       return null;
     }
   }, [dispatch]);
@@ -182,8 +180,7 @@ export function ChatWithAdminPage() {
         return;
       }
 
-      // WebSocket URL không có /api prefix
-      const wsUrl = `${import.meta.env.VITE_API_URL || "http://localhost:8000"}/ws`;
+      const wsUrl = `${API_SOCKET_URL}/ws`;
       const client = new Client({
         webSocketFactory: () => new SockJS(wsUrl),
         connectHeaders: {
