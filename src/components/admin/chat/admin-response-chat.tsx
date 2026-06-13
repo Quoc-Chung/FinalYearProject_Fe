@@ -21,7 +21,7 @@ import { setTokens } from "@/store/slices/authSlice";
 import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import axios from "axios";
-import { API_BASE_URL } from "@/constants";
+import { API_BASE_URL, API_SOCKET_URL } from "@/constants";
 
 type AdminChatMessage = {
   id: number;
@@ -236,7 +236,7 @@ export function AdminResponseChat() {
       }
 
       // WebSocket URL không có /api prefix
-      const wsUrl = `${import.meta.env.VITE_API_URL || "http://62.171.174.204:8000"}/ws`;
+      const wsUrl = `${API_SOCKET_URL}/ws`;
 
       const client = new Client({
         webSocketFactory: () => new SockJS(wsUrl),

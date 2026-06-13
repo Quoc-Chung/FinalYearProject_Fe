@@ -32,6 +32,7 @@ import {
 import { useAppSelector } from "@/store/index";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
+import { API_SOCKET_URL } from "../../../constants";
 
 // Map notification type sang icon
 const getNotificationIcon = (type: string) => {
@@ -147,7 +148,7 @@ export function AdminHeader() {
       const token = localStorage.getItem("accessToken");
       if (!token) return;
 
-      const apiUrl = import.meta.env.VITE_API_URL || "http://62.171.174.204:8000";
+      const apiUrl = API_SOCKET_URL;
       const client = new Client({
         webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
         connectHeaders: {
