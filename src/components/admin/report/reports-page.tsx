@@ -123,10 +123,9 @@ const PostDetailDialog = ({
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-          <FileText className="h-5 w-5 text-black dark:text-white" />
+        <DialogTitle className="text-zinc-900 dark:text-zinc-100">
           Danh sách bài đăng của{" "}
-          <span className="text-black dark:text-white">{user?.fullName}</span>
+          <span className="text-zinc-900 dark:text-zinc-100">{user?.fullName}</span>
         </DialogTitle>
         {user && (
           <div className="flex items-center gap-4 text-sm text-zinc-600 dark:text-zinc-400">
@@ -344,10 +343,9 @@ const ExportStatsDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-white border-zinc-200 sm:max-w-md max-w-md text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-            <BarChart3 className="h-5 w-5 text-black dark:text-white" />
-            Xuất báo cáo thống kê
-          </DialogTitle>
+          <DialogTitle className="text-zinc-900 dark:text-zinc-100">
+          Xuất báo cáo thống kê
+        </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
@@ -368,7 +366,7 @@ const ExportStatsDialog = ({
           <Button
             onClick={exportFullReport}
             disabled={exporting || loading}
-            className="bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
             {exporting ? (
               <>

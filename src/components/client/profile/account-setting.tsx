@@ -366,8 +366,7 @@ export function PersonalInfoSection({
     <Dialog open={saveDialogOpen} onOpenChange={setSaveDialogOpen}>
       <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-            <AlertTriangle className="size-5 text-amber-500" />
+          <DialogTitle className="text-zinc-900 dark:text-zinc-100">
             Xác nhận lưu thay đổi
           </DialogTitle>
           <DialogDescription className="text-zinc-600 dark:text-zinc-400">
@@ -396,7 +395,7 @@ export function PersonalInfoSection({
           <Button
             onClick={handleSaveProfile}
             disabled={isSaving}
-            className="bg-emerald-600 hover:bg-emerald-700"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
             {isSaving ? "Đang lưu..." : "Xác nhận lưu"}
           </Button>

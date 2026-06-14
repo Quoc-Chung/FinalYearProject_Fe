@@ -167,8 +167,7 @@ const AddAddressDialog = ({ open, onOpenChange, onSuccess }: AddAddressDialogPro
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-            <MapPinPlus className="size-5 text-emerald-500" />
+          <DialogTitle className="text-zinc-900 dark:text-zinc-100">
             Tạo địa chỉ mới
           </DialogTitle>
           <DialogDescription className="text-zinc-600 dark:text-zinc-400">
@@ -240,7 +239,7 @@ const AddAddressDialog = ({ open, onOpenChange, onSuccess }: AddAddressDialogPro
           <Button
             onClick={handleSubmit}
             disabled={submitting || !province || !ward || !addressDetail.trim()}
-            className="bg-emerald-500 hover:bg-emerald-600 text-white dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
           >
             {submitting ? (
               <>

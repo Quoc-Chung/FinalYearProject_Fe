@@ -140,7 +140,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
             <Button
               onClick={handleConfirm}
               disabled={isLoading}
-              className="bg-amber-600 hover:bg-amber-500 text-white"
+              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
             >
               {isLoading ? "Đang xử lý..." : "Xác nhận đổi mật khẩu"}
             </Button>

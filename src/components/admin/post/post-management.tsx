@@ -409,8 +409,7 @@ const ApproveDialog = ({
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-black dark:text-white">
-          <CheckCircle2 className="h-5 w-5" />
+        <DialogTitle className="text-zinc-900 dark:text-zinc-100">
           Xác nhận duyệt bài
         </DialogTitle>
       </DialogHeader>
@@ -479,10 +478,9 @@ const RejectDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-600 dark:text-red-400">
-            <XCircle className="h-5 w-5" />
-            Từ chối bài đăng
-          </DialogTitle>
+          <DialogTitle className="text-zinc-900 dark:text-zinc-100">
+          Từ chối bài đăng
+        </DialogTitle>
         </DialogHeader>
 
         <p className="text-sm text-zinc-600 dark:text-zinc-400">

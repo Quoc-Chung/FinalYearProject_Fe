@@ -108,8 +108,7 @@ export function ReviewUserDialog({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
-            <Star className="size-5 fill-amber-500 text-amber-500" />
+          <DialogTitle className="text-zinc-900 dark:text-zinc-100">
             Đánh giá {role === "BUYER" ? "người bán" : "người mua"}
           </DialogTitle>
           <DialogDescription className="text-zinc-600 dark:text-zinc-400">

@@ -351,16 +351,16 @@ function SavePostDialog({
             <DialogDescription className="text-zinc-600 dark:text-zinc-400">
               Bạn có muốn lưu bài viết này vào bộ sưu tập của mình không?
             </DialogDescription>
-            <div className="mt-2 flex justify-end gap-2">
+            <div className="flex justify-end gap-2">
               <Button
                 variant="outline"
-                className="border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:bg-zinc-800"
                 onClick={() => onOpenChange(false)}
+                className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
               >
                 Huỷ
               </Button>
               <Button
-                className="bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+                className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
                 onClick={() => setStep("select")}
               >
                 Tiếp tục
@@ -472,7 +472,7 @@ function SavePostDialog({
               </Button>
               <Button
                 disabled={!selectedId || saving}
-                className="bg-zinc-100 text-zinc-900 hover:bg-zinc-200 disabled:opacity-40"
+                className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
                 onClick={handleSave}
               >
                 {saving ? "Đang lưu..." : "Lưu bài viết"}
@@ -1443,7 +1443,7 @@ export function PostCard({
                 Huỷ
               </Button>
               <Button
-                className="bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600"
+                className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 dark:bg-red-500 dark:hover:bg-red-600"
                 onClick={handleSubmitReport}
                 disabled={reportSubmitting}
               >
