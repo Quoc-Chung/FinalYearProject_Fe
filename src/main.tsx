@@ -8,6 +8,7 @@ import { store, persistor } from "./store/store.ts"
 import App from "./App.tsx"
 import "./index.css"
 import { Toaster } from "@/components/ui/sonner"
+import { NotificationProvider } from "@/contexts/NotificationContext"
 
 function AppWrapper() {
   const [isClient, setIsClient] = useState(false)
@@ -21,12 +22,16 @@ function AppWrapper() {
   }
 
   return (
-      <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+    <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <Toaster />
-        <App />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <NotificationProvider>
+            <Toaster />
+            <App />
+          </NotificationProvider>
+        </ThemeProvider>
       </PersistGate>
-    </ThemeProvider>
+    </Provider>
   )
 }
 

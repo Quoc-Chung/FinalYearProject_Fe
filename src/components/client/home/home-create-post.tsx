@@ -17,6 +17,9 @@ import {
   Loader2,
   AlertTriangle,
   MapPinPlus,
+  ThumbsUp,
+  MessageCircle,
+  Share2,
 } from "lucide-react";
 import {
   Dialog,
@@ -326,7 +329,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
       // Pre-fill media from existing images
       if (editPost.images && editPost.images.length > 0) {
         const existingItems = editPost.images.map((img, idx) => {
-          // Normalize mimeType từ API (IMAGE -> image/jpeg, VIDEO -> video/mp4)
+
           let mimeType = img.mediaType || "image/jpeg";
           if (mimeType === "IMAGE") mimeType = "image/jpeg";
           else if (mimeType === "VIDEO") mimeType = "video/mp4";
@@ -1124,19 +1127,28 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                     )}
 
                     <footer className="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-3 dark:border-zinc-800">
-                      {[
-                        { icon: "👍", label: "0 cảm xúc" },
-                        { icon: "💬", label: "0 bình luận" },
-                        { icon: "↗️", label: "Chia sẻ" },
-                        { icon: "🛡️", label: "Đánh giá & uy tín" },
-                      ].map(({ icon, label }) => (
-                        <span
-                          key={label}
-                          className="flex h-10 cursor-not-allowed items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm text-zinc-500 opacity-50 dark:border-zinc-700 dark:bg-zinc-950"
-                        >
-                          {icon} {label}
-                        </span>
-                      ))}
+                      <button
+                        disabled
+                        className="group inline-flex h-9 cursor-not-allowed items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm text-zinc-500 opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400"
+                      >
+                        <ThumbsUp className="size-3.5" />
+                        <span className="tabular-nums text-[11px]">0 cảm xúc</span>
+                      </button>
+                      <button
+                        disabled
+                        className="group inline-flex h-9 cursor-not-allowed items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm text-zinc-500 opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400"
+                      >
+                        <MessageCircle className="size-3.5" />
+                        <span className="tabular-nums text-[11px]">0</span>
+                        <span className="hidden text-[11px] sm:inline">bình luận</span>
+                      </button>
+                      <button
+                        disabled
+                        className="group inline-flex h-9 cursor-not-allowed items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 text-sm text-zinc-500 opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-400"
+                      >
+                        <Share2 className="size-3.5" />
+                        <span className="hidden text-[11px] sm:inline">Chia sẻ</span>
+                      </button>
                     </footer>
                   </article>
                 </div>

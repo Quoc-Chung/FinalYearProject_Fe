@@ -1,14 +1,14 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import { toast } from "sonner";
 import { store } from "@/store/store";
 import { clearAuth, setTokens } from "@/store/slices/authSlice";
 import { addNotification, addAdminNotification } from "@/store/slices/notificationSlice";
 import axios from "axios";
-import type { Notification } from "@/api/notification/notificationAPI";
+import type { Notification, TransactionNotificationData } from "@/api/notification/notificationAPI";
 import { isAdminUser } from "@/utils/auth/auth";
 import { API_BASE_URL, API_SOCKET_URL } from "../constants";
+import { triggerReviewDialogFromNotification } from "@/contexts/NotificationContext";
 
 export function useNotificationWebSocket() {
   const clientRef = useRef<Client | null>(null);
@@ -150,12 +150,6 @@ export function useNotificationWebSocket() {
                   }
 
                   store.dispatch(addNotification(notification));
-                  // Don't show toast for chat messages - they're handled by the chat UI
-                  if (notification.type !== "CHAT_MESSAGE") {
-                    toast(notification.title, {
-                      description: notification.content,
-                    });
-                  }
                 } catch (e) {
                   console.error("[WS-NOTI] Parse error:", e);
                 }
@@ -178,13 +172,6 @@ export function useNotificationWebSocket() {
                     }
                     processedNotificationIds.current.add(notification.notificationId);
                     store.dispatch(addAdminNotification(notification));
-                    // Don't show toast for chat messages - they're handled by the chat UI
-                    if (notification.type !== "CHAT_MESSAGE") {
-                      toast(notification.title, {
-                        description: notification.content,
-                        duration: 5000,
-                      });
-                    }
                     console.log("[WS-NOTI] Admin notification received:", notification);
                   } catch (e) {
                     console.error("[WS-NOTI] Admin parse error:", e);

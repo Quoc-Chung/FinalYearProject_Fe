@@ -5,6 +5,7 @@ export interface ReviewRequest {
   rating: number;
   comment: string;
   tags?: string[];
+  transactionId?: number;
 }
 
 export interface UserSummary {
@@ -19,6 +20,7 @@ export interface ReviewResponse {
   rating: number;
   comment: string;
   tags: string;
+  transactionId?: number;
   createdAt: string;
   updatedAt: string;
 }

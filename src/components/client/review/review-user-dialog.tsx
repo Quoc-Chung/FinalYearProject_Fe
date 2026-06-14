@@ -22,6 +22,7 @@ interface ReviewUserDialogProps {
     fullName: string;
     avatarUrl: string | null;
   } | null;
+  transactionId?: number;
   role: "BUYER" | "SELLER";
   postTitle: string;
   onReviewSuccess?: () => void;
@@ -40,6 +41,7 @@ export function ReviewUserDialog({
   open,
   onOpenChange,
   userToReview,
+  transactionId,
   role,
   postTitle,
   onReviewSuccess,
@@ -69,7 +71,8 @@ export function ReviewUserDialog({
       const request: ReviewRequest = {
         rating,
         comment,
-        tags: selectedTags.length > 0 ? selectedTags.join(",") : undefined,
+        tags: selectedTags.length > 0 ? selectedTags : undefined,
+        transactionId,
       };
 
       await reviewUser(userToReview.userId, request);
@@ -78,7 +81,6 @@ export function ReviewUserDialog({
         description: `Cảm ơn bạn đã đánh giá ${userToReview.fullName}`,
       });
 
-      // Reset form
       setRating(0);
       setComment("");
       setSelectedTags([]);

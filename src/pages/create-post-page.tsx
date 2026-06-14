@@ -64,7 +64,6 @@ export function CreatePostPage() {
             <p className="text-sm text-zinc-600 dark:text-zinc-400">Đang tải bài đăng...</p>
           </div>
         </div>
-        <HomeCreateSidebar />
       </main>
     );
   }

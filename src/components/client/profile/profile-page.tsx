@@ -169,25 +169,7 @@ function ProfileOverviewSection({
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
               {currentUser.bio || "Chưa có giới thiệu"}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1",
-                  currentUser.status === "ACTIVE"
-                    ? "bg-emerald-500/15 text-emerald-600 ring-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30"
-                    : currentUser.status === "BANNED"
-                      ? "bg-rose-500/15 text-rose-600 ring-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30"
-                      : "bg-zinc-500/15 text-zinc-600 ring-zinc-500/30 dark:bg-zinc-500/15 dark:text-zinc-300 dark:ring-zinc-500/30",
-                )}
-              >
-                <CheckCircle2 className="size-3.5" />
-                {currentUser.status}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-600 ring-1 ring-blue-500/30 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-500/30">
-                <Star className="size-3.5" />
-                {currentUser.trustScore} điểm đánh giá
-              </span>
-            </div>
+    
           </div>
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:w-[270px]">
@@ -378,9 +360,11 @@ function PostsListSection({
         postId: selectedPostForSold.postId,
         buyerId: selectedBuyer.userId,
       });
+      toast.success("Đánh dấu đã bán thành công!");
       setSoldDialogOpen(false);
       setSelectedPostForSold(null);
       setSelectedBuyer(null);
+      setIsMarkingSold(false);
       onPostsChange?.();
     } catch (error: any) {
       toast.error(
@@ -517,6 +501,12 @@ function PostsListSection({
                           Hủy ẩn bài
                         </Button>
                       </div>
+                    ) : post.status === "REJECTED" ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-rose-500">
+                          Đã bị từ chối
+                        </span>
+                      </div>
                     ) : post.status !== "SOLD" ? (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Button
@@ -559,7 +549,6 @@ function PostsListSection({
               bài đăng là đã bán.
             </DialogDescription>
           </DialogHeader>
-
 
           {/* Buyer selection */}
           <div className="flex-1 overflow-y-auto">
@@ -804,9 +793,11 @@ function UserPostsListSection({
         postId: selectedPostForSold.postId,
         buyerId: selectedBuyer.userId,
       });
+      toast.success("Đánh dấu đã bán thành công!");
       setSoldDialogOpen(false);
       setSelectedPostForSold(null);
       setSelectedBuyer(null);
+      setIsMarkingSold(false);
       onPostsChange?.();
     } catch (error: any) {
       toast.error(

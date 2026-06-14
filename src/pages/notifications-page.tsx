@@ -10,8 +10,9 @@ import {
 import type { AppDispatch, RootState } from "@/store/store";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import type { Notification } from "@/api/notification/notificationAPI";
+import type { Notification, TransactionNotificationData } from "@/api/notification/notificationAPI";
 import { useAppSelector } from "@/store/index";
+import { triggerReviewDialogFromNotification } from "@/contexts/NotificationContext";
 
 function getNotificationIcon(type: Notification["type"]) {
   switch (type) {
@@ -29,6 +30,8 @@ function getNotificationIcon(type: Notification["type"]) {
       return "✅";
     case "POST_REJECTED":
       return "❌";
+    case "TRANSACTION_COMPLETED":
+      return "🏆";
     default:
       return "🔔";
   }
@@ -50,6 +53,8 @@ function getIconColor(type: Notification["type"]): string {
       return "text-emerald-400";
     case "POST_REJECTED":
       return "text-red-400";
+    case "TRANSACTION_COMPLETED":
+      return "text-amber-400";
     default:
       return "text-zinc-400";
   }
@@ -95,13 +100,22 @@ export default function NotificationsPage() {
       if (!notification.isRead) {
         dispatch(markAsRead(notification.notificationId));
       }
+      if (notification.type === "TRANSACTION_COMPLETED" && notification.data) {
+        const txData = notification.data as unknown as TransactionNotificationData;
+        if (txData?.canReview && txData?.role === "BUYER") {
+          triggerReviewDialogFromNotification(txData);
+          if (notification.targetUrl) {
+            navigate(notification.targetUrl);
+          }
+          return;
+        }
+      }      
       if (notification.targetUrl) {
         navigate(notification.targetUrl);
       }
     },
     [dispatch, navigate],
   );
-
   const handleLoadMore = useCallback(() => {
     dispatch(loadNotifications({ page: currentPage, size: 20 }));
   }, [dispatch, currentPage]);

@@ -248,9 +248,6 @@ export function AdminResponseChat() {
         heartbeatOutgoing: 10000,
 
         onConnect: () => {
-          console.log("[Admin WS] Connected");
-
-          // Subscribe to all admin messages - nhận tất cả tin nhắn admin gửi
           client.subscribe("/topic/admin/messages", (message: Message) => {
             try {
               const wsMessage: WsMessageResponse = JSON.parse(message.body);

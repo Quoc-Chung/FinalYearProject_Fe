@@ -207,8 +207,7 @@ const postAPI = {
   ): Promise<ApiResponse<Post[]>> => {
     const response = await axiosInstance.post<ApiResponse<Post[]>>(
       `/post/reject/${postId}`,
-      null,
-      { params: { reason } },
+      { reason },
     );
     return response.data;
   },

@@ -18,6 +18,8 @@ interface NotificationContextType {
   closeReviewDialog: () => void;
 }
 
+let _openReviewDialogExternal: ((data: TransactionNotificationData) => void) | null = null;
+
 const NotificationContext = createContext<NotificationContextType | null>(null);
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
@@ -29,40 +31,29 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   });
 
   const openReviewDialog = useCallback((data: TransactionNotificationData) => {
-    if (!data.canReview) {
+   
+    if (!data.canReview || data.role !== "BUYER") {
       return;
     }
 
-    if (data.role === "BUYER") {
-      // Người mua đang review người bán
-      setReviewDialog({
-        open: true,
-        userToReview: {
-          userId: data.sellerId!,
-          fullName: data.sellerName!,
-          avatarUrl: data.sellerAvatarUrl ?? null,
-        },
-        role: "BUYER",
-        postTitle: data.postTitle,
-      });
-    } else {
-      // Người bán đang review người mua
-      setReviewDialog({
-        open: true,
-        userToReview: {
-          userId: data.buyerId!,
-          fullName: data.buyerName!,
-          avatarUrl: data.buyerAvatarUrl ?? null,
-        },
-        role: "SELLER",
-        postTitle: data.postTitle,
-      });
-    }
+    // Người mua đang review người bán
+    setReviewDialog({
+      open: true,
+      userToReview: {
+        userId: data.sellerId!,
+        fullName: data.sellerName!,
+        avatarUrl: data.sellerAvatarUrl ?? null,
+      },
+      role: "BUYER",
+      postTitle: data.postTitle,
+    });
   }, []);
 
   const closeReviewDialog = useCallback(() => {
     setReviewDialog((prev) => ({ ...prev, open: false }));
   }, []);
+
+  _openReviewDialogExternal = openReviewDialog;
 
   return (
     <NotificationContext.Provider value={{ openReviewDialog, closeReviewDialog }}>
@@ -78,6 +69,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       />
     </NotificationContext.Provider>
   );
+}
+
+export function triggerReviewDialogFromNotification(data: TransactionNotificationData) {
+  if (_openReviewDialogExternal) {
+    _openReviewDialogExternal(data);
+  }
 }
 
 export function useNotificationContext() {

@@ -6,7 +6,7 @@ import type { Conversation } from "@/components/client/messages";
 import { ChatFooter } from "@/components/client/messages/chat-footer";
 import conversationAPI from "@/api/conversation/conversationAPI";
 import messageAPI from "@/api/message/messageAPI";
-import { followUser, unfollowUser, getSellerInfo, getTrustScore, type SellerStats } from "@/api/user/userAPI";
+import { followUser, unfollowUser, getSellerInfo, getTrustScore } from "@/api/user/userAPI";
 import { useChatWebSocket } from "@/hooks/useChatWebSocket";
 import type {
   ChatMessageResponse,
@@ -53,11 +53,21 @@ export function MessagesPage() {
   const [focusTrigger, setFocusTrigger] = useState(0);
 
   // Seller info state
+  type SellerStatsLocal = {
+    exchanges: number;
+    posts: number;
+    responseRate: string;
+    responseTime: string;
+    followers?: number;
+    avgRating?: number;
+    reviewCount?: number;
+  };
+
   type SellerDisplayInfo = {
     username: string;
     joinDate: string;
     trustScore: string;
-    stats: SellerStats;
+    stats: SellerStatsLocal;
     listings: {
       title: string;
       price: number;
@@ -195,7 +205,12 @@ export function MessagesPage() {
         if (sellerRes.status.code === "200" && sellerRes.data && sellerRes.data.length > 0) {
           const seller = sellerRes.data[0] as unknown as {
             trustScore: number;
-            stats: SellerStats;
+            stats: {
+              exchanges: number;
+              posts: number;
+              responseRate: string;
+              responseTime: string;
+            };
             listings: {
               title: string;
               price: number;
@@ -228,8 +243,11 @@ export function MessagesPage() {
             stats: {
               exchanges: seller.listings.length,
               posts: trustData?.followerCount ?? 0,
-              responseRate: trustData ? `${trustData.avgRating.toFixed(1)} ` : "",
+              responseRate: trustData ? `${trustData.avgRating.toFixed(1)}` : "",
               responseTime: trustData ? `${trustData.reviewCount}` : "",
+              followers: trustData?.followerCount,
+              avgRating: trustData?.avgRating,
+              reviewCount: trustData?.reviewCount,
             },
             listings: seller.listings.map((item) => ({
               title: item.title,

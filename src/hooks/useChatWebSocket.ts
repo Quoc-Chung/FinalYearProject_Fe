@@ -1,7 +1,6 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { Client, type Message } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import { toast } from "sonner";
 import { store } from "@/store/store";
 import { logout, setTokens } from "../store/slices/authSlice";
 import axios from "axios";
@@ -165,7 +164,7 @@ export function useChatWebSocket({
       return;
     }
 
-    const apiUrl = API_SOCKET_URL; // Đảm bảo URL không có /api ở cuối
+    const apiUrl = API_SOCKET_URL; 
 
     const client = new Client({
       webSocketFactory: () => new SockJS(`${apiUrl}/ws`),
@@ -234,7 +233,7 @@ export function useChatWebSocket({
           return;
         }
 
-        toast.error("Lỗi kết nối chat. Đang thử lại...");
+  
       },
 
       onWebSocketError: async (event) => {
@@ -258,7 +257,7 @@ export function useChatWebSocket({
 
   const sendMessage = useCallback((request: ChatMessageRequest) => {
     if (!clientRef.current?.connected) {
-      toast.error("Chưa kết nối. Vui lòng thử lại.");
+      console.warn("[WS] Chưa kết nối. Vui lòng thử lại.");
       return;
     }
 

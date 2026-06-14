@@ -17,6 +17,7 @@ import {
   application,
   videoLesson,
   follow,
+  transaction,
 } from "@/assets/left-sidebar";
 import { useAppDispatch, useAppSelector } from "@/store/index";
 import { fetchCategories } from "@/store/slices/categorySlice";
@@ -160,7 +161,11 @@ export function LeftSidebar({
       iconSrc: application,
       badge: "3",
     },
-  
+    {
+      label: "Giao dịch của tôi",
+      path: "/transactions",
+      iconSrc: transaction,
+    },
     { label: "Tin nhắn", path: "/messages", iconSrc: speechBubble },
     { label: "Admin hỗ trợ", path: "/admin-support", iconSrc: application },
   ];
@@ -188,7 +193,7 @@ export function LeftSidebar({
 
   const handleItemClick = (item: SidebarItem) => {
     // Private items that require authentication
-    const privateItems = ["/my-posts", "/messages", "/admin-support", "/post-following"];
+    const privateItems = ["/my-posts", "/messages", "/admin-support", "/post-following", "/transactions"];
     
     if (privateItems.includes(item.path) && !isAuthenticated) {
       toast.error("Vui lòng đăng nhập để thực hiện tác vụ này");
