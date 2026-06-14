@@ -24,13 +24,20 @@ export function ProtectedRoute() {
     return <Navigate to="/sign-in" state={{ from: location }} replace />;
   }
 
+  if (isAdminUser(authState.user)) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   return <Outlet />;
 }
 
 export function PublicOnlyRoute() {
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
 
   if (isAuthenticated) {
+    if (isAdminUser(user)) {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
     return <Navigate to="/" replace />;
   }
 
@@ -52,7 +59,17 @@ export function AdminRoute() {
   return <Outlet />
 }
 
-// Public route - accessible without login (for home, hot, newest, category pages)
 export function PublicRoute() {
+  const location = useLocation();
+
+  // Check auth state for admin redirect
+  const authState = store.getState().auth;
+  const isAuthenticated = authState.isAuthenticated && !!authState.accessToken;
+
+  // If admin is authenticated and accessing public pages, redirect to admin dashboard
+  if (isAuthenticated && isAdminUser(authState.user)) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   return <Outlet />;
 }

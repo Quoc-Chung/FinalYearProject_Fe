@@ -837,16 +837,6 @@ export function PostCard({
     setIsShareDialogOpen(true);
   };
 
-  const handleConfirmShare = (e: MouseEvent) => {
-    stopBubbling(e);
-    setIsShareDialogOpen(false);
-  };
-
-  const handleOpenSavePostDialog = (e: MouseEvent) => {
-    stopBubbling(e);
-    setIsSavePostDialogOpen(true);
-  };
-
   const handleSelectReaction = async (
     e: MouseEvent,
     reactionType: ReactionType,
@@ -1075,7 +1065,6 @@ export function PostCard({
             Chọn cách chia sẻ
           </DialogDescription>
 
-          {/* App icons row */}
           <div className="mt-2 flex items-start gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-300 dark:[&::-webkit-scrollbar-thumb]:bg-zinc-700">
             {shareApps.map((app) => (
               <button
@@ -1100,7 +1089,7 @@ export function PostCard({
 
           <div className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
 
-          {/* Copy link row */}
+
           <div className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3">
             <p className="min-w-0 flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
               {shareUrl}

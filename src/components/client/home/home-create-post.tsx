@@ -436,6 +436,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
     if (!title.trim()) return toast.error("Vui lòng nhập tiêu đề");
     if (!price || Number(price) <= 0)
       return toast.error("Vui lòng nhập giá bán");
+    if (!address)
+      return toast.error("Vui lòng chọn địa chỉ");
 
     if (isEditMode) {
       // In edit mode, show moderation confirmation
@@ -719,7 +721,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         {/* Địa chỉ */}
         <div className="mb-3">
           <label className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
-            Địa chỉ
+            Địa chỉ <span className="text-rose-500 dark:text-rose-400">*</span>
           </label>
           <div className="flex gap-2">
             <Select value={address} onValueChange={setAddress}>
@@ -952,11 +954,6 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 </DialogHeader>
 
                 <div className="max-h-[80vh] overflow-y-auto no-scrollbar p-4">
-                  <div className="mb-4 flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-50 px-3 py-2 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-                  
-                    Đây là bản xem trước (bài chưa được đăng)
-                  </div>
-
                   <article className="w-full rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/90">
                     <header className="mb-3 flex items-center gap-3">
                       <Avatar className="size-8 border border-zinc-300 dark:border-zinc-700/80">
@@ -1003,9 +1000,6 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                     <h2 className="mb-3 text-[22px] font-semibold leading-[1.35] text-zinc-900 dark:text-zinc-50">
                       {title || "Tiêu đề bài đăng"}
                     </h2>
-
-
-                    {/* Media preview grid — bỏ h-[360px] cố định, dùng aspect-ratio */}
                     {mediaItems.length > 0 ? (
                       <div className="mb-4 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950">
                         {mediaItems.length === 1 ? (

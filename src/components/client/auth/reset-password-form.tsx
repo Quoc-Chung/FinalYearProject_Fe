@@ -83,8 +83,8 @@ export function ResetPasswordForm() {
     return (
       <div className="w-full max-w-md rounded-3xl border border-zinc-200/50 bg-white/95 p-6 shadow-xl backdrop-blur-sm dark:border-zinc-700/50 dark:bg-zinc-900/95">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 rounded-full bg-rose-500/10 p-4">
-            <ShieldCheck className="size-10 text-rose-500 dark:text-rose-400" />
+          <div className="mb-4 rounded-full bg-pink-500/10 p-4">
+            <ShieldCheck className="size-10 text-pink-500 dark:text-pink-400" />
           </div>
           <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">Link không hợp lệ</h2>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -92,7 +92,7 @@ export function ResetPasswordForm() {
           </p>
           <a
             href="/sign-in"
-            className="mt-4 text-sm font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+            className="mt-4 text-sm font-semibold text-pink-500 hover:text-pink-600 dark:text-pink-400 dark:hover:text-pink-300"
           >
             Quay về đăng nhập
           </a>
@@ -105,8 +105,8 @@ export function ResetPasswordForm() {
     return (
       <div className="w-full max-w-md rounded-3xl border border-zinc-200/50 bg-white/95 p-6 shadow-xl backdrop-blur-sm dark:border-zinc-700/50 dark:bg-zinc-900/95">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 rounded-full bg-emerald-500/10 p-4">
-            <ShieldCheck className="size-10 text-emerald-600 dark:text-emerald-400" />
+          <div className="mb-4 rounded-full bg-pink-500/10 p-4">
+            <ShieldCheck className="size-10 text-pink-500 dark:text-pink-400" />
           </div>
           <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">Thành công!</h2>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -114,7 +114,7 @@ export function ResetPasswordForm() {
           </p>
           <a
             href="/sign-in"
-            className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-emerald-600 px-6 text-sm font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-zinc-900 px-6 text-sm font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             Đăng nhập ngay
           </a>
@@ -125,7 +125,7 @@ export function ResetPasswordForm() {
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-zinc-200/50 bg-white/95 p-6 shadow-xl backdrop-blur-sm dark:border-zinc-700/50 dark:bg-zinc-900/95">
-      <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Đặt lại mật khẩu</p>
+      <p className="text-sm font-semibold text-pink-500 dark:text-pink-400">Đặt lại mật khẩu</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
         Tạo mật khẩu mới
       </h1>
@@ -185,7 +185,7 @@ export function ResetPasswordForm() {
         <Button
           type="submit"
           disabled={isLoading || !password || !confirmPassword}
-          className="h-11 w-full font-semibold"
+          className="h-11 w-full bg-zinc-900 font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
           {isLoading ? (
             <span className="flex items-center gap-2">

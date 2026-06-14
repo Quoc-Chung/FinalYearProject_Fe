@@ -59,13 +59,23 @@ export function SigninForm() {
       }
     } catch (err) {
       const errorMessage = err as string;
-      toast.error(errorMessage, { position: "top-right" });
+      const normalizedMessage = errorMessage.toLowerCase();
+      if (
+        normalizedMessage.includes("incorrect") ||
+        normalizedMessage.includes("wrong") ||
+        normalizedMessage.includes("invalid") ||
+        normalizedMessage.includes("password")
+      ) {
+        toast.error("Mật khẩu nhập sai! Vui lòng nhập lại.", { position: "top-right" });
+      } else {
+        toast.error(errorMessage, { position: "top-right" });
+      }
     }
   };
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-zinc-200/50 bg-white/95 p-6 shadow-xl backdrop-blur-sm dark:border-zinc-700/50 dark:bg-zinc-900/95">
-      <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Welcome back</p>
+      <p className="text-sm font-semibold text-pink-500 dark:text-pink-400">Welcome back</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
         Đăng nhập tài khoản
       </h1>
@@ -74,7 +84,7 @@ export function SigninForm() {
       </p>
 
       {stateMessage && (
-        <div className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+        <div className="mt-4 rounded-lg border border-pink-500/30 bg-pink-50 px-3 py-2 text-xs text-pink-700 dark:border-pink-500/30 dark:bg-pink-500/10 dark:text-pink-300">
           {stateMessage}
         </div>
       )}
@@ -201,7 +211,7 @@ export function SigninForm() {
         Chưa có tài khoản?
         <Link
           to="/sign-up"
-          className="ml-1 font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+          className="ml-1 font-bold text-pink-500 hover:text-pink-600 dark:text-pink-400 dark:hover:text-pink-300"
         >
           Đăng ký ngay
         </Link>

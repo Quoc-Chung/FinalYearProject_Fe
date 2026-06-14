@@ -40,7 +40,7 @@ export function ForgotPasswordForm() {
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-zinc-200/50 bg-white/95 p-6 shadow-xl backdrop-blur-sm dark:border-zinc-700/50 dark:bg-zinc-900/95">
-      <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Quên mật khẩu</p>
+      <p className="text-sm font-semibold text-pink-500 dark:text-pink-400">Quên mật khẩu</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
         Quên mật khẩu
       </h1>
@@ -64,7 +64,7 @@ export function ForgotPasswordForm() {
           </div>
         </label>
 
-        <Button type="submit" className="h-11 w-full font-semibold" disabled={isLoading}>
+        <Button type="submit" className="h-11 w-full bg-zinc-900 font-semibold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200" disabled={isLoading}>
           {isLoading ? "Đang gửi..." : "Gửi yêu cầu"}
         </Button>
 
@@ -72,7 +72,7 @@ export function ForgotPasswordForm() {
           Bạn đã nhớ mật khẩu?{" "}
           <Link
             to="/sign-in"
-            className="font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+            className="font-bold text-pink-500 hover:text-pink-600 dark:text-pink-400 dark:hover:text-pink-300"
           >
             Đăng nhập
           </Link>

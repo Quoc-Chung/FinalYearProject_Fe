@@ -67,7 +67,7 @@ export function SignupForm() {
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-zinc-200/50 bg-white/95 p-6 shadow-xl backdrop-blur-sm dark:border-zinc-700/50 dark:bg-zinc-900/95">
-      <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Create account</p>
+      <p className="text-sm font-semibold text-pink-500 dark:text-pink-400">Create account</p>
       <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
         Tạo tài khoản mới
       </h1>
@@ -134,7 +134,7 @@ export function SignupForm() {
         Đã có tài khoản?
         <Link
           to="/sign-in"
-          className="ml-1 font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+          className="ml-1 font-bold text-pink-500 hover:text-pink-600 dark:text-pink-400 dark:hover:text-pink-300"
         >
           Đăng nhập
         </Link>

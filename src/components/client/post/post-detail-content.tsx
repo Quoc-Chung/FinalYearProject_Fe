@@ -1,4 +1,4 @@
-import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin, Flag } from "lucide-react"
+import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin, Flag, ThumbsUp } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, type MouseEvent } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -214,78 +214,8 @@ export function PostDetailContent({
           {post.title}
         </h1>
 
-        <div className="mb-4 grid h-[420px] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
-          {post.images && post.images.length > 0 ? (
-            <>
-              <div className="relative h-full overflow-hidden rounded-xl">
-                {post.images[0].mediaType === "VIDEO" ? (
-                  <video
-                    src={post.images[0].publicUrl}
-                    controls
-                    className="h-full w-full object-cover"
-                    poster={post.images[0].thumbnailUrl || undefined}
-                  />
-                ) : (
-                  <img
-                    src={post.images[0].thumbnailUrl || post.images[0].publicUrl}
-                    alt={post.title}
-                    className="h-full w-full object-cover"
-                  />
-                )}
-              </div>
-              <div className="grid grid-rows-2 gap-2 p-2">
-                {post.images.slice(1, 3).map((img, idx) => (
-                  <div key={idx} className="relative h-full overflow-hidden rounded-lg">
-                    {img.mediaType === "VIDEO" ? (
-                      <>
-                        <video
-                          src={img.publicUrl}
-                          className="h-full w-full object-cover"
-                          poster={img.thumbnailUrl || undefined}
-                        />
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play className="size-8 text-white" />
-                        </div>
-                      </>
-                    ) : (
-                      <img
-                        src={img.thumbnailUrl || img.publicUrl}
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    )}
-                  </div>
-                ))}
-                {post.images.length <= 1 && (
-                  <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-                    <ImageIcon className="size-6 text-emerald-300" />
-                  </div>
-                )}
-                {post.images.length <= 2 && (
-                  <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-                    <Smartphone className="size-6 text-amber-300" />
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-center bg-zinc-900">
-                <div className="rounded-xl bg-zinc-800 p-4">
-                  <Smartphone className="size-8 text-indigo-300" />
-                </div>
-              </div>
-              <div className="grid grid-rows-2 gap-2 p-2">
-                <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-                  <ImageIcon className="size-6 text-emerald-300" />
-                </div>
-                <div className="flex items-center justify-center rounded-lg bg-zinc-900">
-                  <Smartphone className="size-6 text-amber-300" />
-                </div>
-              </div>
-            </>
-          )}
-        </div>
+        {/* Media Grid - giống MediaGrid trong post-card */}
+        <MediaGridForDetail post={post} />
 
         <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400">{post.price}</span>
@@ -437,5 +367,142 @@ export function PostDetailContent({
         <PostComments postId={postId} focusCommentInput={focusCommentInput} reactionReport={reactionReport} userReaction={userReaction} />
       </div>
     </section>
+  )
+}
+
+// MediaGrid cho trang detail - giống MediaGrid trong post-card.tsx
+type MediaItem = {
+  mediaType?: string
+  publicUrl: string
+  thumbnailUrl?: string | null
+}
+
+function MediaGridForDetail({ post }: { post: Post }) {
+  const items: MediaItem[] = post.images ?? []
+
+  const getThumb = (item: MediaItem) =>
+    item.mediaType === "VIDEO" ? (item.thumbnailUrl ?? null) : item.publicUrl
+
+  const Cell = ({
+    item,
+    index,
+    className,
+    extra,
+  }: {
+    item: MediaItem
+    index: number
+    className?: string
+    extra?: React.ReactNode
+  }) => {
+    const thumb = getThumb(item)
+    return (
+      <div
+        className={["relative overflow-hidden cursor-pointer group", className].join(" ")}
+      >
+        {thumb ? (
+          item.mediaType === "VIDEO" ? (
+            <video
+              src={item.publicUrl}
+              controls
+              className="absolute inset-0 w-full h-full object-cover"
+              poster={item.thumbnailUrl || undefined}
+            />
+          ) : (
+            <img
+              src={thumb}
+              alt=""
+              className="absolute inset-0 w-full h-full object-cover transition duration-200 group-hover:scale-[1.03]"
+            />
+          )
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-zinc-900">
+            <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
+              <Smartphone className="size-7 text-indigo-300" />
+            </div>
+          </div>
+        )}
+        {item.mediaType === "VIDEO" && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition group-hover:bg-black/20">
+            <div className="flex size-10 items-center justify-center rounded-full bg-black/60 backdrop-blur-sm">
+              <Play className="size-5 fill-white text-white" />
+            </div>
+          </div>
+        )}
+        {extra}
+      </div>
+    )
+  }
+
+  const count = items.length
+
+  if (count === 0) {
+    return (
+      <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <div className="flex items-center justify-center bg-white dark:bg-zinc-900 rounded-l-xl">
+          <div className="rounded-xl bg-zinc-100 dark:bg-zinc-800 p-4">
+            <Smartphone className="size-7 text-indigo-300" />
+          </div>
+        </div>
+        <div className="grid grid-rows-2 gap-2 p-2">
+          <div className="flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900">
+            <ImageIcon className="size-5 text-emerald-300" />
+          </div>
+          <div className="flex items-center justify-center rounded-lg bg-white dark:bg-zinc-900">
+            <ThumbsUp className="size-5 text-amber-300" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (count === 1) {
+    return (
+      <div className="mb-4 w-full aspect-[21/9] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="h-full" />
+      </div>
+    )
+  }
+
+  if (count === 2) {
+    return (
+      <div className="mb-4 grid aspect-[21/9] grid-cols-2 gap-2 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
+        <Cell item={items[1]} index={1} className="relative rounded-r-xl" />
+      </div>
+    )
+  }
+
+  if (count === 3) {
+    return (
+      <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+        <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
+        <div className="grid grid-rows-2 gap-2 p-2">
+          <Cell item={items[1]} index={1} className="relative rounded-xl" />
+          <Cell item={items[2]} index={2} className="relative rounded-xl" />
+        </div>
+      </div>
+    )
+  }
+
+  const remaining = count - 3
+  return (
+    <div className="mb-4 grid aspect-[21/9] grid-cols-[1.9fr_1fr] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950">
+      <Cell item={items[0]} index={0} className="relative rounded-l-xl" />
+      <div className="grid grid-rows-2 gap-2 p-2">
+        <Cell item={items[1]} index={1} className="relative rounded-xl" />
+        <Cell
+          item={items[2]}
+          index={2}
+          className="relative rounded-xl"
+          extra={
+            remaining > 0 ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/55 text-xl font-bold text-white rounded-xl">
+                +{remaining}
+              </div>
+            ) : null
+          }
+        />
+      </div>
+    </div>
   )
 }

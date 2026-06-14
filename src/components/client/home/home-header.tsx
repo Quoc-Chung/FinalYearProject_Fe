@@ -104,7 +104,7 @@ function formatTimeAgo(dateString: string): string {
 }
 
 interface HomeHeaderProps {
-  onSearch: (keyword: string) => void;
+  onSearch?: (keyword: string) => void;
 }
 
 export function HomeHeader({ onSearch }: HomeHeaderProps) {
