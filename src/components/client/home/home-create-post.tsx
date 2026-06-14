@@ -351,7 +351,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         setInitialItems(existingItems);
       }
     }
-  }, [editPost]); 
+  }, [editPost]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -646,6 +646,9 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 type="number"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
+                }}
                 className="border-zinc-300 bg-white pl-7 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
                 placeholder="0"
               />
@@ -663,6 +666,9 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
                 type="number"
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-", "."].includes(e.key)) e.preventDefault();
+                }}
                 className="border-zinc-300 bg-white pl-7 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
                 placeholder="0"
               />
@@ -746,8 +752,8 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
               variant="outline"
               size="sm"
               onClick={() => setAddAddressOpen(true)}
-               className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
-              
+              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
+
             >
               <Plus className="size-3.5" />
               Tạo địa chỉ

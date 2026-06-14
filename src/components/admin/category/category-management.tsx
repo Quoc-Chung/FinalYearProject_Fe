@@ -37,8 +37,8 @@ import {
 import type { ColumnDef } from "@tanstack/react-table";
 import TableAdmin from "../common/table-admin";
 import categoryAPI, { type Category, type CategoryFormData, type CategoryTree } from "@/api/category/categoryAPI";
+import { StatusBadge } from "../common/status-badge";
 
-// ============== INTERFACES ==============
 interface ActionItem {
   label: string;
   onClick: (row: Category) => void;
@@ -223,13 +223,13 @@ const CategoryDialog = ({
 
           {/* Name */}
           <div className="space-y-2">
-               {/* Category ID (for view mode) */}
-          {isView && category && (
-            <div className="space-y-2">
-              <Label className="text-zinc-700 dark:text-zinc-300">Mã danh mục</Label>
-              <p className="text-zinc-900 dark:text-zinc-300">#{category.categoryId}</p>
-            </div>
-          )}
+            {/* Category ID (for view mode) */}
+            {isView && category && (
+              <div className="space-y-2">
+                <Label className="text-zinc-700 dark:text-zinc-300">Mã danh mục</Label>
+                <p className="text-zinc-900 dark:text-zinc-300">#{category.categoryId}</p>
+              </div>
+            )}
             <Label htmlFor="name" className="text-zinc-700 dark:text-zinc-300 mt-3">
               Tên danh mục <span className="text-red-500">*</span>
             </Label>
@@ -289,7 +289,7 @@ const CategoryDialog = ({
             />
           </div>
 
-       
+
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button
@@ -394,7 +394,7 @@ const CategoryManagement = () => {
   const [confirmDialogConfig, setConfirmDialogConfig] = useState({
     title: "",
     description: "",
-    onConfirm: () => {},
+    onConfirm: () => { },
   });
 
   // Fetch parent categories (for dropdown)
@@ -538,9 +538,6 @@ const CategoryManagement = () => {
         header: "Tên danh mục",
         cell: ({ row }) => (
           <div className="flex items-center gap-3" style={{ paddingLeft: `${row.original.level * 24}px` }}>
-            {row.original.level > 0 && (
-              <span className="text-zinc-400 dark:text-zinc-600">└─</span>
-            )}
             <div className="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700">
               {row.original.iconUrl ? (
                 <img
@@ -571,21 +568,7 @@ const CategoryManagement = () => {
         accessorKey: "isActive",
         header: "Trạng thái",
         cell: ({ row }) => (
-          <Badge
-            variant={row.original.isActive ? "default" : "destructive"}
-            className={
-              row.original.isActive
-                ? "bg-black text-white dark:bg-white dark:text-black"
-                : "bg-red-100 text-red-700 border-red-200 dark:bg-red-600/20 dark:text-red-400 dark:border-red-600/30"
-            }
-          >
-            {row.original.isActive ? (
-              <CheckCircle2 className="h-3 w-3 mr-1" />
-            ) : (
-              <XCircle className="h-3 w-3 mr-1" />
-            )}
-            {row.original.isActive ? "Hoạt động" : "Không hoạt động"}
-          </Badge>
+          <StatusBadge status={row.original.isActive ? "IS_ACTIVE" : "IS_INACTIVE"} />
         ),
       },
     ],

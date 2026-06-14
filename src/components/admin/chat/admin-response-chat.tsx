@@ -137,7 +137,7 @@ export function AdminResponseChat() {
   // Ref để lưu callback, tránh reconnection khi callback thay đổi
   const handleIncomingMessageRef = useRef<
     (wsMessage: WsMessageResponse) => void
-  >(() => {});
+  >(() => { });
 
   // Cập nhật ref mỗi khi callback thay đổi
   useEffect(() => {
@@ -176,14 +176,20 @@ export function AdminResponseChat() {
         messageType: wsMessage.messageType || undefined,
       };
 
-      // Cập nhật messages nếu đang xem conversation này
       if (selectedConvId && wsMessage.conversationId === selectedConvId) {
-        console.log("[Admin] Adding message to current chat:", newMessage.id);
-        setMessages((prev) => [...prev, newMessage]);
-      } else {
-        console.log(
-          "[Admin] Message is for different conversation, not adding to view",
-        );
+        setMessages((prev) => {
+          if (wsMessage.senderId === userId) {
+            const hasTempMsg = prev.some((m) => m.isUploading);
+            if (hasTempMsg) {
+              return prev.map((m) =>
+                m.isUploading ? { ...newMessage, isUploading: false } : m,
+              );
+            }
+            const isDuplicate = prev.some((m) => m.id === wsMessage.messageId);
+            if (isDuplicate) return prev;
+          }
+          return [...prev, newMessage];
+        });
       }
 
       // Refresh conversations list để cập nhật last message
@@ -511,7 +517,6 @@ export function AdminResponseChat() {
           msg.id === tempId ? { ...msg, isUploading: false } : msg,
         ),
       );
-      toast.success("Đã gửi file");
     } catch (error) {
       console.error("Lỗi khi gửi file:", error);
       toast.error("Không thể gửi file");
@@ -599,7 +604,7 @@ export function AdminResponseChat() {
               placeholder="Tìm kiếm..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white py-1.5 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-orange-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+              className="w-full rounded-lg border border-zinc-300 bg-white py-1.5 pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
             />
           </div>
         </div>
@@ -632,11 +637,10 @@ export function AdminResponseChat() {
                 <button
                   key={conv.conversationId}
                   onClick={() => handleSelectConversation(conv.conversationId)}
-                  className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${
-                    selectedConversation === conv.conversationId
-                      ? "bg-orange-100 dark:bg-orange-500/20"
-                      : "hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
-                  }`}
+                  className={`flex shrink-0 flex-col items-center gap-1.5 rounded-xl px-3 py-2 transition-colors ${selectedConversation === conv.conversationId
+                    ? "bg-zinc-200 dark:bg-zinc-800"
+                    : "hover:bg-zinc-200/60 dark:hover:bg-zinc-800/60"
+                    }`}
                 >
                   <div className="relative">
                     <Avatar className="size-11 bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
@@ -652,11 +656,10 @@ export function AdminResponseChat() {
                   </div>
 
                   <span
-                    className={`max-w-[60px] truncate text-[11px] ${
-                      selectedConversation === conv.conversationId
-                        ? "font-semibold text-orange-600 dark:text-orange-400"
-                        : "text-zinc-600 dark:text-zinc-400"
-                    }`}
+                    className={`max-w-[60px] truncate text-[11px] ${selectedConversation === conv.conversationId
+                      ? "font-semibold text-zinc-900 dark:text-zinc-100"
+                      : "text-zinc-600 dark:text-zinc-400"
+                      }`}
                   >
                     {user.fullName.split(" ")[0]}
                   </span>
@@ -713,7 +716,7 @@ export function AdminResponseChat() {
             >
               {loadingMessages ? (
                 <div className="flex items-center justify-center h-full">
-                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-900 dark:border-zinc-100 border-t-transparent" />
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex h-full items-center justify-center">
@@ -727,11 +730,11 @@ export function AdminResponseChat() {
                     const isMe = message.sender === "me";
                     const initials = message.senderName
                       ? message.senderName
-                          .split(" ")
-                          .map((w) => w[0])
-                          .slice(-2)
-                          .join("")
-                          .toUpperCase()
+                        .split(" ")
+                        .map((w) => w[0])
+                        .slice(-2)
+                        .join("")
+                        .toUpperCase()
                       : "?";
 
                     const allMedia: MediaItem[] = [
@@ -771,7 +774,7 @@ export function AdminResponseChat() {
                                 className={[
                                   "rounded-2xl px-4 py-2.5 text-sm leading-6",
                                   isMe
-                                    ? "rounded-br-md bg-orange-500 text-white"
+                                    ? "rounded-br-md bg-zinc-800 text-zinc-100 dark:bg-zinc-700"
                                     : "rounded-bl-md border border-zinc-200 bg-zinc-100 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
                                 ].join(" ")}
                               >
@@ -784,7 +787,7 @@ export function AdminResponseChat() {
                                 className={[
                                   "overflow-hidden rounded-2xl p-1",
                                   isMe
-                                    ? "rounded-br-md bg-orange-500"
+                                    ? "rounded-br-md bg-zinc-800 dark:bg-zinc-700"
                                     : "rounded-bl-md border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800",
                                 ].join(" ")}
                               >
@@ -961,15 +964,16 @@ export function AdminResponseChat() {
               )}
 
               {/* Input row */}
+              {/* Input row */}
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowEmoji(!showEmoji)}
-                  className="flex size-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-orange-500 dark:hover:bg-zinc-700"
+                  className="flex size-10 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-700"
                 >
                   <Smile className="size-5" />
                 </button>
 
-                <label className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-orange-500 dark:hover:bg-zinc-700">
+                <label className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-700">
                   <Paperclip className="size-5" />
                   <input
                     type="file"
@@ -980,9 +984,7 @@ export function AdminResponseChat() {
                       if (e.target.files) {
                         const files = Array.from(e.target.files);
                         files.forEach((file) => {
-                          const type = file.type.startsWith("image/")
-                            ? "image"
-                            : "video";
+                          const type = file.type.startsWith("image/") ? "image" : "video";
                           const dataTransfer = new DataTransfer();
                           dataTransfer.items.add(file);
                           handleAddFiles(dataTransfer.files, type);
@@ -1011,11 +1013,10 @@ export function AdminResponseChat() {
                 <button
                   onClick={handleSend}
                   disabled={!canSend || uploadingImages}
-                  className={`flex size-10 items-center justify-center rounded-full transition-colors ${
-                    canSend && !uploadingImages
-                      ? "bg-rose-600 text-white hover:bg-rose-700"
-                      : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
-                  }`}
+                  className={`flex size-10 items-center justify-center rounded-full transition-colors ${canSend && !uploadingImages
+                    ? "bg-rose-600 text-white hover:bg-rose-700"
+                    : "cursor-not-allowed bg-zinc-200 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-600"
+                    }`}
                 >
                   <SendHorizonal className="size-5" />
                 </button>

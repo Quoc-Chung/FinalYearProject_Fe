@@ -24,13 +24,51 @@ export function SigninForm() {
 
   const stateMessage = location.state?.message as string | undefined;
 
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
+
+  const validateEmail = (value: string) => {
+    if (!value) {
+      setEmailError("Email không được để trống");
+    } else if (!/^\S+@\S+\.\S+$/.test(value)) {
+      setEmailError("Email không hợp lệ");
+    } else {
+      setEmailError("");
+    }
+  };
+
+  const validatePassword = (value: string) => {
+    if (!value) {
+      setPasswordError("Mật khẩu không được để trống");
+    } else if (value.length < 8) {
+      setPasswordError("Mật khẩu phải có ít nhất 8 ký tự");
+    } else if (!/[A-Z]/.test(value)) {
+      setPasswordError("Mật khẩu phải có ít nhất 1 chữ hoa");
+    } else if (!/[a-z]/.test(value)) {
+      setPasswordError("Mật khẩu phải có ít nhất 1 chữ thường");
+    } else if (!/[0-9]/.test(value)) {
+      setPasswordError("Mật khẩu phải có ít nhất 1 chữ số");
+    } else if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value)) {
+      setPasswordError("Mật khẩu phải có ít nhất 1 ký tự đặc biệt");
+    } else {
+      setPasswordError("");
+    }
+  };
+
   const canSubmit = useMemo(() => {
     return (
       /^\S+@\S+\.\S+$/.test(email) &&
-      password.length >= 6 &&
+      !emailError &&
+      password.length >= 8 &&
+      /[A-Z]/.test(password) &&
+      /[a-z]/.test(password) &&
+      /[0-9]/.test(password) &&
+      /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password) &&
       !isLoading
     );
-  }, [email, password, isLoading]);
+  }, [email, emailError, password, isLoading]);
+
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -59,6 +97,21 @@ export function SigninForm() {
       }
     } catch (err) {
       const errorMessage = err as string;
+
+      try {
+        const parsed = JSON.parse(errorMessage);
+        if (parsed?.errors) {
+          const firstError = Object.values(parsed.errors)[0] as string;
+          toast.error(firstError, { position: "top-right" });
+          return;
+        }
+        if (parsed?.message) {
+          toast.error(parsed.message, { position: "top-right" });
+          return;
+        }
+      } catch {
+      }
+
       const normalizedMessage = errorMessage.toLowerCase();
       if (
         normalizedMessage.includes("incorrect") ||
@@ -80,7 +133,7 @@ export function SigninForm() {
         Đăng nhập tài khoản
       </h1>
       <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-        Sử dụng email và mật khẩu để vào hệ thống TechCycle.
+        Sử dụng email và mật khẩu để vào Website TechCycle.
       </p>
 
       {stateMessage && (
@@ -157,11 +210,21 @@ export function SigninForm() {
             <Input
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (emailError) validateEmail(event.target.value);
+              }}
+              onBlur={(event) => validateEmail(event.target.value)}
               placeholder="Nhập email của bạn..."
-              className="h-11 border-zinc-300 bg-white pl-9 text-zinc-900 placeholder:text-zinc-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-400"
+              className={`h-11 pl-9 text-zinc-900 placeholder:text-zinc-500 dark:text-zinc-100 dark:placeholder:text-zinc-400 ${emailError
+                ? "border-red-400 bg-red-50 dark:border-red-500/60 dark:bg-red-500/10"
+                : "border-zinc-300 bg-white dark:border-zinc-600 dark:bg-zinc-800"
+                }`}
             />
           </div>
+          {emailError && (
+            <p className="text-xs text-red-500 dark:text-red-400">{emailError}</p>
+          )}
         </label>
 
         <label className="block space-y-1.5">
@@ -171,22 +234,30 @@ export function SigninForm() {
             <Input
               type={showPassword ? "text" : "password"}
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (passwordError) validatePassword(event.target.value);
+              }}
+              onBlur={(event) => validatePassword(event.target.value)}
               placeholder="Nhập mật khẩu"
-              className="h-11 border-zinc-300 bg-white pr-10 pl-9 text-zinc-900 placeholder:text-zinc-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-400"
+              className={`h-11 pr-10 pl-9 text-zinc-900 placeholder:text-zinc-500 dark:text-zinc-100 dark:placeholder:text-zinc-400 ${passwordError
+                  ? "border-red-400 bg-red-50 dark:border-red-500/60 dark:bg-red-500/10"
+                  : "border-zinc-300 bg-white dark:border-zinc-600 dark:bg-zinc-800"
+                }`}
             />
             <button
               type="button"
               className="absolute top-1/2 right-3 -translate-y-1/2 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
               onClick={() => setShowPassword((prev) => !prev)}
             >
-              {showPassword ? (
-                <EyeOff className="size-4" />
-              ) : (
-                <Eye className="size-4" />
-              )}
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
+          {passwordError && (
+            <p className="text-xs text-red-500 dark:text-red-400">{passwordError}</p>
+          )}
+
+        
         </label>
 
         <div className="flex items-center justify-end text-xs">

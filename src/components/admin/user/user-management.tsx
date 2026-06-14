@@ -35,6 +35,7 @@ import {
   type UpdateUserStatusRequest,
 } from "@/api/user/userAPI";
 import type { User } from "@/types/auth";
+import { StatusBadge } from "../common/status-badge";
 
 interface BanDialogProps {
   open: boolean;
@@ -373,12 +374,7 @@ const UserManagement = () => {
       {
         accessorKey: "status",
         header: "Trạng thái",
-        cell: ({ row }) => (
-          <div className="flex items-center gap-3">
-            {getStatusBadge(row.original.status)}
-            {getRoleBadge(row.original.roleNames)}
-          </div>
-        ),
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
       },
       {
         accessorKey: "isActive",

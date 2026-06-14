@@ -6,8 +6,6 @@ import {
   useReactTable,
   type HeaderGroup,
   type Header,
-  type Row,
-  type Cell,
 } from "@tanstack/react-table";
 import {
   Table,
@@ -42,6 +40,7 @@ interface TableAdminProps<TData> {
   columns: ColumnDef<TData, any>[];
   data: TData[];
   loading?: boolean;
+  minRows?: number;
   pagination?: {
     currentPage: number;
     totalPages: number;
@@ -59,6 +58,7 @@ export function TableAdmin<TData>({
   columns,
   data,
   loading = false,
+  minRows = 5,
   pagination,
   actions,
   emptyMessage = "Không có dữ liệu",
@@ -71,10 +71,15 @@ export function TableAdmin<TData>({
   });
 
   const pageSizes = [10, 25, 50, 100];
+  const rowModel = table.getRowModel().rows;
+
+  const emptyRowCount =
+    !loading && rowModel.length > 0 && rowModel.length < minRows
+      ? minRows - rowModel.length
+      : 0;
 
   return (
     <div className={cn("space-y-4", className)}>
-      {/* Table */}
       <div className="rounded-xl bg-white overflow-hidden dark:bg-zinc-900/50">
         <Table>
           <TableHeader>
@@ -106,35 +111,31 @@ export function TableAdmin<TData>({
           </TableHeader>
           <TableBody>
             {loading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i} className="">
+              Array.from({ length: minRows }).map((_, i) => (
+                <TableRow key={i}>
                   {table.getVisibleLeafColumns().map((col, j) => {
                     const accessorKey = String((col.columnDef as any).accessorKey ?? "");
-                    const header = String(col.columnDef.header ?? "");
 
-                    // Render skeleton based on accessorKey or header
-                    if (accessorKey === "postId" || accessorKey === "userId" || accessorKey === "categoryId" || accessorKey === "brandId") {
+                    if (["postId", "userId", "categoryId", "brandId"].includes(accessorKey)) {
                       return (
-                        <TableCell key={j} className="px-4 py-3">
+                        <TableCell key={j} className="px-4 py-2">
                           <Skeleton className="h-4 w-8 rounded" />
                         </TableCell>
                       );
                     }
-
-                    if (accessorKey === "email" || accessorKey === "fullName" || accessorKey === "name" || accessorKey === "title") {
+                    if (["email", "fullName", "name", "title"].includes(accessorKey)) {
                       return (
-                        <TableCell key={j} className="px-4 py-3">
+                        <TableCell key={j} className="px-4 py-2">
                           <div className="flex items-center gap-3">
-                            <Skeleton className="h-10 w-10 rounded-full shrink-0" />
+                            <Skeleton className="h-8 w-8 rounded-full shrink-0" />
                             <Skeleton className="h-4 w-32 rounded" />
                           </div>
                         </TableCell>
                       );
                     }
-
                     if (accessorKey === "author") {
                       return (
-                        <TableCell key={j} className="px-4 py-3">
+                        <TableCell key={j} className="px-4 py-2">
                           <div className="flex items-center gap-2">
                             <Skeleton className="h-7 w-7 rounded-full shrink-0" />
                             <Skeleton className="h-4 w-24 rounded" />
@@ -142,107 +143,128 @@ export function TableAdmin<TData>({
                         </TableCell>
                       );
                     }
-
                     if (accessorKey === "price") {
                       return (
-                        <TableCell key={j} className="px-4 py-3">
+                        <TableCell key={j} className="px-4 py-2">
                           <Skeleton className="h-4 w-20 rounded" />
                         </TableCell>
                       );
                     }
-
                     if (accessorKey === "status") {
                       return (
-                        <TableCell key={j} className="px-4 py-3">
+                        <TableCell key={j} className="px-4 py-2">
                           <Skeleton className="h-6 w-24 rounded-full" />
                         </TableCell>
                       );
                     }
-
                     if (accessorKey === "createdAt") {
                       return (
-                        <TableCell key={j} className="px-4 py-3">
+                        <TableCell key={j} className="px-4 py-2">
                           <Skeleton className="h-4 w-28 rounded" />
                         </TableCell>
                       );
                     }
-
-                    if (accessorKey === "parentName" || accessorKey === "categoryName") {
+                    if (["parentName", "categoryName"].includes(accessorKey)) {
                       return (
-                        <TableCell key={j} className="px-4 py-3">
+                        <TableCell key={j} className="px-4 py-2">
                           <Skeleton className="h-4 w-24 rounded" />
                         </TableCell>
                       );
                     }
-
-                    // Default skeleton
                     return (
-                      <TableCell key={j} className="px-4 py-3">
+                      <TableCell key={j} className="px-4 py-2">
                         <Skeleton className="h-4 w-full rounded" />
                       </TableCell>
                     );
                   })}
                   {actions && actions.length > 0 && (
-                    <TableCell className="px-3 py-3 text-center">
-                      <Skeleton className="h-8 w-8 rounded ml-auto mr-auto" />
+                    <TableCell className="px-3 py-2 text-center">
+                      <Skeleton className="h-8 w-8 rounded mx-auto" />
                     </TableCell>
                   )}
                 </TableRow>
               ))
-            ) : table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className="hover:bg-zinc-50 transition-colors dark:hover:bg-zinc-800/30"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
-                  {actions && actions.length > 0 && (
-                    <TableCell className="px-3 py-3 text-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800"
+            ) : rowModel.length ? (
+              <>
+                {rowModel.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    className="hover:bg-zinc-50 transition-colors dark:hover:bg-zinc-800/30"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        className="px-4 py-2 text-sm text-zinc-700 dark:text-zinc-300"
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                    {actions && actions.length > 0 && (
+                      <TableCell className="px-3 py-2 text-center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800"
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Mở menu</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-44 border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
                           >
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Mở menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="w-44 border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
-                        >
-                          {actions.map((action, index) => (
-                            <React.Fragment key={index}>
-                              {index > 0 && <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-800" />}
-                              <DropdownMenuItem
-                                onClick={() => action.onClick(row.original)}
-                                className={cn(
-                                  "cursor-pointer text-zinc-700 focus:text-zinc-900 focus:bg-zinc-100 dark:text-zinc-300 dark:focus:text-zinc-100 dark:focus:bg-zinc-800",
-                                  action.variant === "destructive" &&
-                                    "text-red-600 focus:text-red-500 focus:bg-red-50 dark:text-red-400 dark:focus:text-red-300 dark:focus:bg-red-500/10"
+                            {actions.map((action, index) => (
+                              <React.Fragment key={index}>
+                                {index > 0 && (
+                                  <DropdownMenuSeparator className="bg-zinc-200 dark:bg-zinc-800" />
                                 )}
-                              >
-                                {action.icon && (
-                                  <span className="mr-2">{action.icon}</span>
-                                )}
-                                {action.label}
-                              </DropdownMenuItem>
-                            </React.Fragment>
-                          ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))
+                                <DropdownMenuItem
+                                  onClick={() => action.onClick(row.original)}
+                                  className={cn(
+                                    "cursor-pointer text-zinc-700 focus:text-zinc-900 focus:bg-zinc-100 dark:text-zinc-300 dark:focus:text-zinc-100 dark:focus:bg-zinc-800",
+                                    action.variant === "destructive" &&
+                                      "text-red-600 focus:text-red-500 focus:bg-red-50 dark:text-red-400 dark:focus:text-red-300 dark:focus:bg-red-500/10"
+                                  )}
+                                >
+                                  {action.icon && <span className="mr-2">{action.icon}</span>}
+                                  {action.label}
+                                </DropdownMenuItem>
+                              </React.Fragment>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    )}
+                  </TableRow>
+                ))}
+
+                {/* Empty padding rows */}
+                {Array.from({ length: emptyRowCount }).map((_, i) => (
+                  <TableRow
+                    key={`empty-${i}`}
+                    className="pointer-events-none select-none hover:bg-transparent dark:hover:bg-transparent"
+                    style={{ borderBottom: "none" }}
+                  >
+                    {table.getVisibleLeafColumns().map((_, j) => (
+                      <TableCell
+                        key={j}
+                        className="px-4 py-2"
+                        style={{ borderBottom: "none" }}
+                      >
+                        <span className="invisible">-</span>
+                      </TableCell>
+                    ))}
+                    {actions && actions.length > 0 && (
+                      <TableCell className="px-3 py-2" style={{ borderBottom: "none" }} />
+                    )}
+                  </TableRow>
+                ))}
+              </>
             ) : (
-              <TableRow className="">
+              <TableRow>
                 <TableCell
                   colSpan={columns.length + (actions ? 1 : 0)}
                   className="h-32 text-center text-zinc-500"
@@ -262,20 +284,14 @@ export function TableAdmin<TData>({
             <span>Hiển thị</span>
             <select
               value={pagination.pageSize}
-              onChange={(e) =>
-                pagination.onPageSizeChange?.(Number(e.target.value))
-              }
+              onChange={(e) => pagination.onPageSizeChange?.(Number(e.target.value))}
               className="h-8 rounded-md bg-white px-2 text-zinc-700 focus:border-emerald-500 focus:outline-none dark:bg-zinc-900 dark:text-zinc-300"
             >
               {pageSizes.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
+                <option key={size} value={size}>{size}</option>
               ))}
             </select>
-            <span>
-              / {pagination.totalRecords} bản ghi
-            </span>
+            <span>/ {pagination.totalRecords} bản ghi</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -292,10 +308,7 @@ export function TableAdmin<TData>({
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              {generatePageNumbers(
-                pagination.currentPage,
-                pagination.totalPages
-              ).map((page, index) =>
+              {generatePageNumbers(pagination.currentPage, pagination.totalPages).map((page, index) =>
                 page === "..." ? (
                   <span
                     key={`ellipsis-${index}`}
@@ -312,7 +325,7 @@ export function TableAdmin<TData>({
                     className={cn(
                       "h-8 w-8 p-0 text-xs",
                       pagination.currentPage === page
-                        ?                       "bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
+                        ? "bg-black hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black"
                         : "bg-white text-zinc-700 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                     )}
                   >
@@ -337,22 +350,10 @@ export function TableAdmin<TData>({
   );
 }
 
-function generatePageNumbers(
-  current: number,
-  total: number
-): (number | "...")[] {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-
-  if (current <= 3) {
-    return [1, 2, 3, 4, 5, "...", total];
-  }
-
-  if (current >= total - 2) {
-    return [1, "...", total - 4, total - 3, total - 2, total - 1, total];
-  }
-
+function generatePageNumbers(current: number, total: number): (number | "...")[] {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  if (current <= 3) return [1, 2, 3, "...", total];
+  if (current >= total - 2) return [1, "...", total - 2, total - 1, total];
   return [1, "...", current - 1, current, current + 1, "...", total];
 }
 

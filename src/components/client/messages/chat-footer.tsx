@@ -129,7 +129,7 @@ export function ChatFooter({
             ))}
           </div>
           <span className="text-[11px] text-zinc-600 dark:text-zinc-500">
-            {typingUsers?.length ? `${typingUsers[0]} đang nhập...` : "Đang nhập..."}
+            {typingUsers?.length ? ` Đang nhập...` : "Đang nhập..."}
           </span>
         </div>
       )}

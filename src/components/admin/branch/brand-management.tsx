@@ -36,8 +36,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import TableAdmin from "../common/table-admin";
 import brandAPI, { type Brand, type BrandFormData } from "@/api/branch/brandAPI";
 import categoryAPI, { type Category } from "@/api/category/categoryAPI";
+import { StatusBadge } from "../common/status-badge";
 
-// ============== INTERFACES ==============
 interface ActionItem {
   label: string;
   onClick: (row: Brand) => void;
@@ -316,7 +316,7 @@ const BrandDialog = ({
                 ) : (
                   "Lưu thay đổi"
                 )
-              }
+                }
               </Button>
             )}
           </DialogFooter>
@@ -395,7 +395,7 @@ const BrandManagement = () => {
   const [confirmDialogConfig, setConfirmDialogConfig] = useState({
     title: "",
     description: "",
-    onConfirm: () => {},
+    onConfirm: () => { },
   });
 
   // Fetch categories (for dropdown)
@@ -410,25 +410,29 @@ const BrandManagement = () => {
     }
   }, []);
 
-  // Fetch brands
-  const fetchBrands = useCallback(async () => {
-    setLoading(true);
-    try {
-      const response = await brandAPI.getAll(page, pageSize);
-      if (response.status.code === "200") {
-        setData(response.data);
-        if (response.page) {
-          setTotalPages(response.page.total_pages);
-          setTotalRecords(response.page.total_elements);
-        }
+const fetchBrands = useCallback(async () => {
+  setLoading(true);
+  try {
+    const response = await brandAPI.getAll(page, pageSize, searchText); 
+    if (response.status.code === "200") {
+      setData(response.data);
+      if (response.page) {
+        setTotalPages(response.page.total_pages);
+        setTotalRecords(response.page.total_elements);
       }
-    } catch (error) {
-      console.error("Lỗi khi tải thương hiệu:", error);
-      toast.error("Không thể tải danh sách thương hiệu");
-    } finally {
-      setLoading(false);
     }
-  }, [page, pageSize]);
+  } catch (error) {
+    console.error("Lỗi khi tải thương hiệu:", error);
+    toast.error("Không thể tải danh sách thương hiệu");
+  } finally {
+    setLoading(false);
+  }
+}, [page, pageSize, searchText]); 
+
+
+
+
+
 
   useEffect(() => {
     fetchBrands();
@@ -557,21 +561,7 @@ const BrandManagement = () => {
         accessorKey: "isActive",
         header: "Trạng thái",
         cell: ({ row }) => (
-          <Badge
-            variant={row.original.isActive ? "default" : "destructive"}
-            className={
-              row.original.isActive
-                ? "bg-black text-white dark:bg-white dark:text-black"
-                : "bg-red-100 text-red-700 border-red-200 dark:bg-red-600/20 dark:text-red-400 dark:border-red-600/30"
-            }
-          >
-            {row.original.isActive ? (
-              <CheckCircle2 className="h-3 w-3 mr-1" />
-            ) : (
-              <XCircle className="h-3 w-3 mr-1" />
-            )}
-            {row.original.isActive ? "Hoạt động" : "Không hoạt động"}
-          </Badge>
+          <StatusBadge status={row.original.isActive ? "IS_ACTIVE" : "IS_INACTIVE"} />
         ),
       },
     ],
@@ -614,8 +604,8 @@ const BrandManagement = () => {
       {/* Filter */}
       <FilterBrand
         searchText={searchText}
-        onSearchChange={setSearchText}
         onAddClick={handleAddClick}
+        onSearchChange={(v) => { setSearchText(v); setPage(1); }}
       />
 
       {/* Table with Pagination */}

@@ -352,7 +352,7 @@ useLayoutEffect(() => {
           )
         })}
 
-        {typingUsers.length > 0 && (
+       {(typingUsers ?? []).length > 0 && (
           <div className="flex items-center gap-2">
             <Avatar className="size-7">
               <AvatarFallback className="bg-zinc-200 text-[10px] text-zinc-600 dark:bg-zinc-700 dark:text-zinc-200">...</AvatarFallback>

@@ -43,15 +43,16 @@ export interface BrandFormData {
 }
 
 const brandAPI = {
-  getAll: async (page?: number, size?: number): Promise<BrandApiResponse> => {
-    const params = new URLSearchParams();
-    if (page !== undefined) params.append("page", String(page));
-    if (size !== undefined) params.append("size", String(size));
-    const queryString = params.toString();
-    const url = queryString ? `/brand/getAllData?${queryString}` : "/brand/getAllData";
-    const response = await axiosInstance.get<BrandApiResponse>(url);
-    return response.data;
-  },
+  getAll: async (page?: number, size?: number, searchText?: string): Promise<BrandApiResponse> => {
+  const params = new URLSearchParams();
+  if (page !== undefined) params.append("page", String(page));
+  if (size !== undefined) params.append("size", String(size));
+  if (searchText) params.append("searchText", searchText);  
+  const queryString = params.toString();
+  const url = queryString ? `/brand/getAllData?${queryString}` : "/brand/getAllData";
+  const response = await axiosInstance.get<BrandApiResponse>(url);
+  return response.data;
+},
   getAllData: async (): Promise<Brand[]> => {
     const response = await axiosInstance.get<{ status: any; data: Brand[] }>("/brand/get-all-brand");
     return response.data.data || [];

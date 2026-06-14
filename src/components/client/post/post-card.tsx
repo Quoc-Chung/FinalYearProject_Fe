@@ -1184,15 +1184,6 @@ export function PostCard({
               </Tooltip>
             </TooltipProvider>
 
-            <Button
-              variant="outline"
-              className={["rounded-full px-4 text-xs", listingButtonClass].join(
-                " ",
-              )}
-              onClick={stopBubbling}
-            >
-              {listingLabel}
-            </Button>
           </div>
         </header>
 

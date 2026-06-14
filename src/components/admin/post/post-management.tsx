@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
-
+import { StatusBadge } from "../common/status-badge";
 import {
   Eye,
   Search,
@@ -63,41 +63,7 @@ const fmtDate = (s?: string | null) => {
   });
 };
 
-const STATUS_MAP: Record<
-  string,
-  { label: string; color: string; icon: React.ReactNode }
-> = {
-  PENDING: {
-    label: "Chờ duyệt",
-    color: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30",
-    icon: <Clock className="h-3 w-3 mr-1" />,
-  },
-  APPROVED: {
-    label: "Đã duyệt",
-    color: "bg-black text-white dark:bg-white dark:text-black",
-    icon: <CheckCircle2 className="h-3 w-3 mr-1" />,
-  },
-  REJECTED: {
-    label: "Từ chối",
-    color: "bg-red-100 text-red-700 border-red-200 dark:bg-red-600/20 dark:text-red-400 dark:border-red-600/30",
-    icon: <XCircle className="h-3 w-3 mr-1" />,
-  },
-};
 
-
-const StatusBadge = ({ status }: { status: string }) => {
-  const cfg = STATUS_MAP[status] ?? {
-    label: status,
-    color: "bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-700 dark:text-zinc-300 dark:border-zinc-600",
-    icon: null,
-  };
-  return (
-    <Badge variant="outline" className={`${cfg.color} flex items-center`}>
-      {cfg.icon}
-      {cfg.label}
-    </Badge>
-  );
-};
 
 
 const MediaGrid = ({ images }: { images: Post["images"] }) => {
@@ -566,6 +532,7 @@ const FilterBar = ({
     { value: "", label: "Tất cả" },
     { value: "PENDING", label: "Chờ duyệt" },
     { value: "APPROVED", label: "Đã duyệt" },
+    { value: "SOLD", label: "Đã bán" },
     { value: "REJECTED", label: "Từ chối" },
   ];
 
@@ -612,7 +579,6 @@ export const PostManagement = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
 
-  // Dialogs
   const [viewPost, setViewPost] = useState<Post | null>(null);
   const [viewOpen, setViewOpen] = useState(false);
 
@@ -632,9 +598,9 @@ export const PostManagement = () => {
         keyword: searchText || undefined,
         page,
         size: pageSize,
+        status: statusFilter || undefined,
       });
       if (response.status.code === "200") {
-        // Handle both nested array [[{...}]] and flat array [{...}]
         let rows: Post[] = [];
         if (Array.isArray(response.data)) {
           const first = response.data[0];
@@ -644,10 +610,9 @@ export const PostManagement = () => {
             rows = response.data;
           }
         }
-        const filtered = statusFilter
-          ? rows.filter((p) => p.status === statusFilter)
-          : rows;
-        setData(filtered);
+
+        setData(rows);
+
         if (response.page) {
           setTotalPages(response.page.total_pages);
           setTotalRecords(response.page.total_elements);
@@ -752,7 +717,7 @@ export const PostManagement = () => {
                 )}
               </div>
               <div className="min-w-0">
-                <p className="truncate max-w-[240px] text-sm font-medium text-zinc-900 dark:text-zinc-200">
+                <p className="truncate max-w-60 text-sm font-medium text-zinc-900 dark:text-zinc-200">
                   {p.title}
                 </p>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -801,7 +766,7 @@ export const PostManagement = () => {
       {
         accessorKey: "status",
         header: "Trạng thái",
-        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+        cell: ({ row }) => <StatusBadge status={row.original.status as any} />,
       },
       {
         accessorKey: "createdAt",
@@ -881,7 +846,7 @@ export const PostManagement = () => {
         emptyMessage="Không có bài đăng nào"
       />
 
-      {/* ---- Dialogs ---- */}
+
 
       {/* 1. View detail */}
       <ViewPostDialog

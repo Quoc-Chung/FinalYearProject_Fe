@@ -113,6 +113,7 @@ export interface SearchPostParams {
   maxPrice?: number;
   page?: number;
   size?: number;
+  status?: string;
 }
 
 export interface PageInfo {
