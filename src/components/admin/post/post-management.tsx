@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm , Controller} from "react-hook-form";
 import {
   Dialog,
   DialogContent,
@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
+
 import {
   Eye,
   Search,
@@ -462,7 +463,7 @@ const RejectDialog = ({
   loading,
 }: RejectDialogProps) => {
   const {
-    register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -479,8 +480,8 @@ const RejectDialog = ({
       <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
           <DialogTitle className="text-zinc-900 dark:text-zinc-100">
-          Từ chối bài đăng
-        </DialogTitle>
+            Từ chối bài đăng
+          </DialogTitle>
         </DialogHeader>
 
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -494,18 +495,27 @@ const RejectDialog = ({
             <Label className="text-sm text-zinc-600 dark:text-zinc-400">
               Lý do từ chối <span className="text-red-500 dark:text-red-400">*</span>
             </Label>
-            <Textarea
-              {...register("reason", {
+
+            <Controller
+              name="reason"
+              control={control}
+              rules={{
                 required: "Vui lòng nhập lý do từ chối",
                 minLength: {
                   value: 10,
                   message: "Lý do phải có ít nhất 10 ký tự",
                 },
-              })}
-              rows={4}
-              placeholder="Ví dụ: Bài đăng vi phạm quy định, thiếu hình ảnh rõ ràng..."
-              className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 focus:border-red-500/60 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
+              }}
+              render={({ field }) => (
+                <Textarea
+                  {...field}
+                  rows={4}
+                  placeholder="Ví dụ: Bài đăng vi phạm quy định, thiếu hình ảnh rõ ràng..."
+                  className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 focus:border-red-500/60 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
+                />
+              )}
             />
+
             {errors.reason && (
               <p className="text-xs text-red-500 dark:text-red-400">{errors.reason.message}</p>
             )}
@@ -540,7 +550,6 @@ const RejectDialog = ({
     </Dialog>
   );
 };
-
 
 const FilterBar = ({
   searchText,

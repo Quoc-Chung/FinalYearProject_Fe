@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import {
   Dialog,
   DialogContent,
@@ -425,7 +425,7 @@ const RejectDialog = ({
   loading,
 }: RejectDialogProps) => {
   const {
-    register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -433,7 +433,7 @@ const RejectDialog = ({
 
   useEffect(() => {
     if (open) reset({ reason: "" });
-  }, [open]);
+  }, [open, reset]);
 
   const onSubmit = ({ reason }: { reason: string }) => onConfirm(reason);
 
@@ -442,9 +442,9 @@ const RejectDialog = ({
       <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
         <DialogHeader>
           <DialogTitle className="text-zinc-900 dark:text-zinc-100">
-          Từ chối bài đăng
-        </DialogTitle>
-        </DialogHeader>2
+            Từ chối bài đăng
+          </DialogTitle>
+        </DialogHeader>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Bạn sắp từ chối bài đăng{" "}
           <span className="font-medium text-zinc-800 dark:text-zinc-200">"{post?.title}"</span>.
@@ -456,17 +456,24 @@ const RejectDialog = ({
             <Label className="text-sm text-zinc-600 dark:text-zinc-400">
               Lý do từ chối <span className="text-red-500 dark:text-red-400">*</span>
             </Label>
-            <Textarea
-              {...register("reason", {
+            <Controller
+              name="reason"
+              control={control}
+              rules={{
                 required: "Vui lòng nhập lý do từ chối",
                 minLength: {
                   value: 5,
                   message: "Lý do phải có ít nhất 5 ký tự",
                 },
-              })}
-              rows={4}
-              placeholder="Ví dụ: Bài đăng vi phạm quy định, thiếu hình ảnh rõ ràng..."
-              className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 focus:border-red-500/60 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
+              }}
+              render={({ field }) => (
+                <Textarea
+                  {...field}
+                  rows={4}
+                  placeholder="Ví dụ: Bài đăng vi phạm quy định, thiếu hình ảnh rõ ràng..."
+                  className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 focus:border-red-500/60 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
+                />
+              )}
             />
             {errors.reason && (
               <p className="text-xs text-red-500 dark:text-red-400">{errors.reason.message}</p>
@@ -502,7 +509,6 @@ const RejectDialog = ({
     </Dialog>
   );
 };
-
 
 export const PendingPostManagement = () => {
   const [data, setData] = useState<Post[]>([]);
