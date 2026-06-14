@@ -329,7 +329,7 @@ export function AdminDashboard() {
             </div>
             <div className="flex gap-3 text-xs">
               <span className="flex items-center gap-1">
-                <span className="inline-block h-2 w-4 rounded bg-black dark:bg-white"></span>
+                <span className="inline-block h-2 w-4 rounded bg-emerald-500"></span>
                 <span className="text-zinc-600 dark:text-zinc-400">Bài viết</span>
               </span>
               <span className="flex items-center gap-1">

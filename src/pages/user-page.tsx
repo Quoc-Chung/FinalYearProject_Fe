@@ -456,7 +456,7 @@ export function UserPage() {
             <Button
               onClick={handleSubmitReview}
               disabled={isSubmittingReview || !hasTransaction}
-              className="gap-1.5"
+              className="bg-rose-600 hover:bg-rose-700 text-white gap-1.5"
             >
               {isSubmittingReview ? "Đang gửi..." : "Gửi đánh giá"}
             </Button>

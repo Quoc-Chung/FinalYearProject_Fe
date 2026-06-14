@@ -1,4 +1,4 @@
-import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin, Flag, ThumbsUp } from "lucide-react"
+import { ArrowLeft, Image as ImageIcon, Play, Smartphone, MapPin, Flag, ThumbsUp, Star, X } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useState, useEffect, type MouseEvent } from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -27,6 +27,13 @@ import {
 } from "@/api/reaction/reactionAPI"
 import { reviewUser, getMyReviews, type ReviewResponse } from "@/api/user-review/userReviewAPI"
 import { createReport, REPORT_REASONS, type ReportReason } from "@/api/report/reportAPI"
+import {
+  createPostReview,
+  getPostReviews,
+  getPostReviewStats,
+  type PostReviewResponse,
+  type PostReviewStats,
+} from "@/api/post-review/postReviewAPI"
 import { toast } from "sonner"
 import { useAppSelector } from "@/store/index"
 
@@ -75,8 +82,20 @@ export function PostDetailContent({
   const [showReactionPanel, setShowReactionPanel] = useState(false)
 
   // Review state
-  const [reviews, setReviews] = useState<ReviewResponse[]>([])
+  const [reviews, setReviews] = useState<PostReviewResponse[]>([])
   const [reviewsLoading, setReviewsLoading] = useState(false)
+  const [reviewDialogOpen, setReviewDialogOpen] = useState(false)
+  const [reviewTab, setReviewTab] = useState<"write" | "view">("write")
+  const [selectedRating, setSelectedRating] = useState(0)
+  const [reviewComment, setReviewComment] = useState("")
+  const [reviewSubmitting, setReviewSubmitting] = useState(false)
+  const [reviewStats, setReviewStats] = useState<PostReviewStats | null>(null)
+
+  // Report state
+  const [isReportDialogOpen, setIsReportDialogOpen] = useState(false)
+  const [selectedReportReason, setSelectedReportReason] = useState<ReportReason>("SPAM")
+  const [reportDescription, setReportDescription] = useState("")
+  const [reportSubmitting, setReportSubmitting] = useState(false)
 
   // Initialize reaction from post prop (API provides currentUserReaction)
   useEffect(() => {
@@ -89,12 +108,36 @@ export function PostDetailContent({
   const fetchReviews = async () => {
     setReviewsLoading(true)
     try {
-      const res = await getMyReviews(1, 20)
-      setReviews(res.data)
+      const [reviewsRes, statsRes] = await Promise.all([
+        getPostReviews(post.id, 1, 20),
+        getPostReviewStats(post.id).catch(() => null),
+      ])
+      setReviews(reviewsRes.data)
+      setReviewStats(statsRes)
     } catch (err) {
       console.error("[PostDetail] Failed to fetch reviews:", err)
     } finally {
       setReviewsLoading(false)
+    }
+  }
+
+  const handleSubmitReport = async () => {
+    if (!isAuthenticated) {
+      navigate("/sign-in")
+      return
+    }
+
+    setReportSubmitting(true)
+    try {
+      await createReport(post.id, selectedReportReason, reportDescription.trim() || undefined)
+      toast.success("Đã gửi báo cáo. Quản trị viên sẽ xem xét sớm nhất có thể.")
+      setIsReportDialogOpen(false)
+      setReportDescription("")
+      setSelectedReportReason("SPAM")
+    } catch (error: any) {
+      toast.error(error?.message || "Gửi báo cáo thất bại")
+    } finally {
+      setReportSubmitting(false)
     }
   }
 
@@ -364,8 +407,52 @@ export function PostDetailContent({
       </article>
 
       <div id="comments-section">
-        <PostComments postId={postId} focusCommentInput={focusCommentInput} reactionReport={reactionReport} userReaction={userReaction} />
+        <PostComments postId={postId} focusCommentInput={focusCommentInput} reactionReport={reactionReport} userReaction={userReaction} onReportPost={() => setIsReportDialogOpen(true)} />
       </div>
+
+      {/* Report Dialog */}
+      <Dialog open={isReportDialogOpen} onOpenChange={setIsReportDialogOpen}>
+        <DialogContent showCloseButton={false} className="sm:max-w-lg gap-0 overflow-hidden border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-0 text-zinc-900 dark:text-zinc-100" onClick={(e) => e.stopPropagation()}>
+          <div className="border-b border-zinc-200 dark:border-zinc-800 p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/20">
+                <Flag className="size-5 text-rose-600 dark:text-rose-400" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Báo cáo bài viết</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">Chỉ báo cáo khi bài viết có dấu hiệu vi phạm</p>
+              </div>
+              <button type="button" onClick={() => setIsReportDialogOpen(false)} className="ml-auto rounded-lg p-2 text-zinc-600 dark:text-zinc-400 transition hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="Đóng">
+                <X className="size-4" />
+              </button>
+            </div>
+          </div>
+          <div className="space-y-3 p-4">
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Chọn lý do báo cáo</p>
+              <div className="grid gap-2">
+                {REPORT_REASONS.map((reason) => (
+                  <button key={reason.value} type="button" onClick={() => setSelectedReportReason(reason.value)} className={["rounded-xl border px-3 py-2 text-left text-sm transition", selectedReportReason === reason.value ? "border-red-300 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300" : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800"].join(" ")}>
+                    {reason.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">Mô tả thêm</p>
+              <Textarea placeholder="Mô tả ngắn gọn lý do bạn cho rằng bài viết này vi phạm..." className="min-h-28 resize-none border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500" value={reportDescription} onChange={(e) => setReportDescription(e.target.value)} maxLength={1000} />
+              <p className="mt-1 text-right text-[11px] text-zinc-600 dark:text-zinc-500">{reportDescription.length}/1000</p>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+              Mỗi người chỉ có thể báo cáo một lần cho mỗi bài viết. Khi đủ 3 báo cáo từ 3 người khác nhau, bài viết sẽ bị ẩn tạm thời để chờ admin xử lý.
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800 p-4">
+            <Button variant="outline" className="border border-zinc-200 dark:border-zinc-700" onClick={() => setIsReportDialogOpen(false)}>Huỷ</Button>
+            <Button className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 dark:bg-red-500 dark:hover:bg-red-600" onClick={handleSubmitReport} disabled={reportSubmitting}>{reportSubmitting ? "Đang gửi..." : "Gửi báo cáo"}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }

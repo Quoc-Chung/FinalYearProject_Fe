@@ -1441,8 +1441,6 @@ export function PostCard({
             </div>
           </DialogContent>
         </Dialog>
-
-        {/* ── Review Dialog ─────────────────────────────────────────────── */}
         <Dialog
           open={isReviewDialogOpen}
           onOpenChange={(open) => {

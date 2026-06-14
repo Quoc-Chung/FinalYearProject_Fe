@@ -130,18 +130,18 @@ function ResolveReportDialog({
         </DialogHeader>
 
         <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          {/* Bài viết bị báo cáo */}
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
+              Bài viết bị báo cáo
+            </p>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                  Bài viết bị báo cáo
-                </p>
-                <h3 className="mt-1 text-base font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2">
+                <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2">
                   {report.postTitle}
                 </h3>
-                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Mã bài viết: #{report.postId}</p>
+                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Mã bài viết: #{report.postId}</p>
               </div>
-
               <Badge className={`flex items-center gap-1.5 border shrink-0 ${statusMeta.className}`}>
                 {statusMeta.icon}
                 {statusMeta.label}
@@ -149,55 +149,47 @@ function ResolveReportDialog({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                  Lý do báo cáo
-                </p>
-                <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                  {mapReasonLabel(report.reason)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                  Mô tả chi tiết
-                </p>
-                <Textarea
-                  value={report.description?.trim() || "Người dùng không để lại mô tả chi tiết."}
-                  readOnly
-                  className="mt-1 h-24 resize-none border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
-                />
-              </div>
+          {/* Lý do báo cáo */}
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
+              Lý do báo cáo
+            </p>
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
+              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                {mapReasonLabel(report.reason)}
+              </p>
             </div>
+          </div>
 
-            <div className="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                  Người báo cáo
+          {/* Mô tả chi tiết */}
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
+              Mô tả chi tiết
+            </p>
+            <Textarea
+              value={report.description?.trim() || "Người dùng không để lại mô tả chi tiết."}
+              readOnly
+              className="resize-none border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900"
+            />
+          </div>
+
+          {/* Người báo cáo */}
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
+              Người báo cáo
+            </p>
+            <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
+              <Avatar className="h-10 w-10 border border-zinc-200 dark:border-zinc-700 shrink-0">
+                <AvatarImage src={report.reporter.avatarUrl ?? undefined} alt={report.reporter.fullName} />
+                <AvatarFallback>{getInitials(report.reporter.fullName)}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                  {report.reporter.fullName}
                 </p>
-                <div className="mt-2 flex items-center gap-3">
-                  <Avatar className="h-10 w-10 border border-zinc-200 dark:border-zinc-700 shrink-0">
-                    <AvatarImage src={report.reporter.avatarUrl ?? undefined} alt={report.reporter.fullName} />
-                    <AvatarFallback>{getInitials(report.reporter.fullName)}</AvatarFallback>
-                  </Avatar>
-
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
-                      {report.reporter.fullName}
-                    </p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">ID: #{report.reporter.userId}</p>
-                  </div>
-                </div>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">ID: #{report.reporter.userId}</p>
               </div>
-
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                  Thời điểm gửi báo cáo
-                </p>
-                <p className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{formatDate(report.createdAt)}</p>
-              </div>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{formatDate(report.createdAt)}</p>
             </div>
           </div>
         </div>
@@ -215,7 +207,7 @@ function ResolveReportDialog({
                 disabled={resolving}
                 onClick={() => void onResolve(false)}
               >
-                {resolving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                {resolving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Không vi phạm
               </Button>
 

@@ -507,7 +507,7 @@ function PostsListSection({
                           Đã bị từ chối
                         </span>
                       </div>
-                    ) : post.status !== "SOLD" ? (
+                    ) : post.status === "APPROVED" ? (
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Button
                           variant="outline"
@@ -540,8 +540,8 @@ function PostsListSection({
       <Dialog open={soldDialogOpen} onOpenChange={setSoldDialogOpen}>
         <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 max-h-[80vh] overflow-hidden flex flex-col">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
-              <AlertTriangle className="size-5" />
+            <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
+            
               Xác nhận đánh dấu đã bán
             </DialogTitle>
             <DialogDescription className="text-zinc-600 dark:text-zinc-400">
@@ -655,7 +655,7 @@ function PostsListSection({
             <Button
               onClick={handleMarkAsSold}
               disabled={isMarkingSold || !selectedBuyer}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-rose-600 hover:bg-rose-700 text-white"
             >
               {isMarkingSold ? "Đang xử lý..." : "Xác nhận đã bán"}
             </Button>
@@ -976,7 +976,7 @@ function UserPostsListSection({
         <Dialog open={soldDialogOpen} onOpenChange={setSoldDialogOpen}>
           <DialogContent className="max-w-md border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+              <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
                 <AlertTriangle className="size-5" />
                 Xác nhận đánh dấu đã bán
               </DialogTitle>

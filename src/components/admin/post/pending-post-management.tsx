@@ -433,7 +433,7 @@ const RejectDialog = ({
 
   useEffect(() => {
     if (open) reset({ reason: "" });
-  }, [open, reset]);
+  }, [open]);
 
   const onSubmit = ({ reason }: { reason: string }) => onConfirm(reason);
 
@@ -444,7 +444,7 @@ const RejectDialog = ({
           <DialogTitle className="text-zinc-900 dark:text-zinc-100">
           Từ chối bài đăng
         </DialogTitle>
-        </DialogHeader>
+        </DialogHeader>2
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Bạn sắp từ chối bài đăng{" "}
           <span className="font-medium text-zinc-800 dark:text-zinc-200">"{post?.title}"</span>.

@@ -232,9 +232,9 @@ export function MessagesPage() {
             ? (trustRes.data[0] as unknown as { avgRating: number; reviewCount: number; followerCount: number })
             : null;
 
-          const trustScoreText = trustData
+          const trustScoreText = trustData && trustData.avgRating != null
             ? `${trustData.avgRating.toFixed(1)} • ${trustData.reviewCount} đánh giá`
-            : `${seller.trustScore} điểm`;
+            : seller.trustScore ? `${seller.trustScore} điểm` : "Chưa có đánh giá";
 
           const mappedSellerInfo = {
             username: seller.username,
@@ -243,8 +243,8 @@ export function MessagesPage() {
             stats: {
               exchanges: seller.listings.length,
               posts: trustData?.followerCount ?? 0,
-              responseRate: trustData ? `${trustData.avgRating.toFixed(1)}` : "",
-              responseTime: trustData ? `${trustData.reviewCount}` : "",
+              responseRate: trustData?.avgRating != null ? `${trustData.avgRating.toFixed(1)}` : "",
+              responseTime: trustData?.reviewCount != null ? `${trustData.reviewCount}` : "",
               followers: trustData?.followerCount,
               avgRating: trustData?.avgRating,
               reviewCount: trustData?.reviewCount,

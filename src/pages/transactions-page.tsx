@@ -98,7 +98,6 @@ function ReviewDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Star className="size-5 text-amber-500" />
             Đánh giá {partner.fullName}
           </DialogTitle>
         </DialogHeader>
@@ -165,7 +164,7 @@ function ReviewDialog({
           <Button
             onClick={handleSubmit}
             disabled={loading}
-            className="bg-amber-500 hover:bg-amber-600"
+            className="bg-rose-600 hover:bg-rose-700 text-white"
           >
             {loading ? (
               <>
@@ -523,7 +522,7 @@ export default function TransactionsPage() {
                             <Button
                               size="sm"
                               onClick={() => openReviewDialog(tx)}
-                              className="bg-amber-500 hover:bg-amber-600"
+                              className="bg-rose-600 hover:bg-rose-700 text-white"
                             >
                               <Star className="mr-1.5 size-4" />
                               Đánh giá ngay
