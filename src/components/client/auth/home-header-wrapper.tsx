@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { HomeHeader } from "@/components/client/home/home-header";
 import { WelcomeDialog } from "@/components/client/first-register";
-import { loadPreferences } from "@/utils/preferences/userPreferences";
 import { useAppSelector } from "@/store/index";
 
 export function HomeHeaderWrapper() {
@@ -10,13 +9,12 @@ export function HomeHeaderWrapper() {
   const [showWelcome, setShowWelcome] = useState(false);
 
   useEffect(() => {
-    if (user?.userId) {
-      const prefs = loadPreferences(user.userId);
-      if (!prefs) {
-        setShowWelcome(true);
-      }
+    if (user?.userId && user?.isFirstLogin === true) {
+      setShowWelcome(true);
+    } else {
+      setShowWelcome(false);
     }
-  }, [user?.userId]);
+  }, [user?.userId, user?.isFirstLogin]);
 
   return (
     <>
