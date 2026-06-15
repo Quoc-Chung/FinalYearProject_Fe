@@ -156,7 +156,7 @@ function ResolveReportDialog({
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2">
                   {report.postTitle}
                 </h3>
-                <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Mã bài viết: #{report.postId}</p>
+
               </div>
               <Badge className={`flex items-center gap-1.5 border shrink-0 ${statusMeta.className}`}>
                 {statusMeta.icon}
@@ -203,7 +203,7 @@ function ResolveReportDialog({
                 <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
                   {report.reporter.fullName}
                 </p>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">ID: #{report.reporter.userId}</p>
+
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">{formatDate(report.createdAt)}</p>
             </div>
@@ -219,14 +219,13 @@ function ResolveReportDialog({
             <>
               <Button
                 variant="outline"
-                className="border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
+                className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                 disabled={resolving}
                 onClick={() => onConfirm(false)}
               >
                 {resolving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Không vi phạm
               </Button>
-
               <Button
                 className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
                 disabled={resolving}
@@ -335,11 +334,6 @@ export default function ResolveReportManagement() {
 
   const columns = useMemo<ColumnDef<ReportItem>[]>(
     () => [
-      {
-        accessorKey: "reportId",
-        header: "Mã báo cáo",
-        cell: ({ row }) => <span className="font-medium">#{row.original.reportId}</span>,
-      },
       {
         accessorKey: "postTitle",
         header: "Bài viết",
@@ -495,79 +489,79 @@ export default function ResolveReportManagement() {
         <p className="text-zinc-500 mt-1 dark:text-zinc-400">
           Quản lý báo cáo bài viết trong hệ thống
         </p>
-      
 
-         
+
+
       </div>
 
       <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative w-full sm:max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-              <Input
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    handleSearchSubmit();
-                  }
-                }}
-                placeholder="Tìm theo tiêu đề bài viết, mã bài, lý do..."
-                className="pl-9 pr-4"
-              />
-            </div>
-
-            <Button onClick={handleSearchSubmit} size="sm" className="shrink-0">
-              <Search className="mr-2 h-4 w-4" />
-              Tìm kiếm
-            </Button>
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <Input
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  handleSearchSubmit();
+                }
+              }}
+              placeholder="Tìm theo tiêu đề bài viết, mã bài, lý do..."
+              className="pl-9 pr-4"
+            />
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide no-scrollbar">
-            {REPORT_STATUS_OPTIONS.map((option) => {
-              const active = option.value === statusFilter;
-              return (
-                <Button
-                  key={option.value}
-                  variant={active ? "default" : "outline"}
-                  size="sm"
-                  className={active ? "bg-black text-white dark:bg-white dark:text-black shrink-0" : "shrink-0"}
-                  onClick={() => {
-                    setStatusFilter(option.value);
-                    setPage(1);
-                  }}
-                >
-                  {option.label}
-                </Button>
-              );
-            })}
-          </div>
+          <Button onClick={handleSearchSubmit} size="sm" className="shrink-0">
+            <Search className="mr-2 h-4 w-4" />
+            Tìm kiếm
+          </Button>
         </div>
 
-        <TableAdmin
-          columns={columns}
-          data={filteredReports}
-          loading={loading}
-          emptyMessage="Không có báo cáo bài viết phù hợp"
-          pagination={{
-            currentPage: page,
-            totalPages: Math.max(totalPages, 1),
-            pageSize: pageSize,
-            totalRecords: totalRecords,
-            onPageChange: setPage,
-            onPageSizeChange: (size) => {
-              setPageSize(size);
-              setPage(1);
-            },
-          }}
-          actions={[
-            {
-              label: "Xem và xử lý",
-              icon: <Eye className="h-4 w-4" />,
-              onClick: openResolveDialog,
-            },
-          ]}
-        />
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide no-scrollbar">
+          {REPORT_STATUS_OPTIONS.map((option) => {
+            const active = option.value === statusFilter;
+            return (
+              <Button
+                key={option.value}
+                variant={active ? "default" : "outline"}
+                size="sm"
+                className={active ? "bg-black text-white dark:bg-white dark:text-black shrink-0" : "shrink-0"}
+                onClick={() => {
+                  setStatusFilter(option.value);
+                  setPage(1);
+                }}
+              >
+                {option.label}
+              </Button>
+            );
+          })}
+        </div>
+      </div>
+
+      <TableAdmin
+        columns={columns}
+        data={filteredReports}
+        loading={loading}
+        emptyMessage="Không có báo cáo bài viết phù hợp"
+        pagination={{
+          currentPage: page,
+          totalPages: Math.max(totalPages, 1),
+          pageSize: pageSize,
+          totalRecords: totalRecords,
+          onPageChange: setPage,
+          onPageSizeChange: (size) => {
+            setPageSize(size);
+            setPage(1);
+          },
+        }}
+        actions={[
+          {
+            label: "Xem và xử lý",
+            icon: <Eye className="h-4 w-4" />,
+            onClick: openResolveDialog,
+          },
+        ]}
+      />
 
       <ResolveReportDialog
         open={dialogOpen}
@@ -610,7 +604,7 @@ export default function ResolveReportManagement() {
               Hủy
             </Button>
             <Button
-              className={pendingResolve ? "bg-rose-600 text-white hover:bg-rose-700" : "bg-emerald-600 text-white hover:bg-emerald-700"}
+              className={"bg-rose-600 text-white hover:bg-rose-700"}
               onClick={async () => {
                 setConfirmDialogOpen(false);
                 await handleResolve(pendingResolve!);

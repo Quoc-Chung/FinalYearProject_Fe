@@ -522,13 +522,6 @@ const fetchBrands = useCallback(async () => {
   const columns = useMemo<ColumnDef<Brand, any>[]>(
     () => [
       {
-        accessorKey: "brandId",
-        header: "Mã",
-        cell: ({ row }) => (
-          <span className="text-zinc-500 dark:text-zinc-400">#{row.original.brandId}</span>
-        ),
-      },
-      {
         accessorKey: "name",
         header: "Thương hiệu",
         cell: ({ row }) => (

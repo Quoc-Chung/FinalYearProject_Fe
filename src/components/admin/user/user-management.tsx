@@ -313,13 +313,6 @@ const UserManagement = () => {
   const columns = useMemo<ColumnDef<User, any>[]>(
     () => [
       {
-        accessorKey: "userId",
-        header: "Mã",
-        cell: ({ row }) => (
-          <span className="text-zinc-400">#{row.original.userId}</span>
-        ),
-      },
-      {
         accessorKey: "email",
         header: "Email",
         cell: ({ row }) => (

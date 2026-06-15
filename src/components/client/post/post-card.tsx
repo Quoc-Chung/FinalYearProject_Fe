@@ -59,8 +59,19 @@ import {
   type PostReviewResponse,
   type PostReviewStats,
 } from "@/api/post-review/postReviewAPI";
-import { createReport, checkUserReported, REPORT_REASONS, getPostViolationReports, type ReportReason, type PostViolationReport } from "@/api/report/reportAPI";
-import { createAppeal, checkUserAppealed, type AppealResponse } from "@/api/appeal/appealAPI";
+import {
+  createReport,
+  checkUserReported,
+  REPORT_REASONS,
+  getPostViolationReports,
+  type ReportReason,
+  type PostViolationReport,
+} from "@/api/report/reportAPI";
+import {
+  createAppeal,
+  checkUserAppealed,
+  type AppealResponse,
+} from "@/api/appeal/appealAPI";
 
 type ReactionOption = {
   id: ReactionType;
@@ -490,7 +501,6 @@ function SavePostDialog({
   );
 }
 
-
 function MediaGrid({
   items,
   onClickItem,
@@ -517,7 +527,10 @@ function MediaGrid({
     const thumb = getThumb(item);
     return (
       <div
-        className={["relative overflow-hidden cursor-pointer group", className].join(" ")}
+        className={[
+          "relative overflow-hidden cursor-pointer group",
+          className,
+        ].join(" ")}
         onClick={(e) => onClickItem(index, e)}
       >
         {thumb ? (
@@ -621,7 +634,7 @@ export function PostCard({
   onReactionChange,
   showRejectedUI = false,
   onEdit,
-  hidden_button_mat ,
+  hidden_button_mat,
 }: {
   post: Post;
   onReactionChange?: (postId: number, newReaction: ReactionType | null) => void;
@@ -651,7 +664,8 @@ export function PostCard({
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
-  const [selectedReportReason, setSelectedReportReason] = useState<ReportReason>("SPAM");
+  const [selectedReportReason, setSelectedReportReason] =
+    useState<ReportReason>("SPAM");
   const [reportDescription, setReportDescription] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [userHasReported, setUserHasReported] = useState(false);
@@ -681,7 +695,9 @@ export function PostCard({
   }, [post.id, isAuthenticated]);
 
   const [showViolationInfo, setShowViolationInfo] = useState(false);
-  const [violationReports, setViolationReports] = useState<PostViolationReport[]>([]);
+  const [violationReports, setViolationReports] = useState<
+    PostViolationReport[]
+  >([]);
   const [loadingViolationReports, setLoadingViolationReports] = useState(false);
   const [showAppealDialog, setShowAppealDialog] = useState(false);
   const [appealReason, setAppealReason] = useState("");
@@ -869,8 +885,14 @@ export function PostCard({
 
     setReportSubmitting(true);
     try {
-      await createReport(post.id, selectedReportReason, reportDescription.trim() || undefined);
-      toast.success("Đã gửi báo cáo. Quản trị viên sẽ xem xét sớm nhất có thể.");
+      await createReport(
+        post.id,
+        selectedReportReason,
+        reportDescription.trim() || undefined,
+      );
+      toast.success(
+        "Đã gửi báo cáo. Quản trị viên sẽ xem xét sớm nhất có thể.",
+      );
       setIsReportDialogOpen(false);
       setReportDescription("");
       setSelectedReportReason("SPAM");
@@ -1152,7 +1174,6 @@ export function PostCard({
 
           <div className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
 
-
           <div className="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-3">
             <p className="min-w-0 flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
               {shareUrl}
@@ -1202,7 +1223,8 @@ export function PostCard({
               {post.community}
             </p>
             <p className="text-xs text-zinc-600 dark:text-zinc-400">
-              {post.city && `${post.city} • `}{post.time}
+              {post.city && `${post.city} • `}
+              {post.time}
             </p>
           </div>
 
@@ -1213,16 +1235,16 @@ export function PostCard({
                 <TooltipTrigger asChild>
                   {!hidden_button_mat && (
                     <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(`/post/${post.id}`);
-                    }}
-                    className="rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-zinc-600 dark:text-zinc-400 transition hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
-                    aria-label="Xem chi tiết bài đăng"
-                  >
-                    <Eye className="size-4" />
-                  </button>
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/post/${post.id}`);
+                      }}
+                      className="rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-zinc-600 dark:text-zinc-400 transition hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+                      aria-label="Xem chi tiết bài đăng"
+                    >
+                      <Eye className="size-4" />
+                    </button>
                   )}
                 </TooltipTrigger>
                 <TooltipContent
@@ -1246,13 +1268,19 @@ export function PostCard({
                           // Fetch violation reports
                           setLoadingViolationReports(true);
                           try {
-                            const response = await getPostViolationReports(post.id);
+                            const response = await getPostViolationReports(
+                              post.id,
+                            );
                             if (response.data) {
-                              const data = response.data as unknown as PostViolationReport[];
+                              const data =
+                                response.data as unknown as PostViolationReport[];
                               setViolationReports(data);
                             }
                           } catch (error) {
-                            console.error("Failed to fetch violation reports:", error);
+                            console.error(
+                              "Failed to fetch violation reports:",
+                              error,
+                            );
                           } finally {
                             setLoadingViolationReports(false);
                           }
@@ -1273,7 +1301,6 @@ export function PostCard({
                 </TooltipProvider>
               )}
 
-              {/* Appeal button for violation posts */}
               {post.apiStatus === "VIOLATION" && isAuthenticated && (
                 <TooltipProvider>
                   <Tooltip>
@@ -1289,7 +1316,7 @@ export function PostCard({
                           "rounded-full border p-2 transition",
                           userHasAppealed
                             ? "border-green-500/50 bg-green-500/10 text-green-400 cursor-not-allowed opacity-50"
-                            : "border-blue-500/50 bg-blue-500/10 text-blue-400 hover:border-blue-400 hover:bg-blue-500/20"
+                            : "border-blue-500/50 bg-blue-500/10 text-blue-400 hover:border-blue-400 hover:bg-blue-500/20",
                         )}
                         aria-label="Khiếu nại bài viết"
                       >
@@ -1300,13 +1327,16 @@ export function PostCard({
                       side="bottom"
                       className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
                     >
-                      <span>{userHasAppealed ? "Đã gửi khiếu nại" : "Khiếu nại bài viết"}</span>
+                      <span>
+                        {userHasAppealed
+                          ? "Đã gửi khiếu nại"
+                          : "Khiếu nại bài viết"}
+                      </span>
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
               )}
             </TooltipProvider>
-
           </div>
         </header>
 
@@ -1399,102 +1429,101 @@ export function PostCard({
             )}
           </div>
 
-    
           <div className={hidden_button_mat ? "hidden " : "flex gap-2"}>
-          {/* Reaction button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              stopBubbling(e);
-              if (!isAuthenticated) {
-                toast.error("Vui lòng đăng nhập để thả cảm xúc");
-                saveAuthRedirect({
-                  type: "navigate",
-                  path: `/post/${post.id}`,
-                });
-                navigate("/sign-in");
-                return;
-              }
-              setShowReactionPicker((p) => !p);
-            }}
-            className={[
-              "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-150",
-              userReaction
-                ? "border-blue-500/40 bg-blue-500/10 font-semibold text-zinc-900 shadow-sm shadow-blue-900/30 dark:border-blue-500/40 dark:bg-blue-500/10 dark:font-semibold dark:text-blue-300 dark:shadow-blue-900/30"
-                : "border-zinc-300 bg-white font-normal text-zinc-900 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100",
-            ].join(" ")}
-          >
-            {userReaction ? (
-              <span className="text-sm leading-none">
-                {reactionOptions.find((r) => r.id === userReaction)?.emoji}
-              </span>
-            ) : topReactionEmoji ? (
-              <span className="text-sm leading-none">{topReactionEmoji}</span>
-            ) : (
-              <ThumbsUp className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
-            )}
-            <span className="tabular-nums text-[11px]">
-              {reactionCount} cảm xúc
-            </span>
-          </button>
-
-          {/* Comment button */}
-          <button
-            type="button"
-            onClick={handleOpenComments}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
-          >
-            <MessageCircle className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
-            <span className="tabular-nums">{post.commentCount ?? 0}</span>
-            <span className="hidden text-[11px] text-zinc-600 group-hover:text-zinc-900 sm:inline">
-              bình luận
-            </span>
-          </button>
-
-          {/* Share button */}
-          <button
-            type="button"
-            onClick={handleOpenShareDialog}
-            className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
-          >
-            <Share2 className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
-            <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
-          </button>
-
-          {/* Report button - only show if not own post */}
-          {canShowReviewButton && post.apiStatus === "APPROVED" && (
+            {/* Reaction button */}
             <button
               type="button"
-              onClick={handleOpenReportDialog}
-              disabled={userHasReported || checkingReport}
+              onClick={(e) => {
+                stopBubbling(e);
+                if (!isAuthenticated) {
+                  toast.error("Vui lòng đăng nhập để thả cảm xúc");
+                  saveAuthRedirect({
+                    type: "navigate",
+                    path: `/post/${post.id}`,
+                  });
+                  navigate("/sign-in");
+                  return;
+                }
+                setShowReactionPicker((p) => !p);
+              }}
               className={[
-                "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-normal transition-all duration-150",
-                userHasReported
-                  ? "border-zinc-300 bg-zinc-100 text-zinc-400 cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-500"
-                  : "border-zinc-300 bg-white text-zinc-900 hover:border-red-400 hover:bg-red-50 hover:text-red-700 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300",
+                "group relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-150",
+                userReaction
+                  ? "border-blue-500/40 bg-blue-500/10 font-semibold text-zinc-900 shadow-sm shadow-blue-900/30 dark:border-blue-500/40 dark:bg-blue-500/10 dark:font-semibold dark:text-blue-300 dark:shadow-blue-900/30"
+                  : "border-zinc-300 bg-white font-normal text-zinc-900 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100",
               ].join(" ")}
             >
-              <ShieldCheck className={[
-                "size-3.5 transition-all duration-150 group-hover:scale-110",
-                userHasReported ? "text-zinc-400 dark:text-zinc-500" : "text-zinc-600 group-hover:text-red-700 dark:text-zinc-500 dark:group-hover:text-red-300",
-              ].join(" ")} />
-              <span className="text-[11px] hidden sm:inline">
-                {userHasReported ? "Đã báo cáo" : checkingReport ? "..." : "Báo cáo bài viết"}
+              {userReaction ? (
+                <span className="text-sm leading-none">
+                  {reactionOptions.find((r) => r.id === userReaction)?.emoji}
+                </span>
+              ) : topReactionEmoji ? (
+                <span className="text-sm leading-none">{topReactionEmoji}</span>
+              ) : (
+                <ThumbsUp className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-transform duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
+              )}
+              <span className="tabular-nums text-[11px]">
+                {reactionCount} cảm xúc
               </span>
             </button>
-          )}
 
+            {/* Comment button */}
+            <button
+              type="button"
+              onClick={handleOpenComments}
+              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
+            >
+              <MessageCircle className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
+              <span className="tabular-nums">{post.commentCount ?? 0}</span>
+              <span className="hidden text-[11px] text-zinc-600 group-hover:text-zinc-900 sm:inline">
+                bình luận
+              </span>
+            </button>
+
+            {/* Share button */}
+            <button
+              type="button"
+              onClick={handleOpenShareDialog}
+              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:font-bold dark:hover:text-zinc-100"
+            >
+              <Share2 className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-900 dark:group-hover:text-zinc-100" />
+              <span className="hidden sm:inline text-[11px]">Chia sẻ</span>
+            </button>
+
+            {/* Report button - only show if not own post */}
+            {canShowReviewButton && post.apiStatus === "APPROVED" && (
+              <button
+                type="button"
+                onClick={handleOpenReportDialog}
+                disabled={userHasReported || checkingReport}
+                className={[
+                  "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-normal transition-all duration-150",
+                  userHasReported
+                    ? "border-zinc-300 bg-zinc-100 text-zinc-400 cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-500"
+                    : "border-zinc-300 bg-white text-zinc-900 hover:border-red-400 hover:bg-red-50 hover:text-red-700 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300",
+                ].join(" ")}
+              >
+                <ShieldCheck
+                  className={[
+                    "size-3.5 transition-all duration-150 group-hover:scale-110",
+                    userHasReported
+                      ? "text-zinc-400 dark:text-zinc-500"
+                      : "text-zinc-600 group-hover:text-red-700 dark:text-zinc-500 dark:group-hover:text-red-300",
+                  ].join(" ")}
+                />
+                <span className="text-[11px] hidden sm:inline">
+                  {userHasReported
+                    ? "Đã báo cáo"
+                    : checkingReport
+                      ? "..."
+                      : "Báo cáo bài viết"}
+                </span>
+              </button>
+            )}
           </div>
-
-
-
-
         </footer>
 
-        <Dialog
-          open={isReportDialogOpen}
-          onOpenChange={setIsReportDialogOpen}
-        >
+        <Dialog open={isReportDialogOpen} onOpenChange={setIsReportDialogOpen}>
           <DialogContent
             className="sm:max-w-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
             onClick={(e) => e.stopPropagation()}
@@ -1503,7 +1532,8 @@ export function PostCard({
               Báo cáo bài viết
             </DialogTitle>
             <DialogDescription className="text-zinc-600 dark:text-zinc-400">
-              Chỉ báo cáo khi bài viết có dấu hiệu vi phạm. Báo cáo sẽ được chuyển tới quản trị viên để xem xét.
+              Chỉ báo cáo khi bài viết có dấu hiệu vi phạm. Báo cáo sẽ được
+              chuyển tới quản trị viên để xem xét.
             </DialogDescription>
 
             <div className="space-y-3 pt-2">
@@ -1548,8 +1578,6 @@ export function PostCard({
                   {reportDescription.length}/1000
                 </p>
               </div>
-
-
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -1787,34 +1815,36 @@ export function PostCard({
           postId={post.id}
         />
 
-        {/* Violation Info Dialog */}
         <Dialog open={showViolationInfo} onOpenChange={setShowViolationInfo}>
-          <DialogContent className="border border-purple-500/30 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-lg">
-            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-purple-600 dark:text-purple-400">
-              <AlertTriangle className="size-5" />
+          <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 sm:max-w-lg">
+            <DialogTitle className="text-zinc-900 dark:text-zinc-100">
               Thông tin vi phạm
             </DialogTitle>
             <div className="space-y-3 py-2 max-h-[400px] overflow-y-auto">
               {loadingViolationReports ? (
                 <div className="flex items-center justify-center py-8">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-purple-500 border-t-transparent" />
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-zinc-400 border-t-transparent" />
                 </div>
               ) : violationReports.length > 0 ? (
                 <>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    Bài viết này đã bị báo cáo {violationReports.length} lần với các lý do sau:
+                  <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                    Bài viết này đã bị báo cáo {violationReports.length} lần với
+                    các lý do sau:
                   </p>
                   {violationReports.map((report) => (
                     <div
                       key={report.reportId}
-                      className="rounded-lg border border-purple-500/20 bg-purple-500/5 p-3"
+                      className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-3"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-400">
-                          {REPORT_REASONS.find((r) => r.value === report.reason)?.label || report.reason}
+                        <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-500 dark:text-red-400">
+                          {REPORT_REASONS.find((r) => r.value === report.reason)
+                            ?.label || report.reason}
                         </span>
                         <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {new Date(report.createdAt).toLocaleDateString("vi-VN")}
+                          {new Date(report.createdAt).toLocaleDateString(
+                            "vi-VN",
+                          )}
                         </span>
                       </div>
                       {report.description && (
@@ -1829,8 +1859,8 @@ export function PostCard({
                   ))}
                 </>
               ) : (
-                <div className="rounded-lg border border-purple-500/20 bg-purple-500/10 p-4">
-                  <p className="text-sm font-medium text-purple-700 dark:text-purple-300">
+                <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4">
+                  <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
                     Bài viết này đã bị đánh dấu là vi phạm
                   </p>
                   <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
@@ -1839,99 +1869,102 @@ export function PostCard({
                 </div>
               )}
               <div className="text-sm text-zinc-500 dark:text-zinc-400 pt-2 border-t border-zinc-200 dark:border-zinc-700">
-                <p>Nếu bạn cho rằng đây là nhầm lẫn, vui lòng liên hệ với quản trị viên để được hỗ trợ.</p>
+                <p>
+                  Nếu bạn cho rằng đây là nhầm lẫn, vui lòng liên hệ với quản
+                  trị viên để được hỗ trợ.
+                </p>
               </div>
             </div>
           </DialogContent>
         </Dialog>
 
-        {/* Appeal Dialog */}
-        <Dialog open={showAppealDialog} onOpenChange={setShowAppealDialog}>
-          <DialogContent className="border border-blue-500/30 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-lg">
-            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-blue-600 dark:text-blue-400">
-              <MessageSquareWarning className="size-5" />
-              Khiếu nại bài viết
-            </DialogTitle>
-            <div className="space-y-4 py-2">
-              {userHasAppealed ? (
-                <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-center">
-                  <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                    Bạn đã gửi khiếu nại cho bài viết này
-                  </p>
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                    Vui lòng chờ quản trị viên xử lý.
-                  </p>
-                </div>
-              ) : (
+   {/* Appeal Dialog */}
+<Dialog open={showAppealDialog} onOpenChange={setShowAppealDialog}>
+  <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 sm:max-w-lg">
+    <DialogTitle className="text-zinc-900 dark:text-zinc-100">
+      Khiếu nại bài viết
+    </DialogTitle>
+    <div className="space-y-4 py-2">
+      {userHasAppealed ? (
+        <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center">
+          <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            Bạn đã gửi khiếu nại cho bài viết này
+          </p>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Vui lòng chờ quản trị viên xử lý.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-3">
+            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+              Bài viết: {post.title}
+            </p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+              Lý do khiếu nại <span className="text-red-500 dark:text-red-400">*</span>
+            </label>
+            <Textarea
+              value={appealReason}
+              onChange={(e) => setAppealReason(e.target.value)}
+              placeholder="Giải thích lý do bạn cho rằng bài viết này không vi phạm..."
+              rows={4}
+              className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
+            />
+            <p className="mt-1 text-xs text-zinc-500">
+              {appealReason.length}/1000 ký tự
+            </p>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowAppealDialog(false);
+                setAppealReason("");
+              }}
+              className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              Hủy
+            </Button>
+            <Button
+              onClick={async () => {
+                if (!appealReason.trim()) {
+                  toast.error("Vui lòng nhập lý do khiếu nại");
+                  return;
+                }
+                setSubmittingAppeal(true);
+                try {
+                  await createAppeal(post.id, appealReason);
+                  toast.success("Đã gửi khiếu nại thành công");
+                  setUserHasAppealed(true);
+                  setShowAppealDialog(false);
+                  setAppealReason("");
+                } catch (error) {
+                  console.error("Failed to submit appeal:", error);
+                  toast.error("Gửi khiếu nại thất bại. Vui lòng thử lại.");
+                } finally {
+                  setSubmittingAppeal(false);
+                }
+              }}
+              disabled={submittingAppeal || !appealReason.trim()}
+              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
+            >
+              {submittingAppeal ? (
                 <>
-                  <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-3">
-                    <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                      Bài viết: {post.title}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      Lý do khiếu nại <span className="text-red-500">*</span>
-                    </label>
-                    <Textarea
-                      value={appealReason}
-                      onChange={(e) => setAppealReason(e.target.value)}
-                      placeholder="Giải thích lý do bạn cho rằng bài viết này không vi phạm..."
-                      rows={4}
-                      className="resize-none"
-                    />
-                    <p className="mt-1 text-xs text-zinc-500">
-                      {appealReason.length}/1000 ký tự
-                    </p>
-                  </div>
-                  <div className="flex justify-end gap-2 pt-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowAppealDialog(false);
-                        setAppealReason("");
-                      }}
-                    >
-                      Hủy
-                    </Button>
-                    <Button
-                      onClick={async () => {
-                        if (!appealReason.trim()) {
-                          toast.error("Vui lòng nhập lý do khiếu nại");
-                          return;
-                        }
-                        setSubmittingAppeal(true);
-                        try {
-                          await createAppeal(post.id, appealReason);
-                          toast.success("Đã gửi khiếu nại thành công");
-                          setUserHasAppealed(true);
-                          setShowAppealDialog(false);
-                          setAppealReason("");
-                        } catch (error) {
-                          console.error("Failed to submit appeal:", error);
-                          toast.error("Gửi khiếu nại thất bại. Vui lòng thử lại.");
-                        } finally {
-                          setSubmittingAppeal(false);
-                        }
-                      }}
-                      disabled={submittingAppeal || !appealReason.trim()}
-                      className="bg-blue-500 hover:bg-blue-600 text-white"
-                    >
-                      {submittingAppeal ? (
-                        <>
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
-                          Đang gửi...
-                        </>
-                      ) : (
-                        "Gửi khiếu nại"
-                      )}
-                    </Button>
-                  </div>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Đang gửi...
                 </>
+              ) : (
+                "Gửi khiếu nại"
               )}
-            </div>
-          </DialogContent>
-        </Dialog>
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
+  </DialogContent>
+</Dialog>
       </article>
 
       <LightboxDialog

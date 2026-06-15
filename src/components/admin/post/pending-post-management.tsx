@@ -856,14 +856,6 @@ export const PendingPostManagement = () => {
   const columns = useMemo<ColumnDef<Post, any>[]>(
     () => [
       {
-        accessorKey: "postId",
-        header: "Mã",
-        size: 60,
-        cell: ({ row }) => (
-          <span className="text-zinc-500 text-xs dark:text-zinc-400">#{row.original.postId}</span>
-        ),
-      },
-      {
         accessorKey: "title",
         header: "Bài đăng",
         cell: ({ row }) => {

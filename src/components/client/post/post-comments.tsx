@@ -1541,18 +1541,6 @@ export function PostComments({
           <Share2 className="size-3.5 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-800 dark:text-zinc-500 dark:group-hover:text-zinc-300" />
           <span className="hidden sm:inline">Chia sẻ</span>
         </button>
-
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onReportPost?.();
-          }}
-          className="group inline-flex h-10 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-800 transition-all duration-150 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700/60 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-        >
-          <ShieldCheck className="size-4 text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-zinc-800 dark:text-zinc-500 dark:group-hover:text-zinc-300" />
-          <span className="text-sm">Báo cáo bài viết</span>
-        </button>
       </div>
 
       {activeTab === "comments" ? (

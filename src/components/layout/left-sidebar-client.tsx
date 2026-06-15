@@ -191,7 +191,7 @@ export function LeftSidebar({
   };
 
   const handleItemClick = (item: SidebarItem) => {
-    // Private items that require authentication
+
     const privateItems = ["/my-posts", "/messages", "/admin-support", "/post-following", "/transactions"];
     
     if (privateItems.includes(item.path) && !isAuthenticated) {

@@ -240,7 +240,7 @@ interface PostCardDialogProps {
 
 const PostCardDialog = ({ open, onOpenChange, post, loading }: PostCardDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-3xl max-h-[85vh] overflow-hidden p-0 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-[720px] sm:max-w-[720px] max-h-[85vh] overflow-hidden p-0 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
       {loading ? (
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-black dark:text-white" />
@@ -310,7 +310,7 @@ const ExportStatsDialog = ({
         ["TECH CYCLE - BÁO CÁO THỐNG KÊ HỆ THỐNG"],
         ["Ngày xuất:", new Date().toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })],
         [],
-        ["═══ TỔNG QUAN HỆ THỐNG ═══"],
+        ["TỔNG QUAN HỆ THỐNG"],
         ["STT", "Chỉ tiêu", "Số lượng"],
         [String(1), "Tổng người dùng", String(report.totalUsers)],
         [String(2), "Tổng bài đăng", String(report.totalPosts)],
@@ -318,7 +318,7 @@ const ExportStatsDialog = ({
         [String(4), "Tổng cảm xúc", String(report.totalReactions)],
         [String(5), "Tổng theo dõi", String(report.totalFollowers)],
         [],
-        ["═══ TÌNH TRẠNG BÀI ĐĂNG ═══"],
+        ["TÌNH TRẠNG BÀI ĐĂNG"],
         ["STT", "Trạng thái", "Số lượng", "Tỷ lệ (%)"],
         ...Object.entries(report.postStatusSummary).map(([key, value], idx) => [
           String(idx + 1),
@@ -327,7 +327,7 @@ const ExportStatsDialog = ({
           ((value / report.totalPosts) * 100).toFixed(1) + "%",
         ]),
         [],
-        ["═══ TÌNH TRẠNG NGƯỜI DÙNG ═══"],
+        ["TÌNH TRẠNG NGƯỜI DÙNG"],
         ["STT", "Trạng thái", "Số lượng", "Tỷ lệ (%)"],
         ...Object.entries(report.userStatusSummary).map(([key, value], idx) => [
           String(idx + 1),
@@ -336,7 +336,7 @@ const ExportStatsDialog = ({
           ((value / report.totalUsers) * 100).toFixed(1) + "%",
         ]),
         [],
-        ["═══ THỐNG KÊ THEO DANH MỤC SẢN PHẨM ═══"],
+        ["THỐNG KÊ THEO DANH MỤC SẢN PHẨM"],
         ["STT", "Danh mục", "Tổng bài", "Đã duyệt", "Đã bán", "Chờ duyệt", "Tỷ lệ (%)"],
         ...categoryStats.map((cat, idx) => [
           String(idx + 1),
@@ -348,7 +348,7 @@ const ExportStatsDialog = ({
           cat.percentage.toFixed(1) + "%",
         ]),
         [],
-        ["═══ THỐNG KÊ NGƯỜI DÙNG ═══"],
+        ["THỐNG KÊ NGƯỜI DÙNG"],
         ["STT", "Họ tên", "Email", "Tổng bài", "Đã duyệt", "Bị từ chối", "Chờ duyệt", "Người theo dõi", "Đang theo dõi"],
         ...users.map((u, idx) => [
           String(idx + 1),
@@ -636,13 +636,6 @@ const ReportsPage = () => {
   };
 
   const columns = useMemo<any[]>(() => [
-    {
-      accessorKey: "userId",
-      header: "Mã",
-      cell: ({ row }: any) => (
-        <span className="text-zinc-500 text-xs dark:text-zinc-400">#{row.original.userId}</span>
-      ),
-    },
     {
       accessorKey: "user",
       header: "Người dùng",

@@ -190,11 +190,15 @@ export const createReport = async (
 };
 
 export const checkUserReported = async (postId: number): Promise<boolean> => {
-  const response = await axiosInstance.get<ApiResponse<boolean[][]>>(
+  const response = await axiosInstance.get<ApiResponse<boolean>>(
     `/reports/post/${postId}/check`
   );
-  const data = response.data.data as unknown as boolean[][];
-  return (data[0]?.[0] ?? false) as boolean;
+  const data = response.data.data;
+  // Backend returns APIResponse<Boolean>, data is List<Boolean> -> [true] or [false]
+  if (Array.isArray(data)) {
+    return Boolean(data[0]);
+  }
+  return Boolean(data);
 };
 
 export interface PostViolationReport {

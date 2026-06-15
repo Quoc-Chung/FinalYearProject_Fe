@@ -30,6 +30,13 @@ import {
 } from "@/api/appeal/appealAPI";
 import { cn } from "@/lib/utils";
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
 const formatDate = (dateString: string) => {
   if (!dateString) return "N/A";
   const date = new Date(dateString);
@@ -133,17 +140,11 @@ export default function AppealManagement() {
 
   const columns = useMemo<any[]>(() => [
     {
-      accessorKey: "appealId",
-      header: "Mã",
-      cell: ({ row }: any) => (
-        <span className="text-zinc-500 text-xs dark:text-zinc-400">#{row.original.appealId}</span>
-      ),
-    },
-    {
       accessorKey: "post",
       header: "Bài viết",
+      size: 250,
       cell: ({ row }: any) => (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 w-62.5 min-w-62.5">
           {row.original.postThumbnail ? (
             <img
               src={row.original.postThumbnail}
@@ -155,9 +156,18 @@ export default function AppealManagement() {
               <ImageIcon className="h-5 w-5 text-zinc-400" />
             </div>
           )}
-          <span className="text-sm text-zinc-900 font-medium line-clamp-2 dark:text-zinc-200">
-            {row.original.postTitle}
-          </span>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="text-sm text-zinc-900 font-medium line-clamp-2 dark:text-zinc-200 cursor-default">
+                  {row.original.postTitle}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs">
+                <p>{row.original.postTitle}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       ),
     },
@@ -183,12 +193,20 @@ export default function AppealManagement() {
     {
       accessorKey: "reason",
       header: "Lý do",
+      size: 200,
       cell: ({ row }: any) => (
-        <div className="max-w-xs">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2">
-            {row.original.reason}
-          </p>
-        </div>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <p className="w-37.5 min-w-37.5 text-sm text-zinc-600 dark:text-zinc-400 line-clamp-2 cursor-default">
+                {row.original.reason}
+              </p>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              <p>{row.original.reason}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       ),
     },
     {
@@ -271,16 +289,15 @@ export default function AppealManagement() {
           onPageChange: setCurrentPage,
           onPageSizeChange: setPageSize,
         }}
-        actions={filterStatus === "PENDING" ? actions : []}
+        actions={filterStatus === "PENDING" ? actions : undefined}
         emptyMessage="Không có khiếu nại nào"
       />
 
       {/* Process Dialog */}
       <Dialog open={showProcessDialog} onOpenChange={setShowProcessDialog}>
-        <DialogContent className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 max-w-lg">
+        <DialogContent className="bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 max-w-lg">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-              <MessageSquareWarning className="h-5 w-5 text-purple-500" />
+            <DialogTitle className="text-zinc-900 dark:text-zinc-100">
               Xử lý khiếu nại
             </DialogTitle>
           </DialogHeader>
@@ -288,7 +305,7 @@ export default function AppealManagement() {
           {selectedAppeal && (
             <div className="space-y-4">
               {/* Post info */}
-              <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800">
+              <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700">
                 <div className="flex items-center gap-3">
                   {selectedAppeal.postThumbnail ? (
                     <img
@@ -302,7 +319,7 @@ export default function AppealManagement() {
                     </div>
                   )}
                   <div>
-                    <p className="text-xs text-zinc-500 mb-1">Bài viết:</p>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Bài viết:</p>
                     <p className="font-medium text-zinc-900 dark:text-zinc-100">
                       {selectedAppeal.postTitle}
                     </p>
@@ -327,15 +344,15 @@ export default function AppealManagement() {
                   <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                     {selectedAppeal.user.fullName}
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     Gửi lúc: {formatDate(selectedAppeal.createdAt)}
                   </p>
                 </div>
               </div>
 
               {/* Reason */}
-              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
-                <p className="text-xs font-medium text-amber-600 dark:text-amber-400 mb-1">
+              <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700">
+                <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                   Lý do khiếu nại:
                 </p>
                 <p className="text-sm text-zinc-700 dark:text-zinc-300">
@@ -345,15 +362,15 @@ export default function AppealManagement() {
 
               {/* Admin note (if exists) */}
               {selectedAppeal.adminNote && (
-                <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/30">
-                  <p className="text-xs font-medium text-purple-600 dark:text-purple-400 mb-1">
+                <div className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700">
+                  <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                     Ghi chú admin:
                   </p>
                   <p className="text-sm text-zinc-700 dark:text-zinc-300">
                     {selectedAppeal.adminNote}
                   </p>
                   {selectedAppeal.processedBy && (
-                    <p className="text-xs text-zinc-500 mt-1">
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                       Xử lý bởi: {selectedAppeal.processedBy.fullName} •{" "}
                       {selectedAppeal.processedAt && formatDate(selectedAppeal.processedAt)}
                     </p>
@@ -364,15 +381,15 @@ export default function AppealManagement() {
               {/* Admin note input (only for pending) */}
               {selectedAppeal.status === "PENDING" && (
                 <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                    Ghi chú (tùy chọn):
+                  <label className="block text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                    Ghi chú <span className="text-zinc-400 dark:text-zinc-500 font-normal">(tùy chọn)</span>
                   </label>
                   <Textarea
                     value={adminNote}
                     onChange={(e) => setAdminNote(e.target.value)}
                     placeholder="Nhập ghi chú về quyết định của bạn..."
                     rows={3}
-                    className="resize-none"
+                    className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
                   />
                 </div>
               )}
@@ -382,7 +399,7 @@ export default function AppealManagement() {
                 <div className="flex gap-3 pt-2">
                   <Button
                     variant="outline"
-                    className="flex-1"
+                    className="flex-1 border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     onClick={() => {
                       setShowProcessDialog(false);
                       setSelectedAppeal(null);
@@ -393,31 +410,25 @@ export default function AppealManagement() {
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1 border-red-500 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10"
+                    className="flex-1 border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     onClick={() => handleProcessAppeal("REJECTED")}
                     disabled={processing === selectedAppeal.appealId}
                   >
                     {processing === selectedAppeal.appealId ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <>
-                        <XCircle className="h-4 w-4 mr-2" />
-                        Vẫn vi phạm
-                      </>
+                      "Vẫn vi phạm"
                     )}
                   </Button>
                   <Button
-                    className="flex-1 bg-green-500 hover:bg-green-600 text-white"
+                    className="flex-1 bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-60"
                     onClick={() => handleProcessAppeal("APPROVED")}
                     disabled={processing === selectedAppeal.appealId}
                   >
                     {processing === selectedAppeal.appealId ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
-                      <>
-                        <CheckCircle2 className="h-4 w-4 mr-2" />
-                        Duyệt bài
-                      </>
+                      "Duyệt bài"
                     )}
                   </Button>
                 </div>
@@ -426,6 +437,11 @@ export default function AppealManagement() {
           )}
         </DialogContent>
       </Dialog>
+
+
+
+
+
     </div>
   );
 }

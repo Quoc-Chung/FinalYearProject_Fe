@@ -106,7 +106,11 @@ export const checkUserAppealed = async (postId: number): Promise<boolean> => {
   const response = await axiosInstance.get<ApiResponse<boolean>>(
     `/appeals/check/${postId}`
   );
-  return (response.data.data as unknown as boolean) ?? false;
+  const data = response.data.data;
+  if (Array.isArray(data)) {
+    return (data[0] as unknown as boolean) ?? false;
+  }
+  return (data as unknown as boolean) ?? false;
 };
 
 export const processAppeal = async (
