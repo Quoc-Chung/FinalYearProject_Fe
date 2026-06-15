@@ -48,7 +48,7 @@ type PostStatus =
   | "VIOLATION";
 type MediaType = "IMAGE" | "VIDEO";
 
-type ProfileAddress = {
+export type ProfileAddress = {
   addressId: number;
   province: string;
   district: string;

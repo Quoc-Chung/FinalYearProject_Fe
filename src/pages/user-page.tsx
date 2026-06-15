@@ -8,6 +8,7 @@ import {
   UserAddressSection,
   UserMediaSection,
   type ProfilePost,
+  type ProfileAddress,
 } from "@/components/client/profile/profile-page"
 import postAPI from "@/api/post/postAPI"
 import { getUserMetadataById, type UserMetadataResponse } from "@/api/user/userAPI"
@@ -27,7 +28,7 @@ import {
 import { toast } from "sonner"
 import { getUserReviews, reviewUser, hasTransactionWithUser, type ReviewResponse } from "@/api/user-review/userReviewAPI"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-
+import { getUserAddressesApi } from "@/api/address/addressAPI"
 export function UserPage() {
   const { userId } = useParams<{ userId: string }>()
   const currentUser = useAppSelector((state) => state.auth.user)
@@ -49,6 +50,9 @@ export function UserPage() {
   const [hasMoreReviews, setHasMoreReviews] = useState(false)
 
   const isOwnProfile = currentUser?.userId === parseInt(userId || "0", 10)
+
+  const [userAddress, setUserAddress] = useState<ProfileAddress | null>(null)
+  const [addressLoading, setAddressLoading] = useState(false)
 
   const fetchUserPosts = async (targetUserId: number) => {
     try {
@@ -87,6 +91,27 @@ export function UserPage() {
       setPostsLoading(false)
     }
   }
+  const fetchUserAddress = async (targetId: number) => {
+  setAddressLoading(true)
+  try {
+    const addressRes = await getUserAddressesApi(targetId)
+    if (addressRes.status.code === "200" && Array.isArray(addressRes.data) && addressRes.data.length > 0) {
+      const defaultAddr = addressRes.data.find(a => a.isDefault) ?? addressRes.data[0]
+      setUserAddress({
+        addressId: defaultAddr.addressId,
+        province: defaultAddr.province,
+        district: defaultAddr.addressDetail|| "",
+        ward: defaultAddr.ward || "",
+        addressLine: defaultAddr.addressLine || "",
+        isDefault: defaultAddr.isDefault ?? true,
+      })
+    }
+  } catch (err) {
+    console.error("[UserPage] fetch address error:", err)
+  } finally {
+    setAddressLoading(false)
+  }
+}
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -125,12 +150,18 @@ export function UserPage() {
             roleNames: [],
           })
         }
+
+        await fetchUserAddress(targetId)
       } catch (err) {
         console.error("[UserPage] fetch user data error:", err)
       } finally {
         setUserLoading(false)
       }
     }
+
+    setAddressLoading(true)
+
+    
     fetchUserData()
   }, [userId])
 
@@ -165,11 +196,11 @@ export function UserPage() {
   }
 
   // Fetch reviews for the viewed user
-  const fetchUserReviews = async (targetUserId: number, page: number = 1) => {
+  const fetchUserReviews = async (targetUserId: number, page: number = 0) => {
     try {
       setReviewsLoading(true)
       const result = await getUserReviews(targetUserId, page, 10)
-      if (page === 1) {
+      if (page === 0) {
         setReviews(result.data)
       } else {
         setReviews((prev) => [...prev, ...result.data])
@@ -199,7 +230,7 @@ export function UserPage() {
       
       // Refresh reviews and metadata
       const targetId = parseInt(userId, 10)
-      fetchUserReviews(targetId, 1)
+      fetchUserReviews(targetId, 0)
       
       // Refresh metadata to update rating score
       const metadataRes = await getUserMetadataById(targetId)
@@ -217,7 +248,7 @@ export function UserPage() {
   useEffect(() => {
     if (userId && userProfile) {
       const targetId = parseInt(userId, 10)
-      fetchUserReviews(targetId, 1)
+      fetchUserReviews(targetId, 0)
       checkTransaction(targetId)
     }
   }, [userId, userProfile])
@@ -304,17 +335,7 @@ export function UserPage() {
                     {reviews.length}
                   </span>
                 </div>
-                {!isOwnProfile && currentUser && hasTransaction && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 gap-1.5 text-xs"
-                    onClick={() => setReviewDialogOpen(true)}
-                  >
-                    <Star className="size-3.5" />
-                    Đánh giá
-                  </Button>
-                )}
+                
               </div>
 
               {reviewsLoading && reviews.length === 0 ? (
@@ -389,7 +410,7 @@ export function UserPage() {
           </div>
 
           <aside className="space-y-4">
-            <UserAddressSection profileAddress={null} isLoading={false} />
+          <UserAddressSection profileAddress={userAddress} isLoading={addressLoading} />
             <UserMediaSection posts={displayPosts} />
           </aside>
         </div>

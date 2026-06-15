@@ -40,7 +40,6 @@ export function HomeNewestSidebar({ todayCount = 0 }: HomeNewestSidebarProps) {
   const navigate = useNavigate()
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated)
 
-  // Return null if not authenticated - sidebar only shows for logged in users
   if (!isAuthenticated) {
     return null
   }

@@ -116,7 +116,7 @@ export async function getMyReviews(
  */
 export async function getUserReviews(
   userId: number,
-  page: number = 1,
+  page: number = 0,
   size: number = 10,
   config?: AxiosRequestConfig,
 ): Promise<PaginatedReviews> {

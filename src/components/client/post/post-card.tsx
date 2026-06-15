@@ -1137,7 +1137,7 @@ export function PostCard({
         await navigator.clipboard.writeText(shareUrl);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-      } catch {}
+      } catch { }
     };
 
     return (
@@ -1230,8 +1230,23 @@ export function PostCard({
 
           {/* Right actions group */}
           <div className="flex items-center gap-2 shrink-0">
+            {showRejectedUI && onEdit && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onEdit(post.id);
+                }}
+                className="gap-1.5 border-amber-500/40 text-amber-400 hover:border-amber-400 hover:bg-amber-500/10"
+              >
+                <span className="text-xs">Chỉnh sửa</span>
+              </Button>
+            )}
+
             <TooltipProvider delayDuration={300}>
               <Tooltip>
+
                 <TooltipTrigger asChild>
                   {!hidden_button_mat && (
                     <button
@@ -1878,93 +1893,93 @@ export function PostCard({
           </DialogContent>
         </Dialog>
 
-   {/* Appeal Dialog */}
-<Dialog open={showAppealDialog} onOpenChange={setShowAppealDialog}>
-  <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 sm:max-w-lg">
-    <DialogTitle className="text-zinc-900 dark:text-zinc-100">
-      Khiếu nại bài viết
-    </DialogTitle>
-    <div className="space-y-4 py-2">
-      {userHasAppealed ? (
-        <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center">
-          <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
-            Bạn đã gửi khiếu nại cho bài viết này
-          </p>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Vui lòng chờ quản trị viên xử lý.
-          </p>
-        </div>
-      ) : (
-        <>
-          <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-3">
-            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              Bài viết: {post.title}
-            </p>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
-              Lý do khiếu nại <span className="text-red-500 dark:text-red-400">*</span>
-            </label>
-            <Textarea
-              value={appealReason}
-              onChange={(e) => setAppealReason(e.target.value)}
-              placeholder="Giải thích lý do bạn cho rằng bài viết này không vi phạm..."
-              rows={4}
-              className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
-            />
-            <p className="mt-1 text-xs text-zinc-500">
-              {appealReason.length}/1000 ký tự
-            </p>
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setShowAppealDialog(false);
-                setAppealReason("");
-              }}
-              className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              Hủy
-            </Button>
-            <Button
-              onClick={async () => {
-                if (!appealReason.trim()) {
-                  toast.error("Vui lòng nhập lý do khiếu nại");
-                  return;
-                }
-                setSubmittingAppeal(true);
-                try {
-                  await createAppeal(post.id, appealReason);
-                  toast.success("Đã gửi khiếu nại thành công");
-                  setUserHasAppealed(true);
-                  setShowAppealDialog(false);
-                  setAppealReason("");
-                } catch (error) {
-                  console.error("Failed to submit appeal:", error);
-                  toast.error("Gửi khiếu nại thất bại. Vui lòng thử lại.");
-                } finally {
-                  setSubmittingAppeal(false);
-                }
-              }}
-              disabled={submittingAppeal || !appealReason.trim()}
-              className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
-            >
-              {submittingAppeal ? (
-                <>
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  Đang gửi...
-                </>
+        {/* Appeal Dialog */}
+        <Dialog open={showAppealDialog} onOpenChange={setShowAppealDialog}>
+          <DialogContent className="max-w-md border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 sm:max-w-lg">
+            <DialogTitle className="text-zinc-900 dark:text-zinc-100">
+              Khiếu nại bài viết
+            </DialogTitle>
+            <div className="space-y-4 py-2">
+              {userHasAppealed ? (
+                <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center">
+                  <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+                    Bạn đã gửi khiếu nại cho bài viết này
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Vui lòng chờ quản trị viên xử lý.
+                  </p>
+                </div>
               ) : (
-                "Gửi khiếu nại"
+                <>
+                  <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-3">
+                    <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Bài viết: {post.title}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      Lý do khiếu nại <span className="text-red-500 dark:text-red-400">*</span>
+                    </label>
+                    <Textarea
+                      value={appealReason}
+                      onChange={(e) => setAppealReason(e.target.value)}
+                      placeholder="Giải thích lý do bạn cho rằng bài viết này không vi phạm..."
+                      rows={4}
+                      className="resize-none bg-white border-zinc-300 text-zinc-800 placeholder:text-zinc-400 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-200 dark:placeholder:text-zinc-600"
+                    />
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {appealReason.length}/1000 ký tự
+                    </p>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowAppealDialog(false);
+                        setAppealReason("");
+                      }}
+                      className="border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      Hủy
+                    </Button>
+                    <Button
+                      onClick={async () => {
+                        if (!appealReason.trim()) {
+                          toast.error("Vui lòng nhập lý do khiếu nại");
+                          return;
+                        }
+                        setSubmittingAppeal(true);
+                        try {
+                          await createAppeal(post.id, appealReason);
+                          toast.success("Đã gửi khiếu nại thành công");
+                          setUserHasAppealed(true);
+                          setShowAppealDialog(false);
+                          setAppealReason("");
+                        } catch (error) {
+                          console.error("Failed to submit appeal:", error);
+                          toast.error("Gửi khiếu nại thất bại. Vui lòng thử lại.");
+                        } finally {
+                          setSubmittingAppeal(false);
+                        }
+                      }}
+                      disabled={submittingAppeal || !appealReason.trim()}
+                      className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
+                    >
+                      {submittingAppeal ? (
+                        <>
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          Đang gửi...
+                        </>
+                      ) : (
+                        "Gửi khiếu nại"
+                      )}
+                    </Button>
+                  </div>
+                </>
               )}
-            </Button>
-          </div>
-        </>
-      )}
-    </div>
-  </DialogContent>
-</Dialog>
+            </div>
+          </DialogContent>
+        </Dialog>
       </article>
 
       <LightboxDialog

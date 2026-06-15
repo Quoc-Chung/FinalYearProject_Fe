@@ -122,10 +122,13 @@ export function FollowPage() {
     setUserPosts([])
 
     try {
-      // Fetch posts
       const response = await postAPI.getPostsByUser(user.userId, { page: 1, size: 20 })
       const unwrapped = Array.isArray(response.data) ? response.data : []
-      setUserPosts(unwrapped.map(convertToPost))
+      setUserPosts(
+        unwrapped
+          .filter((post: ApiPost) => post.status === "APPROVED")
+          .map(convertToPost)
+      )
 
       // Fetch metadata for accurate rating score
       const metadataRes = await getUserMetadataById(user.userId)
@@ -327,18 +330,16 @@ export function FollowPage() {
                   key={user.userId}
                   type="button"
                   onClick={() => handleUserClick(user)}
-                  className={`group flex flex-col items-center gap-2 shrink-0 rounded-xl border p-3 transition-all duration-200 ${
-                    selectedUser?.userId === user.userId
+                  className={`group flex flex-col items-center gap-2 shrink-0 rounded-xl border p-3 transition-all duration-200 ${selectedUser?.userId === user.userId
                       ? "border-blue-500/50 bg-blue-500/10 shadow-lg shadow-blue-500/10"
                       : "border-zinc-200 bg-zinc-50 hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
-                  }`}
+                    }`}
                 >
                   <div className="relative">
-                    <Avatar className={`size-14 border-2 transition-colors ${
-                      selectedUser?.userId === user.userId
+                    <Avatar className={`size-14 border-2 transition-colors ${selectedUser?.userId === user.userId
                         ? "border-blue-500"
                         : "border-zinc-300 group-hover:border-zinc-400 dark:border-zinc-700 dark:group-hover:border-zinc-600"
-                    }`}>
+                      }`}>
                       {user.avatar ? (
                         <AvatarImage src={user.avatar} alt={user.username} />
                       ) : null}
@@ -348,11 +349,10 @@ export function FollowPage() {
                     </Avatar>
                   </div>
                   <div className="text-center">
-                    <p className={`truncate max-w-[80px] text-xs font-medium transition-colors ${
-                      selectedUser?.userId === user.userId
+                    <p className={`truncate max-w-[80px] text-xs font-medium transition-colors ${selectedUser?.userId === user.userId
                         ? "text-blue-600 dark:text-blue-400"
                         : "text-zinc-700 group-hover:text-zinc-900 dark:text-zinc-200 dark:group-hover:text-zinc-100"
-                    }`}>
+                      }`}>
                       {user.username}
                     </p>
                     <p className="text-[10px] text-zinc-500 dark:text-zinc-500">
