@@ -1,5 +1,6 @@
 import {
   Eye,
+  EyeOff,
   Image as ImageIcon,
   MessageCircle,
   Share2,
@@ -12,9 +13,12 @@ import {
   ChevronRight,
   Play,
   AlertCircle,
+  AlertTriangle,
+  MessageSquareWarning,
 } from "lucide-react";
 import { useState, type MouseEvent, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,7 +59,8 @@ import {
   type PostReviewResponse,
   type PostReviewStats,
 } from "@/api/post-review/postReviewAPI";
-import { createReport, REPORT_REASONS, type ReportReason } from "@/api/report/reportAPI";
+import { createReport, checkUserReported, REPORT_REASONS, getPostViolationReports, type ReportReason, type PostViolationReport } from "@/api/report/reportAPI";
+import { createAppeal, checkUserAppealed, type AppealResponse } from "@/api/appeal/appealAPI";
 
 type ReactionOption = {
   id: ReactionType;
@@ -616,11 +621,13 @@ export function PostCard({
   onReactionChange,
   showRejectedUI = false,
   onEdit,
+  hidden_button_mat ,
 }: {
   post: Post;
   onReactionChange?: (postId: number, newReaction: ReactionType | null) => void;
   showRejectedUI?: boolean;
   onEdit?: (postId: number) => void;
+  hidden_button_mat?: boolean;
 }) {
   const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector((state: any) => state.auth);
@@ -647,6 +654,61 @@ export function PostCard({
   const [selectedReportReason, setSelectedReportReason] = useState<ReportReason>("SPAM");
   const [reportDescription, setReportDescription] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [userHasReported, setUserHasReported] = useState(false);
+  const [checkingReport, setCheckingReport] = useState(false);
+
+  // Check if user already reported this post
+  useEffect(() => {
+    if (!post.id || !isAuthenticated) {
+      setUserHasReported(false);
+      return;
+    }
+
+    const checkReportStatus = async () => {
+      setCheckingReport(true);
+      try {
+        const reported = await checkUserReported(post.id);
+        setUserHasReported(reported);
+      } catch (error) {
+        console.error("Failed to check report status:", error);
+        setUserHasReported(false);
+      } finally {
+        setCheckingReport(false);
+      }
+    };
+
+    checkReportStatus();
+  }, [post.id, isAuthenticated]);
+
+  const [showViolationInfo, setShowViolationInfo] = useState(false);
+  const [violationReports, setViolationReports] = useState<PostViolationReport[]>([]);
+  const [loadingViolationReports, setLoadingViolationReports] = useState(false);
+  const [showAppealDialog, setShowAppealDialog] = useState(false);
+  const [appealReason, setAppealReason] = useState("");
+  const [submittingAppeal, setSubmittingAppeal] = useState(false);
+  const [userHasAppealed, setUserHasAppealed] = useState(false);
+  const [checkingAppeal, setCheckingAppeal] = useState(false);
+
+  useEffect(() => {
+    if (!post.id || !isAuthenticated || post.apiStatus !== "VIOLATION") {
+      setUserHasAppealed(false);
+      return;
+    }
+
+    const checkAppealStatus = async () => {
+      setCheckingAppeal(true);
+      try {
+        const hasAppealed = await checkUserAppealed(post.id);
+        setUserHasAppealed(hasAppealed);
+      } catch (error) {
+        console.error("Failed to check appeal status:", error);
+      } finally {
+        setCheckingAppeal(false);
+      }
+    };
+
+    checkAppealStatus();
+  }, [post.id, isAuthenticated, post.apiStatus]);
 
   // Share dialog
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
@@ -812,6 +874,7 @@ export function PostCard({
       setIsReportDialogOpen(false);
       setReportDescription("");
       setSelectedReportReason("SPAM");
+      setUserHasReported(true);
     } catch (error: any) {
       toast.error(error?.message || "Gửi báo cáo thất bại");
     } finally {
@@ -1139,31 +1202,17 @@ export function PostCard({
               {post.community}
             </p>
             <p className="text-xs text-zinc-600 dark:text-zinc-400">
-              Hà Nội • {post.time}
+              {post.city && `${post.city} • `}{post.time}
             </p>
           </div>
 
           {/* Right actions group */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Edit button for rejected posts */}
-            {showRejectedUI && onEdit && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit(post.id);
-                }}
-                className="gap-1.5 border-amber-500/40 text-amber-400 hover:border-amber-400 hover:bg-amber-500/10"
-              >
-                <span className="text-xs">Chỉnh sửa</span>
-              </Button>
-            )}
-
             <TooltipProvider delayDuration={300}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                  {!hidden_button_mat && (
+                    <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -1174,6 +1223,7 @@ export function PostCard({
                   >
                     <Eye className="size-4" />
                   </button>
+                  )}
                 </TooltipTrigger>
                 <TooltipContent
                   side="bottom"
@@ -1182,6 +1232,79 @@ export function PostCard({
                   <span>Xem chi tiết bài đăng</span>
                 </TooltipContent>
               </Tooltip>
+
+              {/* Violation info button */}
+              {post.apiStatus === "VIOLATION" && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          setShowViolationInfo(true);
+                          // Fetch violation reports
+                          setLoadingViolationReports(true);
+                          try {
+                            const response = await getPostViolationReports(post.id);
+                            if (response.data) {
+                              const data = response.data as unknown as PostViolationReport[];
+                              setViolationReports(data);
+                            }
+                          } catch (error) {
+                            console.error("Failed to fetch violation reports:", error);
+                          } finally {
+                            setLoadingViolationReports(false);
+                          }
+                        }}
+                        className="rounded-full border border-purple-500/50 bg-purple-500/10 p-2 text-purple-400 transition hover:border-purple-400 hover:bg-purple-500/20"
+                        aria-label="Xem thông tin vi phạm"
+                      >
+                        <AlertTriangle className="size-4" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      side="bottom"
+                      className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+                    >
+                      <span>Thông tin vi phạm</span>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+
+              {/* Appeal button for violation posts */}
+              {post.apiStatus === "VIOLATION" && isAuthenticated && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        disabled={userHasAppealed || checkingAppeal}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowAppealDialog(true);
+                        }}
+                        className={cn(
+                          "rounded-full border p-2 transition",
+                          userHasAppealed
+                            ? "border-green-500/50 bg-green-500/10 text-green-400 cursor-not-allowed opacity-50"
+                            : "border-blue-500/50 bg-blue-500/10 text-blue-400 hover:border-blue-400 hover:bg-blue-500/20"
+                        )}
+                        aria-label="Khiếu nại bài viết"
+                      >
+                        <MessageSquareWarning className="size-4" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      side="bottom"
+                      className="border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+                    >
+                      <span>{userHasAppealed ? "Đã gửi khiếu nại" : "Khiếu nại bài viết"}</span>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
             </TooltipProvider>
 
           </div>
@@ -1276,6 +1399,8 @@ export function PostCard({
             )}
           </div>
 
+    
+          <div className={hidden_button_mat ? "hidden " : "flex gap-2"}>
           {/* Reaction button */}
           <button
             type="button"
@@ -1341,14 +1466,29 @@ export function PostCard({
             <button
               type="button"
               onClick={handleOpenReportDialog}
-              className="group inline-flex h-9 items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 text-sm font-normal text-zinc-900 transition-all duration-150 hover:border-red-400 hover:bg-red-50 hover:text-red-700 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+              disabled={userHasReported || checkingReport}
+              className={[
+                "group inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-normal transition-all duration-150",
+                userHasReported
+                  ? "border-zinc-300 bg-zinc-100 text-zinc-400 cursor-not-allowed dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-500"
+                  : "border-zinc-300 bg-white text-zinc-900 hover:border-red-400 hover:bg-red-50 hover:text-red-700 hover:font-bold dark:border-zinc-700 dark:bg-zinc-900 dark:font-medium dark:text-zinc-400 dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300",
+              ].join(" ")}
             >
-              <ShieldCheck className="size-3.5 text-zinc-600 dark:text-zinc-500 transition-all duration-150 group-hover:scale-110 group-hover:text-red-700 dark:group-hover:text-red-300" />
+              <ShieldCheck className={[
+                "size-3.5 transition-all duration-150 group-hover:scale-110",
+                userHasReported ? "text-zinc-400 dark:text-zinc-500" : "text-zinc-600 group-hover:text-red-700 dark:text-zinc-500 dark:group-hover:text-red-300",
+              ].join(" ")} />
               <span className="text-[11px] hidden sm:inline">
-                Báo cáo bài viết
+                {userHasReported ? "Đã báo cáo" : checkingReport ? "..." : "Báo cáo bài viết"}
               </span>
             </button>
           )}
+
+          </div>
+
+
+
+
         </footer>
 
         <Dialog
@@ -1409,9 +1549,7 @@ export function PostCard({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-                Mỗi người chỉ có thể báo cáo một lần cho mỗi bài viết. Khi đủ 3 báo cáo từ 3 người khác nhau, bài viết sẽ bị ẩn tạm thời để chờ admin xử lý.
-              </div>
+
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -1648,6 +1786,152 @@ export function PostCard({
           onOpenChange={setIsSavePostDialogOpen}
           postId={post.id}
         />
+
+        {/* Violation Info Dialog */}
+        <Dialog open={showViolationInfo} onOpenChange={setShowViolationInfo}>
+          <DialogContent className="border border-purple-500/30 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-lg">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-purple-600 dark:text-purple-400">
+              <AlertTriangle className="size-5" />
+              Thông tin vi phạm
+            </DialogTitle>
+            <div className="space-y-3 py-2 max-h-[400px] overflow-y-auto">
+              {loadingViolationReports ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-purple-500 border-t-transparent" />
+                </div>
+              ) : violationReports.length > 0 ? (
+                <>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Bài viết này đã bị báo cáo {violationReports.length} lần với các lý do sau:
+                  </p>
+                  {violationReports.map((report) => (
+                    <div
+                      key={report.reportId}
+                      className="rounded-lg border border-purple-500/20 bg-purple-500/5 p-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-400">
+                          {REPORT_REASONS.find((r) => r.value === report.reason)?.label || report.reason}
+                        </span>
+                        <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                          {new Date(report.createdAt).toLocaleDateString("vi-VN")}
+                        </span>
+                      </div>
+                      {report.description && (
+                        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
+                          {report.description}
+                        </p>
+                      )}
+                      <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                        Người báo cáo: {report.reporter.fullName}
+                      </p>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <div className="rounded-lg border border-purple-500/20 bg-purple-500/10 p-4">
+                  <p className="text-sm font-medium text-purple-700 dark:text-purple-300">
+                    Bài viết này đã bị đánh dấu là vi phạm
+                  </p>
+                  <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                    Không có thông tin chi tiết về báo cáo.
+                  </p>
+                </div>
+              )}
+              <div className="text-sm text-zinc-500 dark:text-zinc-400 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+                <p>Nếu bạn cho rằng đây là nhầm lẫn, vui lòng liên hệ với quản trị viên để được hỗ trợ.</p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Appeal Dialog */}
+        <Dialog open={showAppealDialog} onOpenChange={setShowAppealDialog}>
+          <DialogContent className="border border-blue-500/30 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 sm:max-w-lg">
+            <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-blue-600 dark:text-blue-400">
+              <MessageSquareWarning className="size-5" />
+              Khiếu nại bài viết
+            </DialogTitle>
+            <div className="space-y-4 py-2">
+              {userHasAppealed ? (
+                <div className="rounded-lg border border-green-500/30 bg-green-500/10 p-4 text-center">
+                  <p className="text-sm font-medium text-green-600 dark:text-green-400">
+                    Bạn đã gửi khiếu nại cho bài viết này
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    Vui lòng chờ quản trị viên xử lý.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-3">
+                    <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                      Bài viết: {post.title}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                      Lý do khiếu nại <span className="text-red-500">*</span>
+                    </label>
+                    <Textarea
+                      value={appealReason}
+                      onChange={(e) => setAppealReason(e.target.value)}
+                      placeholder="Giải thích lý do bạn cho rằng bài viết này không vi phạm..."
+                      rows={4}
+                      className="resize-none"
+                    />
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {appealReason.length}/1000 ký tự
+                    </p>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowAppealDialog(false);
+                        setAppealReason("");
+                      }}
+                    >
+                      Hủy
+                    </Button>
+                    <Button
+                      onClick={async () => {
+                        if (!appealReason.trim()) {
+                          toast.error("Vui lòng nhập lý do khiếu nại");
+                          return;
+                        }
+                        setSubmittingAppeal(true);
+                        try {
+                          await createAppeal(post.id, appealReason);
+                          toast.success("Đã gửi khiếu nại thành công");
+                          setUserHasAppealed(true);
+                          setShowAppealDialog(false);
+                          setAppealReason("");
+                        } catch (error) {
+                          console.error("Failed to submit appeal:", error);
+                          toast.error("Gửi khiếu nại thất bại. Vui lòng thử lại.");
+                        } finally {
+                          setSubmittingAppeal(false);
+                        }
+                      }}
+                      disabled={submittingAppeal || !appealReason.trim()}
+                      className="bg-blue-500 hover:bg-blue-600 text-white"
+                    >
+                      {submittingAppeal ? (
+                        <>
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent mr-2" />
+                          Đang gửi...
+                        </>
+                      ) : (
+                        "Gửi khiếu nại"
+                      )}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
       </article>
 
       <LightboxDialog

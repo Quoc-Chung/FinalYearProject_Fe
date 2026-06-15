@@ -49,6 +49,7 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: Author
     price: formatPrice(apiPost.price),
     oldPrice: apiPost.originalPrice > apiPost.price ? formatPrice(apiPost.originalPrice) : "",
     location: apiPost.address.fullAddress,
+    city: apiPost.address.city,
     likes: 0,
     comments: apiPost.commentCount ?? 0,
     commentCount: apiPost.commentCount,

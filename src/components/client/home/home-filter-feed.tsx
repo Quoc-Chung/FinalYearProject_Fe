@@ -85,6 +85,7 @@ function convertApiPostToPost(
         ? formatPrice(apiPost.originalPrice)
         : "",
     location: apiPost.address.fullAddress,
+    city: apiPost.address.city,
     likes: reactionCount ?? 0,
     likesCount: reactionCount ?? 0,
     topReaction: topReaction ?? undefined,

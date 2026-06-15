@@ -243,7 +243,7 @@ export function PostDetailContent({
           </Avatar>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">{post.community}</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">Hà Nội • {post.time}</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">{post.city && `${post.city} • `}{post.time}</p>
           </div>
           <Button
             variant="outline"
@@ -443,9 +443,7 @@ export function PostDetailContent({
               <Textarea placeholder="Mô tả ngắn gọn lý do bạn cho rằng bài viết này vi phạm..." className="min-h-28 resize-none border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-500" value={reportDescription} onChange={(e) => setReportDescription(e.target.value)} maxLength={1000} />
               <p className="mt-1 text-right text-[11px] text-zinc-600 dark:text-zinc-500">{reportDescription.length}/1000</p>
             </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
-              Mỗi người chỉ có thể báo cáo một lần cho mỗi bài viết. Khi đủ 3 báo cáo từ 3 người khác nhau, bài viết sẽ bị ẩn tạm thời để chờ admin xử lý.
-            </div>
+
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-zinc-200 dark:border-zinc-800 p-4">
             <Button variant="outline" className="border border-zinc-200 dark:border-zinc-700" onClick={() => setIsReportDialogOpen(false)}>Huỷ</Button>

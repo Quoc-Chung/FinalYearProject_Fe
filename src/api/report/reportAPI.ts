@@ -109,7 +109,7 @@ export const getUserReportStats = async (
   );
   return {
     data: response.data.data as unknown as UserReportStats[],
-    page: response.data.page,
+    page: response.data.page as PageInfo | null,
   };
 };
 
@@ -129,7 +129,7 @@ export const getAdminReports = async (
 
   return {
     data: (response.data.data ?? []) as unknown as ReportItem[],
-    page: response.data.page,
+    page: response.data.page as PageInfo | null,
   };
 };
 
@@ -172,6 +172,11 @@ export const getUserStats = async (
   return response.data;
 };
 
+export const getPostDetail = async (postId: number) => {
+  const response = await axiosInstance.get(`/post/${postId}`);
+  return response.data;
+};
+
 export const createReport = async (
   postId: number,
   reason: ReportReason,
@@ -181,5 +186,35 @@ export const createReport = async (
     reason,
     description,
   });
+  return response.data;
+};
+
+export const checkUserReported = async (postId: number): Promise<boolean> => {
+  const response = await axiosInstance.get<ApiResponse<boolean[][]>>(
+    `/reports/post/${postId}/check`
+  );
+  const data = response.data.data as unknown as boolean[][];
+  return (data[0]?.[0] ?? false) as boolean;
+};
+
+export interface PostViolationReport {
+  reportId: number;
+  reason: ReportReason;
+  description: string | null;
+  status: ReportStatus;
+  createdAt: string;
+  reporter: {
+    userId: number;
+    fullName: string;
+    avatarUrl: string | null;
+  };
+}
+
+export const getPostViolationReports = async (
+  postId: number
+): Promise<ApiResponse<PostViolationReport[]>> => {
+  const response = await axiosInstance.get<ApiResponse<PostViolationReport[]>>(
+    `/reports/post/${postId}`
+  );
   return response.data;
 };

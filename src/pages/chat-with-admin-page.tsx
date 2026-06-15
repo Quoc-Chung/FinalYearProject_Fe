@@ -310,8 +310,6 @@ export function ChatWithAdminPage() {
           setMessages(mapped.reverse());
         }
       } catch (error) {
-        console.error("Lỗi khi tải tin nhắn:", error);
-        toast.error("Không thể tải tin nhắn");
       }
     },
     [currentUser?.userId],
@@ -805,62 +803,6 @@ export function ChatWithAdminPage() {
         </div>
       </div>
 
-      {/* Info Panel */}
-      <div className="hidden xl:block">
-        <div className="sticky top-4 h-fit overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-          {/* Header */}
-          <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
-            <div className="flex items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-full text-pink-500/20 dark:text-pink-500/20">
-                <MessageSquare className="size-6 text-orange-500" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                  Hỗ trợ Admin
-                </h3>
-                <p className="text-xs text-green-600 dark:text-green-500">
-                  Trực tuyến 24/7
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="border-b border-zinc-200 p-4 dark:border-zinc-800">
-            <h4 className="mb-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-              Liên hệ nhanh
-            </h4>
-            <div className="space-y-2">
-              <a
-                href="mailto:support@techcycle.com"
-                className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-              >
-                <Mail className="size-4 text-orange-500" />
-                <span className="text-sm text-zinc-700 dark:text-zinc-300">
-                  support@techcycle.com
-                </span>
-              </a>
-              <a
-                href="tel:19001234"
-                className="flex items-center gap-3 rounded-lg bg-zinc-50 p-3 transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800"
-              >
-                <Phone className="size-4 text-orange-500" />
-                <span className="text-sm text-zinc-700 dark:text-zinc-300">
-                  1900 1234
-                </span>
-              </a>
-            </div>
-          </div>
-
-          {/* Working Hours */}
-          <div className="p-4">
-            <div className="space-y-2 text-sm"></div>
-            <p className="mt-3 rounded-lg bg-pink-100 p-2 text-xs text-orange-700 dark:bg-pink-500/10 dark:text-orange-400">
-              Hỗ trợ trực tuyến 24/7 qua chat
-            </p>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

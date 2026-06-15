@@ -269,6 +269,7 @@ export function FollowPage() {
       price: apiPost.price.toLocaleString("vi-VN"),
       oldPrice: apiPost.originalPrice?.toLocaleString("vi-VN"),
       location: apiPost.address?.fullAddress || "",
+      city: apiPost.address?.city,
       likes: 0,
       likesCount: 0,
       comments: apiPost.commentCount || 0,

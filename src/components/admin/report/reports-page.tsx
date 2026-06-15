@@ -27,13 +27,17 @@ import {
   Download,
   BarChart3,
   Package,
+  Eye,
 } from "lucide-react";
 import TableAdmin from "../common/table-admin";
+import { PostCard } from "@/components/client/post/post-card";
+import type { Post } from "@/components/client/post/types";
 import {
   getUserReportStats,
   getFullReport,
   getUserPosts,
   getCategoryStats,
+  getPostDetail,
   type UserReportStats,
   type UserPostDetail,
   type FullReport,
@@ -111,6 +115,7 @@ interface PostDetailDialogProps {
   user: UserReportStats | null;
   posts: UserPostDetail[];
   loading: boolean;
+  onViewPostCard: (postId: number) => void;
 }
 
 const PostDetailDialog = ({
@@ -119,9 +124,10 @@ const PostDetailDialog = ({
   user,
   posts,
   loading,
+  onViewPostCard,
 }: PostDetailDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-5xl max-h-[85vh] overflow-hidden flex flex-col dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-[720px]  sm:max-w-[720px]   no-scrollbar  max-h-[85vh] overflow-hidden flex flex-col dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
       <DialogHeader>
         <DialogTitle className="text-zinc-900 dark:text-zinc-100">
           Danh sách bài đăng của{" "}
@@ -141,7 +147,7 @@ const PostDetailDialog = ({
         )}
       </DialogHeader>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto no-scrollbar">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-black dark:text-white" />
@@ -204,12 +210,48 @@ const PostDetailDialog = ({
                       {formatNumber(post.commentCount)} bình luận
                     </span>
                   </div>
+
+                  <div className="mt-3 flex items-center gap-2">
+                    <button
+                      onClick={() => onViewPostCard(post.postId)}
+                      className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      Xem chi tiết
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
+    </DialogContent>
+  </Dialog>
+);
+
+interface PostCardDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  post: Post | null;
+  hidden_button_mat: boolean;
+  loading: boolean;
+}
+
+const PostCardDialog = ({ open, onOpenChange, post, loading }: PostCardDialogProps) => (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="bg-white border-zinc-200 text-zinc-900 max-w-3xl max-h-[85vh] overflow-hidden p-0 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+      {loading ? (
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-black dark:text-white" />
+        </div>
+      ) : post ? (
+        <PostCard post={post} hidden_button_mat={true} />
+      ) : (
+        <div className="flex items-center justify-center h-64 text-zinc-500 dark:text-zinc-400">
+          Không có dữ liệu bài đăng
+        </div>
+      )}
     </DialogContent>
   </Dialog>
 );
@@ -424,6 +466,10 @@ const ReportsPage = () => {
   const [userPosts, setUserPosts] = useState<UserPostDetail[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(false);
 
+  const [postCardDialogOpen, setPostCardDialogOpen] = useState(false);
+  const [selectedPostCard, setSelectedPostCard] = useState<Post | null>(null);
+  const [loadingPostCard, setLoadingPostCard] = useState(false);
+
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
 
   useEffect(() => {
@@ -511,6 +557,55 @@ const ReportsPage = () => {
       toast.error("Không thể tải danh sách bài đăng");
     } finally {
       setLoadingPosts(false);
+    }
+  };
+
+  const handleViewPostCard = async (postId: number) => {
+    setLoadingPostCard(true);
+    setSelectedPostCard(null);
+    setPostCardDialogOpen(true);
+    try {
+      const res = await getPostDetail(postId);
+      if (res.status?.code === "200" && res.data && res.data.length > 0) {
+        const apiPost = res.data[0];
+        const mappedPost: Post = {
+          id: apiPost.postId,
+          community: apiPost.author.fullName,
+          author: apiPost.author.fullName,
+          authorInfo: apiPost.author,
+          time: formatDate(apiPost.approvedAt ?? apiPost.createdAt),
+          title: apiPost.title,
+          price: formatPrice(apiPost.price),
+          oldPrice: apiPost.originalPrice > apiPost.price ? formatPrice(apiPost.originalPrice) : "",
+          location: apiPost.address.fullAddress,
+          city: apiPost.address.city,
+          likes: apiPost.reactionCount ?? 0,
+          likesCount: apiPost.reactionCount ?? 0,
+          reactionCount: apiPost.reactionCount,
+          comments: apiPost.commentCount ?? 0,
+          commentCount: apiPost.commentCount,
+          shares: 0,
+          tags: apiPost.tags || [],
+          conditionBadges: [apiPost.conditionGrade],
+          description: apiPost.description,
+          avatarSrc: apiPost.author.avatarUrl || undefined,
+          avatarFallback: apiPost.author.fullName.slice(0, 2).toUpperCase(),
+          images: (apiPost.images || []).map((img: any) => ({
+            publicUrl: img.publicUrl,
+            thumbnailUrl: img.thumbnailUrl,
+            sortOrder: img.sortOrder,
+            mediaType: img.mediaType,
+          })),
+          apiStatus: apiPost.status,
+          listingStatus: apiPost.status === "APPROVED" ? "active" : apiPost.status === "SOLD" ? "sold" : "hidden",
+        };
+        setSelectedPostCard(mappedPost);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải chi tiết bài đăng:", error);
+      toast.error("Không thể tải chi tiết bài đăng");
+    } finally {
+      setLoadingPostCard(false);
     }
   };
 
@@ -727,6 +822,15 @@ const ReportsPage = () => {
         user={selectedUser}
         posts={userPosts}
         loading={loadingPosts}
+        onViewPostCard={handleViewPostCard}
+      />
+
+      <PostCardDialog
+        open={postCardDialogOpen}
+        onOpenChange={setPostCardDialogOpen}
+        post={selectedPostCard}
+        loading={loadingPostCard}
+        hidden_button_mat={true}
       />
 
       <ExportStatsDialog

@@ -14,13 +14,14 @@ import type { Post } from "@/components/client/post/types"
 
 type DiscoverView = "home" | "hot" | "newest" | "search" | "create"
 
-export interface FilterState {
+export interface FilterState{
   categoryId: number | null
   brandIds: number[]
   conditions: string[]
   minPrice: string
   maxPrice: string
   province: string
+  provinceCode: string
   ward: string
 }
 
@@ -56,6 +57,7 @@ export function HomePage() {
     minPrice: "",
     maxPrice: "",
     province: "",
+    provinceCode: "",
     ward: "",
   })
 

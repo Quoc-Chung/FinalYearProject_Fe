@@ -1,4 +1,4 @@
-import { Building2, ChevronDown, MapPin, ShieldCheck, Tags, Wallet } from "lucide-react"
+import { Building2, ChevronDown, Home, MapPin, Plus, ShieldCheck, Tags, Wallet } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -14,6 +14,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import categoryAPI, { type CategoryTree } from "@/api/category/categoryAPI"
 import brandAPI, { type Brand } from "@/api/branch/brandAPI"
 import { getProvincesApi, getWardsApi, type Province, type Ward } from "@/api/address/addressAPI"
+import { Input } from "../../ui/input"
+import { cn } from "../../../lib/utils"
+import { toast } from "sonner"
+import { type FilterState } from "@/pages/home-page"
 
 interface BrandGroup {
   categoryId: number
@@ -23,20 +27,11 @@ interface BrandGroup {
 
 type SetStateAction<T> = React.SetStateAction<T>
 
-interface FilterState {
-  categoryId: number | null
-  brandIds: number[]
-  conditions: string[]
-  minPrice: string
-  maxPrice: string
-  province: string
-  ward: string
-}
-
 interface HomeFilterSidebarProps {
   filterState: FilterState
   setFilterState: React.Dispatch<React.SetStateAction<FilterState>>
 }
+
 
 export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSidebarProps) {
   const [categories, setCategories] = useState<CategoryTree[]>([])
@@ -92,14 +87,14 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
   }, [])
 
   useEffect(() => {
-    if (!filterState.province) {
+    if (!filterState.provinceCode) {
       setWards([])
       return
     }
     const loadWards = async () => {
       setLoadingWards(true)
       try {
-        const data = await getWardsApi(filterState.province)
+        const data = await getWardsApi(filterState.provinceCode)
         setWards(data)
       } catch {
         console.error("Failed to load wards")
@@ -108,7 +103,7 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
       }
     }
     loadWards()
-  }, [filterState.province])
+  }, [filterState.provinceCode])
 
   const toggleExpand = (id: number, targetSet: Set<number>, setter: (action: SetStateAction<Set<number>>) => void) => {
     setter((prev) => {
@@ -165,11 +160,12 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
     })
   }
 
-  const handleProvinceChange = (code: string) => {
-    const province = provinces.find((p) => p.province_code === code)
+  const handleProvinceChange = (name: string) => {
+    const province = provinces.find((p) => p.name === name)
     setFilterState((prev) => ({
       ...prev,
-      province: code,
+      province: name,
+      provinceCode: province?.province_code ?? "",
       ward: "",
     }))
   }
@@ -186,6 +182,7 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
       minPrice: "",
       maxPrice: "",
       province: "",
+      provinceCode: "",
       ward: "",
     })
   }
@@ -446,6 +443,71 @@ export function HomeFilterSidebar({ filterState, setFilterState }: HomeFilterSid
               </div>
             </CardContent>
           </Card>
+
+
+          {/* Địa chỉ */}
+          <Card size="sm" className="border-zinc-200 bg-zinc-50/70 py-0 dark:border-zinc-800 dark:bg-zinc-950/70">
+            <CardContent className="p-3">
+              <button type="button" className="mb-3 flex w-full items-center justify-between text-left text-zinc-900 dark:text-zinc-100">
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <MapPin className="size-4 text-zinc-500 dark:text-zinc-400" />
+                  Địa chỉ
+                </span>
+              </button>
+
+              <div className="space-y-2">
+                {/* Tỉnh / Thành phố */}
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-zinc-500">Tỉnh / Thành phố</Label>
+                  <Select
+                    value={filterState.province}
+                    onValueChange={handleProvinceChange}
+                  >
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue placeholder="Chọn tỉnh / thành phố" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {provinces.map((p) => (
+                        <SelectItem key={p.province_code} value={p.name}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Phường / Xã */}
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-zinc-500">Phường / Xã</Label>
+                  <Select
+                    value={filterState.ward}
+                    onValueChange={handleWardChange}
+                    disabled={!filterState.provinceCode || loadingWards}
+                  >
+                    <SelectTrigger className="h-8 text-xs">
+                      <SelectValue
+                        placeholder={
+                          !filterState.provinceCode
+                            ? "Chọn tỉnh trước"
+                            : loadingWards
+                              ? "Đang tải..."
+                              : "Chọn phường / xã"
+                        }
+                      />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {wards.map((w) => (
+                        <SelectItem key={w.ward_name} value={w.ward_name}>
+                          {w.ward_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
 
         </div>
 

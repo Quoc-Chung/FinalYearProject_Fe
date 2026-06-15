@@ -329,8 +329,7 @@ export function AdminResponseChat() {
           setMessages(mapped.reverse());
         }
       } catch (error) {
-        console.error("Lỗi khi tải tin nhắn:", error);
-        toast.error("Không thể tải tin nhắn");
+     
       } finally {
         setLoadingMessages(false);
       }

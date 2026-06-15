@@ -13,10 +13,11 @@ import programmer from "./programmer.png"
 import settings from "./settings.png"
 import shield from "./shield.png"
 import  baocao from "./baocao.png"
+import khieunai from "./bad.png"
 
 export {
   alarm, analytics, autoReply, brandImage, dashboard,
   licensing, log, logistic, logout, machineLearning,
   marketSegment, programmer, settings, shield,
-  baocao,
+  baocao,khieunai
 }

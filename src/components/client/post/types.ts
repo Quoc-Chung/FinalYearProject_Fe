@@ -88,10 +88,12 @@ export type Post = {
   avatarFallback: string;
   images?: PostImage[];
   rejectedReason?: string | null;
+  violationReason?: string | null;
   apiStatus: string;
   currentUserReaction?: string;
   listingStatus?: PostListingStatus;
   commentCount?: number;
+  city?: string;
   // Author info for review button visibility check
   authorInfo?: {
     userId: number;

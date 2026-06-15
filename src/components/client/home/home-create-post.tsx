@@ -258,8 +258,6 @@ const AddAddressDialog = ({ open, onOpenChange, onSuccess }: AddAddressDialogPro
 
 export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps) {
   const isEditMode = !!editPost;
-
-  // Form state
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");

@@ -24,9 +24,12 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import TableAdmin from "@/components/admin/common/table-admin";
+import { PostCard } from "@/components/client/post/post-card";
+import type { Post } from "@/components/client/post/types";
 import {
   getAdminReports,
   resolvePostReports,
+  getPostDetail,
   type ReportItem,
   type ReportStatus,
 } from "@/api/report/reportAPI";
@@ -104,6 +107,8 @@ interface ResolveReportDialogProps {
   report: ReportItem | null;
   resolving: boolean;
   onResolve: (isViolation: boolean) => Promise<void>;
+  onViewPostCard: (postId: number) => void;
+  onConfirm: (isViolation: boolean) => void;
 }
 
 function ResolveReportDialog({
@@ -112,6 +117,8 @@ function ResolveReportDialog({
   report,
   resolving,
   onResolve,
+  onViewPostCard,
+  onConfirm,
 }: ResolveReportDialogProps) {
   if (!report) return null;
 
@@ -132,9 +139,18 @@ function ResolveReportDialog({
         <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
           {/* Bài viết bị báo cáo */}
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-1.5">
-              Bài viết bị báo cáo
-            </p>
+            <div className="flex items-center justify-between mb-1.5">
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                Bài viết bị báo cáo
+              </p>
+              <button
+                onClick={() => onViewPostCard(report.postId)}
+                className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Xem chi tiết bài đăng
+              </button>
+            </div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-900/40">
               <div className="min-w-0 flex-1">
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2">
@@ -205,7 +221,7 @@ function ResolveReportDialog({
                 variant="outline"
                 className="border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
                 disabled={resolving}
-                onClick={() => void onResolve(false)}
+                onClick={() => onConfirm(false)}
               >
                 {resolving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Không vi phạm
@@ -214,13 +230,41 @@ function ResolveReportDialog({
               <Button
                 className="gap-1.5 bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-60"
                 disabled={resolving}
-                onClick={() => void onResolve(true)}
+                onClick={() => onConfirm(true)}
               >
                 Xác nhận vi phạm
               </Button>
             </>
           )}
         </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface PostCardDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  post: Post | null;
+  loading: boolean;
+  hidden_button_mat?: boolean;
+}
+
+function PostCardDialog({ open, onOpenChange, post, loading, hidden_button_mat }: PostCardDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-white border-zinc-200 text-zinc-900 sm:max-w-[820px] w-[820px] max-w-[820px] max-h-[90vh] overflow-hidden p-0 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+        {loading ? (
+          <div className="flex items-center justify-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-black dark:text-white" />
+          </div>
+        ) : post ? (
+          <PostCard post={post} hidden_button_mat={hidden_button_mat} />
+        ) : (
+          <div className="flex items-center justify-center h-64 text-zinc-500 dark:text-zinc-400">
+            Không có dữ liệu bài đăng
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -239,6 +283,13 @@ export default function ResolveReportManagement() {
   const [pageSize, setPageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
+
+  const [postCardDialogOpen, setPostCardDialogOpen] = useState(false);
+  const [selectedPostCard, setSelectedPostCard] = useState<Post | null>(null);
+  const [loadingPostCard, setLoadingPostCard] = useState(false);
+
+  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [pendingResolve, setPendingResolve] = useState<boolean | null>(null);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
@@ -388,6 +439,55 @@ export default function ResolveReportManagement() {
     setPage(1);
   };
 
+  const handleViewPostCard = async (postId: number) => {
+    setLoadingPostCard(true);
+    setSelectedPostCard(null);
+    setPostCardDialogOpen(true);
+    try {
+      const res = await getPostDetail(postId);
+      if (res.status?.code === "200" && res.data && res.data.length > 0) {
+        const apiPost = res.data[0];
+        const mappedPost: Post = {
+          id: apiPost.postId,
+          community: apiPost.author.fullName,
+          author: apiPost.author.fullName,
+          authorInfo: apiPost.author,
+          time: formatDate(apiPost.approvedAt ?? apiPost.createdAt),
+          title: apiPost.title,
+          price: new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(apiPost.price),
+          oldPrice: apiPost.originalPrice > apiPost.price ? new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(apiPost.originalPrice) : "",
+          location: apiPost.address.fullAddress,
+          city: apiPost.address.city,
+          likes: apiPost.reactionCount ?? 0,
+          likesCount: apiPost.reactionCount ?? 0,
+          reactionCount: apiPost.reactionCount,
+          comments: apiPost.commentCount ?? 0,
+          commentCount: apiPost.commentCount,
+          shares: 0,
+          tags: apiPost.tags || [],
+          conditionBadges: [apiPost.conditionGrade],
+          description: apiPost.description,
+          avatarSrc: apiPost.author.avatarUrl || undefined,
+          avatarFallback: apiPost.author.fullName.slice(0, 2).toUpperCase(),
+          images: (apiPost.images || []).map((img: any) => ({
+            publicUrl: img.publicUrl,
+            thumbnailUrl: img.thumbnailUrl,
+            sortOrder: img.sortOrder,
+            mediaType: img.mediaType,
+          })),
+          apiStatus: apiPost.status,
+          listingStatus: apiPost.status === "APPROVED" ? "active" : apiPost.status === "SOLD" ? "sold" : "hidden",
+        };
+        setSelectedPostCard(mappedPost);
+      }
+    } catch (error) {
+      console.error("Lỗi khi tải chi tiết bài đăng:", error);
+      toast.error("Không thể tải chi tiết bài đăng");
+    } finally {
+      setLoadingPostCard(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="rounded-3xl p-6 shadow-sm  dark:bg-zinc-950">
@@ -480,7 +580,47 @@ export default function ResolveReportManagement() {
         report={selectedReport}
         resolving={resolving}
         onResolve={handleResolve}
+        onViewPostCard={handleViewPostCard}
+        onConfirm={(isViolation) => {
+          setPendingResolve(isViolation);
+          setConfirmDialogOpen(true);
+        }}
       />
+
+      <PostCardDialog
+        open={postCardDialogOpen}
+        onOpenChange={setPostCardDialogOpen}
+        post={selectedPostCard}
+        loading={loadingPostCard}
+        hidden_button_mat={true}
+      />
+
+      <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
+        <DialogContent className="sm:max-w-md border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100">
+          <DialogHeader>
+            <DialogTitle>Xác nhận xử lý báo cáo</DialogTitle>
+            <DialogDescription>
+              {pendingResolve
+                ? "Bạn có chắc muốn xác nhận bài viết này là vi phạm? Bài viết sẽ bị ẩn khỏi hệ thống."
+                : "Bạn có chắc muốn xác nhận bài viết không vi phạm? Bài viết sẽ được hiển thị lại."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <Button variant="outline" onClick={() => setConfirmDialogOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              className={pendingResolve ? "bg-rose-600 text-white hover:bg-rose-700" : "bg-emerald-600 text-white hover:bg-emerald-700"}
+              onClick={async () => {
+                setConfirmDialogOpen(false);
+                await handleResolve(pendingResolve!);
+              }}
+            >
+              Xác nhận
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

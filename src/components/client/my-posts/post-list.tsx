@@ -6,10 +6,11 @@ interface PostListProps {
   posts: Post[]
   postCount: number
   showRejectedUI?: boolean
+  showViolationUI?: boolean
   onEdit?: (postId: number) => void
 }
 
-export function PostList({ posts, postCount, showRejectedUI = false, onEdit }: PostListProps) {
+export function PostList({ posts, postCount, showRejectedUI = false, showViolationUI = false, onEdit }: PostListProps) {
   if (posts.length === 0) {
     return (
       <div className="w-[820px] ml-2 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900/40">
@@ -31,7 +32,7 @@ export function PostList({ posts, postCount, showRejectedUI = false, onEdit }: P
         <PostCard
           key={post.id}
           post={post}
-          showRejectedUI={showRejectedUI}
+          showRejectedUI={showRejectedUI || showViolationUI}
           onEdit={onEdit}
         />
       ))}

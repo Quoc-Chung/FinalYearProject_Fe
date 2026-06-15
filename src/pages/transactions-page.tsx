@@ -300,6 +300,7 @@ export default function TransactionsPage() {
       price: apiPost.price.toLocaleString("vi-VN"),
       oldPrice: apiPost.originalPrice?.toLocaleString("vi-VN"),
       location: apiPost.address?.fullAddress || "",
+      city: apiPost.address?.city,
       likes: apiPost.reactionCount || 0,
       comments: apiPost.commentCount || 0,
       shares: 0,

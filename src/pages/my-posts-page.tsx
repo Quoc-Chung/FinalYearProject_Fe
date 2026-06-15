@@ -9,7 +9,7 @@ import type { Post as CardPost } from "@/components/client/post/types"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Post } from "@/components/client/post/types"
 import { useDebounce } from "@/hooks/useDebounce"
-type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" 
+type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
 type TimeFilter = "all" | "1d" | "7d" | "30d"
 
 
@@ -109,7 +109,8 @@ function mapApiPostToCardPost(apiPost: ApiPost): CardPost & { authorInfo: Author
     title: apiPost.title,
     price: formatPrice(apiPost.price),
     oldPrice: formatPrice(apiPost.originalPrice),
-    location: apiPost.address.city,
+    location: apiPost.address.fullAddress,
+    city: apiPost.address.city,
     likes: 0,
     comments: apiPost.commentCount ?? 0,
     commentCount: apiPost.commentCount,
@@ -203,7 +204,8 @@ export function MyPostsPage() {
     const active = myPosts.filter((p) => p.apiStatus === "APPROVED").length
     const rejected = myPosts.filter((p) => p.apiStatus === "REJECTED").length
     const sold = myPosts.filter((p) => p.apiStatus === "SOLD").length
-    return { pending, active, rejected, sold }
+    const violation = myPosts.filter((p) => p.apiStatus === "VIOLATION").length
+    return { pending, active, rejected, sold, violation }
   }, [myPosts])
 
   useEffect(() => {
@@ -236,6 +238,7 @@ export function MyPostsPage() {
             posts={filteredPosts as unknown as Post[]}
             postCount={filteredPosts.length}
             showRejectedUI={tab === "REJECTED"}
+            showViolationUI={tab === "VIOLATION"}
             onEdit={(postId) => {
               const post = myPosts.find((p) => p.id === postId)
               if (post) {

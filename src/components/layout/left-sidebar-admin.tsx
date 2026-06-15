@@ -7,6 +7,7 @@ import {
   baocao,
   brandImage,
   dashboard,
+  khieunai,
   licensing,
   log,
   logistic,
@@ -54,17 +55,20 @@ const menuGroups: MenuGroup[] = [
         iconSrc: shield,
         label: "Duyệt bài đăng",
         path: "/admin/pending",
-        badge: 5,
         badgeType: "red",
       },
       {
         iconSrc: baocao,
         label: "Xử lý báo cáo",
         path: "/admin/resolve-reports",
-        badge: 12,
         badgeType: "red",
 
-      }, 
+      },
+      {
+        iconSrc: khieunai,
+        label: "Khiếu nại",
+        path: "/admin/appeals",
+      },
       {
         iconSrc: autoReply,
         label: "Phản hồi tin nhắn",

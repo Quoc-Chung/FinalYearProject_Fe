@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { useState, useRef, useEffect } from "react"
 
-export type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN"
+export type ListTab = "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "HIDDEN" | "VIOLATION"
 export type TimeFilter = "all" | "1d" | "7d" | "30d"
 
 interface FilterBarProps {
@@ -19,6 +19,7 @@ interface FilterBarProps {
     sold: number
     rejected?: number
     hidden?: number
+    violation?: number
   }
 }
 
@@ -28,6 +29,7 @@ const tabs: { id: ListTab; label: string; color: string; activeColor: string }[]
   { id: "REJECTED",  label: "Từ chối",     color: "text-red-400",    activeColor: "bg-red-400/10 text-red-300 border-red-500/40" },
   { id: "SOLD",      label: "Đã bán",      color: "text-blue-400",   activeColor: "bg-blue-400/10 text-blue-300 border-blue-500/40" },
   { id: "HIDDEN",    label: "Đã ẩn",      color: "text-gray-400",   activeColor: "bg-gray-400/10 text-gray-300 border-gray-500/40" },
+  { id: "VIOLATION", label: "Vi phạm",     color: "text-purple-400",  activeColor: "bg-purple-400/10 text-purple-300 border-purple-500/40" },
 ]
 
 const timeFilters: { id: TimeFilter; label: string }[] = [
@@ -47,6 +49,7 @@ function getCount(
     case "REJECTED":  return counts.rejected ?? 0
     case "SOLD":      return counts.sold
     case "HIDDEN":    return counts.hidden ?? 0
+    case "VIOLATION": return counts.violation ?? 0
     default:          return 0
   }
 }

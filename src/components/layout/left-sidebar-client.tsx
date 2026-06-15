@@ -159,7 +159,6 @@ export function LeftSidebar({
       label: "Bài đăng của tôi",
       path: "/my-posts",
       iconSrc: application,
-      badge: "3",
     },
     {
       label: "Giao dịch của tôi",
