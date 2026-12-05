@@ -272,7 +272,6 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
     { key: "", value: "" },
   ]);
 
-  // UI state
   const [previewOpen, setPreviewOpen] = useState(false);
   const [slideOpen, setSlideOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -281,7 +280,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
   const [submitting, setSubmitting] = useState(false);
   const [addAddressOpen, setAddAddressOpen] = useState(false);
 
-  // Remote data
+
   const [categories, setCategories] = useState<any[]>([]);
   const [brands, setBrands] = useState<any[]>([]);
   const [addresses, setAddresses] = useState<any[]>([]);
@@ -300,7 +299,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
     setInitialItems,
   } = useMediaUpload();
 
-  // Pre-fill form data when editing
+
   useEffect(() => {
     if (editPost) {
       setTitle(editPost.title || "");
@@ -313,7 +312,6 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
       setAddress(editPost.address?.addressId?.toString() || "");
       setTags(editPost.tags || []);
 
-      // Pre-fill specs/attributes
       if (editPost.attributes && editPost.attributes.length > 0) {
         setSpecs(
           editPost.attributes.map((attr) => ({
@@ -323,7 +321,7 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
         );
       }
 
-      // Pre-fill media from existing images
+
       if (editPost.images && editPost.images.length > 0) {
         const existingItems = editPost.images.map((img, idx) => {
 
@@ -438,10 +436,10 @@ export function HomeCreatePost({ editPost, onEditSuccess }: HomeCreatePostProps)
       return toast.error("Vui lòng chọn địa chỉ");
 
     if (isEditMode) {
-      // In edit mode, show moderation confirmation
+
       setModerationConfirmOpen(true);
     } else {
-      // In create mode, show normal confirmation
+
       setConfirmOpen(true);
     }
   };
